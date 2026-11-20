@@ -54,6 +54,9 @@ window.SFTW.Campaign = {
     return {
       gold: 0,
       currentStageId: 1,
+      lastStageId: 1,
+      lastScene: "stage", // "stage" | "intermission"
+      hasProgress: false,
       clearedStages: [],
       redhoodState: "mk1", // "mk1" | "injured" (第5話大破後、第6話無法出戰) | "mk2" (第7話換乘二號機，繼承全部改造!)
       roster,
@@ -82,9 +85,22 @@ window.SFTW.Campaign = {
       if (cleared.includes(4)) { discSet.add("sleepingbeauty"); discSet.add("pillow_golem"); discSet.add("witch_subboss"); }
       if (saved.redhoodState === "mk2" || cleared.includes(7)) { discSet.add("redhood_mk2"); }
 
+      const inferredProgress = Boolean(
+        saved.hasProgress
+        || cleared.length > 0
+        || (saved.gold || 0) > 0
+        || (saved.currentStageId || 1) > 1
+        || roster.length > 2
+        || saved.redhoodState === "injured"
+        || saved.redhoodState === "mk2"
+      );
+
       this.data = {
         gold: typeof saved.gold === "number" ? Math.max(0, saved.gold) : 0,
         currentStageId: typeof saved.currentStageId === "number" ? saved.currentStageId : defaultNext,
+        lastStageId: typeof saved.lastStageId === "number" ? saved.lastStageId : (typeof saved.currentStageId === "number" ? saved.currentStageId : defaultNext),
+        lastScene: saved.lastScene === "intermission" ? "intermission" : "stage",
+        hasProgress: inferredProgress,
         clearedStages: cleared,
         redhoodState: saved.redhoodState || (cleared.includes(7) ? "mk2" : "mk1"),
         roster,
@@ -119,6 +135,52 @@ window.SFTW.Campaign = {
       this.data = base;
     }
 
+    this.save();
+    return this.data;
+  },
+
+  hasSavedGame() {
+    if (!this.data) this.load();
+    return !!this.data.hasProgress;
+  },
+
+  recordLastPlayed(stageId, scene = "stage") {
+    if (!this.data) this.load();
+    this.data.hasProgress = true;
+    if (typeof stageId === "number" && stageId >= 1) {
+      this.data.lastStageId = stageId;
+    }
+    this.data.lastScene = scene === "intermission" ? "intermission" : "stage";
+    this.save();
+  },
+
+  getContinueSummary() {
+    if (!this.data) this.load();
+    const sid = this.data.lastStageId || this.data.currentStageId || 1;
+    const st = (window.SFTW.Stages && window.SFTW.Stages[sid]) || null;
+    return {
+      stageId: sid,
+      stageTitle: st ? st.shortTitle : `第 ${sid} 話`,
+      scene: this.data.lastScene || "stage",
+      gold: this.data.gold || 0,
+      clearedCount: (this.data.clearedStages || []).length,
+      rosterCount: (this.data.roster || []).length
+    };
+  },
+
+  /**
+   * 開始新遊戲：重置關卡進度、資金、隊伍、改造與駕駛員等級（保留圖鑑收集紀錄）
+   */
+  resetNewGame() {
+    const prevDiscovered = (this.data && Array.isArray(this.data.discovered)) ? this.data.discovered.slice() : [];
+    const fresh = this.defaultData();
+    const discSet = new Set(fresh.discovered);
+    for (const cid of prevDiscovered) discSet.add(cid);
+    fresh.discovered = Array.from(discSet);
+    fresh.hasProgress = true;
+    fresh.lastStageId = 1;
+    fresh.lastScene = "stage";
+    this.data = fresh;
     this.save();
     return this.data;
   },

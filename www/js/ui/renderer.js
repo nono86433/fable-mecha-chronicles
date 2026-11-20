@@ -6,6 +6,8 @@ window.SFTW = window.SFTW || {};
 window.SFTW.Renderer = {
   els: {},
   _inspectCtx: null,
+  _settingsTab: "audio",
+  _settingsCodexSubTab: "mechs",
 
   init() {
     this.els = {
@@ -23,6 +25,22 @@ window.SFTW.Renderer = {
       scriptViewerFloat: document.getElementById("script-viewer-float"),
       scriptViewerBody: document.getElementById("script-viewer-body"),
       btnToggleScriptViewer: document.getElementById("btn-toggle-script-viewer"),
+      titleDebugFloat: document.getElementById("title-debug-float"),
+      btnToggleTitleDebug: document.getElementById("btn-toggle-title-debug"),
+      btnContinueGame: document.getElementById("btn-continue-game"),
+      continueGameSub: document.getElementById("continue-game-sub"),
+      howtoModal: document.getElementById("howto-modal"),
+      settingsModal: document.getElementById("settings-modal"),
+      settingsTabs: document.getElementById("settings-tabs"),
+      settingsAudioPane: document.getElementById("settings-audio-pane"),
+      settingsCodexPane: document.getElementById("settings-codex-pane"),
+      settingsBgmTrack: document.getElementById("settings-bgm-track"),
+      btnToggleBgm: document.getElementById("btn-toggle-bgm"),
+      btnToggleSfx: document.getElementById("btn-toggle-sfx"),
+      sliderBgmVol: document.getElementById("slider-bgm-vol"),
+      sliderSfxVol: document.getElementById("slider-sfx-vol"),
+      valBgmVol: document.getElementById("val-bgm-vol"),
+      valSfxVol: document.getElementById("val-sfx-vol"),
       summaryEmpty: document.getElementById("summary-empty"),
       summaryContent: document.getElementById("summary-content"),
       terrainInfoCard: document.getElementById("terrain-info-card"),
@@ -141,6 +159,129 @@ window.SFTW.Renderer = {
       this.els.btnToggleScriptViewer.addEventListener("click", () => {
         const collapsed = this.els.scriptViewerFloat.classList.toggle("collapsed");
         this.els.btnToggleScriptViewer.textContent = collapsed ? "＋" : "－";
+      });
+    }
+
+    // 測試用開始畫面「測試跳關面板」收合切換
+    if (this.els.btnToggleTitleDebug && this.els.titleDebugFloat) {
+      this.els.btnToggleTitleDebug.addEventListener("click", () => {
+        const collapsed = this.els.titleDebugFloat.classList.toggle("collapsed");
+        this.els.btnToggleTitleDebug.textContent = collapsed ? "＋" : "－";
+      });
+    }
+
+    // 玩法說明彈窗背景點擊關閉
+    if (this.els.howtoModal) {
+      this.els.howtoModal.addEventListener("click", (e) => {
+        if (e.target === this.els.howtoModal) this.closeHowtoModal();
+      });
+    }
+
+    // 設定與圖鑑彈窗背景點擊關閉＋分頁切換
+    if (this.els.settingsModal) {
+      this.els.settingsModal.addEventListener("click", (e) => {
+        if (e.target === this.els.settingsModal) this.closeSettingsModal();
+      });
+    }
+    if (this.els.settingsTabs) {
+      this.els.settingsTabs.querySelectorAll(".settings-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          window.SFTW.AudioAdapter.playClick();
+          this._settingsTab = btn.dataset.stab || "audio";
+          this.renderSettingsModal();
+        });
+      });
+    }
+  },
+
+  updateContinueButton() {
+    const btn = this.els.btnContinueGame;
+    const sub = this.els.continueGameSub;
+    if (!btn || !sub || !window.SFTW.Campaign) return;
+
+    if (window.SFTW.Campaign.hasSavedGame()) {
+      const info = window.SFTW.Campaign.getContinueSummary();
+      btn.disabled = false;
+      const where = info.scene === "intermission" ? "整備室" : "戰場";
+      sub.textContent = `接續：${info.stageTitle}（${where}｜💰 ${info.gold.toLocaleString()} G）`;
+    } else {
+      btn.disabled = true;
+      sub.textContent = "尚無遊玩紀錄";
+    }
+  },
+
+  openHowtoModal() {
+    if (!this.els.howtoModal) return;
+    this.els.howtoModal.classList.remove("hidden");
+  },
+
+  closeHowtoModal() {
+    if (!this.els.howtoModal) return;
+    this.els.howtoModal.classList.add("hidden");
+  },
+
+  openSettingsModal(initialTab = "audio") {
+    if (!this.els.settingsModal) return;
+    this._settingsTab = initialTab;
+    this.renderSettingsModal();
+    this.els.settingsModal.classList.remove("hidden");
+  },
+
+  closeSettingsModal() {
+    if (!this.els.settingsModal) return;
+    this.els.settingsModal.classList.add("hidden");
+  },
+
+  syncAudioUI() {
+    const A = window.SFTW.AudioAdapter;
+    if (!A) return;
+    A.loadSettings();
+
+    if (this.els.btnSound) {
+      this.els.btnSound.textContent = A.enabled ? "🔊 音效" : "🔇 靜音";
+    }
+    if (this.els.btnToggleBgm) {
+      this.els.btnToggleBgm.textContent = A.bgmEnabled ? "🔊 已開啟" : "🔇 已關閉";
+      this.els.btnToggleBgm.classList.toggle("on", A.bgmEnabled);
+      this.els.btnToggleBgm.classList.toggle("off", !A.bgmEnabled);
+    }
+    if (this.els.btnToggleSfx) {
+      this.els.btnToggleSfx.textContent = A.sfxEnabled ? "🔊 已開啟" : "🔇 已關閉";
+      this.els.btnToggleSfx.classList.toggle("on", A.sfxEnabled);
+      this.els.btnToggleSfx.classList.toggle("off", !A.sfxEnabled);
+    }
+    const bgmPct = Math.round(A.bgmVolume * 100);
+    const sfxPct = Math.round(A.sfxVolume * 100);
+    if (this.els.sliderBgmVol) this.els.sliderBgmVol.value = String(bgmPct);
+    if (this.els.sliderSfxVol) this.els.sliderSfxVol.value = String(sfxPct);
+    if (this.els.valBgmVol) this.els.valBgmVol.textContent = `${bgmPct}%`;
+    if (this.els.valSfxVol) this.els.valSfxVol.textContent = `${sfxPct}%`;
+    if (this.els.settingsBgmTrack) {
+      this.els.settingsBgmTrack.textContent = `目前曲目：${A.getTrackLabel()}`;
+    }
+  },
+
+  renderSettingsModal() {
+    const tab = this._settingsTab || "audio";
+    if (this.els.settingsTabs) {
+      this.els.settingsTabs.querySelectorAll(".settings-tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.stab === tab);
+      });
+    }
+    if (this.els.settingsAudioPane) {
+      this.els.settingsAudioPane.classList.toggle("hidden", tab !== "audio");
+    }
+    if (this.els.settingsCodexPane) {
+      this.els.settingsCodexPane.classList.toggle("hidden", tab !== "codex");
+    }
+
+    if (tab === "audio") {
+      this.syncAudioUI();
+    } else if (this.els.settingsCodexPane) {
+      this.renderCodexInto(this.els.settingsCodexPane, this._settingsCodexSubTab, (nextSub) => {
+        window.SFTW.AudioAdapter.playClick();
+        this._settingsCodexSubTab = nextSub;
+        this.renderSettingsModal();
       });
     }
   },
@@ -528,7 +669,7 @@ window.SFTW.Renderer = {
 
   showPhaseBanner(turn, phase) {
     return new Promise(resolve => {
-      window.SFTW.AudioAdapter.playPhase();
+      window.SFTW.AudioAdapter.playPhase(phase === "enemy");
       const banner = this.els.phaseBanner;
       banner.className = `phase-banner ${phase}`;
       this.els.phaseBannerSub.textContent = `TURN ${turn}`;
@@ -1345,125 +1486,9 @@ window.SFTW.Renderer = {
       return;
     }
 
-    // 分頁 4：📖 敵我圖鑑（機體圖鑑／駕駛員圖鑑分頁＋介紹故事＋收集達成率＋未遭遇問號卡）
+    // 分頁 4：📖 敵我圖鑑（與設定視窗共用圖鑑渲染函式）
     if (activeTab === "codex") {
-      const codexIds = window.SFTW.CodexIds || [];
-      const prog = Campaign.getCodexProgress();
-      const isMechSub = codexSubTab !== "pilots";
-
-      const cardsHtml = codexIds.map((cid, idx) => {
-        const tpl = Templates[cid];
-        const discovered = Campaign.isDiscovered(cid);
-        const noStr = `#${String(idx + 1).padStart(2, "0")}`;
-
-        if (!discovered || !tpl) {
-          return `
-            <div class="codex-card unknown">
-              <div class="roster-card-head">
-                <div class="codex-unknown-thumb">❓</div>
-                <div>
-                  <div style="font-size:11px;color:#64748b;font-weight:800;">${noStr}</div>
-                  <div style="font-size:17px;font-weight:900;color:#94a3b8;">？？？</div>
-                  <div class="codex-badges">
-                    <span class="codex-faction-pill" style="border-color:#475569;color:#94a3b8;background:rgba(71,85,105,0.2);">尚未遭遇</span>
-                  </div>
-                </div>
-              </div>
-              <div class="codex-lore" style="border-left-color:#475569;color:#64748b;">
-                尚未在戰場上遭遇此${isMechSub ? "機體" : "駕駛員"}，推進關卡劇情或觸發隱藏說得事件即可解鎖圖鑑紀錄！
-              </div>
-            </div>
-          `;
-        }
-
-        const isEnemy = tpl.faction === "enemy";
-        const bossBadge = tpl.bossTier === "main"
-          ? `<span class="codex-faction-pill boss-main">👑 大 BOSS</span>`
-          : tpl.bossTier === "sub"
-            ? `<span class="codex-faction-pill boss-sub">⚡ 小 BOSS</span>`
-            : "";
-
-        if (isMechSub) {
-          const weaponSummary = tpl.weapons.map(w => `${window.SFTW.getWeaponIcon(w)}${w.name}`).join(" ／ ");
-          return `
-            <div class="codex-card ${isEnemy ? "enemy-entry" : ""}">
-              <div class="roster-card-head">
-                <div class="roster-thumb zoomable-thumb" data-zoom-title="${tpl.mechName}" data-zoom-src="${window.SFTW.getMechImagePath(tpl.spriteId)}" title="點擊放大機體立繪">
-                  ${window.SFTW.getSpriteSvg(tpl.spriteId)}
-                  <span class="zoom-badge-corner">🔍</span>
-                </div>
-                <div>
-                  <div style="font-size:11px;color:#9db0d6;font-weight:800;">${noStr} ｜ 駕駛：${tpl.pilotName}</div>
-                  <div style="font-size:16px;font-weight:900;color:#f8fafc;">${tpl.mechName}</div>
-                  <div class="codex-badges">
-                    <span class="codex-faction-pill ${isEnemy ? "enemy" : ""}">${tpl.factionLabel || (isEnemy ? "敵方勢力" : "我方勢力")}</span>
-                    ${bossBadge}
-                  </div>
-                </div>
-              </div>
-              <div class="codex-lore">${tpl.mechLore || tpl.role}</div>
-              <div style="font-size:11px;color:#93c5fd;">
-                基礎 HP ${tpl.maxHp} ｜ 裝甲 ${tpl.armor} ｜ 運動性 ${tpl.mobility} ｜ 移動 ${tpl.move}<br/>
-                武裝：${weaponSummary}
-              </div>
-            </div>
-          `;
-        }
-
-        // 駕駛員圖鑑子分頁
-        const ps = tpl.pilotStats || {};
-        return `
-          <div class="codex-card ${isEnemy ? "enemy-entry" : ""}">
-            <div class="roster-card-head">
-              <div class="roster-thumb pilot zoomable-thumb" data-zoom-title="${tpl.pilotName}" data-zoom-src="${window.SFTW.getPilotImagePath(tpl.spriteId)}" title="點擊放大駕駛員立繪">
-                ${window.SFTW.getPilotSvg(tpl.spriteId)}
-                <span class="zoom-badge-corner">🔍</span>
-              </div>
-              <div>
-                <div style="font-size:11px;color:#9db0d6;font-weight:800;">${noStr} ｜ 專屬機：${tpl.mechName}</div>
-                <div style="font-size:17px;font-weight:900;color:#fde047;">${tpl.pilotName}</div>
-                <div class="codex-badges">
-                  <span class="codex-faction-pill ${isEnemy ? "enemy" : ""}">${tpl.factionLabel || (isEnemy ? "敵方勢力" : "我方勢力")}</span>
-                  ${bossBadge}
-                </div>
-              </div>
-            </div>
-            <div class="codex-lore">${tpl.pilotLore || tpl.pilotBio}</div>
-            <div style="font-size:11px;color:#cbd5e1;">
-              初始六維：格鬥 ${ps.melee} ／ 射擊 ${ps.shooting} ／ 迴避 ${ps.evasion} ／ 命中 ${ps.accuracy} ／ 防禦 ${ps.defense} ／ 技量 ${ps.skill}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      container.innerHTML = `
-        <div class="codex-header">
-          <div class="codex-subtabs">
-            <button type="button" class="codex-subtab-btn ${isMechSub ? "active" : ""}" data-csub="mechs">🤖 機體圖鑑（${prog.found}/${prog.total}）</button>
-            <button type="button" class="codex-subtab-btn ${!isMechSub ? "active" : ""}" data-csub="pilots">🧑‍✈️ 駕駛員圖鑑（${prog.found}/${prog.total}）</button>
-          </div>
-          <div class="codex-progress-box">
-            <div class="codex-progress-top">
-              <span>📖 圖鑑收集達成率</span>
-              <span>${prog.found} / ${prog.total}（${prog.percent}%）</span>
-            </div>
-            <div class="codex-progress-track">
-              <div class="codex-progress-fill" style="width:${prog.percent}%"></div>
-            </div>
-          </div>
-        </div>
-        <div class="codex-grid">${cardsHtml}</div>
-      `;
-
-      container.querySelectorAll(".codex-subtab-btn").forEach(btn => {
-        btn.addEventListener("click", () => handlers.onSelectCodexSubTab(btn.dataset.csub));
-      });
-      container.querySelectorAll(".zoomable-thumb").forEach(el => {
-        el.addEventListener("click", () => {
-          window.SFTW.AudioAdapter.playClick();
-          this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
-        });
-      });
+      this.renderCodexInto(container, codexSubTab, (nextSub) => handlers.onSelectCodexSubTab(nextSub));
       return;
     }
 
@@ -1614,6 +1639,132 @@ window.SFTW.Renderer = {
     container.querySelectorAll(".upgrade-buy-btn").forEach(btn => {
       btn.addEventListener("click", () => handlers.onBuyUpgrade(activeId, btn.dataset.stat));
     });
+    container.querySelectorAll(".zoomable-thumb").forEach(el => {
+      el.addEventListener("click", () => {
+        window.SFTW.AudioAdapter.playClick();
+        this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+      });
+    });
+  },
+
+  /**
+   * 共用圖鑑渲染器（供「整備室圖鑑分頁」與「設定與圖鑑視窗」共同使用）
+   */
+  renderCodexInto(container, codexSubTab = "mechs", onSelectSubTab = null) {
+    const Campaign = window.SFTW.Campaign;
+    const Templates = window.SFTW.UnitTemplates;
+    const codexIds = window.SFTW.CodexIds || [];
+    const prog = Campaign.getCodexProgress();
+    const isMechSub = codexSubTab !== "pilots";
+
+    const cardsHtml = codexIds.map((cid, idx) => {
+      const tpl = Templates[cid];
+      const discovered = Campaign.isDiscovered(cid);
+      const noStr = `#${String(idx + 1).padStart(2, "0")}`;
+
+      if (!discovered || !tpl) {
+        return `
+          <div class="codex-card unknown">
+            <div class="roster-card-head">
+              <div class="codex-unknown-thumb">❓</div>
+              <div>
+                <div style="font-size:11px;color:#64748b;font-weight:800;">${noStr}</div>
+                <div style="font-size:17px;font-weight:900;color:#94a3b8;">？？？</div>
+                <div class="codex-badges">
+                  <span class="codex-faction-pill" style="border-color:#475569;color:#94a3b8;background:rgba(71,85,105,0.2);">尚未遭遇</span>
+                </div>
+              </div>
+            </div>
+            <div class="codex-lore" style="border-left-color:#475569;color:#64748b;">
+              尚未在戰場上遭遇此${isMechSub ? "機體" : "駕駛員"}，推進關卡劇情或觸發隱藏說得事件即可解鎖圖鑑紀錄！
+            </div>
+          </div>
+        `;
+      }
+
+      const isEnemy = tpl.faction === "enemy";
+      const bossBadge = tpl.bossTier === "main"
+        ? `<span class="codex-faction-pill boss-main">👑 大 BOSS</span>`
+        : tpl.bossTier === "sub"
+          ? `<span class="codex-faction-pill boss-sub">⚡ 小 BOSS</span>`
+          : "";
+
+      if (isMechSub) {
+        const weaponSummary = tpl.weapons.map(w => `${window.SFTW.getWeaponIcon(w)}${w.name}`).join(" ／ ");
+        return `
+          <div class="codex-card ${isEnemy ? "enemy-entry" : ""}">
+            <div class="roster-card-head">
+              <div class="roster-thumb zoomable-thumb" data-zoom-title="${tpl.mechName}" data-zoom-src="${window.SFTW.getMechImagePath(tpl.spriteId)}" title="點擊放大機體立繪">
+                ${window.SFTW.getSpriteSvg(tpl.spriteId)}
+                <span class="zoom-badge-corner">🔍</span>
+              </div>
+              <div>
+                <div style="font-size:11px;color:#9db0d6;font-weight:800;">${noStr} ｜ 駕駛：${tpl.pilotName}</div>
+                <div style="font-size:16px;font-weight:900;color:#f8fafc;">${tpl.mechName}</div>
+                <div class="codex-badges">
+                  <span class="codex-faction-pill ${isEnemy ? "enemy" : ""}">${tpl.factionLabel || (isEnemy ? "敵方勢力" : "我方勢力")}</span>
+                  ${bossBadge}
+                </div>
+              </div>
+            </div>
+            <div class="codex-lore">${tpl.mechLore || tpl.role}</div>
+            <div style="font-size:11px;color:#93c5fd;">
+              基礎 HP ${tpl.maxHp} ｜ 裝甲 ${tpl.armor} ｜ 運動性 ${tpl.mobility} ｜ 移動 ${tpl.move}<br/>
+              武裝：${weaponSummary}
+            </div>
+          </div>
+        `;
+      }
+
+      const ps = tpl.pilotStats || {};
+      return `
+        <div class="codex-card ${isEnemy ? "enemy-entry" : ""}">
+          <div class="roster-card-head">
+            <div class="roster-thumb pilot zoomable-thumb" data-zoom-title="${tpl.pilotName}" data-zoom-src="${window.SFTW.getPilotImagePath(tpl.spriteId)}" title="點擊放大駕駛員立繪">
+              ${window.SFTW.getPilotSvg(tpl.spriteId)}
+              <span class="zoom-badge-corner">🔍</span>
+            </div>
+            <div>
+              <div style="font-size:11px;color:#9db0d6;font-weight:800;">${noStr} ｜ 專屬機：${tpl.mechName}</div>
+              <div style="font-size:17px;font-weight:900;color:#fde047;">${tpl.pilotName}</div>
+              <div class="codex-badges">
+                <span class="codex-faction-pill ${isEnemy ? "enemy" : ""}">${tpl.factionLabel || (isEnemy ? "敵方勢力" : "我方勢力")}</span>
+                ${bossBadge}
+              </div>
+            </div>
+          </div>
+          <div class="codex-lore">${tpl.pilotLore || tpl.pilotBio}</div>
+          <div style="font-size:11px;color:#cbd5e1;">
+            初始六維：格鬥 ${ps.melee} ／ 射擊 ${ps.shooting} ／ 迴避 ${ps.evasion} ／ 命中 ${ps.accuracy} ／ 防禦 ${ps.defense} ／ 技量 ${ps.skill}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="codex-header">
+        <div class="codex-subtabs">
+          <button type="button" class="codex-subtab-btn ${isMechSub ? "active" : ""}" data-csub="mechs">🤖 機體圖鑑（${prog.found}/${prog.total}）</button>
+          <button type="button" class="codex-subtab-btn ${!isMechSub ? "active" : ""}" data-csub="pilots">🧑‍✈️ 駕駛員圖鑑（${prog.found}/${prog.total}）</button>
+        </div>
+        <div class="codex-progress-box">
+          <div class="codex-progress-top">
+            <span>📖 圖鑑收集達成率</span>
+            <span>${prog.found} / ${prog.total}（${prog.percent}%）</span>
+          </div>
+          <div class="codex-progress-track">
+            <div class="codex-progress-fill" style="width:${prog.percent}%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="codex-grid">${cardsHtml}</div>
+    `;
+
+    if (onSelectSubTab) {
+      container.querySelectorAll(".codex-subtab-btn").forEach(btn => {
+        btn.addEventListener("click", () => onSelectSubTab(btn.dataset.csub));
+      });
+    }
     container.querySelectorAll(".zoomable-thumb").forEach(el => {
       el.addEventListener("click", () => {
         window.SFTW.AudioAdapter.playClick();

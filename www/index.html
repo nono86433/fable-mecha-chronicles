@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>超級童話大戰 - Stage 1 雛形</title>
+  <title>超級童話大戰 v0.2</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -21,8 +21,10 @@
       </div>
       <div class="hud-right">
         <span class="objective-text" id="hud-objective">勝利條件：全滅敵軍</span>
-        <button class="hud-btn" id="btn-sound" title="切換音效">🔊 音效</button>
-        <button class="hud-btn" id="btn-restart" title="重新開始關卡">↻ 重開</button>
+        <button class="hud-btn" id="btn-hud-howto" title="玩法說明與基本指令">i 說明</button>
+        <button class="hud-btn" id="btn-hud-settings" title="設定與圖鑑">⚙️ 設定</button>
+        <button class="hud-btn" id="btn-sound" title="快速切換靜音">🔊 音效</button>
+        <button class="hud-btn" id="btn-restart" title="重新開始本關卡">↻ 重來一次</button>
         <button class="hud-btn primary" id="btn-end-turn">回合結束 ▶</button>
       </div>
     </header>
@@ -110,7 +112,8 @@
     <!-- 標題畫面 -->
     <div id="title-overlay" class="modal-overlay">
       <div class="title-card">
-        <div class="title-tag">SUPER FAIRY-TALE WARS // PROTOTYPE v0.1</div>
+        <button type="button" class="title-info-btn" id="btn-title-info" title="玩法說明與基本指令" aria-label="玩法說明">i</button>
+        <div class="title-tag">SUPER FAIRY-TALE WARS // v0.2</div>
         <h1 class="title-main">超級童話大戰</h1>
         <p class="title-sub">第 1 話：森林裡的紅衣死神，外賣絕不遲到！</p>
         <div class="title-showcase" id="title-showcase"></div>
@@ -119,15 +122,140 @@
           操控小紅帽的祖傳機甲，用移動、射程攻擊與熱血精神力守住外婆的紅豆湯！
         </p>
         <div class="title-actions">
-          <button class="big-btn primary" id="btn-start-game">🚀 第 1 話出擊（含序章劇情）</button>
-          <button class="big-btn secondary" id="btn-start-stage2">🧱 直接挑戰第 2 話（違章建築保衛戰）</button>
-          <button class="big-btn secondary" id="btn-start-stage3">🕛 直接挑戰第 3 話（午夜斷電＆說得豬大哥）</button>
-          <button class="big-btn secondary" id="btn-start-stage4">🛏️ 直接挑戰第 4 話（強制睡眠領域・雙BOSS）</button>
-          <button class="big-btn secondary" id="btn-start-stage5">🏠 直接挑戰第 5 話（沃爾夫的陰謀）</button>
-          <button class="big-btn secondary" id="btn-start-stage6">🛡️ 直接挑戰第 6 話（突破！黑森林封鎖線）</button>
-          <button class="big-btn secondary" id="btn-start-stage7">🔥 直接挑戰第 7 話（赤紅的繼承者）</button>
-          <button class="big-btn secondary" id="btn-start-skip">⚡ 跳過序章直接開戰（第 1 話）</button>
-          <button class="big-btn secondary" id="btn-open-intermission-title">🔧 進入整備畫面（一覽／改造／圖鑑）</button>
+          <button type="button" class="big-btn primary" id="btn-start-game">🚀 開始遊戲</button>
+          <button type="button" class="big-btn continue-btn" id="btn-continue-game" disabled>
+            <span class="continue-main">▶ 繼續遊戲</span>
+            <span class="continue-sub" id="continue-game-sub">尚無遊玩紀錄</span>
+          </button>
+          <button type="button" class="big-btn secondary" id="btn-open-settings-title">⚙️ 設定與圖鑑</button>
+        </div>
+      </div>
+
+      <!-- 測試階段專用：開始畫面右側浮動「測試跳關面板」 -->
+      <div id="title-debug-float" class="title-debug-float">
+        <div class="title-debug-head">
+          <span>🧪 測試跳關面板（測試）</span>
+          <button type="button" id="btn-toggle-title-debug" class="title-debug-toggle" title="展開／收合測試跳關面板">－</button>
+        </div>
+        <div class="title-debug-body" id="title-debug-body">
+          <button type="button" class="debug-jump-btn" id="btn-start-skip">⚡ 跳過序章直接開戰（第 1 話）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage2">🧱 跳至第 2 話（違章建築保衛戰）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage3">🕛 跳至第 3 話（午夜斷電＆說得豬大哥）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage4">🛏️ 跳至第 4 話（強制睡眠領域・雙BOSS）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage5">🏠 跳至第 5 話（沃爾夫的陰謀）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage6">🛡️ 跳至第 6 話（突破！黑森林封鎖線）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage7">🔥 跳至第 7 話（赤紅的繼承者）</button>
+          <button type="button" class="debug-jump-btn accent" id="btn-open-intermission-title">🔧 直接進入整備畫面</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 玩法說明彈窗（由標題右上角「i」或戰場「i 說明」開啟） -->
+    <div id="howto-modal" class="modal-overlay hidden">
+      <div class="modal-card howto-card">
+        <div class="modal-header">
+          <h2>📖 玩法說明與基本指令</h2>
+          <button type="button" class="close-btn" id="btn-close-howto">✕</button>
+        </div>
+        <div class="howto-body">
+          <div class="howto-intro">
+            回合制戰棋策略遊戲！在我方階段依序操作所有機體移動與攻擊，點選「回合結束」換敵軍行動，達成關卡勝利條件即可過關並進入整備室強化機甲。
+          </div>
+          <div class="howto-section-title">🎮 機體核心指令</div>
+          <div class="howto-grid">
+            <div class="howto-item">
+              <div class="howto-item-head">🏃 移動</div>
+              <div class="howto-item-desc">點選我方機體後選擇「移動」，點擊藍色高亮格推進位置；點擊敵機可查看敵軍移動範圍。</div>
+            </div>
+            <div class="howto-item">
+              <div class="howto-item-head">⚔️ 攻擊</div>
+              <div class="howto-item-desc">敵機進入射程時可選武裝開戰（🗡️近戰吃格鬥、🔫遠程吃射擊），開戰前可切換武器並預覽命中／傷害／爆擊。</div>
+            </div>
+            <div class="howto-item">
+              <div class="howto-item-head">🔥 精神力</div>
+              <div class="howto-item-desc">消耗 SP 發動強大技能，如熱血（下次傷害 2 倍）、必中、毅力、加速、鐵壁與閃身。</div>
+            </div>
+            <div class="howto-item">
+              <div class="howto-item-head">🔍 查看</div>
+              <div class="howto-item-desc">分頁檢視「機體性能與武裝」及「駕駛員六維屬性與精神力」，點擊立繪還可全螢幕放大檢視！</div>
+            </div>
+            <div class="howto-item">
+              <div class="howto-item-head">💬 說得 ／ ⏸ 待機</div>
+              <div class="howto-item-desc">特定劇情角色靠到敵機旁會出現「說得」指令勸降入隊；本回合不攻擊則選「待機」結束該機行動。</div>
+            </div>
+            <div class="howto-item">
+              <div class="howto-item-head">🌲 地形與整備</div>
+              <div class="howto-item-desc">點擊空地可查看防禦／迴避地形加成；過關或戰敗都會保留資金與經驗值，可至整備室改造機體與武器！</div>
+            </div>
+          </div>
+        </div>
+        <div class="howto-footer">
+          <button type="button" class="big-btn primary" id="btn-howto-ok">知道了，開戰吧！</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 設定與圖鑑彈窗（音樂音效開關、音量滑桿、敵我圖鑑） -->
+    <div id="settings-modal" class="modal-overlay hidden">
+      <div class="modal-card settings-card">
+        <div class="modal-header">
+          <h2>⚙️ 系統設定與敵我圖鑑</h2>
+          <button type="button" class="close-btn" id="btn-close-settings">✕</button>
+        </div>
+        <div class="settings-tabs" id="settings-tabs">
+          <button type="button" class="settings-tab-btn active" data-stab="audio">🔊 音樂與音效設定</button>
+          <button type="button" class="settings-tab-btn" data-stab="codex">📖 敵我圖鑑</button>
+        </div>
+        <div id="settings-body" class="settings-body">
+          <!-- 音樂音效設定面板 -->
+          <div id="settings-audio-pane" class="settings-audio-pane">
+            <div class="audio-setting-card">
+              <div class="audio-setting-top">
+                <div>
+                  <div class="audio-setting-title">🎵 背景音樂（BGM）</div>
+                  <div class="audio-setting-sub" id="settings-bgm-track">目前曲目：標題主題曲</div>
+                </div>
+                <button type="button" class="audio-toggle-btn on" id="btn-toggle-bgm">已開啟</button>
+              </div>
+              <div class="audio-slider-row">
+                <span>音量大小</span>
+                <input type="range" id="slider-bgm-vol" min="0" max="100" value="45" />
+                <span class="audio-vol-val" id="val-bgm-vol">45%</span>
+              </div>
+              <div class="audio-preview-row">
+                <span style="font-size:11px;color:#9db0d6;">試聽背景音樂：</span>
+                <button type="button" class="audio-mini-btn" data-bgm-preview="title">標題曲</button>
+                <button type="button" class="audio-mini-btn" data-bgm-preview="battle">關卡戰鬥曲</button>
+                <button type="button" class="audio-mini-btn" data-bgm-preview="enemy">敵方進軍曲</button>
+                <button type="button" class="audio-mini-btn" data-bgm-preview="intermission">整備室曲</button>
+              </div>
+            </div>
+
+            <div class="audio-setting-card">
+              <div class="audio-setting-top">
+                <div>
+                  <div class="audio-setting-title">💥 戰鬥與介面音效（SFX）</div>
+                  <div class="audio-setting-sub">含操作、攻擊、爆擊、擊墜爆炸、升級與整備強化音效</div>
+                </div>
+                <button type="button" class="audio-toggle-btn on" id="btn-toggle-sfx">已開啟</button>
+              </div>
+              <div class="audio-slider-row">
+                <span>音量大小</span>
+                <input type="range" id="slider-sfx-vol" min="0" max="100" value="75" />
+                <span class="audio-vol-val" id="val-sfx-vol">75%</span>
+              </div>
+              <div class="audio-preview-row">
+                <span style="font-size:11px;color:#9db0d6;">試聽音效：</span>
+                <button type="button" class="audio-mini-btn" data-sfx-preview="levelup">⭐ 升級</button>
+                <button type="button" class="audio-mini-btn" data-sfx-preview="destroy">💥 擊墜</button>
+                <button type="button" class="audio-mini-btn" data-sfx-preview="upgrade">🔧 整備改造</button>
+                <button type="button" class="audio-mini-btn" data-sfx-preview="victory">🎉 過關</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 圖鑑面板（與整備室共用圖鑑資料與立繪放大） -->
+          <div id="settings-codex-pane" class="settings-codex-pane hidden"></div>
         </div>
       </div>
     </div>

@@ -13,92 +13,214 @@ window.SFTW.Game = {
   },
 
   init() {
+    window.SFTW.AudioAdapter.loadSettings();
     window.SFTW.Campaign.load();
     this.intermissionState.selectedStageId = window.SFTW.Campaign.data.currentStageId || 1;
     window.SFTW.Renderer.init();
     this.bindGlobalButtons();
+    window.SFTW.Renderer.syncAudioUI();
+    window.SFTW.Renderer.updateContinueButton();
     this.prepareStage(window.SFTW.Stage1);
+
+    // 瀏覽器自動解鎖音效：首次點擊標題畫面任何區域即啟動標題主題曲 BGM
+    const unlockOnce = () => {
+      window.SFTW.AudioAdapter.unlock();
+      window.SFTW.Renderer.syncAudioUI();
+      document.removeEventListener("pointerdown", unlockOnce);
+    };
+    document.addEventListener("pointerdown", unlockOnce);
   },
 
   bindGlobalButtons() {
     const R = window.SFTW.Renderer;
+    const A = window.SFTW.AudioAdapter;
 
+    // 開始遊戲：直接從第 1 話開始新戰役（重置資金、改造與關卡進度，保留圖鑑）
     document.getElementById("btn-start-game").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.unlock();
+      A.playClick();
+      window.SFTW.Campaign.resetNewGame();
+      this.intermissionState.selectedStageId = 1;
+      R.updateContinueButton();
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(1, false);
     });
 
+    // 繼續遊戲：接續玩家最後一次的遊玩紀錄（戰場或整備室）
+    document.getElementById("btn-continue-game").addEventListener("click", () => {
+      if (!window.SFTW.Campaign.hasSavedGame()) return;
+      A.unlock();
+      A.playClick();
+      const info = window.SFTW.Campaign.getContinueSummary();
+      R.els.titleOverlay.classList.add("hidden");
+      this.intermissionState.selectedStageId = info.stageId || 1;
+      if (info.scene === "intermission") {
+        this.openIntermission("mechs");
+      } else {
+        this.launchStage(info.stageId || 1, false);
+      }
+    });
+
+    // 標題畫面＆頂部 HUD：開啟設定與圖鑑視窗
+    const openSettings = () => {
+      A.unlock();
+      A.playClick();
+      R.openSettingsModal("audio");
+    };
+    document.getElementById("btn-open-settings-title").addEventListener("click", openSettings);
+    const hudSettingsBtn = document.getElementById("btn-hud-settings");
+    if (hudSettingsBtn) hudSettingsBtn.addEventListener("click", openSettings);
+
+    document.getElementById("btn-close-settings").addEventListener("click", () => {
+      A.playClick();
+      R.closeSettingsModal();
+    });
+
+    // 標題右上角「i」按鈕＆頂部 HUD「i 說明」：開啟玩法說明視窗
+    const openHowto = () => {
+      A.unlock();
+      A.playClick();
+      R.openHowtoModal();
+    };
+    document.getElementById("btn-title-info").addEventListener("click", openHowto);
+    const hudHowtoBtn = document.getElementById("btn-hud-howto");
+    if (hudHowtoBtn) hudHowtoBtn.addEventListener("click", openHowto);
+
+    document.getElementById("btn-close-howto").addEventListener("click", () => {
+      A.playClick();
+      R.closeHowtoModal();
+    });
+    document.getElementById("btn-howto-ok").addEventListener("click", () => {
+      A.playClick();
+      R.closeHowtoModal();
+    });
+
+    // 設定視窗：BGM / SFX 開關、音量滑桿、背景音樂試聽、音效試聽
+    document.getElementById("btn-toggle-bgm").addEventListener("click", () => {
+      A.unlock();
+      A.setBgmEnabled(!A.bgmEnabled);
+      A.playClick();
+      R.syncAudioUI();
+    });
+
+    document.getElementById("btn-toggle-sfx").addEventListener("click", () => {
+      A.unlock();
+      A.setSfxEnabled(!A.sfxEnabled);
+      if (A.sfxEnabled) A.playClick();
+      R.syncAudioUI();
+    });
+
+    document.getElementById("slider-bgm-vol").addEventListener("input", (e) => {
+      A.unlock();
+      A.setBgmVolume(Number(e.target.value) / 100);
+      R.syncAudioUI();
+    });
+
+    document.getElementById("slider-sfx-vol").addEventListener("input", (e) => {
+      A.unlock();
+      A.setSfxVolume(Number(e.target.value) / 100);
+      R.syncAudioUI();
+    });
+
+    document.getElementById("slider-sfx-vol").addEventListener("change", () => {
+      A.playClick();
+    });
+
+    document.querySelectorAll("[data-bgm-preview]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        A.unlock();
+        const track = btn.dataset.bgmPreview;
+        if (!A.bgmEnabled) A.setBgmEnabled(true);
+        A.playBgm(track);
+        R.syncAudioUI();
+      });
+    });
+
+    document.querySelectorAll("[data-sfx-preview]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        A.unlock();
+        if (!A.sfxEnabled) A.setSfxEnabled(true);
+        const kind = btn.dataset.sfxPreview;
+        if (kind === "levelup") A.playLevelUp();
+        else if (kind === "destroy") A.playDestroy();
+        else if (kind === "upgrade") A.playUpgrade();
+        else if (kind === "victory") A.playVictory();
+        else A.playClick();
+        R.syncAudioUI();
+      });
+    });
+
+    // 測試跳關浮動視窗內的所有跳關／整備捷徑
     document.getElementById("btn-start-stage2").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.unlock(); A.playClick();
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(2, false);
     });
 
     document.getElementById("btn-start-stage3").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.unlock(); A.playClick();
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(3, false);
     });
 
     document.getElementById("btn-start-stage4").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.unlock(); A.playClick();
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(4, false);
     });
 
     document.getElementById("btn-start-stage5").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.unlock(); A.playClick();
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(5, false);
     });
 
     document.getElementById("btn-start-stage6").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.unlock(); A.playClick();
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(6, false);
     });
 
     document.getElementById("btn-start-stage7").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.unlock(); A.playClick();
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(7, false);
     });
 
     document.getElementById("btn-start-skip").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.unlock(); A.playClick();
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(1, true);
     });
 
     document.getElementById("btn-open-intermission-title").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.unlock(); A.playClick();
       R.els.titleOverlay.classList.add("hidden");
       this.openIntermission("mechs");
     });
 
     document.getElementById("btn-end-turn").addEventListener("click", () => {
       if (!this.state || this.state.busy || this.state.phase !== "player") return;
-      window.SFTW.AudioAdapter.playClick();
+      A.playClick();
       this.endPlayerPhase();
     });
 
     document.getElementById("btn-restart").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.playClick();
       R.els.resultModal.classList.add("hidden");
       const curId = this.state ? this.state.stage.id : 1;
       this.launchStage(curId, true);
     });
 
     document.getElementById("btn-result-intermission").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.playClick();
       R.els.resultModal.classList.add("hidden");
       this.intermissionState.selectedStageId = window.SFTW.Campaign.data.currentStageId || 1;
       this.openIntermission("upgrade");
     });
 
     document.getElementById("btn-result-replay").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.playClick();
       R.els.resultModal.classList.add("hidden");
       const curId = this.state ? this.state.stage.id : 1;
       this.launchStage(curId, false);
@@ -107,7 +229,7 @@ window.SFTW.Game = {
     // 整備階段分頁、關卡切換、測試加金幣與出擊按鈕
     document.querySelectorAll(".intermission-tab").forEach(tab => {
       tab.addEventListener("click", () => {
-        window.SFTW.AudioAdapter.playClick();
+        A.playClick();
         this.intermissionState.tab = tab.dataset.tab;
         this.renderIntermissionView();
       });
@@ -115,41 +237,41 @@ window.SFTW.Game = {
 
     document.querySelectorAll(".stage-pick-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        window.SFTW.AudioAdapter.playClick();
+        A.playClick();
         this.intermissionState.selectedStageId = Number(btn.dataset.stage) || 1;
         this.renderIntermissionView();
       });
     });
 
     document.getElementById("btn-intermission-add-gold").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playCoin();
+      A.playCoin();
       window.SFTW.Campaign.addGold(5000);
       this.renderIntermissionView();
       if (this.state) this.refreshUI();
     });
 
     document.getElementById("btn-intermission-sortie").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.playClick();
       R.els.intermissionOverlay.classList.add("hidden");
       const targetId = this.intermissionState.selectedStageId || 1;
       // 從整備出擊一律播放該話開場劇情（想略過時可點對話框右上角「跳過劇情」）
       this.launchStage(targetId, false);
     });
 
-    document.getElementById("btn-sound").addEventListener("click", (e) => {
-      const A = window.SFTW.AudioAdapter;
+    document.getElementById("btn-sound").addEventListener("click", () => {
+      A.unlock();
       A.enabled = !A.enabled;
-      e.currentTarget.textContent = A.enabled ? "🔊 音效" : "🔇 靜音";
       if (A.enabled) A.playClick();
+      R.syncAudioUI();
     });
 
     document.getElementById("btn-close-inspect").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.playClick();
       R.closeInspectModal();
     });
 
     document.getElementById("btn-close-forecast").addEventListener("click", () => {
-      window.SFTW.AudioAdapter.playClick();
+      A.playClick();
       R.closeForecastModal();
       if (this._pendingDefenseResolve) {
         const res = this._pendingDefenseResolve;
@@ -167,6 +289,10 @@ window.SFTW.Game = {
         window.SFTW.Campaign.unlockUnit(uid);
       }
     }
+    window.SFTW.Campaign.recordLastPlayed(stage.id, "stage");
+    window.SFTW.Renderer.updateContinueButton();
+    window.SFTW.AudioAdapter.playBgm("battle");
+    window.SFTW.Renderer.syncAudioUI();
     this.prepareStage(stage);
     this.startStage(skipPrologue);
   },
@@ -551,7 +677,7 @@ window.SFTW.Game = {
     this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [] };
     this.refreshUI();
 
-    window.SFTW.AudioAdapter.playLevelUp();
+    window.SFTW.AudioAdapter.playPersuade();
     await R.playDialogue(persuasion.dialogue);
 
     // 解鎖並將該機體從敵軍切換為我方友軍
@@ -891,8 +1017,9 @@ window.SFTW.Game = {
       });
     }
 
-    // 半血撤退單位：立即播放撤退對話！
+    // 半血撤退單位：播放緊急推進撤退音效與撤退對話！
     for (const ret of retreatedUnits) {
+      window.SFTW.AudioAdapter.playRetreat();
       await this.playUnitRetreatDialogue(ret);
       await this.checkReinforcements("onUnitDefeated", { unit: ret });
     }
@@ -936,6 +1063,8 @@ window.SFTW.Game = {
     this.refreshUI();
 
     await window.SFTW.Renderer.showPhaseBanner(this.state.turn, "enemy");
+    window.SFTW.AudioAdapter.playBgm("enemy");
+    window.SFTW.Renderer.syncAudioUI();
 
     // 檢查敵方階段開頭的特殊劇情事件（例如第 5 話第 2 回合大野狼黑核劇情殺！）
     await this.checkScriptedEvents("enemyPhaseStart", { turn: this.state.turn });
@@ -1151,6 +1280,8 @@ window.SFTW.Game = {
 
     this.refreshUI();
     await R.showPhaseBanner(this.state.turn, "player");
+    window.SFTW.AudioAdapter.playBgm("battle");
+    R.syncAudioUI();
 
     // 檢查「我方階段開始」特殊事件與增援（例如第 1 話皮諾丘、第 7 話紅帽二號機 RED-02 覺醒增援！）
     await this.checkScriptedEvents("playerPhaseStart", { turn: this.state.turn });
@@ -1437,6 +1568,11 @@ window.SFTW.Game = {
 
   openIntermission(defaultTab = "mechs") {
     this.intermissionState.tab = defaultTab;
+    window.SFTW.Campaign.recordLastPlayed(this.intermissionState.selectedStageId || 1, "intermission");
+    window.SFTW.Renderer.updateContinueButton();
+    window.SFTW.AudioAdapter.playIntermissionOpen();
+    window.SFTW.AudioAdapter.playBgm("intermission");
+    window.SFTW.Renderer.syncAudioUI();
     window.SFTW.Renderer.els.intermissionOverlay.classList.remove("hidden");
     this.renderIntermissionView();
   },
@@ -1484,6 +1620,7 @@ window.SFTW.Game = {
     if (aliveAllies.length === 0 || redhoodRequiredAndDead || (brick && brick.hp <= 0) || (cindy && cindy.hp <= 0)) {
       this.state.ended = true;
       this.state.busy = true;
+      window.SFTW.AudioAdapter.playDefeat();
       R.addLog("任務失敗：關鍵我方機體被擊墜或全滅！", true);
       const settlement = this.buildSettlement(false);
       R.showResultModal(false, this.state, settlement);
@@ -1505,6 +1642,7 @@ window.SFTW.Game = {
 
       this.state.ended = true;
       this.state.busy = true;
+      window.SFTW.AudioAdapter.playVictory();
       R.addLog(`🎉 敵軍全滅！STAGE ${this.state.stage.id} CLEAR！`, true);
       await R.playDialogue(this.state.stage.victoryDialogue);
       const settlement = this.buildSettlement(true);
@@ -1520,6 +1658,8 @@ window.SFTW.Game = {
       } else if (this.state.stage.id === 7) {
         window.SFTW.Campaign.setRedhoodState("mk2");
       }
+      window.SFTW.Campaign.recordLastPlayed(window.SFTW.Campaign.data.currentStageId || this.state.stage.id, "intermission");
+      R.updateContinueButton();
       R.showResultModal(true, this.state, settlement);
       return true;
     }
