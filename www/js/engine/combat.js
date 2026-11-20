@@ -1,0 +1,145 @@
+/**
+ * 戰鬥與經驗值公式模組（完整採用六維駕駛員屬性＋機體裝甲／命中／運動性）
+ * - 格鬥：提高近戰武器傷害
+ * - 射擊：提高遠程武器傷害
+ * - 命中：與機體命中合併，影響命中率
+ * - 迴避：與機體運動性合併，影響迴避率
+ * - 防禦：與機體裝甲合併，減輕所受傷害
+ * - 技量：高於敵方技量時提高爆擊機率
+ */
+window.SFTW = window.SFTW || {};
+
+window.SFTW.Combat = {
+  CRIT_MULTIPLIER: 1.5,
+
+  /**
+   * 計算單次攻擊預測數值
+   */
+  calculateAttack(stage, attacker, defender, weapon, defenseMode = "counter") {
+    const defTerrain = window.SFTW.Grid.getTerrain(stage, defender.x, defender.y);
+    const attP = attacker.pilotStats;
+    const defP = defender.pilotStats;
+
+    // 1. 命中率 = 基準 + (機體命中 + 駕駛命中*0.5 + 武器命中補正) - (機體運動性 + 駕駛迴避*0.5 + 地形迴避)
+    const hitScore = attacker.mechAccuracy + attP.accuracy * 0.5 + (weapon.hitBonus || 0);
+    const evadeScore = defender.mobility + defP.evasion * 0.5 + defTerrain.evaBonus;
+    let hitRate = 70 + (hitScore - evadeScore) * 0.65;
+
+    if (defenseMode === "evade") {
+      hitRate -= 28;
+    }
+    if (defender.buffs && defender.buffs.flash) {
+      hitRate = 0;
+    } else if (attacker.buffs.surehit) {
+      hitRate = 100;
+    } else {
+      hitRate = Math.max(10, Math.min(100, Math.round(hitRate)));
+    }
+
+    // 2. 爆擊率 = 基礎 10% + 武器爆擊補正 + 技量差加權（技量高於敵方時顯著提升）
+    const skillDiff = attP.skill - defP.skill;
+    const skillBonus = skillDiff > 0 ? skillDiff * 0.6 : skillDiff * 0.25;
+    const critRate = Math.max(5, Math.min(95, Math.round(10 + (weapon.critBonus || 0) + skillBonus)));
+
+    // 3. 傷害 = 武器威力 * (近戰看格鬥 / 遠程看射擊 / 100) - (機體裝甲*0.8 + 駕駛防禦*0.65 + 地形防禦*2)
+    const offenseStat = weapon.type === "ranged" ? attP.shooting : attP.melee;
+    const rawAttack = weapon.power * (offenseStat / 100);
+    const totalDefense = defender.armor * 0.8 + defP.defense * 0.65 + defTerrain.defBonus * 2;
+    let damage = Math.max(50, Math.round(rawAttack - totalDefense));
+
+    // 精神力【熱血】×2
+    const isHotblood = !!attacker.buffs.hotblood;
+    if (isHotblood) {
+      damage = Math.round(damage * 2);
+    }
+
+    // 防禦指令或精神力【鐵壁】減半傷害
+    if (defenseMode === "guard") {
+      damage = Math.round(damage * 0.5);
+    }
+    if (defender.buffs && defender.buffs.ironwall) {
+      damage = Math.round(damage * 0.5);
+    }
+
+    const critDamage = Math.round(damage * this.CRIT_MULTIPLIER);
+
+    return {
+      hitRate,
+      critRate,
+      damage,
+      critDamage,
+      skillDiff,
+      offenseType: weapon.type === "ranged" ? "射擊" : "格鬥",
+      isHotblood,
+      isSurehit: !!attacker.buffs.surehit,
+      terrainName: defTerrain.name,
+      terrainDefBonus: defTerrain.defBonus,
+      terrainEvaBonus: defTerrain.evaBonus
+    };
+  },
+
+  /**
+   * 實際擲骰執行一次攻擊（含爆擊判定）
+   */
+  resolveStrike(stage, attacker, defender, weapon, defenseMode = "counter") {
+    const calc = this.calculateAttack(stage, attacker, defender, weapon, defenseMode);
+    const hitRoll = Math.random() * 100;
+    const hit = hitRoll < calc.hitRate;
+
+    let isCrit = false;
+    let actualDamage = 0;
+
+    if (hit) {
+      const critRoll = Math.random() * 100;
+      isCrit = critRoll < calc.critRate;
+      actualDamage = isCrit ? calc.critDamage : calc.damage;
+      defender.hp = Math.max(0, defender.hp - actualDamage);
+    }
+
+    if (attacker.buffs.hotblood) {
+      attacker.buffs.hotblood = false;
+    }
+    // 防禦方的【閃身】在遭攻擊一次後消耗
+    if (defender.buffs && defender.buffs.flash) {
+      defender.buffs.flash = false;
+    }
+
+    return {
+      ...calc,
+      hit,
+      isCrit,
+      actualDamage,
+      destroyed: defender.hp <= 0
+    };
+  },
+
+  /**
+   * 純粹依「敵我等級差」計算經驗值獲得量（不再綁定敵機個別擊破基準）
+   * - 同等級擊破基準 300 EXP，未擊破交戰約 1/10（30 EXP）
+   * - 我方高於敵方越多，比例越少；我方低於敵方越多，比例越高
+   */
+  calculateExpGain(ally, enemy, killed) {
+    const STANDARD_KILL_EXP = 300;
+    const levelDiff = (enemy.level || 1) - (ally.level || 1);
+
+    let mult = 1.0;
+    if (levelDiff === 0) {
+      mult = 1.0;
+    } else if (levelDiff < 0) {
+      const above = Math.abs(levelDiff);
+      if (above === 1) mult = 0.70;
+      else if (above === 2) mult = 0.45;
+      else if (above === 3) mult = 0.25;
+      else mult = Math.max(0.10, 0.25 - (above - 3) * 0.05);
+    } else {
+      if (levelDiff === 1) mult = 1.35;
+      else if (levelDiff === 2) mult = 1.75;
+      else if (levelDiff === 3) mult = 2.20;
+      else mult = Math.min(4.0, 2.20 + (levelDiff - 3) * 0.45);
+    }
+
+    const ratio = killed ? 1.0 : 0.1;
+    const minExp = killed ? 25 : 5;
+    return Math.max(minExp, Math.round(STANDARD_KILL_EXP * ratio * mult));
+  }
+};

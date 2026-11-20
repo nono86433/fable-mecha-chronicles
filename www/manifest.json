@@ -1,0 +1,9 @@
+{
+  "name": "超級童話大戰 Super Fairy-Tale Wars",
+  "short_name": "童話機戰",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b1020",
+  "theme_color": "#16213e"
+}

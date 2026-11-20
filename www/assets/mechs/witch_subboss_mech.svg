@@ -1,0 +1,37 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#2e1065"/>
+      <stop offset="100%" stop-color="#070a14"/>
+    </radialGradient>
+    <linearGradient id="witch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4c1d95"/>
+      <stop offset="55%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="50%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- 背部荊棘魔導羽翼 -->
+  <path d="M36 96 Q104 68 156 146 L132 232 Q72 198 36 96 Z" fill="url(#witch)" stroke="#34d399" stroke-width="3.5"/>
+  <path d="M364 96 Q296 68 244 146 L268 232 Q328 198 364 96 Z" fill="url(#witch)" stroke="#34d399" stroke-width="3.5"/>
+  <!-- 腿部 -->
+  <path d="M150 256 L134 362 L176 364 L188 266 Z" fill="url(#witch)" stroke="#a855f7" stroke-width="3"/>
+  <path d="M250 256 L266 362 L224 364 L212 266 Z" fill="url(#witch)" stroke="#a855f7" stroke-width="3"/>
+  <!-- 軀幹 -->
+  <path d="M142 138 L258 138 L244 260 L156 260 Z" fill="url(#witch)" stroke="#c084fc" stroke-width="3"/>
+  <polygon points="200,156 226,196 200,236 174,196" fill="url(#emerald)" stroke="#d1fae5" stroke-width="3"/>
+  <!-- 右手巨大發光紡錘長槍 -->
+  <line x1="318" y1="36" x2="306" y2="356" stroke="#a855f7" stroke-width="7" stroke-linecap="round"/>
+  <polygon points="318,22 338,88 318,124 298,88" fill="url(#emerald)" stroke="#ecfdf5" stroke-width="2.5"/>
+  <!-- 魔女雙角頭盔 -->
+  <path d="M158 104 Q124 44 166 28 Q174 68 188 86 Z" fill="#1e1b4b" stroke="#34d399" stroke-width="3"/>
+  <path d="M242 104 Q276 44 234 28 Q226 68 212 86 Z" fill="#1e1b4b" stroke="#34d399" stroke-width="3"/>
+  <path d="M164 88 L236 88 L230 140 L200 152 L170 140 Z" fill="url(#witch)" stroke="#c084fc" stroke-width="3"/>
+  <polygon points="174,108 196,114 176,122" fill="#34d399"/>
+  <polygon points="226,108 204,114 224,122" fill="#34d399"/>
+</svg>

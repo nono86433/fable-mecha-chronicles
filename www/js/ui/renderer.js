@@ -1,0 +1,1624 @@
+/**
+ * UI 渲染器：棋盤、地形簡報、敵方移動範圍、分頁查看（機體立繪放大＋駕駛6格精神力）、戰鬥結算視窗與整備階段
+ */
+window.SFTW = window.SFTW || {};
+
+window.SFTW.Renderer = {
+  els: {},
+  _inspectCtx: null,
+
+  init() {
+    this.els = {
+      hudStageName: document.getElementById("hud-stage-name"),
+      hudTurn: document.getElementById("hud-turn"),
+      hudPhase: document.getElementById("hud-phase"),
+      hudGold: document.getElementById("hud-gold"),
+      hudObjective: document.getElementById("hud-objective"),
+      btnEndTurn: document.getElementById("btn-end-turn"),
+      btnSound: document.getElementById("btn-sound"),
+      board: document.getElementById("grid-board"),
+      rivalHintFloat: document.getElementById("rival-hint-float"),
+      rivalHintBody: document.getElementById("rival-hint-body"),
+      btnToggleRivalHint: document.getElementById("btn-toggle-rival-hint"),
+      scriptViewerFloat: document.getElementById("script-viewer-float"),
+      scriptViewerBody: document.getElementById("script-viewer-body"),
+      btnToggleScriptViewer: document.getElementById("btn-toggle-script-viewer"),
+      summaryEmpty: document.getElementById("summary-empty"),
+      summaryContent: document.getElementById("summary-content"),
+      terrainInfoCard: document.getElementById("terrain-info-card"),
+      summaryPortrait: document.getElementById("summary-portrait"),
+      summaryUnitName: document.getElementById("summary-unit-name"),
+      summaryPilotName: document.getElementById("summary-pilot-name"),
+      summaryBuffs: document.getElementById("summary-buffs"),
+      summaryHpBar: document.getElementById("summary-hp-bar"),
+      summaryHpVal: document.getElementById("summary-hp-val"),
+      summarySpRow: document.getElementById("summary-sp-row"),
+      summarySpBar: document.getElementById("summary-sp-bar"),
+      summarySpVal: document.getElementById("summary-sp-val"),
+      summaryTerrain: document.getElementById("summary-terrain"),
+      commandTitle: document.getElementById("command-title"),
+      commandList: document.getElementById("command-list"),
+      battleLog: document.getElementById("battle-log"),
+      phaseBanner: document.getElementById("phase-banner"),
+      phaseBannerSub: document.getElementById("phase-banner-sub"),
+      phaseBannerMain: document.getElementById("phase-banner-main"),
+      titleOverlay: document.getElementById("title-overlay"),
+      titleShowcase: document.getElementById("title-showcase"),
+      dialogueOverlay: document.getElementById("dialogue-overlay"),
+      dlgSceneTag: document.getElementById("dlg-scene-tag"),
+      dlgPortraitLeft: document.getElementById("dlg-portrait-left"),
+      dlgPortraitRight: document.getElementById("dlg-portrait-right"),
+      dlgSpeaker: document.getElementById("dlg-speaker"),
+      dlgText: document.getElementById("dlg-text"),
+      inspectModal: document.getElementById("inspect-modal"),
+      inspectTitle: document.getElementById("inspect-title"),
+      inspectTabs: document.getElementById("inspect-tabs"),
+      inspectBody: document.getElementById("inspect-body"),
+      artZoomModal: document.getElementById("art-zoom-modal"),
+      artZoomTitle: document.getElementById("art-zoom-title"),
+      artZoomStage: document.getElementById("art-zoom-stage"),
+      forecastModal: document.getElementById("forecast-modal"),
+      forecastTitle: document.getElementById("forecast-title"),
+      forecastBody: document.getElementById("forecast-body"),
+      forecastActions: document.getElementById("forecast-actions"),
+      combatOverlay: document.getElementById("combat-overlay"),
+      combatWeaponBanner: document.getElementById("combat-weapon-banner"),
+      combatLeft: document.getElementById("combat-left"),
+      combatRight: document.getElementById("combat-right"),
+      combatLeftSprite: document.getElementById("combat-left-sprite"),
+      combatRightSprite: document.getElementById("combat-right-sprite"),
+      combatLeftName: document.getElementById("combat-left-name"),
+      combatRightName: document.getElementById("combat-right-name"),
+      combatLeftHp: document.getElementById("combat-left-hp"),
+      combatRightHp: document.getElementById("combat-right-hp"),
+      combatLeftHpText: document.getElementById("combat-left-hp-text"),
+      combatRightHpText: document.getElementById("combat-right-hp-text"),
+      combatLeftCrit: document.getElementById("combat-left-crit"),
+      combatRightCrit: document.getElementById("combat-right-crit"),
+      combatLeftDmg: document.getElementById("combat-left-dmg"),
+      combatRightDmg: document.getElementById("combat-right-dmg"),
+      combatQuoteSpeaker: document.getElementById("combat-quote-speaker"),
+      combatQuoteText: document.getElementById("combat-quote-text"),
+      spiritToast: document.getElementById("spirit-toast"),
+      spiritToastPortrait: document.getElementById("spirit-toast-portrait"),
+      spiritToastName: document.getElementById("spirit-toast-name"),
+      spiritToastQuote: document.getElementById("spirit-toast-quote"),
+      rewardModal: document.getElementById("reward-modal"),
+      rewardModalTitle: document.getElementById("reward-modal-title"),
+      rewardModalBody: document.getElementById("reward-modal-body"),
+      btnCloseReward: document.getElementById("btn-close-reward"),
+      resultModal: document.getElementById("result-modal"),
+      resultBadge: document.getElementById("result-badge"),
+      resultTitle: document.getElementById("result-title"),
+      resultDesc: document.getElementById("result-desc"),
+      resultStats: document.getElementById("result-stats"),
+      btnResultIntermission: document.getElementById("btn-result-intermission"),
+      intermissionOverlay: document.getElementById("intermission-overlay"),
+      intermissionGold: document.getElementById("intermission-gold"),
+      intermissionContent: document.getElementById("intermission-content"),
+      btnIntermissionSortie: document.getElementById("btn-intermission-sortie")
+    };
+
+    // 標題畫面展示五台代表機甲立繪
+    this.els.titleShowcase.innerHTML =
+      window.SFTW.getSpriteSvg("redhood") +
+      window.SFTW.getSpriteSvg("pinocchio") +
+      window.SFTW.getSpriteSvg("brickpig") +
+      window.SFTW.getSpriteSvg("cinderella") +
+      window.SFTW.getSpriteSvg("wolf_boss");
+
+    // 綁定查看分頁切換
+    this.els.inspectTabs.querySelectorAll(".inspect-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!this._inspectCtx) return;
+        window.SFTW.AudioAdapter.playClick();
+        this._inspectCtx.tab = btn.dataset.itab;
+        this.renderInspectTab();
+      });
+    });
+
+    // 綁定立繪放大燈箱關閉
+    document.getElementById("btn-close-zoom").addEventListener("click", () => {
+      window.SFTW.AudioAdapter.playClick();
+      this.closeArtZoom();
+    });
+    this.els.artZoomModal.addEventListener("click", (e) => {
+      if (e.target === this.els.artZoomModal) {
+        this.closeArtZoom();
+      }
+    });
+
+    // 測試用宿敵劇情提示浮動視窗收合切換
+    if (this.els.btnToggleRivalHint) {
+      this.els.btnToggleRivalHint.addEventListener("click", () => {
+        const collapsed = this.els.rivalHintFloat.classList.toggle("collapsed");
+        this.els.btnToggleRivalHint.textContent = collapsed ? "＋" : "－";
+      });
+    }
+
+    // 測試用左側「本關劇本檢視器」收合切換
+    if (this.els.btnToggleScriptViewer) {
+      this.els.btnToggleScriptViewer.addEventListener("click", () => {
+        const collapsed = this.els.scriptViewerFloat.classList.toggle("collapsed");
+        this.els.btnToggleScriptViewer.textContent = collapsed ? "＋" : "－";
+      });
+    }
+  },
+
+  /**
+   * 渲染左側測試用「本關劇本檢視器」（分類呈現：開場前／增援／說得／宿敵交戰／擊墜／關卡結束後，並支援一鍵試播）
+   */
+  renderScriptViewer(stage, onPreviewDialogue) {
+    if (!this.els.scriptViewerBody || !stage) return;
+
+    const sections = [];
+
+    if (stage.prologueDialogue && stage.prologueDialogue.length) {
+      sections.push({
+        title: "🎬 關卡開始前（序章／戰前劇情）",
+        lines: stage.prologueDialogue
+      });
+    }
+
+    for (const ev of stage.scriptedEvents || []) {
+      const merged = [...(ev.dialogueBefore || []), ...(ev.dialogueAfter || [])];
+      if (!merged.length) continue;
+      sections.push({
+        title: ev.label || `💥 特殊劇情事件（第 ${ev.turn} 回合）`,
+        lines: merged
+      });
+    }
+
+    for (const r of stage.reinforcements || []) {
+      if (!r.dialogue || !r.dialogue.length) continue;
+      let when = "增援事件";
+      if (r.trigger === "playerPhaseStart") when = `第 ${r.turn} 回合・我方階段開始`;
+      else if (r.trigger === "enemyPhaseStart") when = `第 ${r.turn} 回合・敵方階段開始`;
+      else if (r.trigger === "onUnitDefeated") when = `擊破特定目標時`;
+      else if (r.trigger === "onEnterArea") when = `踏入特定防線區域時`;
+      sections.push({
+        title: `⚡ 關卡中增援（${when}）`,
+        lines: r.dialogue
+      });
+    }
+
+    for (const p of stage.persuasions || []) {
+      if (!p.dialogue || !p.dialogue.length) continue;
+      sections.push({
+        title: `💬 說得劇情（${p.newPilotName || p.targetUnitId}）`,
+        lines: p.dialogue
+      });
+    }
+
+    for (const bd of stage.battleDialogues || []) {
+      if (!bd.dialogue || !bd.dialogue.length) continue;
+      sections.push({
+        title: `⚔️ 宿敵交戰：${bd.label || bd.id}`,
+        lines: bd.dialogue
+      });
+    }
+
+    const retMap = stage.unitRetreatDialogues || {};
+    for (const [k, lines] of Object.entries(retMap)) {
+      if (!lines || !lines.length) continue;
+      const tpl = window.SFTW.UnitTemplates[k];
+      const name = tpl ? tpl.pilotName : (lines[0].speaker || k);
+      sections.push({
+        title: `💨 半血撤退對話（${name}）`,
+        lines
+      });
+    }
+
+    const defMap = stage.unitDefeatDialogues || {};
+    for (const [k, lines] of Object.entries(defMap)) {
+      if (!lines || !lines.length) continue;
+      const tpl = window.SFTW.UnitTemplates[k];
+      const name = tpl ? tpl.pilotName : (lines[0].speaker || k);
+      sections.push({
+        title: `💥 擊墜當下對話（${name}）`,
+        lines
+      });
+    }
+
+    if (stage.victoryDialogue && stage.victoryDialogue.length) {
+      sections.push({
+        title: "🏆 關卡結束後（過關與入隊劇情）",
+        lines: stage.victoryDialogue
+      });
+    }
+
+    const html = sections.map((sec, idx) => {
+      const linesHtml = sec.lines.map(l => {
+        const fac = l.faction || (l.side === "left" ? "player" : l.side === "right" ? "enemy" : "neutral");
+        const sceneBar = l.scene ? `<div class="script-scene-divider">${l.scene}</div>` : "";
+        return `
+          ${sceneBar}
+          <div class="script-line-row">
+            <span class="script-speaker-tag ${fac}">${l.speaker}</span>${l.text}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="script-sec-card">
+          <div class="script-sec-head">
+            <span class="script-sec-title">${sec.title}</span>
+            <button type="button" class="script-preview-btn" data-secidx="${idx}">▶ 試播</button>
+          </div>
+          ${linesHtml}
+        </div>
+      `;
+    }).join("");
+
+    this.els.scriptViewerBody.innerHTML = html || `<div class="rival-hint-item">本關尚無劇本內容</div>`;
+
+    this.els.scriptViewerBody.querySelectorAll(".script-preview-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sec = sections[Number(btn.dataset.secidx)];
+        if (sec && onPreviewDialogue) onPreviewDialogue(sec.lines);
+      });
+    });
+  },
+
+  renderRivalHintFloat(state) {
+    if (!this.els.rivalHintBody || !state || !state.stage) return;
+    const stage = state.stage;
+    const bds = stage.battleDialogues || [];
+    const pers = stage.persuasions || [];
+    const rows = [];
+
+    if (bds.length > 0) {
+      rows.push(`<div class="rival-hint-tag">⚔️ 宿敵首次交戰對話</div>`);
+      for (let i = 0; i < bds.length; i++) {
+        const bd = bds[i];
+        const bid = bd.id || `bd_${i}`;
+        const done = state.triggeredBattleDialogues && state.triggeredBattleDialogues.has(bid);
+        const label = bd.label || `${bd.unitA} vs ${bd.unitB}`;
+        rows.push(`
+          <div class="rival-hint-item ${done ? "done" : ""}">
+            <span>${done ? "✅" : "⬜"}</span>
+            <span>${label}</span>
+          </div>
+        `);
+      }
+    }
+
+    if (pers.length > 0) {
+      rows.push(`<div class="rival-hint-tag">💬 說得事件</div>`);
+      for (const p of pers) {
+        const done = state.triggeredPersuasions && state.triggeredPersuasions.has(p.id);
+        const spTpl = window.SFTW.UnitTemplates[p.speakerTemplateId];
+        const tgTpl = window.SFTW.UnitTemplates[p.unlockTemplateId];
+        const spName = spTpl ? spTpl.pilotName.split("・")[0] : p.speakerTemplateId;
+        const tgName = tgTpl ? tgTpl.pilotName.split("・")[0] : p.targetUnitId;
+        rows.push(`
+          <div class="rival-hint-item ${done ? "done" : ""}">
+            <span>${done ? "✅" : "⬜"}</span>
+            <span>${spName} 靠近 ${tgName}（相鄰 1 格）</span>
+          </div>
+        `);
+      }
+    }
+
+    if (rows.length === 0) {
+      rows.push(`<div class="rival-hint-item">本關尚無設定特殊宿敵事件</div>`);
+    }
+
+    this.els.rivalHintBody.innerHTML = rows.join("");
+  },
+
+  renderHud(state) {
+    this.els.hudStageName.textContent = state.stage.shortTitle;
+    this.els.hudTurn.textContent = `TURN ${state.turn}`;
+    this.els.hudObjective.textContent = state.stage.objectiveText;
+    this.els.hudPhase.textContent = state.phase === "player" ? "我方階段" : "敵方階段";
+    this.els.hudPhase.className = `phase-badge ${state.phase}`;
+    this.els.btnEndTurn.disabled = state.phase !== "player" || state.busy;
+
+    const baseGold = window.SFTW.Campaign ? window.SFTW.Campaign.getGold() : 0;
+    this.els.hudGold.textContent = `💰 ${baseGold.toLocaleString()} G`;
+  },
+
+  renderBoard(state, onTileClick) {
+    const board = this.els.board;
+    board.innerHTML = "";
+    const { stage, units, selectedUnitId, selectedTile, highlights } = state;
+
+    const moveSet = new Set((highlights.move || []).map(t => `${t.x},${t.y}`));
+    const enemyMoveSet = new Set((highlights.enemyMove || []).map(t => `${t.x},${t.y}`));
+    const attackSet = new Set((highlights.attack || []).map(t => `${t.x},${t.y}`));
+    const targetSet = new Set((highlights.targets || []).map(t => `${t.x},${t.y}`));
+    const threatSet = new Set((highlights.threat || []).map(t => `${t.x},${t.y}`));
+
+    for (let y = 0; y < stage.height; y++) {
+      for (let x = 0; x < stage.width; x++) {
+        const terrain = window.SFTW.Grid.getTerrain(stage, x, y);
+        const tile = document.createElement("div");
+        const k = `${x},${y}`;
+        tile.className = `tile terrain-${terrain.id}`;
+        tile.dataset.x = x;
+        tile.dataset.y = y;
+
+        const unit = window.SFTW.Grid.getUnitAt(units, x, y);
+        if (unit && unit.id === selectedUnitId) tile.classList.add("selected");
+        if (!unit && selectedTile && selectedTile.x === x && selectedTile.y === y) {
+          tile.classList.add("terrain-cursor");
+        }
+        if (moveSet.has(k)) tile.classList.add("move-range");
+        if (enemyMoveSet.has(k)) tile.classList.add("enemy-move-range");
+        if (attackSet.has(k)) tile.classList.add("attack-range");
+        if (targetSet.has(k)) tile.classList.add("attack-target");
+        if (threatSet.has(k)) tile.classList.add("threat-range");
+
+        if (unit) {
+          const allyCls = unit.faction === "player" ? "ally" : "enemy";
+          const bossFrameCls = unit.faction === "enemy" && unit.bossTier === "main"
+            ? "boss-main-frame"
+            : unit.faction === "enemy" && unit.bossTier === "sub"
+              ? "boss-sub-frame"
+              : "";
+          const badgeCls = unit.faction === "enemy" && unit.bossTier === "main"
+            ? "boss-main"
+            : unit.faction === "enemy" && unit.bossTier === "sub"
+              ? "boss-sub"
+              : allyCls;
+
+          const token = document.createElement("div");
+          token.className = `unit-token ${allyCls}-frame ${bossFrameCls} ${unit.hasActed && unit.faction === "player" ? "acted" : ""}`;
+
+          const hpPct = Math.max(0, Math.round((unit.hp / unit.maxHp) * 100));
+          const buffIcons = [];
+          if (unit.buffs.hotblood) buffIcons.push("🔥");
+          if (unit.buffs.surehit) buffIcons.push("🎯");
+          if (unit.buffs.accel) buffIcons.push("⚡");
+          if (unit.buffs.ironwall) buffIcons.push("🛡️");
+          if (unit.buffs.flash) buffIcons.push("💨");
+
+          token.innerHTML = `
+            ${window.SFTW.getSpriteSvg(unit.spriteId)}
+            <span class="unit-tag-badge ${badgeCls}">${unit.shortTag}</span>
+            ${buffIcons.length ? `<span class="unit-buff-dot">${buffIcons.join("")}</span>` : ""}
+            <div class="unit-hp-mini">
+              <div class="unit-hp-mini-fill ${allyCls}" style="width:${hpPct}%"></div>
+            </div>
+          `;
+          tile.appendChild(token);
+        }
+
+        tile.addEventListener("click", () => onTileClick(x, y));
+        board.appendChild(tile);
+      }
+    }
+  },
+
+  renderSummary(state) {
+    const unit = state.units.find(u => u.id === state.selectedUnitId && u.hp > 0);
+    if (unit) {
+      this.els.summaryEmpty.classList.add("hidden");
+      this.els.terrainInfoCard.classList.add("hidden");
+      this.els.summaryContent.classList.remove("hidden");
+
+      this.els.summaryPortrait.innerHTML = window.SFTW.getSpriteSvg(unit.spriteId);
+      this.els.summaryUnitName.textContent = unit.mechName;
+      const moveVal = window.SFTW.Grid.getEffectiveMove(unit);
+      this.els.summaryPilotName.textContent = `駕駛：${unit.pilotName} Lv.${unit.level || 1} ｜ 🦶 移動力 ${moveVal} 格`;
+
+      const buffs = [];
+      if (unit.buffs.hotblood) buffs.push("🔥 熱血");
+      if (unit.buffs.surehit) buffs.push("🎯 必中");
+      if (unit.buffs.accel) buffs.push("⚡ 加速");
+      if (unit.buffs.ironwall) buffs.push("🛡️ 鐵壁");
+      if (unit.buffs.flash) buffs.push("💨 閃身");
+      this.els.summaryBuffs.innerHTML = buffs.map(b => `<span class="buff-pill">${b}</span>`).join("");
+
+      const hpPct = Math.round((unit.hp / unit.maxHp) * 100);
+      this.els.summaryHpBar.style.width = `${hpPct}%`;
+      this.els.summaryHpBar.classList.toggle("low", hpPct <= 35);
+      this.els.summaryHpVal.textContent = `${unit.hp}/${unit.maxHp}`;
+
+      if (unit.maxSp > 0) {
+        this.els.summarySpRow.classList.remove("hidden");
+        const spPct = Math.round((unit.sp / unit.maxSp) * 100);
+        this.els.summarySpBar.style.width = `${spPct}%`;
+        this.els.summarySpVal.textContent = `${unit.sp}/${unit.maxSp}`;
+      } else {
+        this.els.summarySpRow.classList.add("hidden");
+      }
+
+      const terrain = window.SFTW.Grid.getTerrain(state.stage, unit.x, unit.y);
+      const bonusTxt = terrain.defBonus > 0 || terrain.evaBonus > 0
+        ? `（防禦+${terrain.defBonus}% / 迴避+${terrain.evaBonus}%）`
+        : "（無地形加成）";
+      this.els.summaryTerrain.textContent = `所在地形：${terrain.icon || ""} ${terrain.name}${bonusTxt}`;
+      return;
+    }
+
+    // 點選地形時顯示詳細地形簡報卡
+    if (state.selectedTile) {
+      const { x, y } = state.selectedTile;
+      const t = window.SFTW.Grid.getTerrain(state.stage, x, y);
+      this.els.summaryEmpty.classList.add("hidden");
+      this.els.summaryContent.classList.add("hidden");
+      this.els.terrainInfoCard.classList.remove("hidden");
+
+      const moveText = t.passable ? `${t.moveCost} 格` : "不可通行";
+      this.els.terrainInfoCard.innerHTML = `
+        <div class="terrain-card-head">
+          <div class="terrain-card-title">${t.icon || "🗺️"} ${t.name}</div>
+          <span class="terrain-card-coord">座標 (${x + 1}, ${y + 1})</span>
+        </div>
+        <div class="terrain-card-stats">
+          <div class="stat-box">
+            <div class="stat-box-label">移動消耗</div>
+            <div class="stat-box-val" style="font-size:14px;color:${t.passable ? "#7dd3fc" : "#fb7185"};">${moveText}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">防禦加成</div>
+            <div class="stat-box-val" style="font-size:14px;color:${t.defBonus > 0 ? "#4ade80" : "#94a3b8"};">+${t.defBonus}%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">迴避加成</div>
+            <div class="stat-box-val" style="font-size:14px;color:${t.evaBonus > 0 ? "#fde047" : "#94a3b8"};">+${t.evaBonus}%</div>
+          </div>
+        </div>
+        <div class="terrain-card-desc">${t.desc || ""}</div>
+      `;
+      return;
+    }
+
+    this.els.summaryEmpty.classList.remove("hidden");
+    this.els.summaryContent.classList.add("hidden");
+    this.els.terrainInfoCard.classList.add("hidden");
+  },
+
+  renderCommands(title, buttons, extraHeaderHtml = "") {
+    this.els.commandTitle.textContent = title;
+    const container = this.els.commandList;
+    container.innerHTML = "";
+
+    if (extraHeaderHtml) {
+      const info = document.createElement("div");
+      info.innerHTML = extraHeaderHtml;
+      container.appendChild(info);
+    }
+
+    if (!buttons || buttons.length === 0) {
+      if (!extraHeaderHtml) {
+        container.innerHTML = `<div class="command-hint">請點擊棋盤上的機體以進行操作，或點擊地形查看加成</div>`;
+      }
+      return;
+    }
+
+    for (const b of buttons) {
+      const btn = document.createElement("button");
+      const isStacked = Array.isArray(b.chips) && b.chips.length > 0;
+      btn.className = `cmd-btn ${isStacked ? "stacked" : ""} ${b.cls || ""}`;
+      btn.disabled = !!b.disabled;
+
+      if (isStacked) {
+        const chipsHtml = b.chips.map(c =>
+          `<span class="cmd-chip ${c.cls || ""}">${c.text}</span>`
+        ).join("");
+        btn.innerHTML = `
+          <div class="cmd-btn-top">
+            <span>${b.label}</span>
+            ${b.sub ? `<span class="cmd-sub">${b.sub}</span>` : ""}
+          </div>
+          <div class="cmd-btn-chips">${chipsHtml}</div>
+        `;
+      } else {
+        btn.innerHTML = `<span>${b.label}</span>${b.sub ? `<span class="cmd-sub">${b.sub}</span>` : ""}`;
+      }
+
+      btn.addEventListener("click", b.onClick);
+      container.appendChild(btn);
+    }
+  },
+
+  addLog(text, important = false) {
+    const div = document.createElement("div");
+    div.className = `log-entry ${important ? "important" : ""}`;
+    div.textContent = text;
+    this.els.battleLog.prepend(div);
+  },
+
+  clearLog() {
+    this.els.battleLog.innerHTML = "";
+  },
+
+  showPhaseBanner(turn, phase) {
+    return new Promise(resolve => {
+      window.SFTW.AudioAdapter.playPhase();
+      const banner = this.els.phaseBanner;
+      banner.className = `phase-banner ${phase}`;
+      this.els.phaseBannerSub.textContent = `TURN ${turn}`;
+      this.els.phaseBannerMain.textContent = phase === "player" ? "PLAYER PHASE" : "ENEMY PHASE";
+      const inner = banner.querySelector(".phase-banner-inner");
+      inner.style.animation = "none";
+      void inner.offsetWidth;
+      inner.style.animation = "";
+      setTimeout(() => {
+        banner.classList.add("hidden");
+        resolve();
+      }, 1250);
+    });
+  },
+
+  showSpiritToast(unit, spirit, quote) {
+    this.els.spiritToastPortrait.innerHTML = window.SFTW.getPilotSvg(unit.spriteId);
+    this.els.spiritToastName.textContent = `${spirit.icon} ${unit.pilotName} 發動【${spirit.name}】！`;
+    this.els.spiritToastQuote.textContent = quote || spirit.desc;
+    this.els.spiritToast.classList.remove("hidden");
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      this.els.spiritToast.classList.add("hidden");
+    }, 2400);
+  },
+
+  /**
+   * 戰鬥結束後的「金幣／經驗值／升級」確認視窗（由玩家手動點掉）
+   */
+  showCombatRewardModal({ goldReward, expResult, allyUnit, enemyKilled }) {
+    return new Promise(resolve => {
+      const blocks = [];
+
+      if (goldReward && goldReward.bounty > 0) {
+        blocks.push(`
+          <div class="reward-gold-card">
+            <div style="font-size:16px;font-weight:900;color:#fde047;">💰 擊墜獎金！獲得 +${goldReward.bounty.toLocaleString()} G</div>
+            <div style="font-size:12px;color:#fef3c7;margin-top:4px;">已即時存入財產，目前持有總資金：<strong>${goldReward.newTotalGold.toLocaleString()} G</strong></div>
+          </div>
+        `);
+      }
+
+      if (expResult && allyUnit) {
+        const expPct = Math.min(100, Math.round((expResult.currentExp / expResult.expToNext) * 100));
+        const reasonTag = enemyKilled ? "擊破敵機獎賞" : "戰鬥交鋒經驗";
+        blocks.push(`
+          <div class="reward-exp-card">
+            <div class="reward-exp-head">
+              <div class="reward-exp-avatar">${window.SFTW.getPilotSvg(allyUnit.spriteId)}</div>
+              <div style="flex:1;">
+                <div style="font-size:16px;font-weight:900;color:#f8fafc;">${allyUnit.pilotName} <span style="color:#fde047;">Lv.${expResult.newLevel}</span></div>
+                <div style="font-size:14px;font-weight:800;color:#38bdf8;margin-top:2px;">⭐ 獲得 +${expResult.expGained} EXP（${reasonTag}）</div>
+              </div>
+            </div>
+            <div class="exp-box" style="margin-bottom:0;">
+              <div class="exp-head">
+                <span class="exp-lv">升級進度</span>
+                <span class="exp-nums">EXP ${expResult.currentExp} / ${expResult.expToNext}（距離下次升級還差 ${expResult.expToNext - expResult.currentExp}）</span>
+              </div>
+              <div class="exp-track"><div class="exp-fill" style="width:${expPct}%"></div></div>
+            </div>
+          </div>
+        `);
+
+        if (expResult.leveledUp) {
+          const gainsHtml = window.SFTW.PilotStatMeta
+            .filter(m => expResult.statGains[m.key] > 0)
+            .map(m => `<span class="cmd-chip gold">${m.label} +${expResult.statGains[m.key]}</span>`)
+            .join("");
+          blocks.push(`
+            <div class="reward-lvup-card">
+              <div style="font-size:17px;font-weight:900;color:#4ade80;margin-bottom:6px;">🎉 LEVEL UP！Lv.${expResult.oldLevel} → Lv.${expResult.newLevel}！</div>
+              <div class="cmd-btn-chips">
+                ${gainsHtml}
+                <span class="cmd-chip">最大 SP +${(expResult.newLevel - expResult.oldLevel) * 3}</span>
+              </div>
+            </div>
+          `);
+        }
+      }
+
+      if (blocks.length === 0) {
+        resolve();
+        return;
+      }
+
+      this.els.rewardModalTitle.textContent = expResult && expResult.leveledUp
+        ? "🎉 戰鬥結算 — 駕駛員升級！"
+        : goldReward
+          ? "💰 戰鬥結算 — 敵機擊墜！"
+          : "⭐ 戰鬥結算 — 獲得經驗值";
+      this.els.rewardModalBody.innerHTML = blocks.join("");
+      this.els.rewardModal.classList.remove("hidden");
+
+      const close = () => {
+        window.SFTW.AudioAdapter.playClick();
+        this.els.btnCloseReward.removeEventListener("click", close);
+        document.removeEventListener("keydown", onKey);
+        this.els.rewardModal.classList.add("hidden");
+        resolve();
+      };
+
+      const onKey = (e) => {
+        if (e.code === "Space" || e.code === "Enter") {
+          e.preventDefault();
+          close();
+        }
+      };
+
+      this.els.btnCloseReward.addEventListener("click", close);
+      document.addEventListener("keydown", onKey);
+    });
+  },
+
+  buildPilotSixStatsHtml(pilotStats) {
+    const maxStat = window.SFTW.MAX_PILOT_STAT || 400;
+    return `
+      <div class="pilot-stats-grid">
+        ${window.SFTW.PilotStatMeta.map(m => {
+          const val = (pilotStats && pilotStats[m.key]) || 0;
+          const pct = Math.min(100, Math.round((val / maxStat) * 100));
+          return `
+            <div class="pilot-stat-item" title="${m.desc}">
+              <div class="pilot-stat-top">
+                <span class="pilot-stat-name">${m.label}</span>
+                <span class="pilot-stat-val">${val} <span class="pilot-stat-max">/ ${maxStat}</span></span>
+              </div>
+              <div class="pilot-stat-bar">
+                <div class="pilot-stat-bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  },
+
+  /**
+   * 固定建立 6 格精神力預留欄位（尚未開啟以「？」表示）
+   */
+  buildSpiritSlotsHtml(spiritIds, isEnemy = false) {
+    const maxSlots = window.SFTW.MAX_SPIRIT_SLOTS || 6;
+    const Spirits = window.SFTW.Spirits;
+    const ids = spiritIds || [];
+
+    if (isEnemy && ids.length === 0) {
+      return `<div class="weapon-item-sub">敵方機體目前未搭載精神指令</div>`;
+    }
+
+    const cards = [];
+    for (let i = 0; i < maxSlots; i++) {
+      const id = ids[i];
+      if (id && Spirits[id]) {
+        const sp = Spirits[id];
+        cards.push(`
+          <div class="spirit-slot-card">
+            <div class="spirit-item-head">
+              <span>${sp.icon} ${sp.name}</span>
+              <span style="color:#d8b4fe;">SP ${sp.cost}</span>
+            </div>
+            <div class="spirit-item-sub">${sp.desc}</div>
+          </div>
+        `);
+      } else {
+        cards.push(`
+          <div class="spirit-slot-card locked">
+            <div class="spirit-item-head">
+              <span>❓ ？？？</span>
+              <span>欄位 ${i + 1}</span>
+            </div>
+            <div class="spirit-item-sub">尚未開啟（預留精神力欄位）</div>
+          </div>
+        `);
+      }
+    }
+    return `<div class="spirit-slots-grid">${cards.join("")}</div>`;
+  },
+
+  openArtZoom(title, imagePath) {
+    this.els.artZoomTitle.textContent = `🔍 ${title} — 高清立繪檢視`;
+    this.els.artZoomStage.innerHTML = `<img src="${imagePath}" alt="${title}" />`;
+    this.els.artZoomModal.classList.remove("hidden");
+  },
+
+  closeArtZoom() {
+    this.els.artZoomModal.classList.add("hidden");
+  },
+
+  /**
+   * 分頁式「查看」視窗：機體分頁（可放大帥氣立繪＋性能與武裝） / 駕駛員分頁（六維屬性＋6格精神力）
+   */
+  openInspectModal(stage, unit, initialTab = "mech") {
+    this._inspectCtx = { stage, unit, tab: initialTab };
+    this.els.inspectTitle.textContent = `${unit.mechName} ／ ${unit.pilotName}（${unit.faction === "player" ? "我方" : "敵方"}）`;
+    this.renderInspectTab();
+    this.els.inspectModal.classList.remove("hidden");
+  },
+
+  renderInspectTab() {
+    if (!this._inspectCtx) return;
+    const { stage, unit, tab } = this._inspectCtx;
+    const terrain = window.SFTW.Grid.getTerrain(stage, unit.x, unit.y);
+
+    this.els.inspectTabs.querySelectorAll(".inspect-tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.itab === tab);
+    });
+
+    if (tab === "mech") {
+      const up = unit.upgrades || { hp: 0, armor: 0, accuracy: 0, mobility: 0, weapon: 0 };
+      const wBonus = (up.weapon || 0) * (window.SFTW.UpgradeConfig.weaponStep || 50);
+
+      const upgradeTagsHtml = unit.faction === "player"
+        ? `
+          <div class="inspect-upgrade-tags">
+            <span class="upgrade-mini-tag">HP ${up.hp}/5改</span>
+            <span class="upgrade-mini-tag">裝甲 ${up.armor}/5改</span>
+            <span class="upgrade-mini-tag">命中 ${up.accuracy}/5改</span>
+            <span class="upgrade-mini-tag">運動性 ${up.mobility}/5改</span>
+            <span class="upgrade-mini-tag" style="border-color:#fb7185;color:#fecdd3;">武器 ${up.weapon || 0}/5改</span>
+          </div>
+        `
+        : "";
+
+      const weaponsHtml = unit.weapons.map(w => {
+        const icon = window.SFTW.getWeaponIcon(w);
+        const typeLabel = window.SFTW.getWeaponTypeLabel(w);
+        const scaleAttr = w.type === "ranged" ? "射擊" : "格鬥";
+        const bonusTxt = wBonus > 0 && unit.faction === "player" ? ` <span style="color:#4ade80;">(+${wBonus})</span>` : "";
+        return `
+          <div class="weapon-item">
+            <div class="weapon-item-head">
+              <span>${icon} ${w.name} <span style="font-size:11px;color:#93c5fd;">[${typeLabel}/${scaleAttr}]</span></span>
+              <span>威力 ${w.power}${bonusTxt}</span>
+            </div>
+            <div class="weapon-item-sub">射程：${w.minRange}–${w.maxRange} 格 ｜ 命中補正：+${w.hitBonus || 0}% ｜ 爆擊補正：+${w.critBonus || 0}%</div>
+          </div>
+        `;
+      }).join("");
+
+      const moneyStatLabel = unit.faction === "player" ? "修理費" : "擊墜獎金";
+      const moneyStatVal = unit.faction === "player"
+        ? `${(unit.repairCost || 0).toLocaleString()} G`
+        : `${(unit.bounty || 0).toLocaleString()} G`;
+
+      const mechImg = window.SFTW.getMechImagePath(unit.spriteId);
+      this.els.inspectBody.innerHTML = `
+        <div class="inspect-mech-hero" id="inspect-mech-zoom-trigger" title="點擊放大檢視機體立繪">
+          <img src="${mechImg}" alt="${unit.mechName}" />
+          <span class="zoom-hint-pill">🔍 點擊立繪放大檢視</span>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:18px;font-weight:900;color:#fde047;">${unit.mechName}</div>
+          <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">${unit.role}</div>
+          <div style="font-size:12px;color:#93c5fd;margin-top:3px;">目前地形：${terrain.icon || ""} ${terrain.name}（防禦+${terrain.defBonus}% / 迴避+${terrain.evaBonus}%）</div>
+          ${upgradeTagsHtml}
+        </div>
+        <div class="inspect-section-title">🤖 機體性能</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-box-label">HP</div><div class="stat-box-val">${unit.hp}/${unit.maxHp}</div></div>
+          <div class="stat-box"><div class="stat-box-label">裝甲值</div><div class="stat-box-val">${unit.armor}</div></div>
+          <div class="stat-box"><div class="stat-box-label">機體命中</div><div class="stat-box-val">${unit.mechAccuracy}</div></div>
+          <div class="stat-box"><div class="stat-box-label">運動性</div><div class="stat-box-val" style="color:#7dd3fc;">${unit.mobility}</div></div>
+          <div class="stat-box"><div class="stat-box-label">移動力</div><div class="stat-box-val">${window.SFTW.Grid.getEffectiveMove(unit)} 格</div></div>
+          <div class="stat-box"><div class="stat-box-label">${moneyStatLabel}</div><div class="stat-box-val" style="font-size:13px;color:#4ade80;">${moneyStatVal}</div></div>
+        </div>
+        <div class="inspect-section-title">搭載武裝（🗡️近戰吃格鬥 ｜ 🔫遠程吃射擊）</div>
+        ${weaponsHtml}
+      `;
+
+      const trigger = document.getElementById("inspect-mech-zoom-trigger");
+      if (trigger) {
+        trigger.addEventListener("click", () => {
+          window.SFTW.AudioAdapter.playClick();
+          this.openArtZoom(unit.mechName, mechImg);
+        });
+      }
+      return;
+    }
+
+    // 駕駛員分頁：可放大駕駛員立繪＋六維屬性＋6格精神力預留欄位（敵方不顯示擊破基準 EXP）
+    const expPerLv = window.SFTW.EXP_PER_LEVEL || 500;
+    const expPct = Math.min(100, Math.round(((unit.exp || 0) / expPerLv) * 100));
+    const expBoxHtml = unit.faction === "player"
+      ? `
+        <div class="exp-box">
+          <div class="exp-head">
+            <span class="exp-lv">⭐ 駕駛員等級：Lv.${unit.level || 1}</span>
+            <span class="exp-nums">EXP ${unit.exp || 0} / ${expPerLv}（升級剩餘 ${expPerLv - (unit.exp || 0)}）</span>
+          </div>
+          <div class="exp-track"><div class="exp-fill" style="width:${expPct}%"></div></div>
+        </div>
+      `
+      : `
+        <div class="exp-box">
+          <div class="exp-head">
+            <span class="exp-lv">敵方駕駛等級：Lv.${unit.level || 1}</span>
+          </div>
+        </div>
+      `;
+
+    const pilotImg = window.SFTW.getPilotImagePath(unit.spriteId);
+    this.els.inspectBody.innerHTML = `
+      <div class="inspect-top">
+        <div class="inspect-avatar pilot zoomable-thumb" id="inspect-pilot-zoom-trigger" title="點擊放大檢視駕駛員立繪" style="width:112px;height:112px;">
+          ${window.SFTW.getPilotSvg(unit.spriteId)}
+          <span class="zoom-badge-corner">🔍</span>
+        </div>
+        <div style="flex:1;min-width:190px;">
+          <div style="font-size:19px;font-weight:900;color:#fde047;">${unit.pilotName} <span style="font-size:14px;color:#38bdf8;">Lv.${unit.level || 1}</span></div>
+          <div style="font-size:12px;color:#93c5fd;margin-top:2px;">搭乘機體：${unit.mechName}</div>
+          <div style="font-size:12px;color:#cbd5e1;margin-top:5px;line-height:1.5;">${unit.pilotBio || unit.role}</div>
+          ${unit.maxSp > 0 ? `<div style="font-size:12px;color:#d8b4fe;margin-top:5px;font-weight:800;">✨ SP：${unit.sp} / ${unit.maxSp}</div>` : ""}
+          <div style="font-size:11px;color:#fde047;margin-top:4px;">💡 點擊左側駕駛員立繪即可放大檢視</div>
+        </div>
+      </div>
+      ${expBoxHtml}
+      <div class="inspect-section-title">🧑‍✈️ 駕駛員六維屬性（上限 400）</div>
+      ${this.buildPilotSixStatsHtml(unit.pilotStats)}
+      <div class="inspect-section-title">✨ 精神力（共 6 格欄位，未覺醒以「？」顯示）</div>
+      ${this.buildSpiritSlotsHtml(unit.spirits, unit.faction === "enemy")}
+    `;
+
+    const pilotZoomTrigger = document.getElementById("inspect-pilot-zoom-trigger");
+    if (pilotZoomTrigger) {
+      pilotZoomTrigger.addEventListener("click", () => {
+        window.SFTW.AudioAdapter.playClick();
+        this.openArtZoom(unit.pilotName, pilotImg);
+      });
+    }
+  },
+
+  closeInspectModal() {
+    this.els.inspectModal.classList.add("hidden");
+  },
+
+  openForecastModal(title, htmlBody, actionButtons, options = {}) {
+    this.els.forecastTitle.textContent = title;
+    this.els.forecastBody.innerHTML = htmlBody;
+    this.els.forecastActions.innerHTML = "";
+
+    const closeBtn = document.getElementById("btn-close-forecast");
+    if (closeBtn) {
+      closeBtn.classList.toggle("hidden", !!options.hideClose);
+    }
+
+    for (const act of actionButtons) {
+      const btn = document.createElement("button");
+      btn.className = `big-btn ${act.cls || "secondary"}`;
+      btn.textContent = act.label;
+      btn.disabled = !!act.disabled;
+      btn.addEventListener("click", act.onClick);
+      this.els.forecastActions.appendChild(btn);
+    }
+    this.els.forecastModal.classList.remove("hidden");
+  },
+
+  buildForecastUnitCard(unit, roleTag, incomingDamage, attackInfoHtml) {
+    const sideCls = unit.faction === "player" ? "ally" : "enemy";
+    const curPct = Math.max(0, Math.min(100, Math.round((unit.hp / unit.maxHp) * 100)));
+    const afterHp = Math.max(0, unit.hp - (incomingDamage || 0));
+    const afterPct = Math.max(0, Math.min(100, Math.round((afterHp / unit.maxHp) * 100)));
+    const lethal = incomingDamage > 0 && afterHp === 0;
+
+    const afterBadge = incomingDamage > 0
+      ? `<span class="forecast-hp-after ${lethal ? "lethal" : ""}">${lethal ? "→ 0 (擊墜可能!)" : `→ ${afterHp}`}</span>`
+      : "";
+
+    return `
+      <div class="forecast-side ${sideCls}">
+        <div class="forecast-unit-head">
+          <div class="forecast-mini-sprite">${window.SFTW.getSpriteSvg(unit.spriteId)}</div>
+          <div>
+            <div class="forecast-unit-name">${unit.pilotName} <span style="font-size:11px;color:#fde047;">Lv.${unit.level || 1}</span></div>
+            <div class="forecast-mech-sub">${unit.mechName}｜${roleTag}</div>
+          </div>
+        </div>
+        <div class="forecast-hp-box">
+          <div class="forecast-hp-top">
+            <span class="forecast-hp-label">HP</span>
+            <span class="forecast-hp-nums">${unit.hp} / ${unit.maxHp}${afterBadge}</span>
+          </div>
+          <div class="forecast-hp-track">
+            <div class="forecast-hp-loss" style="width:${curPct}%"></div>
+            <div class="forecast-hp-remain ${sideCls}" style="width:${afterPct}%"></div>
+          </div>
+        </div>
+        <div class="forecast-stat-panel">
+          ${attackInfoHtml}
+        </div>
+      </div>
+    `;
+  },
+
+  closeForecastModal() {
+    this.els.forecastModal.classList.add("hidden");
+  },
+
+  /**
+   * 戰鬥動畫演出：永遠固定【左＝敵方、右＝我方】，依攻擊方決定向左或向右突擊
+   */
+  playStrikeAnimation(attacker, defender, weapon, result, defBeforeHp) {
+    return new Promise(resolve => {
+      this.els.combatOverlay.classList.remove("hidden");
+      const hotTag = result.isHotblood ? " 🔥熱血！" : "";
+      const wIcon = window.SFTW.getWeaponIcon(weapon);
+      this.els.combatWeaponBanner.textContent = `${wIcon} ${weapon.name}${hotTag}`;
+
+      const attackerIsPlayer = attacker.faction === "player";
+      const enemyUnit = attackerIsPlayer ? defender : attacker;
+      const allyUnit = attackerIsPlayer ? attacker : defender;
+
+      // 左側永遠敵方，右側永遠我方
+      this.els.combatLeftSprite.innerHTML = window.SFTW.getSpriteSvg(enemyUnit.spriteId);
+      this.els.combatRightSprite.innerHTML = window.SFTW.getSpriteSvg(allyUnit.spriteId);
+      this.els.combatLeftName.textContent = `${enemyUnit.pilotName}（${enemyUnit.mechName}）`;
+      this.els.combatRightName.textContent = `${allyUnit.pilotName}（${allyUnit.mechName}）`;
+
+      const enemyBeforeHp = attackerIsPlayer ? defBeforeHp : enemyUnit.hp;
+      const allyBeforeHp = attackerIsPlayer ? allyUnit.hp : defBeforeHp;
+
+      const setBar = (barEl, txtEl, hpVal, maxHp) => {
+        const pct = Math.max(0, Math.round((hpVal / maxHp) * 100));
+        barEl.style.width = `${pct}%`;
+        txtEl.textContent = `HP ${hpVal} / ${maxHp}`;
+      };
+
+      setBar(this.els.combatLeftHp, this.els.combatLeftHpText, enemyBeforeHp, enemyUnit.maxHp);
+      setBar(this.els.combatRightHp, this.els.combatRightHpText, allyBeforeHp, allyUnit.maxHp);
+
+      this.els.combatQuoteSpeaker.textContent = `${attacker.pilotName}：`;
+      this.els.combatQuoteText.textContent = `「${weapon.quote}」`;
+
+      // 重置雙側動畫與跳字
+      this.els.combatLeft.classList.remove("lunge-right", "lunge-left", "hit-shake");
+      this.els.combatRight.classList.remove("lunge-right", "lunge-left", "hit-shake");
+      this.els.combatLeftCrit.classList.add("hidden");
+      this.els.combatRightCrit.classList.add("hidden");
+      this.els.combatLeftDmg.classList.add("hidden");
+      this.els.combatLeftDmg.classList.remove("crit");
+      this.els.combatRightDmg.classList.add("hidden");
+      this.els.combatRightDmg.classList.remove("crit");
+
+      const attEl = attackerIsPlayer ? this.els.combatRight : this.els.combatLeft;
+      const defEl = attackerIsPlayer ? this.els.combatLeft : this.els.combatRight;
+      const defCritEl = attackerIsPlayer ? this.els.combatLeftCrit : this.els.combatRightCrit;
+      const defDmgEl = attackerIsPlayer ? this.els.combatLeftDmg : this.els.combatRightDmg;
+      const defBarEl = attackerIsPlayer ? this.els.combatLeftHp : this.els.combatRightHp;
+      const defHpTxtEl = attackerIsPlayer ? this.els.combatLeftHpText : this.els.combatRightHpText;
+
+      setTimeout(() => {
+        window.SFTW.AudioAdapter.playAttack();
+        attEl.classList.add(attackerIsPlayer ? "lunge-left" : "lunge-right");
+      }, 260);
+
+      setTimeout(() => {
+        defDmgEl.classList.remove("hidden");
+        if (result.hit) {
+          if (result.isCrit) {
+            window.SFTW.AudioAdapter.playCrit();
+            defCritEl.classList.remove("hidden");
+            defDmgEl.classList.add("crit");
+            defDmgEl.textContent = `⚡ -${result.actualDamage}!`;
+          } else {
+            window.SFTW.AudioAdapter.playHit();
+            defDmgEl.textContent = `-${result.actualDamage}!`;
+          }
+          defEl.classList.add("hit-shake");
+          setBar(defBarEl, defHpTxtEl, defender.hp, defender.maxHp);
+        } else {
+          window.SFTW.AudioAdapter.playMiss();
+          defDmgEl.textContent = "MISS!";
+        }
+      }, 650);
+
+      if (result.destroyed) {
+        setTimeout(() => {
+          window.SFTW.AudioAdapter.playBoom();
+          this.els.combatQuoteSpeaker.textContent = `${defender.pilotName}（擊墜！）：`;
+          this.els.combatQuoteText.textContent = `「${defender.defeatQuote}」`;
+        }, 1150);
+        setTimeout(() => {
+          this.els.combatOverlay.classList.add("hidden");
+          resolve();
+        }, 2350);
+      } else {
+        setTimeout(() => {
+          this.els.combatOverlay.classList.add("hidden");
+          resolve();
+        }, 1600);
+      }
+    });
+  },
+
+  playDialogue(lines) {
+    return new Promise(resolve => {
+      if (!lines || lines.length === 0) {
+        resolve();
+        return;
+      }
+
+      let idx = 0;
+      let currentScene = "";
+      const overlay = this.els.dialogueOverlay;
+      const sceneTag = this.els.dlgSceneTag;
+      const box = document.getElementById("dlg-box");
+      const skipBtn = document.getElementById("btn-dlg-skip");
+      overlay.classList.remove("hidden");
+
+      const renderLine = () => {
+        const line = lines[idx];
+        this.els.dlgSpeaker.textContent = line.speaker;
+        this.els.dlgText.textContent = line.text;
+
+        // 場景切換標籤（如「📍 十分鐘前・三隻小豬建築工地」）
+        if (typeof line.scene === "string") {
+          currentScene = line.scene;
+        }
+        if (currentScene) {
+          sceneTag.textContent = currentScene;
+          sceneTag.classList.remove("hidden");
+        } else {
+          sceneTag.classList.add("hidden");
+        }
+
+        // 對話框敵我辨識：我方藍色 / 敵方紅色 / 旁白與系統提示金色
+        const faction = line.faction
+          || (line.side === "left" ? "player" : line.side === "right" ? "enemy" : "neutral");
+        box.className = `dialogue-box faction-${faction}`;
+
+        const left = this.els.dlgPortraitLeft;
+        const right = this.els.dlgPortraitRight;
+
+        // 若切新場景可選擇清除對側舊立繪，避免跨場殘留
+        if (line.clearPortraits) {
+          left.innerHTML = "";
+          left.className = "portrait-slot left";
+          right.innerHTML = "";
+          right.className = "portrait-slot right";
+        }
+
+        if (line.side === "left" && line.sprite) {
+          left.innerHTML = window.SFTW.getPilotSvg(line.sprite);
+          left.className = "portrait-slot left visible active";
+          right.classList.remove("active");
+          if (right.innerHTML) right.classList.add("dim");
+        } else if (line.side === "right" && line.sprite) {
+          right.innerHTML = window.SFTW.getPilotSvg(line.sprite);
+          right.className = "portrait-slot right visible active";
+          left.classList.remove("active");
+          if (left.innerHTML) left.classList.add("dim");
+        } else {
+          left.classList.remove("active");
+          right.classList.remove("active");
+          if (left.innerHTML) left.classList.add("dim");
+          if (right.innerHTML) right.classList.add("dim");
+        }
+      };
+
+      const finish = () => {
+        box.removeEventListener("click", next);
+        skipBtn.removeEventListener("click", onSkip);
+        document.removeEventListener("keydown", onKey);
+        overlay.classList.add("hidden");
+        sceneTag.classList.add("hidden");
+        sceneTag.textContent = "";
+        this.els.dlgPortraitLeft.innerHTML = "";
+        this.els.dlgPortraitLeft.className = "portrait-slot left";
+        this.els.dlgPortraitRight.innerHTML = "";
+        this.els.dlgPortraitRight.className = "portrait-slot right";
+        resolve();
+      };
+
+      const next = () => {
+        window.SFTW.AudioAdapter.playClick();
+        idx++;
+        if (idx >= lines.length) {
+          finish();
+        } else {
+          renderLine();
+        }
+      };
+
+      const onSkip = (e) => {
+        e.stopPropagation();
+        window.SFTW.AudioAdapter.playClick();
+        finish();
+      };
+
+      const onKey = (e) => {
+        if (e.code === "Space" || e.code === "Enter") {
+          e.preventDefault();
+          next();
+        }
+      };
+
+      box.addEventListener("click", next);
+      skipBtn.addEventListener("click", onSkip);
+      document.addEventListener("keydown", onKey);
+      renderLine();
+    });
+  },
+
+  showResultModal(isVictory, state, settlement) {
+    const stId = state.stage.id;
+    this.els.resultBadge.textContent = isVictory ? `STAGE ${stId} CLEAR` : "GAME OVER";
+    this.els.resultTitle.textContent = isVictory ? `🎉 第 ${stId} 話過關！` : "💥 任務失敗……";
+    this.els.resultDesc.textContent = isVictory
+      ? (stId === 1
+          ? "紅豆湯保溫送達！進入整備階段改造機體與武器後，即可出擊第 2 話《違章建築保衛戰》！"
+          : stId === 2
+            ? "三隻小豬的建築工地守住了！豬三弟與磚屋王已正式加入小隊，整備後準備出擊第 3 話！"
+            : stId === 3
+              ? "午夜十二點前成功擊退繼母查封隊！灰姑娘正式入隊，整備後準備出擊第 4 話！"
+              : stId === 4
+                ? "睡美人覺醒入隊——但緊急警報傳來，外婆家遭到反派聯軍突襲！整備後火速回防第 5 話！"
+                : stId === 5
+                  ? "紅帽一號機大破且遭遇帝國大軍包圍，眾人驚險撤退！整備後進入第 6 話，由夥伴們護送負傷的小紅帽突破封鎖尋找二號機！"
+                  : stId === 6
+                    ? "沒有紅帽一號機依然成功突破黑魔女封鎖線，抵達外婆祕密工坊！整備後進入第 7 話迎接二號機覺醒！"
+                    : "傳說後繼機【紅帽二號機 RED-02】覺醒大破黑核軍團，並完整繼承一號機改造與駕駛員屬性！接下來就是帝國總部決戰了！")
+      : "任務失敗……已賺取的資金與經驗值皆已保留，前往整備區改造強化後再戰吧！";
+
+    const aliveAllies = state.units.filter(u => u.faction === "player" && u.hp > 0).length;
+    const earned = settlement ? settlement.goldEarned : 0;
+    const repairList = settlement ? settlement.destroyedAllies : [];
+    const totalRepair = settlement ? settlement.totalRepairCost : 0;
+    const repairCharged = settlement ? settlement.repairCharged : 0;
+    const netGold = earned - repairCharged;
+    const currentTotalGold = settlement ? settlement.currentGold : 0;
+
+    const repairDetailHtml = repairList.length > 0
+      ? `
+        <div class="repair-list">
+          ${repairList.map(r => `<div>• ${r.mechName}（${r.pilotName}）：-${r.repairCost.toLocaleString()} G</div>`).join("")}
+        </div>
+      `
+      : `<div style="font-size:12px;color:#4ade80;margin:2px 0 6px 8px;">✨ 全機無損生還！修理費 0 G</div>`;
+
+    const defeatNoteHtml = !isVictory
+      ? `<div style="font-size:11px;color:#93c5fd;margin-top:4px;">※ 戰敗重整保護：本場獲得的資金與經驗值已全數保留，本次不扣修理費！</div>`
+      : "";
+
+    this.els.resultStats.innerHTML = `
+      <div class="finance-row"><span>經過回合數</span><strong>${state.turn} 回合</strong></div>
+      <div class="finance-row"><span>擊破敵機數</span><strong>${state.defeatedEnemies} 台</strong></div>
+      <div class="finance-row"><span>我方存活機體</span><strong>${aliveAllies} 台</strong></div>
+      <div class="finance-box">
+        <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:4px;">💰 戰後資金與修理費結算</div>
+        <div class="finance-row gain"><span>本關擊墜獲得金幣（已即時入帳）</span><strong>+${earned.toLocaleString()} G</strong></div>
+        <div class="finance-row loss"><span>機體修理費合計（${repairList.length} 台損毀）</span><strong>${repairCharged > 0 ? `-${repairCharged.toLocaleString()} G` : `${totalRepair > 0 ? `0 G（原 ${totalRepair.toLocaleString()} G 免收）` : "0 G"}`}</strong></div>
+        ${repairDetailHtml}
+        <div class="finance-row ${netGold >= 0 ? "gain" : "loss"}">
+          <span>本關淨收益</span>
+          <strong>${netGold >= 0 ? "+" : ""}${netGold.toLocaleString()} G</strong>
+        </div>
+        <div class="finance-row total">
+          <span>目前持有總資金</span>
+          <span>💰 ${currentTotalGold.toLocaleString()} G</span>
+        </div>
+        ${defeatNoteHtml}
+      </div>
+    `;
+
+    this.els.btnResultIntermission.textContent = isVictory
+      ? "🔧 進入整備階段（改造與下一關）"
+      : "🔧 帶著保留資金進入整備階段";
+    this.els.resultModal.classList.remove("hidden");
+  },
+
+  /**
+   * 渲染整備階段（Intermission）：機體一覽 / 駕駛員一覽 / 機體＋武器改造 / 📖 敵我圖鑑（含收集達成率）
+   */
+  renderIntermission(activeTab, selectedMechId, selectedStageId, handlers, codexSubTab = "mechs") {
+    const Campaign = window.SFTW.Campaign;
+    const Templates = window.SFTW.UnitTemplates;
+    const UpCfg = window.SFTW.UpgradeConfig;
+
+    const roster = Campaign.data.roster;
+    const gold = Campaign.getGold();
+
+    this.els.intermissionGold.textContent = `${gold.toLocaleString()} G`;
+    document.querySelectorAll(".intermission-tab").forEach(tab => {
+      tab.classList.toggle("active", tab.dataset.tab === activeTab);
+    });
+
+    // 更新關卡選擇器與出擊按鈕文字
+    const targetStage = window.SFTW.Stages[selectedStageId] || window.SFTW.Stage1;
+    this.els.btnIntermissionSortie.textContent = `🚀 出擊：第 ${targetStage.id} 話`;
+    document.querySelectorAll(".stage-pick-btn").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.stage) === targetStage.id);
+    });
+
+    const container = this.els.intermissionContent;
+
+    // 分頁 1：機體一覽（使用 getActiveTemplate 支援換乘二號機顯示＋負傷大破狀態提示）
+    if (activeTab === "mechs") {
+      const cardsHtml = roster.map(id => {
+        const tpl = window.SFTW.getActiveTemplate(id);
+        const eff = Campaign.getEffectiveStats(id);
+        const up = eff.upgrades;
+        const wBonus = eff.weaponBonus || 0;
+        const isInjuredRed = id === "redhood" && Campaign.isRedhoodInjured();
+        const statusBadge = isInjuredRed
+          ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#fb7185;">💥 一號機大破報廢・小紅帽負傷休養中（第 6 話無法出擊）</div>`
+          : (id === "redhood" && Campaign.isRedhoodMk2()
+              ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#4ade80;">🔥 後繼機 RED-02 換乘完成（已繼承全部改造！）</div>`
+              : "");
+        const weaponsHtml = tpl.weapons.map(w => {
+          const icon = window.SFTW.getWeaponIcon(w);
+          const typeLabel = window.SFTW.getWeaponTypeLabel(w);
+          const curPow = w.power + wBonus;
+          return `
+            <div class="weapon-item">
+              <div class="weapon-item-head">
+                <span>${icon} ${w.name} <span style="font-size:11px;color:#93c5fd;">[${typeLabel}]</span></span>
+                <span>威力 ${curPow}${wBonus > 0 ? ` <span style="color:#4ade80;">(+${wBonus})</span>` : ""}</span>
+              </div>
+              <div class="weapon-item-sub">射程 ${w.minRange}–${w.maxRange} ｜ 命中 +${w.hitBonus || 0}% ｜ 爆擊 +${w.critBonus || 0}%</div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="roster-card" style="${isInjuredRed ? "border-color:#e11d48;opacity:0.86;" : ""}">
+            <div class="roster-card-head">
+              <div class="roster-thumb zoomable-thumb" data-zoom-title="${tpl.mechName}" data-zoom-src="${window.SFTW.getMechImagePath(tpl.spriteId)}" title="點擊放大機體立繪">
+                ${window.SFTW.getSpriteSvg(tpl.spriteId)}
+                <span class="zoom-badge-corner">🔍</span>
+              </div>
+              <div>
+                <div style="font-size:17px;font-weight:900;color:#f8fafc;">${tpl.mechName}</div>
+                <div style="font-size:12px;color:#93c5fd;">駕駛員：${tpl.pilotName}（Lv.${eff.level}）</div>
+                <div style="font-size:11px;color:#9db0d6;margin-top:2px;">${tpl.role}</div>
+                ${statusBadge}
+                <div class="inspect-upgrade-tags">
+                  <span class="upgrade-mini-tag">HP ${up.hp}/5</span>
+                  <span class="upgrade-mini-tag">裝甲 ${up.armor}/5</span>
+                  <span class="upgrade-mini-tag">命中 ${up.accuracy}/5</span>
+                  <span class="upgrade-mini-tag">運動性 ${up.mobility}/5</span>
+                  <span class="upgrade-mini-tag" style="border-color:#fb7185;color:#fecdd3;">武器 ${up.weapon || 0}/5</span>
+                </div>
+              </div>
+            </div>
+            <div class="roster-mini-stats">
+              <div class="stat-box"><div class="stat-box-label">HP</div><div class="stat-box-val">${eff.maxHp}</div></div>
+              <div class="stat-box"><div class="stat-box-label">裝甲值</div><div class="stat-box-val">${eff.armor}</div></div>
+              <div class="stat-box"><div class="stat-box-label">移動力</div><div class="stat-box-val">${eff.move}</div></div>
+              <div class="stat-box"><div class="stat-box-label">機體命中</div><div class="stat-box-val">${eff.mechAccuracy}</div></div>
+              <div class="stat-box"><div class="stat-box-label">運動性</div><div class="stat-box-val" style="color:#7dd3fc;">${eff.mobility}</div></div>
+              <div class="stat-box"><div class="stat-box-label">修理費</div><div class="stat-box-val" style="font-size:13px;color:#fda4af;">${tpl.repairCost.toLocaleString()} G</div></div>
+            </div>
+            <div class="inspect-section-title" style="margin:2px 0 0;">搭載武裝（🗡️近戰 / 🔫遠程）</div>
+            <div>${weaponsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `<div class="roster-grid">${cardsHtml}</div>`;
+      container.querySelectorAll(".zoomable-thumb").forEach(el => {
+        el.addEventListener("click", () => {
+          window.SFTW.AudioAdapter.playClick();
+          this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+        });
+      });
+      return;
+    }
+
+    // 分頁 2：駕駛員一覽（六維屬性＋6格精神力預留欄位）
+    if (activeTab === "pilots") {
+      const expPerLv = window.SFTW.EXP_PER_LEVEL || 500;
+      const cardsHtml = roster.map(id => {
+        const tpl = window.SFTW.getActiveTemplate(id);
+        const eff = Campaign.getEffectiveStats(id);
+        const expPct = Math.min(100, Math.round((eff.exp / expPerLv) * 100));
+        const injuredTag = (id === "redhood" && Campaign.isRedhoodInjured())
+          ? `<span style="font-size:11px;color:#fb7185;font-weight:800;margin-left:6px;">🩹 負傷休養中</span>`
+          : "";
+
+        return `
+          <div class="roster-card">
+            <div class="roster-card-head">
+              <div class="roster-thumb pilot zoomable-thumb" data-zoom-title="${tpl.pilotName}" data-zoom-src="${window.SFTW.getPilotImagePath(tpl.spriteId)}" title="點擊放大駕駛員立繪">
+                ${window.SFTW.getPilotSvg(tpl.spriteId)}
+                <span class="zoom-badge-corner">🔍</span>
+              </div>
+              <div>
+                <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.pilotName} <span style="font-size:14px;color:#38bdf8;">Lv.${eff.level}</span>${injuredTag}</div>
+                <div style="font-size:12px;color:#93c5fd;">搭乘機體：${tpl.mechName}｜最大 SP ${eff.maxSp}</div>
+                <div style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.5;">${tpl.pilotBio}</div>
+              </div>
+            </div>
+            <div class="exp-box" style="margin-bottom:2px;">
+              <div class="exp-head">
+                <span class="exp-lv">⭐ 經驗值</span>
+                <span class="exp-nums">EXP ${eff.exp} / ${expPerLv}（升級剩餘 ${expPerLv - eff.exp}）</span>
+              </div>
+              <div class="exp-track"><div class="exp-fill" style="width:${expPct}%"></div></div>
+            </div>
+            <div class="inspect-section-title" style="margin:2px 0 0;">駕駛員六維屬性（上限 400）</div>
+            ${this.buildPilotSixStatsHtml(eff.pilotStats)}
+            <div class="inspect-section-title" style="margin:0;">精神力（6 格預留欄位）</div>
+            ${this.buildSpiritSlotsHtml(tpl.spirits, false)}
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `<div class="roster-grid">${cardsHtml}</div>`;
+      container.querySelectorAll(".zoomable-thumb").forEach(el => {
+        el.addEventListener("click", () => {
+          window.SFTW.AudioAdapter.playClick();
+          this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+        });
+      });
+      return;
+    }
+
+    // 分頁 4：📖 敵我圖鑑（機體圖鑑／駕駛員圖鑑分頁＋介紹故事＋收集達成率＋未遭遇問號卡）
+    if (activeTab === "codex") {
+      const codexIds = window.SFTW.CodexIds || [];
+      const prog = Campaign.getCodexProgress();
+      const isMechSub = codexSubTab !== "pilots";
+
+      const cardsHtml = codexIds.map((cid, idx) => {
+        const tpl = Templates[cid];
+        const discovered = Campaign.isDiscovered(cid);
+        const noStr = `#${String(idx + 1).padStart(2, "0")}`;
+
+        if (!discovered || !tpl) {
+          return `
+            <div class="codex-card unknown">
+              <div class="roster-card-head">
+                <div class="codex-unknown-thumb">❓</div>
+                <div>
+                  <div style="font-size:11px;color:#64748b;font-weight:800;">${noStr}</div>
+                  <div style="font-size:17px;font-weight:900;color:#94a3b8;">？？？</div>
+                  <div class="codex-badges">
+                    <span class="codex-faction-pill" style="border-color:#475569;color:#94a3b8;background:rgba(71,85,105,0.2);">尚未遭遇</span>
+                  </div>
+                </div>
+              </div>
+              <div class="codex-lore" style="border-left-color:#475569;color:#64748b;">
+                尚未在戰場上遭遇此${isMechSub ? "機體" : "駕駛員"}，推進關卡劇情或觸發隱藏說得事件即可解鎖圖鑑紀錄！
+              </div>
+            </div>
+          `;
+        }
+
+        const isEnemy = tpl.faction === "enemy";
+        const bossBadge = tpl.bossTier === "main"
+          ? `<span class="codex-faction-pill boss-main">👑 大 BOSS</span>`
+          : tpl.bossTier === "sub"
+            ? `<span class="codex-faction-pill boss-sub">⚡ 小 BOSS</span>`
+            : "";
+
+        if (isMechSub) {
+          const weaponSummary = tpl.weapons.map(w => `${window.SFTW.getWeaponIcon(w)}${w.name}`).join(" ／ ");
+          return `
+            <div class="codex-card ${isEnemy ? "enemy-entry" : ""}">
+              <div class="roster-card-head">
+                <div class="roster-thumb zoomable-thumb" data-zoom-title="${tpl.mechName}" data-zoom-src="${window.SFTW.getMechImagePath(tpl.spriteId)}" title="點擊放大機體立繪">
+                  ${window.SFTW.getSpriteSvg(tpl.spriteId)}
+                  <span class="zoom-badge-corner">🔍</span>
+                </div>
+                <div>
+                  <div style="font-size:11px;color:#9db0d6;font-weight:800;">${noStr} ｜ 駕駛：${tpl.pilotName}</div>
+                  <div style="font-size:16px;font-weight:900;color:#f8fafc;">${tpl.mechName}</div>
+                  <div class="codex-badges">
+                    <span class="codex-faction-pill ${isEnemy ? "enemy" : ""}">${tpl.factionLabel || (isEnemy ? "敵方勢力" : "我方勢力")}</span>
+                    ${bossBadge}
+                  </div>
+                </div>
+              </div>
+              <div class="codex-lore">${tpl.mechLore || tpl.role}</div>
+              <div style="font-size:11px;color:#93c5fd;">
+                基礎 HP ${tpl.maxHp} ｜ 裝甲 ${tpl.armor} ｜ 運動性 ${tpl.mobility} ｜ 移動 ${tpl.move}<br/>
+                武裝：${weaponSummary}
+              </div>
+            </div>
+          `;
+        }
+
+        // 駕駛員圖鑑子分頁
+        const ps = tpl.pilotStats || {};
+        return `
+          <div class="codex-card ${isEnemy ? "enemy-entry" : ""}">
+            <div class="roster-card-head">
+              <div class="roster-thumb pilot zoomable-thumb" data-zoom-title="${tpl.pilotName}" data-zoom-src="${window.SFTW.getPilotImagePath(tpl.spriteId)}" title="點擊放大駕駛員立繪">
+                ${window.SFTW.getPilotSvg(tpl.spriteId)}
+                <span class="zoom-badge-corner">🔍</span>
+              </div>
+              <div>
+                <div style="font-size:11px;color:#9db0d6;font-weight:800;">${noStr} ｜ 專屬機：${tpl.mechName}</div>
+                <div style="font-size:17px;font-weight:900;color:#fde047;">${tpl.pilotName}</div>
+                <div class="codex-badges">
+                  <span class="codex-faction-pill ${isEnemy ? "enemy" : ""}">${tpl.factionLabel || (isEnemy ? "敵方勢力" : "我方勢力")}</span>
+                  ${bossBadge}
+                </div>
+              </div>
+            </div>
+            <div class="codex-lore">${tpl.pilotLore || tpl.pilotBio}</div>
+            <div style="font-size:11px;color:#cbd5e1;">
+              初始六維：格鬥 ${ps.melee} ／ 射擊 ${ps.shooting} ／ 迴避 ${ps.evasion} ／ 命中 ${ps.accuracy} ／ 防禦 ${ps.defense} ／ 技量 ${ps.skill}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="codex-header">
+          <div class="codex-subtabs">
+            <button type="button" class="codex-subtab-btn ${isMechSub ? "active" : ""}" data-csub="mechs">🤖 機體圖鑑（${prog.found}/${prog.total}）</button>
+            <button type="button" class="codex-subtab-btn ${!isMechSub ? "active" : ""}" data-csub="pilots">🧑‍✈️ 駕駛員圖鑑（${prog.found}/${prog.total}）</button>
+          </div>
+          <div class="codex-progress-box">
+            <div class="codex-progress-top">
+              <span>📖 圖鑑收集達成率</span>
+              <span>${prog.found} / ${prog.total}（${prog.percent}%）</span>
+            </div>
+            <div class="codex-progress-track">
+              <div class="codex-progress-fill" style="width:${prog.percent}%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="codex-grid">${cardsHtml}</div>
+      `;
+
+      container.querySelectorAll(".codex-subtab-btn").forEach(btn => {
+        btn.addEventListener("click", () => handlers.onSelectCodexSubTab(btn.dataset.csub));
+      });
+      container.querySelectorAll(".zoomable-thumb").forEach(el => {
+        el.addEventListener("click", () => {
+          window.SFTW.AudioAdapter.playClick();
+          this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+        });
+      });
+      return;
+    }
+
+    // 分頁 3：機體改造＋武器改造（最多 5 改，自動同步至二號機並完整繼承！）
+    const activeId = roster.includes(selectedMechId) ? selectedMechId : roster[0];
+    const tpl = window.SFTW.getActiveTemplate(activeId);
+    const eff = Campaign.getEffectiveStats(activeId);
+    const up = eff.upgrades;
+
+    const unitListHtml = roster.map(id => {
+      const t = window.SFTW.getActiveTemplate(id);
+      const uUp = Campaign.getUnitUpgrades(id);
+      const totalLv = uUp.hp + uUp.armor + uUp.accuracy + uUp.mobility + (uUp.weapon || 0);
+      const inj = (id === "redhood" && Campaign.isRedhoodInjured()) ? "（大破待換乘）" : "";
+      return `
+        <button type="button" class="upgrade-unit-btn ${id === activeId ? "active" : ""}" data-uid="${id}">
+          <div class="upgrade-unit-thumb">${window.SFTW.getSpriteSvg(t.spriteId)}</div>
+          <div>
+            <div style="font-weight:900;font-size:14px;">${t.mechName}</div>
+            <div style="font-size:11px;color:#93c5fd;">${t.pilotName}${inj}｜累計改造 ${totalLv}/25</div>
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    const statRowsHtml = UpCfg.stats.map(st => {
+      const lv = up[st.key] || 0;
+      const isMax = lv >= UpCfg.maxLevel;
+      const cost = Campaign.getNextUpgradeCost(lv, false);
+      const canAfford = !isMax && gold >= cost;
+      const curVal = st.key === "hp"
+        ? eff.maxHp
+        : st.key === "accuracy"
+          ? eff.mechAccuracy
+          : eff[st.key];
+      const nextVal = curVal + st.step;
+
+      const pipsHtml = Array.from({ length: UpCfg.maxLevel }, (_, i) =>
+        `<div class="upgrade-pip ${i < lv ? "filled" : ""}"></div>`
+      ).join("");
+
+      const btnLabel = isMax
+        ? "★ 已達 5 改上限"
+        : canAfford
+          ? `🔧 改造（${cost.toLocaleString()} G）`
+          : `資金不足（${cost.toLocaleString()} G）`;
+
+      return `
+        <div class="upgrade-row">
+          <div>
+            <div class="upgrade-stat-name">${st.label}</div>
+            <div class="upgrade-stat-val">
+              ${curVal}${st.unit}${isMax ? "（MAX）" : ` → ${nextVal}${st.unit}`}
+            </div>
+          </div>
+          <div>
+            <div class="upgrade-pips">${pipsHtml}</div>
+            <div class="upgrade-lv-text">改造階段：${lv} / ${UpCfg.maxLevel} 改（${st.desc}）</div>
+          </div>
+          <button type="button" class="upgrade-buy-btn" data-stat="${st.key}" ${canAfford ? "" : "disabled"}>
+            ${btnLabel}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    // 新增：武器改造列（全武裝威力強化，最多 5 改）
+    const wLv = up.weapon || 0;
+    const wMax = wLv >= UpCfg.maxLevel;
+    const wCost = Campaign.getNextUpgradeCost(wLv, true);
+    const wCanAfford = !wMax && gold >= wCost;
+    const curWBonus = wLv * UpCfg.weaponStep;
+    const nextWBonus = curWBonus + UpCfg.weaponStep;
+    const wPipsHtml = Array.from({ length: UpCfg.maxLevel }, (_, i) =>
+      `<div class="upgrade-pip ${i < wLv ? "filled" : ""}"></div>`
+    ).join("");
+    const wBtnLabel = wMax
+      ? "★ 武器 5 改上限"
+      : wCanAfford
+        ? `⚔️ 強化武器（${wCost.toLocaleString()} G）`
+        : `資金不足（${wCost.toLocaleString()} G）`;
+
+    const weaponPreviewChips = tpl.weapons.map(w => {
+      const icon = window.SFTW.getWeaponIcon(w);
+      const curP = w.power + curWBonus;
+      const nextP = curP + UpCfg.weaponStep;
+      return `<span class="cmd-chip gold">${icon} ${w.name}：${curP}${wMax ? " (MAX)" : ` → ${nextP}`}</span>`;
+    }).join("");
+
+    const weaponRowHtml = `
+      <div class="upgrade-row weapon-upgrade-row">
+        <div>
+          <div class="upgrade-stat-name" style="color:#fda4af;">⚔️ 武器改造</div>
+          <div class="upgrade-stat-val">
+            全武裝 +${curWBonus}${wMax ? "（MAX）" : ` → +${nextWBonus}`}
+          </div>
+        </div>
+        <div>
+          <div class="upgrade-pips">${wPipsHtml}</div>
+          <div class="upgrade-lv-text">武器改造：${wLv} / ${UpCfg.maxLevel} 改（每改全武裝威力 +${UpCfg.weaponStep}）</div>
+          <div class="weapon-upgrade-preview">${weaponPreviewChips}</div>
+        </div>
+        <button type="button" class="upgrade-buy-btn" data-stat="weapon" ${wCanAfford ? "" : "disabled"}>
+          ${wBtnLabel}
+        </button>
+      </div>
+    `;
+
+    container.innerHTML = `
+      <div class="upgrade-layout">
+        <div class="upgrade-unit-list">
+          <div class="inspect-section-title" style="margin-top:0;">選擇要改造的機體</div>
+          ${unitListHtml}
+        </div>
+        <div class="upgrade-detail-panel">
+          <div class="inspect-top" style="margin-bottom:4px;">
+            <div class="inspect-dual-visual">
+              <div class="inspect-avatar-box">
+                <div class="inspect-avatar zoomable-thumb" data-zoom-title="${tpl.mechName}" data-zoom-src="${window.SFTW.getMechImagePath(tpl.spriteId)}" title="點擊放大機體立繪">
+                  ${window.SFTW.getSpriteSvg(tpl.spriteId)}
+                  <span class="zoom-badge-corner">🔍</span>
+                </div>
+                <span class="inspect-avatar-caption">🤖 點圖放大</span>
+              </div>
+              <div class="inspect-avatar-box">
+                <div class="inspect-avatar pilot zoomable-thumb" data-zoom-title="${tpl.pilotName}" data-zoom-src="${window.SFTW.getPilotImagePath(tpl.spriteId)}" title="點擊放大駕駛員立繪">
+                  ${window.SFTW.getPilotSvg(tpl.spriteId)}
+                  <span class="zoom-badge-corner">🔍</span>
+                </div>
+                <span class="inspect-avatar-caption">🧑‍✈️ 點圖放大</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.mechName}</div>
+              <div style="font-size:12px;color:#9db0d6;margin-top:3px;">${tpl.role}</div>
+              <div style="font-size:12px;color:#93c5fd;margin-top:4px;">機體四項屬性與<strong>武器威力</strong>皆最多可改造 <strong>5 階段</strong>，改造後出擊立即生效！</div>
+            </div>
+          </div>
+          ${statRowsHtml}
+          ${weaponRowHtml}
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll(".upgrade-unit-btn").forEach(btn => {
+      btn.addEventListener("click", () => handlers.onSelectMech(btn.dataset.uid));
+    });
+    container.querySelectorAll(".upgrade-buy-btn").forEach(btn => {
+      btn.addEventListener("click", () => handlers.onBuyUpgrade(activeId, btn.dataset.stat));
+    });
+    container.querySelectorAll(".zoomable-thumb").forEach(el => {
+      el.addEventListener("click", () => {
+        window.SFTW.AudioAdapter.playClick();
+        this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+      });
+    });
+  }
+};

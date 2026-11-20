@@ -1,0 +1,63 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="68%">
+      <stop offset="0%" stop-color="#3b122b"/>
+      <stop offset="55%" stop-color="#151b38"/>
+      <stop offset="100%" stop-color="#070a16"/>
+    </radialGradient>
+    <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="45%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="pearl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <linearGradient id="plasma" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="40%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- 高出力赤紅光翼推進披風 -->
+  <path d="M22 104 L144 134 L126 270 L32 232 Z" fill="url(#crimson)" stroke="#fde047" stroke-width="3.5"/>
+  <path d="M378 104 L256 134 L274 270 L368 232 Z" fill="url(#crimson)" stroke="#fde047" stroke-width="3.5"/>
+  <path d="M44 130 L128 152 L116 240 L56 212 Z" fill="#38bdf8" opacity="0.28"/>
+  <path d="M356 130 L272 152 L284 240 L344 212 Z" fill="#38bdf8" opacity="0.28"/>
+  <!-- 修長高機動裝甲雙腿 -->
+  <path d="M148 252 L126 362 L174 368 L190 266 Z" fill="url(#pearl)" stroke="#dc2626" stroke-width="3"/>
+  <path d="M252 252 L274 362 L226 368 L210 266 Z" fill="url(#pearl)" stroke="#dc2626" stroke-width="3"/>
+  <path d="M134 294 L176 298 L170 344 L128 338 Z" fill="url(#crimson)" stroke="url(#gold)" stroke-width="2.5"/>
+  <path d="M266 294 L224 298 L230 344 L272 338 Z" fill="url(#crimson)" stroke="url(#gold)" stroke-width="2.5"/>
+  <!-- 強化軀幹與高出力雙核心 -->
+  <path d="M136 138 L264 138 L248 260 L152 260 Z" fill="url(#pearl)" stroke="#1e293b" stroke-width="3"/>
+  <path d="M150 150 L250 150 L238 220 L162 220 Z" fill="url(#crimson)" stroke="url(#gold)" stroke-width="3"/>
+  <polygon points="200,162 226,188 200,214 174,188" fill="#38bdf8" stroke="#fef08a" stroke-width="3"/>
+  <circle cx="200" cy="188" r="8" fill="#ffffff"/>
+  <!-- 雙肩高機動裝甲 -->
+  <path d="M84 126 L146 118 L142 184 L78 168 Z" fill="url(#crimson)" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M316 126 L254 118 L258 184 L322 168 Z" fill="url(#crimson)" stroke="url(#gold)" stroke-width="3"/>
+  <!-- 左臂：究極紅豆高能加農砲 -->
+  <rect x="38" y="196" width="84" height="32" rx="8" fill="#1e293b" stroke="url(#gold)" stroke-width="3"/>
+  <rect x="44" y="204" width="66" height="16" rx="4" fill="#dc2626"/>
+  <circle cx="48" cy="212" r="7" fill="#38bdf8" stroke="#fef08a" stroke-width="2"/>
+  <!-- 右臂：緋紅裂空雙熱能巨斧 -->
+  <line x1="316" y1="36" x2="306" y2="358" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"/>
+  <path d="M316 44 L366 66 L354 134 L314 114 Z" fill="url(#plasma)" stroke="#fef9c3" stroke-width="3"/>
+  <path d="M314 58 L272 78 L280 124 L314 110 Z" fill="url(#plasma)" stroke="#fef9c3" stroke-width="2.5"/>
+  <!-- 王牌鋼彈風紅帽頭盔＋金色 V 型天線 -->
+  <path d="M148 96 Q200 40 252 96 L242 142 L158 142 Z" fill="url(#crimson)" stroke="#fecaca" stroke-width="3"/>
+  <polygon points="200,72 148,44 164,84 200,82 236,84 252,44" fill="url(#gold)" stroke="#fef9c3" stroke-width="2"/>
+  <rect x="166" y="98" width="68" height="36" rx="8" fill="url(#pearl)" stroke="#1e293b" stroke-width="2"/>
+  <rect x="172" y="106" width="56" height="14" rx="4" fill="#090d16"/>
+  <polygon points="178,110 196,113 178,117" fill="#38bdf8"/>
+  <polygon points="222,110 204,113 222,117" fill="#38bdf8"/>
+</svg>

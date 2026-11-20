@@ -1,0 +1,28 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="68%">
+      <stop offset="0%" stop-color="#3b1d4a"/>
+      <stop offset="100%" stop-color="#090c18"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <circle cx="92" cy="96" r="46" fill="none" stroke="#facc15" stroke-opacity="0.22" stroke-width="4" stroke-dasharray="8 6"/>
+  <!-- 制服 -->
+  <path d="M74 400 L118 274 L282 274 L326 400 Z" fill="#1e1b4b" stroke="url(#gold)" stroke-width="3.5"/>
+  <path d="M172 274 L200 340 L228 274 Z" fill="#9f1239"/>
+  <!-- 機械衛兵頭盔 -->
+  <path d="M126 172 Q128 84 200 76 Q272 84 274 172 L264 258 L200 274 L136 258 Z" fill="#312e81" stroke="url(#gold)" stroke-width="3.5"/>
+  <polygon points="200,46 214,84 186,84" fill="url(#gold)"/>
+  <!-- 發光紅眼護目罩 -->
+  <path d="M142 154 L258 154 L250 194 L150 194 Z" fill="#090d16" stroke="#facc15" stroke-width="2.5"/>
+  <rect x="158" y="168" width="32" height="12" rx="4" fill="#fb7185"/>
+  <rect x="210" y="168" width="32" height="12" rx="4" fill="#fb7185"/>
+  <!-- 面甲呼吸閥 -->
+  <path d="M162 214 L238 214 L228 248 L172 248 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="176" y1="226" x2="224" y2="226" stroke="#facc15" stroke-width="3"/>
+  <line x1="180" y1="238" x2="220" y2="238" stroke="#facc15" stroke-width="3"/>
+</svg>

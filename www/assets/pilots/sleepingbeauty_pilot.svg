@@ -1,0 +1,43 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="68%">
+      <stop offset="0%" stop-color="#831843"/>
+      <stop offset="100%" stop-color="#0f1024"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="55%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <linearGradient id="pinksuit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#9d174d"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- 長波浪金髮 -->
+  <path d="M96 172 Q100 84 200 84 Q300 84 304 172 L314 350 L86 350 Z" fill="url(#hair)"/>
+  <!-- 粉紅絲絨睡衣風駕駛服 -->
+  <path d="M74 400 Q98 288 162 276 L238 276 Q302 288 326 400 Z" fill="url(#pinksuit)" stroke="#fbcfe8" stroke-width="3"/>
+  <path d="M158 276 L200 326 L242 276 Z" fill="#fdf2f8"/>
+  <circle cx="200" cy="316" r="10" fill="#fde047"/>
+  <!-- 臉部 -->
+  <rect x="180" y="246" width="40" height="44" rx="14" fill="#fde3c8"/>
+  <path d="M134 166 Q134 112 200 112 Q266 112 266 166 Q264 246 200 262 Q136 246 134 166 Z" fill="#ffedd8" stroke="#e2b494" stroke-width="2"/>
+  <!-- 額頭粉色眼罩（推上去的呆萌模樣！）＋皇冠 -->
+  <polygon points="168,104 182,66 200,90 218,66 232,104" fill="#facc15" stroke="#fef9c3" stroke-width="2"/>
+  <rect x="142" y="108" width="116" height="24" rx="12" fill="#f472b6" stroke="#fdf2f8" stroke-width="2.5"/>
+  <!-- 瀏海 -->
+  <path d="M128 164 Q152 118 200 132 Q248 118 272 164 Q244 138 214 156 Q200 136 186 156 Q156 138 128 164 Z" fill="url(#hair)"/>
+  <!-- 半瞇惺忪可愛大眼 -->
+  <ellipse cx="168" cy="190" rx="14" ry="12" fill="#4c1d95"/>
+  <ellipse cx="232" cy="190" rx="14" ry="12" fill="#4c1d95"/>
+  <ellipse cx="168" cy="193" rx="8" ry="6" fill="#c084fc"/>
+  <ellipse cx="232" cy="193" rx="8" ry="6" fill="#c084fc"/>
+  <line x1="150" y1="181" x2="186" y2="181" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="214" y1="181" x2="250" y2="181" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+  <ellipse cx="148" cy="212" rx="11" ry="6" fill="#fb7185" opacity="0.5"/>
+  <ellipse cx="252" cy="212" rx="11" ry="6" fill="#fb7185" opacity="0.5"/>
+  <!-- 小小打哈欠表情 -->
+  <ellipse cx="200" cy="230" rx="9" ry="7" fill="#f43f5e"/>
+</svg>

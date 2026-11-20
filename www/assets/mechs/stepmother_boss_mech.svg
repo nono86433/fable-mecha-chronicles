@@ -1,0 +1,47 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#3b102f"/>
+      <stop offset="100%" stop-color="#090c18"/>
+    </radialGradient>
+    <linearGradient id="darkArmor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4c1d3d"/>
+      <stop offset="50%" stop-color="#1e1b2e"/>
+      <stop offset="100%" stop-color="#090a14"/>
+    </linearGradient>
+    <linearGradient id="goldTrim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#854d0e"/>
+    </linearGradient>
+    <linearGradient id="mirrorGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fda4af"/>
+      <stop offset="50%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <circle cx="200" cy="185" r="165" fill="none" stroke="#e11d48" stroke-opacity="0.22" stroke-width="2.5"/>
+  <!-- 華麗高領反射魔鏡翼肩甲 -->
+  <path d="M50 76 L142 124 L132 230 L64 210 Z" fill="url(#darkArmor)" stroke="url(#goldTrim)" stroke-width="4"/>
+  <path d="M350 76 L258 124 L268 230 L336 210 Z" fill="url(#darkArmor)" stroke="url(#goldTrim)" stroke-width="4"/>
+  <polygon points="72,104 128,136 122,204 82,190" fill="url(#mirrorGlow)" stroke="#fde047" stroke-width="2.5"/>
+  <polygon points="328,104 272,136 278,204 318,190" fill="url(#mirrorGlow)" stroke="#fde047" stroke-width="2.5"/>
+  <!-- 腿部女皇裝甲 -->
+  <path d="M148 258 L128 362 L176 368 L192 268 Z" fill="url(#darkArmor)" stroke="url(#goldTrim)" stroke-width="3"/>
+  <path d="M252 258 L272 362 L224 368 L208 268 Z" fill="url(#darkArmor)" stroke="url(#goldTrim)" stroke-width="3"/>
+  <!-- 核心軀幹 -->
+  <path d="M138 138 L262 138 L244 264 L156 264 Z" fill="url(#darkArmor)" stroke="url(#goldTrim)" stroke-width="3.5"/>
+  <polygon points="200,158 228,196 200,234 172,196" fill="url(#mirrorGlow)" stroke="#fef08a" stroke-width="3"/>
+  <circle cx="200" cy="196" r="11" fill="#fff1f2"/>
+  <!-- 右手查封雷射權杖 -->
+  <line x1="318" y1="62" x2="300" y2="354" stroke="url(#goldTrim)" stroke-width="8" stroke-linecap="round"/>
+  <polygon points="318,32 346,72 318,110 290,72" fill="url(#mirrorGlow)" stroke="#fef08a" stroke-width="3"/>
+  <circle cx="318" cy="72" r="10" fill="#fff"/>
+  <!-- 女皇皇冠頭盔 -->
+  <polygon points="154,96 170,42 190,78 200,32 210,78 230,42 246,96" fill="url(#goldTrim)" stroke="#fef9c3" stroke-width="2"/>
+  <path d="M160 88 L240 88 L234 142 L200 154 L166 142 Z" fill="url(#darkArmor)" stroke="url(#goldTrim)" stroke-width="3"/>
+  <!-- 銳利雙紅眼感測器 -->
+  <polygon points="170,108 196,115 174,122" fill="#fb7185"/>
+  <polygon points="230,108 204,115 226,122" fill="#fb7185"/>
+</svg>

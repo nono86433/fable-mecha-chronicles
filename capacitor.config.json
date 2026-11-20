@@ -1,0 +1,13 @@
+{
+  "appId": "com.sftw.superfairytalewars",
+  "appName": "超級童話大戰",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0b1020"
+  }
+}
