@@ -24,6 +24,7 @@
         <button class="hud-btn" id="btn-hud-howto" title="玩法說明與基本指令">i 說明</button>
         <button class="hud-btn" id="btn-hud-settings" title="設定與圖鑑">⚙️ 設定</button>
         <button class="hud-btn" id="btn-sound" title="快速切換靜音">🔊 音效</button>
+        <button class="hud-btn save-btn" id="btn-save-battle" title="儲存目前戰場進度（回合、站位與血量）">💾 儲存</button>
         <button class="hud-btn" id="btn-restart" title="返回格納室重新整備與編成">↻ 重來一次</button>
         <button class="hud-btn primary" id="btn-end-turn">回合結束 ▶</button>
       </div>
@@ -406,6 +407,7 @@
               <span class="intermission-gold-val" id="intermission-gold">0 G</span>
             </div>
             <button class="test-gold-btn" id="btn-intermission-add-gold" title="測試階段專用：一次增加 50,000 G 方便測試 10 改與全改 BONUS">🧪 +50,000 G（測試）</button>
+            <button class="hud-btn save-btn" id="btn-intermission-save" title="手動儲存目前格納庫整備進度">💾 儲存進度</button>
             <button class="big-btn primary intermission-sortie-btn" id="btn-intermission-sortie">🚀 整備完畢・選擇出擊！</button>
           </div>
         </header>
@@ -472,6 +474,9 @@
         <div class="full-bonus-grid" id="full-bonus-grid"></div>
       </div>
     </div>
+
+    <!-- 存檔成功／系統浮動提示（不打斷操作） -->
+    <div id="save-toast" class="save-toast hidden" role="status" aria-live="polite"></div>
   </div>
 
   <!-- 模組化腳本載入（免打包工具即可在瀏覽器直接執行，亦完全相容 Capacitor APK） -->

@@ -122,7 +122,8 @@ window.SFTW.Renderer = {
       sortieModalTitle: document.getElementById("sortie-modal-title"),
       sortieStageDesc: document.getElementById("sortie-stage-desc"),
       sortieCountPill: document.getElementById("sortie-count-pill"),
-      sortieGrid: document.getElementById("sortie-grid")
+      sortieGrid: document.getElementById("sortie-grid"),
+      saveToast: document.getElementById("save-toast")
     };
 
     // 標題畫面展示五台代表機甲立繪
@@ -202,6 +203,17 @@ window.SFTW.Renderer = {
     }
   },
 
+  showSaveToast(message) {
+    const el = this.els.saveToast;
+    if (!el) return;
+    el.textContent = message;
+    el.classList.remove("hidden");
+    clearTimeout(this._saveToastTimer);
+    this._saveToastTimer = setTimeout(() => {
+      el.classList.add("hidden");
+    }, 2400);
+  },
+
   updateContinueButton() {
     const btn = this.els.btnContinueGame;
     const sub = this.els.continueGameSub;
@@ -210,8 +222,13 @@ window.SFTW.Renderer = {
     if (window.SFTW.Campaign.hasSavedGame()) {
       const info = window.SFTW.Campaign.getContinueSummary();
       btn.disabled = false;
-      const where = info.scene === "intermission" ? "整備室" : "戰場";
-      sub.textContent = `接續：${info.stageTitle}（${where}｜💰 ${info.gold.toLocaleString()} G）`;
+      if (info.scene === "stage" && info.hasBattleSnapshot) {
+        const tag = info.battleSaveReason === "manual" ? "手動存檔" : "自動存檔";
+        sub.textContent = `接續：${info.stageTitle} 第 ${info.battleTurn} 回合（${tag}｜💰 ${info.gold.toLocaleString()} G）`;
+      } else {
+        const where = info.scene === "intermission" ? "格納室存檔" : "戰場";
+        sub.textContent = `接續：${info.stageTitle}（${where}｜💰 ${info.gold.toLocaleString()} G）`;
+      }
     } else {
       btn.disabled = true;
       sub.textContent = "尚無遊玩紀錄";

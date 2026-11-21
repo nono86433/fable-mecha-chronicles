@@ -77,6 +77,8 @@ window.SFTW.Campaign = {
       lastStageId: 1,
       lastScene: "stage", // "stage" | "intermission"
       lastSortieSelection: null, // { stageId, units: [...] } 記住玩家該關自選的出擊機體
+      battleSnapshot: null, // 戰場中途／出擊即時快照（方案A單一最新存檔）
+      lastSavedAt: null,
       hasProgress: false,
       clearedStages: [],
       redhoodState: "mk1", // "mk1" | "injured" (第5話大破後、第6話無法出戰) | "mk2" (第7話換乘二號機，繼承全部改造!)
@@ -159,6 +161,10 @@ window.SFTW.Campaign = {
               units: saved.lastSortieSelection.units.filter(uid => roster.includes(uid))
             }
           : null,
+        battleSnapshot: (saved.battleSnapshot && typeof saved.battleSnapshot === "object" && Array.isArray(saved.battleSnapshot.units) && saved.battleSnapshot.units.length > 0)
+          ? saved.battleSnapshot
+          : null,
+        lastSavedAt: saved.lastSavedAt || null,
         hasProgress: inferredProgress,
         clearedStages: cleared,
         redhoodState: saved.redhoodState || (cleared.includes(10) ? "mk2" : "mk1"),
@@ -211,7 +217,64 @@ window.SFTW.Campaign = {
       this.data.lastStageId = stageId;
     }
     this.data.lastScene = scene === "intermission" ? "intermission" : "stage";
+    this.data.lastSavedAt = Date.now();
     this.save();
+  },
+
+  /**
+   * 儲存戰場即時快照（完整記錄回合、站位、HP/SP、已行動狀態、Buff/DEBUFF、已觸發事件）
+   */
+  saveBattleSnapshot(gameState, reason = "manual") {
+    if (!this.data) this.load();
+    if (!gameState || !gameState.stage || !Array.isArray(gameState.units)) return false;
+
+    const cleanUnits = JSON.parse(JSON.stringify(gameState.units)).map(u => {
+      u.justSpawned = false;
+      return u;
+    });
+
+    this.data.battleSnapshot = {
+      stageId: gameState.stage.id,
+      turn: gameState.turn || 1,
+      phase: "player",
+      units: cleanUnits,
+      triggeredReinforcements: Array.from(gameState.triggeredReinforcements || []),
+      triggeredDefeatDialogues: Array.from(gameState.triggeredDefeatDialogues || []),
+      triggeredPersuasions: Array.from(gameState.triggeredPersuasions || []),
+      triggeredBattleDialogues: Array.from(gameState.triggeredBattleDialogues || []),
+      triggeredScriptedEvents: Array.from(gameState.triggeredScriptedEvents || []),
+      defeatedEnemies: gameState.defeatedEnemies || 0,
+      stageGoldEarned: gameState.stageGoldEarned || 0,
+      destroyedAllies: JSON.parse(JSON.stringify(gameState.destroyedAllies || [])),
+      reason,
+      savedAt: Date.now()
+    };
+    this.data.hasProgress = true;
+    this.data.lastStageId = gameState.stage.id;
+    this.data.lastScene = "stage";
+    this.data.lastSavedAt = Date.now();
+    this.save();
+    return true;
+  },
+
+  clearBattleSnapshot() {
+    if (!this.data) this.load();
+    if (this.data.battleSnapshot !== null) {
+      this.data.battleSnapshot = null;
+      this.save();
+    }
+  },
+
+  getBattleSnapshot() {
+    if (!this.data) this.load();
+    const snap = this.data.battleSnapshot;
+    if (!snap || typeof snap !== "object" || !Array.isArray(snap.units) || snap.units.length === 0) {
+      return null;
+    }
+    if (window.SFTW.Stages && !window.SFTW.Stages[snap.stageId]) {
+      return null;
+    }
+    return snap;
   },
 
   setLastSortieSelection(stageId, units) {
@@ -236,12 +299,19 @@ window.SFTW.Campaign = {
 
   getContinueSummary() {
     if (!this.data) this.load();
-    const sid = this.data.lastStageId || this.data.currentStageId || 1;
+    const snap = this.getBattleSnapshot();
+    const sid = (this.data.lastScene === "stage" && snap)
+      ? snap.stageId
+      : (this.data.lastStageId || this.data.currentStageId || 1);
     const st = (window.SFTW.Stages && window.SFTW.Stages[sid]) || null;
     return {
       stageId: sid,
       stageTitle: st ? st.shortTitle : `第 ${sid} 話`,
       scene: this.data.lastScene || "stage",
+      hasBattleSnapshot: !!(this.data.lastScene === "stage" && snap),
+      battleTurn: snap ? (snap.turn || 1) : 1,
+      battleSaveReason: snap ? (snap.reason || "manual") : null,
+      savedAt: this.data.lastSavedAt || null,
       gold: this.data.gold || 0,
       clearedCount: (this.data.clearedStages || []).length,
       rosterCount: (this.data.roster || []).length

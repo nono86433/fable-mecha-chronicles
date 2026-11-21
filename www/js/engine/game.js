@@ -48,7 +48,7 @@ window.SFTW.Game = {
       this.launchStage(1, false);
     });
 
-    // 繼續遊戲：接續玩家最後一次的遊玩紀錄（戰場或整備室）
+    // 繼續遊戲：接續玩家最近一次手動／自動存檔（戰場中途原位還原，或直接回到格納室）
     document.getElementById("btn-continue-game").addEventListener("click", () => {
       if (!window.SFTW.Campaign.hasSavedGame()) return;
       A.unlock();
@@ -57,11 +57,16 @@ window.SFTW.Game = {
       R.els.titleOverlay.classList.add("hidden");
       this.intermissionState.selectedStageId = info.stageId || 1;
       if (info.scene === "intermission") {
-        this.openIntermission("mechs");
+        this.openIntermission("mechs", false);
       } else {
-        const sid = info.stageId || 1;
-        const savedUnits = window.SFTW.Campaign.getLastSortieUnits(sid);
-        this.launchStage(sid, false, savedUnits);
+        const snap = window.SFTW.Campaign.getBattleSnapshot();
+        if (snap) {
+          this.resumeBattleFromSnapshot(snap);
+        } else {
+          const sid = info.stageId || 1;
+          const savedUnits = window.SFTW.Campaign.getLastSortieUnits(sid);
+          this.launchStage(sid, false, savedUnits);
+        }
       }
     });
 
@@ -192,6 +197,30 @@ window.SFTW.Game = {
       this.endPlayerPhase();
     });
 
+    const btnSaveBattle = document.getElementById("btn-save-battle");
+    if (btnSaveBattle) {
+      btnSaveBattle.addEventListener("click", () => {
+        if (!this.state || this.state.ended || this.state.busy || this.state.phase !== "player") {
+          R.showSaveToast("⚠️ 請於我方行動階段（無演出時）再進行儲存！");
+          return;
+        }
+        // 若正處於尚未提交的移動預覽，先還原原位再存檔以維持狀態乾淨
+        const activeUnit = this.getSelectedUnit();
+        if (activeUnit && activeUnit.hasMoved && !activeUnit.hasActed && this.state.moveBackup) {
+          this.undoMove(activeUnit);
+          this.clearSelection();
+        }
+        A.playClick();
+        const ok = window.SFTW.Campaign.saveBattleSnapshot(this.state, "manual");
+        if (ok) {
+          R.updateContinueButton();
+          const msg = `💾 已儲存進度：第 ${this.state.stage.id} 話・第 ${this.state.turn} 回合`;
+          R.addLog(`${msg}！（重開選「繼續遊戲」即可原位還原）`, true);
+          R.showSaveToast(msg);
+        }
+      });
+    }
+
     document.getElementById("btn-restart").addEventListener("click", () => {
       A.playClick();
       R.els.resultModal.classList.add("hidden");
@@ -248,6 +277,17 @@ window.SFTW.Game = {
       this.renderIntermissionView();
       if (this.state) this.refreshUI();
     });
+
+    const btnIntermissionSave = document.getElementById("btn-intermission-save");
+    if (btnIntermissionSave) {
+      btnIntermissionSave.addEventListener("click", () => {
+        A.playClick();
+        window.SFTW.Campaign.clearBattleSnapshot();
+        window.SFTW.Campaign.recordLastPlayed(this.intermissionState.selectedStageId || 1, "intermission");
+        R.updateContinueButton();
+        R.showSaveToast(`💾 已儲存格納室進度（第 ${this.intermissionState.selectedStageId || 1} 話待命）`);
+      });
+    }
 
     document.getElementById("btn-intermission-sortie").addEventListener("click", () => {
       A.playClick();
@@ -416,11 +456,70 @@ window.SFTW.Game = {
     }
 
     window.SFTW.Campaign.recordLastPlayed(stage.id, "stage");
-    window.SFTW.Renderer.updateContinueButton();
     window.SFTW.AudioAdapter.playBgm("battle");
     window.SFTW.Renderer.syncAudioUI();
     this.prepareStage(stage, selectedRosterIds);
+    // 選完角色出戰時自動儲存一筆開戰快照！
+    window.SFTW.Campaign.saveBattleSnapshot(this.state, "auto_sortie");
+    window.SFTW.Renderer.updateContinueButton();
+    window.SFTW.Renderer.showSaveToast(`💾 已自動存檔：第 ${stage.id} 話出擊陣容`);
     this.startStage(skipPrologue);
+  },
+
+  /**
+   * 從戰場存檔快照直接還原至存檔當下的精準戰場狀態（免重看序章、原位還原血量／SP／已行動與事件進度！）
+   */
+  resumeBattleFromSnapshot(snap) {
+    const stage = (window.SFTW.Stages && window.SFTW.Stages[snap.stageId]) || window.SFTW.Stage1;
+    const R = window.SFTW.Renderer;
+    const units = JSON.parse(JSON.stringify(snap.units || [])).map(u => {
+      u.justSpawned = false;
+      return u;
+    });
+
+    this.state = {
+      stage,
+      units,
+      turn: snap.turn || 1,
+      phase: "player",
+      mode: "idle",
+      selectedUnitId: null,
+      selectedTile: null,
+      selectedWeapon: null,
+      moveBackup: null,
+      highlights: { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] },
+      triggeredReinforcements: new Set(snap.triggeredReinforcements || []),
+      triggeredDefeatDialogues: new Set(snap.triggeredDefeatDialogues || []),
+      triggeredPersuasions: new Set(snap.triggeredPersuasions || []),
+      triggeredBattleDialogues: new Set(snap.triggeredBattleDialogues || []),
+      triggeredScriptedEvents: new Set(snap.triggeredScriptedEvents || []),
+      defeatedEnemies: snap.defeatedEnemies || 0,
+      stageGoldEarned: snap.stageGoldEarned || 0,
+      destroyedAllies: JSON.parse(JSON.stringify(snap.destroyedAllies || [])),
+      busy: false,
+      ended: false
+    };
+
+    window.SFTW.AudioAdapter.playBgm("battle");
+    R.syncAudioUI();
+    R.clearLog();
+    R.renderScriptViewer(stage, async (lines) => {
+      if (!this.state || this.state.busy) return;
+      this.state.busy = true;
+      await R.playDialogue(lines);
+      this.state.busy = false;
+    });
+
+    R.addLog(`📂 已讀取戰場存檔：【${stage.title}】第 ${this.state.turn} 回合繼續作戰！`, true);
+    R.showSaveToast(`📂 已還原進度：第 ${stage.id} 話・第 ${this.state.turn} 回合`);
+
+    const readyAlly = this.state.units.find(u => u.faction === "player" && u.hp > 0 && !u.hasActed);
+    if (readyAlly) {
+      this.selectUnit(readyAlly);
+    } else {
+      this.refreshUI();
+      R.renderCommands("行動指令", []);
+    }
   },
 
   prepareStage(stage, selectedRosterIds = null) {
@@ -2034,8 +2133,10 @@ window.SFTW.Game = {
     };
   },
 
-  openIntermission(defaultTab = "mechs") {
+  openIntermission(defaultTab = "mechs", showAutoSaveToast = true) {
     this.intermissionState.tab = defaultTab;
+    // 進入格納室時清除戰場中途快照並自動存檔格納室進度！
+    window.SFTW.Campaign.clearBattleSnapshot();
     window.SFTW.Campaign.recordLastPlayed(this.intermissionState.selectedStageId || 1, "intermission");
     window.SFTW.Renderer.updateContinueButton();
     window.SFTW.AudioAdapter.playIntermissionOpen();
@@ -2043,6 +2144,9 @@ window.SFTW.Game = {
     window.SFTW.Renderer.syncAudioUI();
     window.SFTW.Renderer.els.intermissionOverlay.classList.remove("hidden");
     this.renderIntermissionView();
+    if (showAutoSaveToast) {
+      window.SFTW.Renderer.showSaveToast("💾 已自動存檔：格納室整備進度");
+    }
   },
 
   openFullBonusSelector(templateId) {
@@ -2221,8 +2325,10 @@ window.SFTW.Game = {
       } else if (this.state.stage.id === 13) {
         window.SFTW.Campaign.unlockUnit("alice");
       }
+      window.SFTW.Campaign.clearBattleSnapshot();
       window.SFTW.Campaign.recordLastPlayed(window.SFTW.Campaign.data.currentStageId || this.state.stage.id, "intermission");
       R.updateContinueButton();
+      R.showSaveToast(`💾 過關進度已自動存檔！`);
       R.showResultModal(true, this.state, settlement);
       return true;
     }
