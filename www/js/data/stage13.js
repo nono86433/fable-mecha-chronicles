@@ -268,7 +268,7 @@ window.SFTW.Stage13 = {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 13 CLEAR！【愛麗絲（懷錶量子機）】正式加入格納庫！（全長 20 話長篇戰役目前實裝至第 13 話，後續第 14～20 話帝國四天王與最終要塞決戰持續擴充中！）"
+      text: "STAGE 13 CLEAR！【愛麗絲（懷錶量子機）】正式加入格納庫！整備後進軍第 14 話《糖霜海峽的深海護盾》！"
     }
   ]
 };

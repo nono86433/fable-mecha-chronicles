@@ -1410,7 +1410,19 @@ window.SFTW.Renderer = {
       10: "傳說後繼機【紅帽二號機 RED-02】覺醒大破大野狼！整備後趕赴第 11 話尋找失蹤的豬二哥！",
       11: "三隻小豬世紀大團圓！【豬二哥・伍迪（千年原木重裝機）】入隊，整備後出擊第 12 話支援白雪公主！",
       12: "七矮人水晶礦場守住了！【白雪公主（魔鏡白雪號）】加盟！整備後追擊壞皇后進入第 13 話！",
-      13: "奇境量子茶會解危！【愛麗絲（懷錶量子機）】正式加入！魔鏡揭開了總部廚房『神秘老奶奶』的震撼伏筆，朝第 20 話最終決戰邁進！"
+      13: "奇境量子茶會解危！【愛麗絲（懷錶量子機）】正式加入！整備後進軍第 14 話糖霜海峽！",
+      14: "深海冷卻護盾擊破！【人魚公主・艾莉兒（潮汐聲納機）】正式加入（第二位修理支援王牌！）整備後前往第 15 話雲端天柱！",
+      15: "高空雷雲護盾瓦解！前方偵測到散發化學糖漿氣味的盜版工廠，整備後出擊第 16 話！",
+      16: "盜版紅豆湯工廠炸毀！【糖果屋兄妹（雙核變形機：哥哥坦型 ⇄ 妹妹敏捷型）】正式加入格納庫！整備後前往第 17 話藍鬍子禁庫！",
+      17: "攻破藍鬍子武裝禁庫！小紅帽習得【紅蓮星爆・雙斧連斬】、豬三弟習得【超鋼筋・城堡重砲】！整備後出擊第 18 話！",
+      18: "擊碎冰雪女王的絕對零度！白雪公主習得【極光菱鏡・七彩齊射】、灰姑娘習得【午夜星塵・高跟光束斬】！整備後出擊第 19 話！",
+      19: "帝國黃金護城龍擊墜！膽小獅習得【百獸霸王・黃金咆哮砲】、皮諾丘習得【誠實極限・萬米電磁長鼻砲】！整備後迎戰第 20 話！",
+      20: "通過無頭騎士的終極試煉！愛麗絲與睡美人雙雙覺醒究極必殺——第 21～25 話最終五連戰開放【10 機大陣容出擊】！",
+      21: "擊潰虎克船長的海賊艦隊，強行登陸帝國外海門！整備後直撲第 22 話皇城內門三幹部總決戰！",
+      22: "邪惡繼母、壞皇后、黑魔女三幹部全面潰敗！皇城內門洞開，整備後衝進第 23 話迎戰宿敵狼皇！",
+      23: "宿命的黑核狼皇倒下！大野狼竟爆出外婆把總部改建成紅豆湯廚房的驚人真相……整備後迎戰第 24 話黑暗要塞！",
+      24: "暴走的終焉黑暗要塞徹底瓦解！然而後方廚房傳來金光萬丈的紅豆香氣……整備後迎接最終第 25 話！",
+      25: "🏆 全 25 話破關大結局！通過外婆【紅豆湯武神】的百年火候畢業考，全體反派被罰在紅豆湯總店打工抵債，童話大陸迎來最熱鬧的和平！"
     };
     this.els.resultDesc.textContent = isVictory
       ? (stageResultDescs[stId] || `第 ${stId} 話過關！進入整備階段強化戰力吧！`)
@@ -1500,12 +1512,17 @@ window.SFTW.Renderer = {
           ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#38bdf8;">✈️ 暫時改搭緊急指揮艇 RED-CMD</div>`
           : (id === "redhood" && Campaign.isRedhoodMk2()
               ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#4ade80;">🔥 後繼機 RED-02 換乘完成</div>`
-              : "");
+              : (tpl.transformPair
+                  ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#f59e0b;">🔄 雙核變形機（戰場可切換形態・兄妹改造 100% 同步・出擊由哥哥代表）</div>`
+                  : ""));
         const fullBonusObj = eff.fullBonusId ? window.SFTW.getFullBonusInfo(eff.fullBonusId) : null;
         const fullBonusBadge = fullBonusObj
-          ? `<div class="full-bonus-badge">🏆 25格全改 BONUS：${fullBonusObj.icon} ${fullBonusObj.label}</div>`
+          ? `<div class="full-bonus-badge">🏆 50格全改 BONUS：${fullBonusObj.icon} ${fullBonusObj.label}</div>`
           : "";
-        const weaponsHtml = tpl.weapons.map(w => {
+        const activeWeapons = window.SFTW.getUnlockedWeaponsForTemplate
+          ? window.SFTW.getUnlockedWeaponsForTemplate(tpl)
+          : tpl.weapons;
+        const weaponsHtml = activeWeapons.map(w => {
           const icon = window.SFTW.getWeaponIcon(w);
           const typeLabel = window.SFTW.getWeaponTypeLabel(w);
           const curPow = w.power + wBonus;
@@ -1884,6 +1901,7 @@ window.SFTW.Renderer = {
       const isSelected = selectedSet.has(uid);
       const rBadge = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(tpl.roleType) : "";
       const repairTag = tpl.canRepair ? `<span class="sortie-mini-tag repair">🔧 可修理 +${window.SFTW.getRepairAmount({ level: eff.level })} HP</span>` : "";
+      const transformTag = tpl.transformPair ? `<span class="sortie-mini-tag" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#fde68a;">🔄 戰場可變形雙形態</span>` : "";
 
       return `
         <button type="button" class="sortie-unit-card ${isSelected ? "selected" : ""} ${isForced ? "forced" : ""}" data-uid="${uid}">
@@ -1894,7 +1912,7 @@ window.SFTW.Renderer = {
               ${isForced ? `<span class="sortie-lock-pill">🔒 強制出擊</span>` : (isSelected ? `<span class="sortie-check-pill">✔ 出擊</span>` : `<span class="sortie-off-pill">待機</span>`)}
             </div>
             <div class="sortie-pilot-row">${tpl.pilotName} Lv.${eff.level} ｜ <span class="role-type-badge ${tpl.roleType || "balanced"}">${rBadge}</span></div>
-            <div class="sortie-stat-row">HP ${eff.maxHp} ｜ 裝甲 ${eff.armor} ｜ 運動 ${eff.mobility} ｜ 移動 ${eff.move} ${repairTag}</div>
+            <div class="sortie-stat-row">HP ${eff.maxHp} ｜ 裝甲 ${eff.armor} ｜ 運動 ${eff.mobility} ｜ 移動 ${eff.move} ${repairTag}${transformTag}</div>
           </div>
         </button>
       `;

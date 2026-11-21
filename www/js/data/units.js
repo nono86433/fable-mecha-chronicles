@@ -36,7 +36,7 @@ window.SFTW.getRepairAmount = function getRepairAmount(unit) {
 };
 
 /**
- * 圖鑑收錄清單（共 27 筆：15 名我方機體含膽小獅雙形態＋12 名敵方雜兵與大小 BOSS 含睡美人夢遊／暴走雙階段！）
+ * 圖鑑收錄清單（共 40 筆：18 名我方機體含糖果屋兄妹雙形態＋22 名敵方雜兵與全 25 話大小 BOSS！）
  */
 window.SFTW.CodexIds = [
   "redhood",
@@ -54,6 +54,9 @@ window.SFTW.CodexIds = [
   "woodpig",
   "snowwhite",
   "alice",
+  "mermaid",
+  "hansel",
+  "gretel",
   "wolf_grunt",
   "wolf_demolisher",
   "wolf_boss",
@@ -65,7 +68,17 @@ window.SFTW.CodexIds = [
   "sleepingbeauty_sleepwalk",
   "sleepingbeauty_boss",
   "apple_drone",
-  "evilqueen"
+  "evilqueen",
+  "seawitch_boss",
+  "cloud_giant",
+  "candy_witch",
+  "bluebeard_boss",
+  "icequeen_boss",
+  "dragon_boss",
+  "headless_boss",
+  "hook_boss",
+  "dark_fortress_boss",
+  "grandma_boss"
 ];
 
 window.SFTW.UnitTemplates = {
@@ -179,7 +192,8 @@ window.SFTW.UnitTemplates = {
     weapons: [
       { id: "crimson_twin_axe", type: "melee", name: "緋紅裂空雙熱能斧", minRange: 1, maxRange: 1, power: 1420, hitBonus: 16, critBonus: 22, quote: "二號機出力全開——吃我這記緋紅裂空雙熱能斧！" },
       { id: "ultimate_bean_cannon", type: "ranged", name: "究極紅豆高能加農砲", minRange: 1, maxRange: 3, power: 1320, hitBonus: 14, critBonus: 15, quote: "外婆祕傳高壓粒子爐解放！究極紅豆高能加農砲，發射！" },
-      { id: "crimson_blaze_slash", type: "melee", name: "紅蓮爆炎斬（外婆祕傳）", minRange: 1, maxRange: 2, power: 1580, hitBonus: 15, critBonus: 28, quote: "赤紅光翼全開！見識外婆留下來的最終奧義——紅蓮爆炎斬！！" }
+      { id: "crimson_blaze_slash", type: "melee", name: "紅蓮爆炎斬（外婆祕傳）", minRange: 1, maxRange: 2, power: 1580, hitBonus: 15, critBonus: 28, quote: "赤紅光翼全開！見識外婆留下來的最終奧義——紅蓮爆炎斬！！" },
+      { id: "crimson_starburst", type: "melee", name: "紅蓮星爆・雙斧連斬", minRange: 1, maxRange: 2, power: 1860, hitBonus: 20, critBonus: 32, unlockStage: 17, quote: "藍鬍子禁庫武裝同步完成！紅蓮光翼極限超載——星爆雙斧連斬！！" }
     ],
     defeatQuote: "可惡……還沒見到外婆前，我絕不能在這裡倒下……！"
   },
@@ -217,7 +231,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "nose_pierce", type: "melee", name: "說謊伸長鼻", minRange: 1, maxRange: 2, power: 1020, hitBonus: 14, critBonus: 20, quote: "我完全沒有說謊喔——（卡擦！鼻子暴衝五公尺！）" },
-      { id: "wood_cannon", type: "ranged", name: "木工釘槍連射", minRange: 1, maxRange: 3, power: 980, hitBonus: 10, critBonus: 12, quote: "免費幫你的機甲多釘幾根防震木釘！" }
+      { id: "wood_cannon", type: "ranged", name: "木工釘槍連射", minRange: 1, maxRange: 3, power: 980, hitBonus: 10, critBonus: 12, quote: "免費幫你的機甲多釘幾根防震木釘！" },
+      { id: "honest_rail_nose", type: "ranged", name: "誠實極限・萬米電磁長鼻砲", minRange: 2, maxRange: 4, power: 1620, hitBonus: 20, critBonus: 24, unlockStage: 19, quote: "我發誓這發絕對不痛喔——！！（超電磁長鼻全出力貫穿！）" }
     ],
     defeatQuote: "啊！木頭裂開了，傑佩托爺爺救命啊！"
   },
@@ -254,7 +269,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "brick_knuckle", type: "melee", name: "鋼筋水泥鐵拳", minRange: 1, maxRange: 1, power: 1180, hitBonus: 10, critBonus: 14, quote: "吃我這記經過結構技師認證的鋼筋水泥鐵拳！" },
-      { id: "cement_cannon", type: "ranged", name: "高壓水泥攪拌砲", minRange: 1, maxRange: 2, power: 1080, hitBonus: 6, critBonus: 8, quote: "幫你的機甲免費做一組防風灌漿加固！" }
+      { id: "cement_cannon", type: "ranged", name: "高壓水泥攪拌砲", minRange: 1, maxRange: 2, power: 1080, hitBonus: 6, critBonus: 8, quote: "幫你的機甲免費做一組防風灌漿加固！" },
+      { id: "fortress_mega_mortar", type: "ranged", name: "超鋼筋・城堡重砲", minRange: 2, maxRange: 4, power: 1680, hitBonus: 14, critBonus: 20, unlockStage: 17, quote: "違章建築終結者出動！超鋼筋城堡重砲，全彈轟炸！！" }
     ],
     defeatQuote: "不、不可能……這明明是抗九級強震的鋼筋水泥啊……！"
   },
@@ -403,7 +419,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "lion_flame_claw", type: "melee", name: "黃金烈焰獅爪裂斬", minRange: 1, maxRange: 1, power: 1340, hitBonus: 14, critBonus: 22, quote: "聽見我的咆哮了嗎？！勇氣烈焰獅爪——！" },
-      { id: "roar_shockwave", type: "ranged", name: "百獸咆哮衝擊波", minRange: 1, maxRange: 3, power: 1180, hitBonus: 12, critBonus: 14, quote: "獅王胸口共鳴砲！把膽怯與敵軍一起震飛！" }
+      { id: "roar_shockwave", type: "ranged", name: "百獸咆哮衝擊波", minRange: 1, maxRange: 3, power: 1180, hitBonus: 12, critBonus: 14, quote: "獅王胸口共鳴砲！把膽怯與敵軍一起震飛！" },
+      { id: "king_golden_roar", type: "ranged", name: "百獸霸王・黃金咆哮砲", minRange: 1, maxRange: 4, power: 1760, hitBonus: 16, critBonus: 26, unlockStage: 19, quote: "連黃金魔龍都壓不住我的勇氣！百獸霸王黃金咆哮砲，解放！！" }
     ],
     defeatQuote: "唔喔……剛找回勇氣還不能這麼快退場啊……！"
   },
@@ -442,7 +459,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "glass_kick", type: "melee", name: "玻璃高跟光束飛踢", minRange: 1, maxRange: 1, power: 1140, hitBonus: 16, critBonus: 20, quote: "這雙強化玻璃舞鞋可是 300 噸鈦晶打造的喔！" },
-      { id: "pumpkin_beam", type: "ranged", name: "南瓜馬車光束砲", minRange: 1, maxRange: 3, power: 1200, hitBonus: 14, critBonus: 16, quote: "午夜十二點前電力全開！南瓜能量光束砲！" }
+      { id: "pumpkin_beam", type: "ranged", name: "南瓜馬車光束砲", minRange: 1, maxRange: 3, power: 1200, hitBonus: 14, critBonus: 16, quote: "午夜十二點前電力全開！南瓜能量光束砲！" },
+      { id: "midnight_stardust", type: "melee", name: "午夜星塵・高跟光束斬", minRange: 1, maxRange: 2, power: 1720, hitBonus: 22, critBonus: 28, unlockStage: 18, quote: "極冰結晶化為舞會星光！午夜星塵・高跟光束斬！！" }
     ],
     defeatQuote: "呀啊！電池剩 1% 了，快要變回普通南瓜啦……！"
   },
@@ -518,7 +536,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "blanket_slam", type: "melee", name: "棉被泰山壓頂", minRange: 1, maxRange: 1, power: 1120, hitBonus: 10, critBonus: 10, quote: "不要吵……全部給我一起乖乖蓋被子！" },
-      { id: "alarm_cannon", type: "ranged", name: "雙聯裝貪睡鬧鐘砲", minRange: 2, maxRange: 4, power: 1260, hitBonus: 12, critBonus: 16, quote: "叮鈴鈴鈴——！讓你們體驗最恐怖的起床氣波動砲！" }
+      { id: "alarm_cannon", type: "ranged", name: "雙聯裝貪睡鬧鐘砲", minRange: 2, maxRange: 4, power: 1260, hitBonus: 12, critBonus: 16, quote: "叮鈴鈴鈴——！讓你們體驗最恐怖的起床氣波動砲！" },
+      { id: "deep_dream_nova", type: "ranged", name: "深層夢境・超重力枕頭星爆", minRange: 2, maxRange: 5, power: 1760, hitBonus: 16, critBonus: 24, unlockStage: 20, quote: "晚安模式解除！全部給我沉進十億噸記憶棉星爆裡吧！！" }
     ],
     defeatQuote: "嗚嗚……我的頂級記憶床墊破洞了，先回去補眠……"
   },
@@ -669,7 +688,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "mirror_shield_bash", type: "melee", name: "水晶稜鏡衝擊盾", minRange: 1, maxRange: 1, power: 1160, hitBonus: 14, critBonus: 14, quote: "近距離也別小看七矮人打造的純晶重盾！" },
-      { id: "prism_beam_rifle", type: "ranged", name: "魔鏡折射高能光束槍", minRange: 2, maxRange: 4, power: 1300, hitBonus: 18, critBonus: 20, quote: "告訴我誰是最準的狙擊手？水晶光束，發射！" }
+      { id: "prism_beam_rifle", type: "ranged", name: "魔鏡折射高能光束槍", minRange: 2, maxRange: 4, power: 1300, hitBonus: 18, critBonus: 20, quote: "告訴我誰是最準的狙擊手？水晶光束，發射！" },
+      { id: "aurora_seven_prism", type: "ranged", name: "極光菱鏡・七彩齊射", minRange: 2, maxRange: 5, power: 1740, hitBonus: 22, critBonus: 26, unlockStage: 18, quote: "七矮人水晶與極光稜鏡共鳴！七彩折射齊射，貫穿全場！！" }
     ],
     defeatQuote: "呀啊！鏡面塗層刮花了……矮人們會唸我一整個星期啦……"
   },
@@ -707,7 +727,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "second_hand_saber", type: "melee", name: "量子秒針光束劍", minRange: 1, maxRange: 1, power: 1340, hitBonus: 16, critBonus: 26, quote: "滴答、滴答——時間到囉，量子秒針斬！" },
-      { id: "teacup_pulse_cannon", type: "ranged", name: "超時空茶杯脈衝砲", minRange: 1, maxRange: 3, power: 1220, hitBonus: 14, critBonus: 18, quote: "請享用滾燙的伯爵紅茶粒子砲！" }
+      { id: "teacup_pulse_cannon", type: "ranged", name: "超時空茶杯脈衝砲", minRange: 1, maxRange: 3, power: 1220, hitBonus: 14, critBonus: 18, quote: "請享用滾燙的伯爵紅茶粒子砲！" },
+      { id: "chrono_stop_finale", type: "melee", name: "量子時停・懷錶終焉斬", minRange: 1, maxRange: 2, power: 1840, hitBonus: 24, critBonus: 36, unlockStage: 20, quote: "三點鐘茶會宣告結束！時間靜止——量子懷錶終焉斬！！" }
     ],
     defeatQuote: "嗚哇！懷錶指針卡住了……下午茶要趕不上了啦……"
   },
@@ -1074,6 +1095,472 @@ window.SFTW.UnitTemplates = {
       { id: "poison_apple_salvo", type: "ranged", name: "劇毒蘋果連發導彈", minRange: 1, maxRange: 4, power: 1460, hitBonus: 14, critBonus: 20, quote: "魔鏡啊魔鏡，把眼前這群討厭的傢伙通通炸飛吧！" }
     ],
     defeatQuote: "不可能！！魔鏡明明說過這台女皇號是最無敵的……我先撤回帝國要塞補妝！"
+  },
+
+  // ==================== 第 14～16 話新加入我方夥伴（人魚公主＆可變形糖果屋兄妹！） ====================
+  mermaid: {
+    templateId: "mermaid",
+    codexId: "mermaid",
+    spriteId: "mermaid",
+    roleType: "support",
+    canRepair: true,
+    faction: "player",
+    factionLabel: "糖霜海峽防衛隊（盟友）",
+    level: 10,
+    mechName: "潮汐聲納機 SIREN-WAVE",
+    pilotName: "人魚公主・艾莉兒",
+    pilotBio: "拒絕簽下『嗓音抵債合約』的海峽公主！同時具備高階戰場修理歌聲與遠程音波破甲砲的雙棲支援王牌！",
+    mechLore: "以深海珍珠合金打造的優雅雙棲輔助機甲！除了內建能修復友機裝甲的『治癒潮汐聲納』，還能發射 2–4 格超高穿透力的豎琴音波光束砲。",
+    pilotLore: "為了守護糖霜海峽不受帝國廢油與護盾汙染，毅然開著祖傳聲納機加入格林童話聯軍，成為繼皮諾丘後全隊第二位可靠的戰場治療者。",
+    shortTag: "魚",
+    role: "🔧 輔助修理＋遠程音波砲（隊伍第二位戰場修理王牌！）",
+    maxHp: 4100,
+    maxSp: 85,
+    move: 5,
+    armor: 112,
+    mechAccuracy: 94,
+    mobility: 94,
+    repairCost: 1600,
+    bounty: 0,
+    pilotStats: { melee: 130, shooting: 162, evasion: 158, accuracy: 160, defense: 132, skill: 164 },
+    growth: { melee: 3, shooting: 5, evasion: 5, accuracy: 5, defense: 4, skill: 5 },
+    spirits: ["surehit", "guts", "flash", "accel"],
+    spiritQuotes: {
+      surehit: "深海聲納鎖定完成，這道歌聲絕對直擊目標！",
+      guts: "海潮會治癒一切傷痕，我還能繼續守護大家！",
+      flash: "就像穿梭在浪花裡一樣輕盈，碰不到我的！",
+      accel: "順著海流全速推進，立刻趕去幫隊友修理！"
+    },
+    weapons: [
+      { id: "coral_buckler_wave", type: "melee", name: "珊瑚音浪震擊盾", minRange: 1, maxRange: 1, power: 1220, hitBonus: 14, critBonus: 16, quote: "近距離也別小看深海珊瑚震盪波！" },
+      { id: "siren_harp_cannon", type: "ranged", name: "人魚豎琴聲納光束砲", minRange: 2, maxRange: 4, power: 1380, hitBonus: 18, critBonus: 22, quote: "聆聽大海的怒濤吧！人魚豎琴高頻音波砲，發射！" }
+    ],
+    defeatQuote: "嗚……聲納音叉過熱了，先下潛冷卻一下……！"
+  },
+
+  hansel: {
+    templateId: "hansel",
+    codexId: "hansel",
+    spriteId: "hansel",
+    roleType: "tank",
+    transformPair: "gretel",
+    syncUpgradeKey: "hansel",
+    hideInSortie: false,
+    faction: "player",
+    factionLabel: "糖果屋雙核戰隊（盟友）",
+    level: 11,
+    mechName: "重裝薑餅機 GINGER-TANK（哥哥形態）",
+    pilotName: "哥哥・漢賽爾",
+    pilotBio: "與妹妹葛蕾特共乘同一台雙核變形機甲的可靠大哥！負責【重裝坦克形態】扛線重擊，可隨時透過【🔄 變形】切換為妹妹的敏捷形態！",
+    mechLore: "糖果屋兄妹秘密改造的雙核變形機甲『形態 A』！以九層高密度焦糖威化裝甲與餅乾堡壘盾著稱，擅長前排抗傷重錘；與妹妹的『高速糖霜機』共享同一套機體改造！",
+    pilotLore: "為了保護妹妹不再被糖果女巫騙進烤箱，練就一身銅牆鐵壁般的護衛本領，戰場上與妹妹各自擁有獨立精神力池（SP），輪流掌控戰局。",
+    shortTag: "兄",
+    role: "🛡️ 雙核變形・坦型形態（高血高防｜可隨時【🔄 變形】切換妹妹敏捷形態）",
+    maxHp: 5600,
+    maxSp: 75,
+    move: 4,
+    armor: 172,
+    mechAccuracy: 90,
+    mobility: 72,
+    repairCost: 1900,
+    bounty: 0,
+    pilotStats: { melee: 168, shooting: 142, evasion: 120, accuracy: 148, defense: 176, skill: 152 },
+    growth: { melee: 5, shooting: 3, evasion: 2, accuracy: 4, defense: 6, skill: 4 },
+    spirits: ["surehit", "ironwall", "guts", "hotblood"],
+    spiritQuotes: {
+      surehit: "別想逃！哥哥這記焦糖重錘絕對正中目標！",
+      ironwall: "葛蕾特退後！九層威化堡壘盾全開，這裡由哥哥扛下來！",
+      guts: "只要補一口焦糖就能再撐十回合，沒問題的！",
+      hotblood: "敢欺負我妹妹的傢伙，準備吃下全火力重裝猛擊吧！"
+    },
+    weapons: [
+      { id: "caramel_warhammer", type: "melee", name: "焦糖高熱重裝戰錘", minRange: 1, maxRange: 1, power: 1520, hitBonus: 14, critBonus: 20, quote: "吃我這記十噸重的焦糖高熱戰錘——！" },
+      { id: "biscuit_mortar", type: "ranged", name: "威化堡壘雙聯重砲", minRange: 2, maxRange: 4, power: 1400, hitBonus: 12, critBonus: 14, quote: "雙肩餅乾砲塔裝填完畢，全彈轟炸！" }
+    ],
+    defeatQuote: "可惡……葛蕾特快拉彈射桿，哥哥撐不住啦……！"
+  },
+
+  gretel: {
+    templateId: "gretel",
+    codexId: "gretel",
+    spriteId: "gretel",
+    roleType: "agile",
+    transformPair: "hansel",
+    syncUpgradeKey: "hansel",
+    hideInSortie: true,
+    faction: "player",
+    factionLabel: "糖果屋雙核戰隊（盟友）",
+    level: 11,
+    mechName: "高速糖霜機 CANDY-DASH（妹妹形態）",
+    pilotName: "妹妹・葛蕾特",
+    pilotBio: "與哥哥漢賽爾共乘同一台雙核變形機甲的靈巧小妹！透過【🔄 變形】卸下重甲切換成超高速敏捷型態，擁有獨立精神力池（SP）與驚人閃避爆擊！",
+    mechLore: "糖果屋兄妹雙核變形機甲『形態 B』！捨棄厚重裝甲換取 6 格移動力與 108 極致運動性，雙持薄荷糖結晶雙刃斬裂敵陣；改造進度與哥哥的『重裝薑餅機』100% 同步！",
+    pilotLore: "鬼靈精怪又身手敏捷的妹妹，最擅長趁哥哥吸引火力後一鍵變形突襲收割，出戰編成由哥哥代表出擊，進戰場後可隨時自由切換雙形態。",
+    shortTag: "妹",
+    role: "💨 雙核變形・敏捷形態（高移動高閃避｜獨立 SP｜與哥哥同步改造）",
+    maxHp: 3700,
+    maxSp: 80,
+    move: 6,
+    armor: 102,
+    mechAccuracy: 98,
+    mobility: 108,
+    repairCost: 1900,
+    bounty: 0,
+    pilotStats: { melee: 164, shooting: 152, evasion: 174, accuracy: 166, defense: 118, skill: 176 },
+    growth: { melee: 5, shooting: 4, evasion: 6, accuracy: 5, defense: 3, skill: 6 },
+    spirits: ["accel", "flash", "surehit", "hotblood"],
+    spiritQuotes: {
+      accel: "糖霜推進翼全開！看我一瞬間繞到敵人背後！",
+      flash: "太慢囉～妹妹的薄荷殘影你根本抓不到！",
+      surehit: "哥哥幫忙牽制住，這記偷襲百分百命中！",
+      hotblood: "哼，別把我們兄妹當軟糖捏喔！雙刃全速連斬！！"
+    },
+    weapons: [
+      { id: "mint_twin_daggers", type: "melee", name: "薄荷結晶雙刃亂舞", minRange: 1, maxRange: 1, power: 1480, hitBonus: 20, critBonus: 32, quote: "唰唰唰——薄荷雙刃把你切成方糖塊！" },
+      { id: "frosting_needle_burst", type: "ranged", name: "極速糖霜飛針連射", minRange: 1, maxRange: 3, power: 1360, hitBonus: 18, critBonus: 24, quote: "一邊高速飄移一邊射擊，這才是妹妹的風格！" }
+    ],
+    defeatQuote: "呀啊！哥哥快切換重甲回來救場啦……！"
+  },
+
+  // ==================== 第 14～25 話新登場大型頭目＆最終武神 BOSS ====================
+  seawitch_boss: {
+    templateId: "seawitch_boss",
+    codexId: "seawitch_boss",
+    spriteId: "seawitch_boss",
+    roleType: "balanced",
+    faction: "enemy",
+    factionLabel: "黑童話帝國（深海護盾司令）",
+    bossTier: "main",
+    isBoss: true,
+    level: 11,
+    mechName: "觸手魔裝機 KRAKEN-WITCH",
+    pilotName: "深海海巫・莫拉",
+    pilotBio: "掌管帝國第一道『深海冷卻護盾』的狡猾海巫，靠逼迫海族簽下嗓音賣身契來幫帝國籌措軍費！",
+    mechLore: "背後伸出八根高壓機械觸手推進翼的深海魔裝機，能以紫電三叉戟近戰抽擊，也能在 2–4 格發射深海渦流高能粒子砲。",
+    pilotLore: "黑童話帝國海峽戰區最高指揮官，覬覦人魚公主的聲納共振頻率，企圖用來強化總部防禦護盾。",
+    shortTag: "巫",
+    role: "👑 第 14 話大 BOSS（深海魔裝＋2–4 格紫電砲擊）",
+    maxHp: 17500,
+    maxSp: 0,
+    move: 5,
+    armor: 178,
+    mechAccuracy: 98,
+    mobility: 88,
+    repairCost: 0,
+    bounty: 16000,
+    pilotStats: { melee: 164, shooting: 184, evasion: 158, accuracy: 178, defense: 170, skill: 174 },
+    spirits: [],
+    weapons: [
+      { id: "kraken_trident_lash", type: "melee", name: "八腕紫電三叉戟", minRange: 1, maxRange: 2, power: 1520, hitBonus: 16, critBonus: 22, quote: "乖乖把嗓音跟機體都簽給我吧！八腕紫電穿刺！" },
+      { id: "abyssal_maelstrom_cannon", type: "ranged", name: "深淵渦流高壓砲", minRange: 2, maxRange: 4, power: 1580, hitBonus: 16, critBonus: 20, quote: "在深海高壓渦流裡化成海藻吧！" }
+    ],
+    defeatQuote: "可惡！！我的護盾發電塔跟賣身契全部泡湯了……先撤回深海！"
+  },
+
+  cloud_giant: {
+    templateId: "cloud_giant",
+    codexId: "cloud_giant",
+    spriteId: "cloud_giant",
+    roleType: "tank",
+    faction: "enemy",
+    factionLabel: "黑童話帝國（高空天幕要塞）",
+    bossTier: "main",
+    isBoss: true,
+    level: 12,
+    mechName: "雷雲巨人要塞 TITAN-GIANT",
+    pilotName: "雲端巨人・泰坦",
+    pilotBio: "遭黑魔女以高空雷達洗腦的遠古雲端守護巨人，雙肩內建雷暴渦輪發電機，力大無窮！",
+    mechLore: "裝甲厚度驚人的巨型古銅泰坦機甲！雙肩雷雲渦輪能釋放遠程落雷轟炸，手中充能雷霆巨棒更是足以一擊震碎大地。",
+    pilotLore: "原本在雲端安分種魔豆、聽豎琴的巨人，被帝國套上洗腦頭環後成為鎮守第二道高空護盾的恐怖堡壘。",
+    shortTag: "巨",
+    role: "👑 第 15 話大 BOSS（超高血量重裝泰坦＋遠程雷暴砲）",
+    maxHp: 21000,
+    maxSp: 0,
+    move: 4,
+    armor: 208,
+    mechAccuracy: 94,
+    mobility: 74,
+    repairCost: 0,
+    bounty: 18500,
+    pilotStats: { melee: 196, shooting: 178, evasion: 132, accuracy: 168, defense: 198, skill: 168 },
+    spirits: [],
+    weapons: [
+      { id: "titan_thunder_club", type: "melee", name: "雷霆天柱粉碎棒", minRange: 1, maxRange: 2, power: 1680, hitBonus: 14, critBonus: 20, quote: "費——菲——佛——凡！！把吵鬧的小蟲子通通砸扁！！" },
+      { id: "storm_cloud_discharge", type: "ranged", name: "雙肩積雨雲落雷砲", minRange: 2, maxRange: 4, power: 1620, hitBonus: 14, critBonus: 18, quote: "高空雷暴渦輪全開！接下雲端巨人的天罰落雷！" }
+    ],
+    defeatQuote: "嗚喔喔……頭上的洗腦頭環碎掉了……剛剛發生什麼事了……？"
+  },
+
+  candy_witch: {
+    templateId: "candy_witch",
+    codexId: "candy_witch",
+    spriteId: "candy_witch",
+    roleType: "balanced",
+    faction: "enemy",
+    factionLabel: "黑童話帝國（盜版糖漿工廠長）",
+    bossTier: "main",
+    isBoss: true,
+    level: 13,
+    mechName: "焦糖熔爐機 CARAMEL-WITCH",
+    pilotName: "糖果女巫・焦糖魔女",
+    pilotBio: "夥同大野狼用化學代糖山寨外婆紅豆湯的黑心女巫，把糖果屋兄妹抓來當免費試吃員！",
+    mechLore: "胸口搭載 1,200 度沸騰焦糖熔爐的重火炮女巫機甲，左臂高溫熔岩湯勺與右臂糖漿火砲能在遠近距離施展毀滅打擊。",
+    pilotLore: "鎮守帝國第三道甜度干擾護盾的狂熱甜點魔頭，堅信高果糖玉米糖漿能打敗外婆的百年古法紅豆湯。",
+    shortTag: "糖",
+    role: "👑 第 16 話大 BOSS（高溫熔爐重火力＋2–4 格焦糖砲）",
+    maxHp: 22500,
+    maxSp: 0,
+    move: 4,
+    armor: 196,
+    mechAccuracy: 98,
+    mobility: 84,
+    repairCost: 0,
+    bounty: 20000,
+    pilotStats: { melee: 178, shooting: 194, evasion: 152, accuracy: 184, defense: 186, skill: 180 },
+    spirits: [],
+    weapons: [
+      { id: "molten_ladle_smash", type: "melee", name: "滾燙焦糖熔爐巨勺", minRange: 1, maxRange: 1, power: 1680, hitBonus: 16, critBonus: 22, quote: "嘻嘻嘻，全部進我的大烤箱裡當薑餅人吧！" },
+      { id: "syrup_inferno_cannon", type: "ranged", name: "高壓化學糖漿烈焰砲", minRange: 2, maxRange: 4, power: 1740, hitBonus: 16, critBonus: 22, quote: "嚐嚐十倍高果糖漿的熔岩火海吧！！" }
+    ],
+    defeatQuote: "呀啊啊——我的盜版紅豆湯產線跟烤箱全炸了！！"
+  },
+
+  bluebeard_boss: {
+    templateId: "bluebeard_boss",
+    codexId: "bluebeard_boss",
+    spriteId: "bluebeard_boss",
+    roleType: "tank",
+    faction: "enemy",
+    factionLabel: "黑童話帝國（武裝禁庫典獄長）",
+    bossTier: "main",
+    isBoss: true,
+    level: 14,
+    mechName: "黑金密室要塞 BLUEBEARD-VAULT",
+    pilotName: "藍鬍子・布魯比爾德",
+    pilotBio: "掌管帝國『童話禁庫』的貴族軍閥，把歷代傳說機甲的強化武器設計圖全鎖在暗黑密室裡！",
+    mechLore: "身披皇室海藍重裝甲與電漿藍鬍護顎的重型軍閥機，手持巨型黃金密室之鑰大劍，兼具超厚防禦與重砲壓制力。",
+    pilotLore: "酷愛收藏各種禁忌武器的高傲將軍，敗給聯軍後其收藏的強化武裝藍圖將讓小紅帽與豬三弟全面覺醒！",
+    shortTag: "藍",
+    role: "👑 第 17 話大 BOSS（禁庫重裝軍閥＋2–4 格黑金光束砲）",
+    maxHp: 24500,
+    maxSp: 0,
+    move: 4,
+    armor: 215,
+    mechAccuracy: 100,
+    mobility: 82,
+    repairCost: 0,
+    bounty: 22000,
+    pilotStats: { melee: 204, shooting: 186, evasion: 148, accuracy: 188, defense: 208, skill: 186 },
+    spirits: [],
+    weapons: [
+      { id: "vault_key_greatsword", type: "melee", name: "黃金密室之鑰斬艦劍", minRange: 1, maxRange: 2, power: 1800, hitBonus: 18, critBonus: 24, quote: "敢窺探我最後一間密室的人，全都要嚐嚐這把大劍！" },
+      { id: "armory_barrage", type: "ranged", name: "禁庫秘密武裝齊射", minRange: 2, maxRange: 4, power: 1740, hitBonus: 16, critBonus: 20, quote: "這座武裝禁庫裡的藏品，今天就拿你們來試刀！" }
+    ],
+    defeatQuote: "不可能……我的最後一間武裝密室鑰匙竟然被你們奪走了……！"
+  },
+
+  icequeen_boss: {
+    templateId: "icequeen_boss",
+    codexId: "icequeen_boss",
+    spriteId: "icequeen_boss",
+    roleType: "agile",
+    faction: "enemy",
+    factionLabel: "黑童話帝國（極寒北境女皇）",
+    bossTier: "main",
+    isBoss: true,
+    level: 15,
+    mechName: "極冰水晶皇機 FROST-EMPRESS",
+    pilotName: "冰雪女王・弗蘿絲特",
+    pilotBio: "統治帝國北境冰封魔宮的高傲女皇，企圖以絕對零度凍結童話聯軍的機甲反應爐！",
+    mechLore: "以極地萬年寒晶打造的超高速皇級機甲！兼具極高運動性、極光晶刃長槍與超遠程絕對零度冰晶風暴砲。",
+    pilotLore: "看不起任何熱情與羈絆的冰冷統治者，敗北後遺留的極光稜鏡核心將讓白雪公主與灰姑娘覺醒終極新武裝！",
+    shortTag: "冰",
+    role: "👑 第 18 話大 BOSS（高閃避極寒女皇＋2–4 格冰晶風暴）",
+    maxHp: 25500,
+    maxSp: 0,
+    move: 5,
+    armor: 198,
+    mechAccuracy: 106,
+    mobility: 104,
+    repairCost: 0,
+    bounty: 24000,
+    pilotStats: { melee: 196, shooting: 212, evasion: 188, accuracy: 204, defense: 188, skill: 202 },
+    spirits: [],
+    weapons: [
+      { id: "frost_empress_lance", type: "melee", name: "絕對零度冰晶長槍", minRange: 1, maxRange: 2, power: 1840, hitBonus: 20, critBonus: 26, quote: "連靈魂都給我凍結成冰雕吧！極寒穿刺！" },
+      { id: "aurora_blizzard_beam", type: "ranged", name: "極光暴雪菱鏡砲", minRange: 2, maxRange: 4, power: 1880, hitBonus: 20, critBonus: 24, quote: "在零下兩百七十三度的暴風雪中停機吧！" }
+    ],
+    defeatQuote: "竟然用區區熱血融化了我的絕對零度……真是群不可理喻的傢伙！"
+  },
+
+  dragon_boss: {
+    templateId: "dragon_boss",
+    codexId: "dragon_boss",
+    spriteId: "dragon_boss",
+    roleType: "tank",
+    faction: "enemy",
+    factionLabel: "黑童話帝國（黃金護城魔龍）",
+    bossTier: "main",
+    isBoss: true,
+    level: 16,
+    mechName: "帝國黃金護城龍 GOLD-WYVERN",
+    pilotName: "黃金魔龍核心 AI",
+    pilotBio: "帝國投入海量軍費打造的自律型機械巨龍，雙翼與龍口裝載足以蒸發整支艦隊的紫金電漿吐息！",
+    mechLore: "全長超過 30 公尺的超級機械巨龍！超高血量與黃金合金鱗甲令普通攻擊難以撼動，考驗聯軍全體集中火力與精神力配合。",
+    pilotLore: "帝國國庫的終極機械守門巨龍，擊墜後其黃金共鳴爐與超電磁線圈將讓膽小獅與皮諾丘覺醒傳說新武裝！",
+    shortTag: "龍",
+    role: "👑 第 19 話大 BOSS（超巨型黃金機械龍＋4 格龍息砲）",
+    maxHp: 29500,
+    maxSp: 0,
+    move: 5,
+    armor: 226,
+    mechAccuracy: 104,
+    mobility: 92,
+    repairCost: 0,
+    bounty: 28000,
+    pilotStats: { melee: 218, shooting: 216, evasion: 168, accuracy: 202, defense: 218, skill: 200 },
+    spirits: [],
+    weapons: [
+      { id: "dragon_plasma_claw", type: "melee", name: "黃金裂鋼巨龍爪", minRange: 1, maxRange: 2, power: 1960, hitBonus: 18, critBonus: 24, quote: "（轟鳴咆哮——黃金電漿巨爪撕裂大氣！）" },
+      { id: "imperial_dragon_breath", type: "ranged", name: "紫金超新星龍息砲", minRange: 2, maxRange: 4, power: 2040, hitBonus: 18, critBonus: 26, quote: "（核心出力 300%——帝國毀滅龍息，全出力解放！！）" }
+    ],
+    defeatQuote: "（警告……黃金龍核過載破裂……自律防禦系統全面離線……）"
+  },
+
+  headless_boss: {
+    templateId: "headless_boss",
+    codexId: "headless_boss",
+    spriteId: "headless_boss",
+    roleType: "agile",
+    faction: "enemy",
+    factionLabel: "黑童話帝國（皇城禁衛決鬥王）",
+    bossTier: "main",
+    isBoss: true,
+    level: 17,
+    mechName: "冥火戰馬機 DULLAHAN-STEED",
+    pilotName: "無頭騎士・杜拉漢",
+    pilotBio: "鎮守帝國終局五關大門前的最強騎士團長，追求堂堂正正的機甲決鬥，氣場深不可測！",
+    mechLore: "黑曜石重甲與紫炎幽魂核心構成的無頭騎士機甲！高速突擊力、高迴避與超高爆擊冥火騎槍，堪稱終盤前最嚴苛的實力試煉！",
+    pilotLore: "帝國騎士團的最終守門人；見證童話聯軍擊敗自己後，將開啟直通帝國外海門與最終五連戰的大道，並激發愛麗絲與睡美人覺醒究極必殺！",
+    shortTag: "騎",
+    role: "👑 第 20 話大 BOSS（終局前試煉騎士王・高爆擊高機動力）",
+    maxHp: 31500,
+    maxSp: 0,
+    move: 6,
+    armor: 222,
+    mechAccuracy: 114,
+    mobility: 112,
+    repairCost: 0,
+    bounty: 32000,
+    pilotStats: { melee: 232, shooting: 214, evasion: 208, accuracy: 220, defense: 212, skill: 224 },
+    spirits: [],
+    weapons: [
+      { id: "spectral_joust_lance", type: "melee", name: "冥火幽魂突擊騎槍", minRange: 1, maxRange: 2, power: 2080, hitBonus: 22, critBonus: 32, quote: "報上名來！讓我見識你們闖進帝國核心的覺悟——冥火突擊！" },
+      { id: "phantom_flame_wave", type: "ranged", name: "煉獄紫炎斬擊波", minRange: 2, maxRange: 4, power: 1980, hitBonus: 20, critBonus: 26, quote: "別以為拉開距離就安全了，接下這道冥火斬波！" }
+    ],
+    defeatQuote: "精彩的一戰……你們確實有資格踏入帝國最終五重防線！我先退場療傷了！"
+  },
+
+  hook_boss: {
+    templateId: "hook_boss",
+    codexId: "hook_boss",
+    spriteId: "hook_boss",
+    roleType: "balanced",
+    faction: "enemy",
+    factionLabel: "黑童話帝國（外海艦隊大將）",
+    bossTier: "main",
+    isBoss: true,
+    level: 18,
+    mechName: "海賊旗艦機 HOOK-GALLEON",
+    pilotName: "虎克船長・鐵鉤",
+    pilotBio: "統帥帝國外海艦隊的傳奇海盜大將！左臂巨大的黃金機械鐵鉤與雙肩艦砲火力驚人，只怕滴答作響的懷錶聲！",
+    mechLore: "以戰列帆船為概念打造的紅金旗艦機甲，雙肩裝備重型舷側艦砲，近戰則以巨型黃金彎刀與機械鉤爪把敵機扯成碎片。",
+    pilotLore: "最終章第 21 話外海門總司令，率領龐大海賊機甲艦隊阻擋 10 機規模的童話聯軍登陸帝國本島！",
+    shortTag: "鉤",
+    role: "👑 第 21 話大 BOSS（外海門艦隊司令・重艦砲＋黃金鐵鉤）",
+    maxHp: 35000,
+    maxSp: 0,
+    move: 5,
+    armor: 232,
+    mechAccuracy: 116,
+    mobility: 106,
+    repairCost: 0,
+    bounty: 36000,
+    pilotStats: { melee: 238, shooting: 236, evasion: 204, accuracy: 224, defense: 224, skill: 226 },
+    spirits: [],
+    weapons: [
+      { id: "golden_hook_cleave", type: "melee", name: "黃金巨鉤・海賊斬首擊", minRange: 1, maxRange: 2, power: 2180, hitBonus: 22, critBonus: 28, quote: "哈哈哈哈！敢踏進老子的外海門，就用這把黃金鉤爪送你們餵鯊魚！" },
+      { id: "galleon_broadside", type: "ranged", name: "雙肩旗艦舷側齊射砲", minRange: 2, maxRange: 4, power: 2160, hitBonus: 20, critBonus: 24, quote: "全艦火砲右滿舵——舷側齊射，把童話聯軍轟沉大海！！" }
+    ],
+    defeatQuote: "可惡！！怎麼還有個拿大懷錶的小丫頭一直在耳邊滴答響？！全艦棄船撤退——！"
+  },
+
+  dark_fortress_boss: {
+    templateId: "dark_fortress_boss",
+    codexId: "dark_fortress_boss",
+    spriteId: "dark_fortress_boss",
+    roleType: "tank",
+    faction: "enemy",
+    factionLabel: "黑童話帝國（統治主腦 AI）",
+    bossTier: "main",
+    isBoss: true,
+    level: 20,
+    mechName: "終焉黑暗要塞 DARK-FORTRESS",
+    pilotName: "暗影格林 AI 主腦",
+    pilotBio: "黑童話帝國真正的幕後統治系統！因主控室被外婆奪走改造成紅豆湯中央廚房而徹底暴走！",
+    mechLore: "集結整個黑童話帝國黑核能量的究極毀滅要塞！擁有壓倒性裝甲、40,000 以上超巨量 HP 與 1–4 格全領域黑核粒子滅世砲。",
+    pilotLore: "第 24 話總決戰大頭目，誓言抹消童話聯軍與那位『擅自改裝廚房的恐怖老奶奶』，展開全遊戲最硬派的正統機戰大決戰！",
+    shortTag: "暗",
+    role: "👑 第 24 話超巨型 BOSS（帝國統治主腦・全領域黑核滅世砲）",
+    maxHp: 44000,
+    maxSp: 0,
+    move: 4,
+    armor: 256,
+    mechAccuracy: 124,
+    mobility: 102,
+    repairCost: 0,
+    bounty: 50000,
+    pilotStats: { melee: 256, shooting: 268, evasion: 196, accuracy: 246, defense: 258, skill: 248 },
+    spirits: [],
+    weapons: [
+      { id: "dark_halo_crush", type: "melee", name: "終焉暗核重力壓殺", minRange: 1, maxRange: 2, power: 2360, hitBonus: 24, critBonus: 28, quote: "『系統宣告：一切不受控的童話變數，立即強制刪除！』" },
+      { id: "grim_annihilation_beam", type: "ranged", name: "黑童話終焉滅世砲", minRange: 2, maxRange: 4, power: 2480, hitBonus: 24, critBonus: 30, quote: "『黑核出力 500%！連同這座廚房一起化為虛無吧！！』" }
+    ],
+    defeatQuote: "『警……報……核心運算崩潰……為、為什麼紅豆湯的香味還在系統裡揮之不去……』"
+  },
+
+  grandma_boss: {
+    templateId: "grandma_boss",
+    codexId: "grandma_boss",
+    spriteId: "grandma_boss",
+    roleType: "balanced",
+    faction: "enemy",
+    factionLabel: "傳說紅豆湯宗師（最終畢業考官）",
+    bossTier: "main",
+    isBoss: true,
+    level: 22,
+    mechName: "紅豆湯武神・百年大鍋皇",
+    pilotName: "神秘老奶奶（外婆）",
+    pilotBio: "童話大陸傳奇初代王牌機師兼百年紅豆湯宗師！親自駕駛金紅武神機甲，為小紅帽與全體夥伴獻上最高規格的『最終畢業考』！",
+    mechLore: "背負滾燙黃金百年紅豆大鍋、手持巨型金湯勺戟的傳說終極武神！內建糖分神威爐，第 1 階段『溫火慢燉』與第 2 階段『大火收汁全開』皆擁有君臨全場的壓倒性戰力！",
+    pilotLore: "看似慈祥和藹的送湯外婆，實則一進帝國總部就把高層全踢去洗碗的傳奇宗師。唯有打贏她的最終畢業考，才算真正迎來童話大陸的完美結局！",
+    shortTag: "婆",
+    role: "👑 第 25 話最終大 BOSS（傳說 2 階段武神・百年火候究極考驗！）",
+    maxHp: 38000,
+    maxSp: 0,
+    move: 5,
+    armor: 252,
+    mechAccuracy: 128,
+    mobility: 118,
+    repairCost: 0,
+    bounty: 99999,
+    pilotStats: { melee: 274, shooting: 274, evasion: 226, accuracy: 260, defense: 256, skill: 266 },
+    spirits: [],
+    weapons: [
+      { id: "golden_ladle_halberd", type: "melee", name: "黃金大湯勺・武神斷空斬", minRange: 1, maxRange: 2, power: 2480, hitBonus: 26, critBonus: 32, quote: "哎呀別躲呀乖孫女！接接看外婆這招百年火候黃金湯勺斬！" },
+      { id: "century_redbean_tsunami", type: "ranged", name: "百年火候・銀河紅豆海嘯", minRange: 2, maxRange: 4, power: 2620, hitBonus: 26, critBonus: 34, quote: "糖分爐火全開！讓外婆看看你們這一路練出來的真本事——銀河紅豆海嘯！！" }
+    ],
+    defeatQuote: "哈哈哈哈！！太棒啦，這份火候跟默契滿分一百分！！外婆認輸囉，回家一起喝紅豆湯吧！"
   }
 };
 
@@ -1220,7 +1707,21 @@ window.SFTW.applyStatBuff = function applyStatBuff(unit, config = {}) {
 };
 
 /**
- * 依模板建立戰場上的機體實例（自動套用 10 改、全改 BONUS、角色定位、輔助修理、守備待命、初始 DEBUFF／BUFF）
+ * 依模板過濾已解鎖武裝（支援第 17～20 話劇情覺醒武器 `unlockStage`！）
+ */
+window.SFTW.getUnlockedWeaponsForTemplate = function getUnlockedWeaponsForTemplate(tpl, stageIdOverride = null) {
+  if (!tpl || !Array.isArray(tpl.weapons)) return [];
+  const Camp = window.SFTW.Campaign;
+  return tpl.weapons.filter(w => {
+    if (!w.unlockStage) return true;
+    if (typeof stageIdOverride === "number" && stageIdOverride > w.unlockStage) return true;
+    if (Camp && Camp.hasClearedStage && Camp.hasClearedStage(w.unlockStage)) return true;
+    return false;
+  });
+};
+
+/**
+ * 依模板建立戰場上的機體實例（自動套用 10 改、全改 BONUS、角色定位、輔助修理、守備待命、初始 DEBUFF／BUFF、變形雙 SP 池、以及敵方高階倍率）
  */
 window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templateId, x, y, customName, overrides = {}) {
   const tpl = window.SFTW.getActiveTemplate(templateId, overrides.forceTemplateKey || null);
@@ -1231,9 +1732,9 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     : {
         maxHp: overrides.maxHp || tpl.maxHp,
         armor: overrides.armor || tpl.armor,
-        mechAccuracy: tpl.mechAccuracy,
-        mobility: tpl.mobility,
-        move: tpl.move,
+        mechAccuracy: overrides.mechAccuracy || tpl.mechAccuracy,
+        mobility: overrides.mobility || tpl.mobility,
+        move: overrides.move || tpl.move,
         maxSp: tpl.maxSp,
         level: overrides.level || tpl.level || 1,
         exp: 0,
@@ -1247,9 +1748,27 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
 
   const wBonus = eff.weaponBonus || 0;
   const rangeBonus = eff.weaponRangeBonus || 0;
+  const enemyWMult = (finalFaction === "enemy" && typeof overrides.weaponPowerMult === "number") ? overrides.weaponPowerMult : 1;
+  const enemyStatMult = (finalFaction === "enemy" && typeof overrides.pilotStatMult === "number") ? overrides.pilotStatMult : 1;
+  const scaledPilotStats = { ...eff.pilotStats };
+  if (enemyStatMult !== 1) {
+    for (const k of Object.keys(scaledPilotStats)) {
+      scaledPilotStats[k] = Math.round(scaledPilotStats[k] * enemyStatMult);
+    }
+  }
+
   const finalBossTier = overrides.bossTier !== undefined ? overrides.bossTier : (tpl.bossTier || null);
   const finalIsBoss = overrides.isBoss !== undefined ? !!overrides.isBoss : (!!tpl.isBoss || !!finalBossTier);
   const finalShortTag = overrides.shortTag || (finalBossTier === "main" ? "王" : finalBossTier === "sub" ? "副" : tpl.shortTag);
+  const activeStageId = (window.SFTW.Game && window.SFTW.Game.state && window.SFTW.Game.state.stage)
+    ? window.SFTW.Game.state.stage.id
+    : (overrides._stageId || null);
+  const unlockedWeapons = finalFaction === "player"
+    ? window.SFTW.getUnlockedWeaponsForTemplate(tpl, activeStageId)
+    : tpl.weapons;
+
+  const initSp = finalFaction === "player" ? eff.maxSp : 0;
+  const twinSpMap = tpl.transformPair ? { [tpl.templateId]: initSp } : null;
 
   const inst = {
     id: instanceId,
@@ -1258,6 +1777,8 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     spriteId: overrides.spriteId || tpl.spriteId,
     roleType: tpl.roleType || "balanced",
     canRepair: !!tpl.canRepair,
+    transformPair: tpl.transformPair || null,
+    twinSpMap,
     faction: finalFaction,
     isBoss: finalIsBoss,
     bossTier: finalBossTier,
@@ -1273,25 +1794,25 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     y,
     hp: overrides.maxHp || eff.maxHp,
     maxHp: overrides.maxHp || eff.maxHp,
-    sp: finalFaction === "player" ? eff.maxSp : 0,
-    maxSp: finalFaction === "player" ? eff.maxSp : 0,
-    move: eff.move,
+    sp: initSp,
+    maxSp: initSp,
+    move: overrides.move || eff.move,
     armor: overrides.armor || eff.armor,
-    mechAccuracy: eff.mechAccuracy,
-    mobility: eff.mobility,
+    mechAccuracy: overrides.mechAccuracy || eff.mechAccuracy,
+    mobility: overrides.mobility || eff.mobility,
     fullBonusId: eff.fullBonusId || null,
     fullBonusCrit: eff.critBonusPct || 0,
-    pilotStats: { ...eff.pilotStats },
+    pilotStats: scaledPilotStats,
     repairCost: tpl.repairCost || 0,
     bounty: overrides.bounty !== undefined ? overrides.bounty : (tpl.bounty || 0),
     retreatHpRatio: overrides.retreatHpRatio || 0,
     upgrades: eff.upgrades,
     spirits: finalFaction === "player" ? tpl.spirits.slice() : [],
     spiritQuotes: tpl.spiritQuotes || {},
-    weapons: tpl.weapons.map(w => ({
+    weapons: unlockedWeapons.map(w => ({
       ...w,
-      basePower: w.power,
-      power: w.power + wBonus,
+      basePower: Math.round(w.power * enemyWMult),
+      power: Math.round(w.power * enemyWMult) + wBonus,
       // 50 格全改 BONUS「攻擊距離 +1」：原本射程上限為 1 格的武器（純近戰 1-1）不可增加射程！
       maxRange: (rangeBonus > 0 && w.maxRange > 1) ? (w.maxRange + rangeBonus) : w.maxRange
     })),

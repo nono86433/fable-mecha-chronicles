@@ -4087,3 +4087,23 @@ html, body {
   from { opacity: 0; transform: translate(-50%, -8px); }
   to   { opacity: 1; transform: translate(-50%, 0); }
 }
+
+/* 🔄 雙核變形指令按鈕樣式 + 25 關跳關清單捲動優化 */
+.cmd-btn.transform-highlight {
+  border-color: rgba(245, 158, 11, 0.72);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(236, 72, 153, 0.2));
+  color: #fef3c7;
+}
+.cmd-btn.transform-highlight:hover {
+  border-color: #fbbf24;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.36), rgba(236, 72, 153, 0.32));
+}
+.title-debug-body {
+  max-height: 62vh;
+  overflow-y: auto;
+}
+.intermission-stage-picker {
+  flex-wrap: wrap;
+  max-height: 76px;
+  overflow-y: auto;
+}

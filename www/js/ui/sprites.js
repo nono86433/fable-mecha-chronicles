@@ -230,6 +230,18 @@ window.SFTW.MechImagePaths = {
   lion_coward: "assets/mechs/lion_coward_mech.jpg",
   lion: "assets/mechs/lion_mech.jpg",
   woodpig: "assets/mechs/woodpig_mech.jpg",
+  mermaid: "assets/mechs/mermaid_mech.jpg",
+  hansel: "assets/mechs/hansel_mech.jpg",
+  gretel: "assets/mechs/gretel_mech.jpg",
+  seawitch_boss: "assets/mechs/seawitch_boss_mech.jpg",
+  cloud_giant: "assets/mechs/cloud_giant_mech.jpg",
+  candy_witch: "assets/mechs/candy_witch_mech.jpg",
+  bluebeard_boss: "assets/mechs/bluebeard_boss_mech.jpg",
+  icequeen_boss: "assets/mechs/icequeen_boss_mech.jpg",
+  dragon_boss: "assets/mechs/dragon_boss_mech.jpg",
+  headless_boss: "assets/mechs/headless_boss_mech.jpg",
+  hook_boss: "assets/mechs/hook_boss_mech.jpg",
+  dark_fortress_boss: "assets/mechs/dark_fortress_boss_mech.jpg",
   grandma_boss: "assets/mechs/grandma_boss_mech.jpg"
 };
 
@@ -258,7 +270,20 @@ window.SFTW.PilotImagePaths = {
   tinman: "assets/pilots/tinman_pilot.jpg",
   lion_coward: "assets/pilots/lion_coward_pilot.jpg",
   lion: "assets/pilots/lion_pilot.jpg",
-  woodpig: "assets/pilots/woodpig_pilot.jpg"
+  woodpig: "assets/pilots/woodpig_pilot.jpg",
+  mermaid: "assets/pilots/mermaid_pilot.jpg",
+  hansel: "assets/pilots/hansel_pilot.jpg",
+  gretel: "assets/pilots/gretel_pilot.jpg",
+  seawitch_boss: "assets/pilots/seawitch_boss_pilot.jpg",
+  cloud_giant: "assets/pilots/cloud_giant_pilot.jpg",
+  candy_witch: "assets/pilots/candy_witch_pilot.jpg",
+  bluebeard_boss: "assets/pilots/bluebeard_boss_pilot.jpg",
+  icequeen_boss: "assets/pilots/icequeen_boss_pilot.jpg",
+  dragon_boss: "assets/pilots/dragon_boss_pilot.jpg",
+  headless_boss: "assets/pilots/headless_boss_pilot.jpg",
+  hook_boss: "assets/pilots/hook_boss_pilot.jpg",
+  dark_fortress_boss: "assets/pilots/dark_fortress_boss_pilot.jpg",
+  grandma_boss: "assets/pilots/grandma_boss_pilot.jpg"
 };
 
 window.SFTW.getMechImagePath = function getMechImagePath(spriteId) {

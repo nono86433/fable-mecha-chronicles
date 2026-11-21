@@ -159,8 +159,8 @@ window.SFTW.Game = {
       });
     });
 
-    // 測試跳關浮動視窗內的所有跳關／整備捷徑（第 2～13 話）
-    for (let sid = 2; sid <= 13; sid++) {
+    // 測試跳關浮動視窗內的所有跳關／整備捷徑（第 2～25 話）
+    for (let sid = 2; sid <= 25; sid++) {
       const jumpBtn = document.getElementById(`btn-start-stage${sid}`);
       if (jumpBtn) {
         jumpBtn.addEventListener("click", () => {
@@ -369,8 +369,13 @@ window.SFTW.Game = {
       }
     }
 
-    // 排除本關現場參戰的新加入機體，並將強制出擊機體固定排在最前面
-    const rawRoster = (window.SFTW.Campaign.data.roster || []).filter(uid => !guestSet.has(uid));
+    // 排除本關現場參戰的新加入機體，以及雙核變形機副形態（如妹妹 gretel，由哥哥 hansel 代表出擊！）
+    const rawRoster = (window.SFTW.Campaign.data.roster || []).filter(uid => {
+      if (guestSet.has(uid)) return false;
+      const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[uid];
+      if (tpl && tpl.hideInSortie) return false;
+      return true;
+    });
     const forcedOrder = (stage.forcedUnits || []).filter(uid => rawRoster.includes(uid));
     const forcedSet = new Set(forcedOrder);
     const optionalUnits = rawRoster.filter(uid => !forcedSet.has(uid));
@@ -909,6 +914,23 @@ window.SFTW.Game = {
       });
     }
 
+    // 🔄 雙核機甲變形指令（糖果屋兄妹：坦克型哥哥 ⇄ 敏捷型妹妹，依百分比保留 HP 且各自保有獨立 SP 池，變形不消耗行動回合！）
+    if (unit.transformPair && window.SFTW.UnitTemplates[unit.transformPair]) {
+      const nextTpl = window.SFTW.UnitTemplates[unit.transformPair];
+      const nextSpPreview = (unit.twinSpMap && typeof unit.twinSpMap[unit.transformPair] === "number")
+        ? unit.twinSpMap[unit.transformPair]
+        : (window.SFTW.Campaign ? window.SFTW.Campaign.getPilotProgress(unit.transformPair).maxSp : nextTpl.maxSp);
+      buttons.push({
+        label: `🔄 變形：${nextTpl.pilotName}`,
+        sub: `${window.SFTW.getRoleBadge(nextTpl.roleType)}｜SP ${nextSpPreview}（HP按比例保留）`,
+        cls: "transform-highlight",
+        onClick: () => {
+          window.SFTW.AudioAdapter.playUpgrade();
+          this.executeTransform(unit);
+        }
+      });
+    }
+
     if (unit.spirits.length > 0) {
       buttons.push({
         label: "✨ 精神力",
@@ -955,6 +977,79 @@ window.SFTW.Game = {
 
     this.refreshUI();
     R.renderCommands(`${unit.pilotName} — 行動指令`, buttons);
+  },
+
+  /**
+   * 執行雙核變形機甲【🔄 變形】（哥哥坦型 ⇄ 妹妹敏捷型）
+   * - 完整保留當前 HP 百分比（例如受損 20% → 變形後同樣為 80% HP，絕不靠變形回血！）
+   * - 哥哥與妹妹的精神力（SP）完全獨立，各自記錄於 unit.twinSpMap
+   * - 機體改造進度自動 100% 同步套用至切換後的新形態
+   */
+  executeTransform(unit) {
+    if (!unit || !unit.transformPair) return;
+    const nextId = unit.transformPair;
+    const nextTpl = window.SFTW.UnitTemplates[nextId];
+    if (!nextTpl) return;
+
+    const R = window.SFTW.Renderer;
+    const hpRatio = unit.maxHp > 0 ? Math.max(0, Math.min(1, unit.hp / unit.maxHp)) : 1;
+    unit.twinSpMap = unit.twinSpMap || {};
+    unit.twinSpMap[unit.templateId] = unit.sp;
+
+    const stageId = (this.state && this.state.stage) ? this.state.stage.id : null;
+    const fresh = window.SFTW.createUnitInstance(unit.id, nextId, unit.x, unit.y, null, { _stageId: stageId });
+
+    // 保留另一位駕駛員的獨立 SP（初次切換為滿 SP，之後讀取上次剩餘 SP）
+    const nextSp = typeof unit.twinSpMap[nextId] === "number"
+      ? Math.min(fresh.maxSp, unit.twinSpMap[nextId])
+      : fresh.maxSp;
+    unit.twinSpMap[nextId] = nextSp;
+
+    const prevName = `${unit.pilotName}（${unit.mechName}）`;
+    const newHp = Math.max(1, Math.min(fresh.maxHp, Math.round(fresh.maxHp * hpRatio)));
+
+    // 切換為目標形態全部機體／駕駛員屬性，保留場上座標、已移動狀態與既有機身 buffs
+    unit.templateId = fresh.templateId;
+    unit.codexId = fresh.codexId;
+    unit.spriteId = fresh.spriteId;
+    unit.roleType = fresh.roleType;
+    unit.canRepair = fresh.canRepair;
+    unit.transformPair = fresh.transformPair;
+    unit.mechName = fresh.mechName;
+    unit.pilotName = fresh.pilotName;
+    unit.pilotBio = fresh.pilotBio;
+    unit.shortTag = fresh.shortTag;
+    unit.role = fresh.role;
+    unit.maxHp = fresh.maxHp;
+    unit.hp = newHp;
+    unit.maxSp = fresh.maxSp;
+    unit.sp = nextSp;
+    unit.move = fresh.move;
+    unit.armor = fresh.armor;
+    unit.mechAccuracy = fresh.mechAccuracy;
+    unit.mobility = fresh.mobility;
+    unit.fullBonusId = fresh.fullBonusId;
+    unit.fullBonusCrit = fresh.fullBonusCrit;
+    unit.level = fresh.level;
+    unit.exp = fresh.exp;
+    unit.pilotStats = { ...fresh.pilotStats };
+    unit.upgrades = { ...fresh.upgrades };
+    unit.spirits = fresh.spirits.slice();
+    unit.spiritQuotes = { ...fresh.spiritQuotes };
+    unit.weapons = fresh.weapons.map(w => ({ ...w }));
+    unit.defeatQuote = fresh.defeatQuote;
+    unit.justSpawned = true;
+
+    if (window.SFTW.Campaign) {
+      window.SFTW.Campaign.discoverUnit(nextId);
+    }
+
+    const hpPct = Math.round(hpRatio * 100);
+    R.addLog(`🔄 機體變形！【${prevName}】切換為【${unit.pilotName}（${unit.mechName}）】！（HP ${unit.hp}/${unit.maxHp} [${hpPct}%]｜獨立 SP ${unit.sp}/${unit.maxSp}）`, true);
+    this.openUnitMenu(unit);
+    setTimeout(() => {
+      if (unit) unit.justSpawned = false;
+    }, 400);
   },
 
   enterMoveMode(unit) {
@@ -2034,6 +2129,23 @@ window.SFTW.Game = {
         window.SFTW.AudioAdapter.playAlarm();
       }
 
+      // 若此事件附帶我方全軍聲援士氣回復（例如第 25 話最終戰外婆 2 階段，全體夥伴熱血集結 HP/SP 全滿！）
+      if (reinf.healAllAlliesFull) {
+        for (const ally of this.state.units) {
+          if (ally.faction === "player" && ally.hp > 0) {
+            ally.hp = ally.maxHp;
+            ally.sp = ally.maxSp;
+            if (ally.twinSpMap && ally.transformPair) {
+              const pairEff = window.SFTW.Campaign ? window.SFTW.Campaign.getPilotProgress(ally.transformPair) : null;
+              ally.twinSpMap[ally.templateId] = ally.maxSp;
+              if (pairEff) ally.twinSpMap[ally.transformPair] = pairEff.maxSp;
+            }
+          }
+        }
+        window.SFTW.AudioAdapter.playLevelUp();
+        R.addLog(`✨ 童話大陸羈絆全開！我方全體機體 HP 與 SP 全數回復 100%！！`, true);
+      }
+
       if (lastSpawned) this.state.selectedUnitId = lastSpawned.id;
       this.refreshUI();
       if (reinf.dialogue && reinf.dialogue.length) {
@@ -2339,6 +2451,18 @@ window.SFTW.Game = {
         window.SFTW.Campaign.unlockUnit("snowwhite");
       } else if (this.state.stage.id === 13) {
         window.SFTW.Campaign.unlockUnit("alice");
+      } else if (this.state.stage.id === 14) {
+        window.SFTW.Campaign.unlockUnit("mermaid");
+      } else if (this.state.stage.id === 16) {
+        window.SFTW.Campaign.unlockUnit("hansel");
+      } else if (this.state.stage.id === 17) {
+        R.addLog("🔥 新武裝覺醒！【紅帽二號機】習得《紅蓮星爆・雙斧連斬》、【磚屋王】習得《超鋼筋・城堡重砲》！", true);
+      } else if (this.state.stage.id === 18) {
+        R.addLog("❄️ 新武裝覺醒！【魔鏡白雪號】習得《極光菱鏡・七彩齊射》、【南瓜變形機】習得《午夜星塵・高跟光束斬》！", true);
+      } else if (this.state.stage.id === 19) {
+        R.addLog("🦁 新武裝覺醒！【勇氣獅王機】習得《百獸霸王・黃金咆哮砲》、【誠實木偶號】習得《誠實極限・萬米電磁長鼻砲》！", true);
+      } else if (this.state.stage.id === 20) {
+        R.addLog("⏰ 新武裝覺醒！【懷錶量子機】習得《量子時停・懷錶終焉斬》、【極致賴床號】習得《深層夢境・超重力枕頭星爆》！最終五連戰正式開放 10 機出擊！", true);
       }
       window.SFTW.Campaign.clearBattleSnapshot();
       window.SFTW.Campaign.recordLastPlayed(window.SFTW.Campaign.data.currentStageId || this.state.stage.id, "intermission");

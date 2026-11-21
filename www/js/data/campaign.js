@@ -15,8 +15,9 @@ window.SFTW.PilotStatMeta = [
   { key: "skill",    label: "技量", desc: "高於敵方技量時提高爆擊率" }
 ];
 
-window.SFTW.TOTAL_CAMPAIGN_STAGES = 20; // 全長篇戰役規劃共 20 話（最終決戰於第 20 話：紅豆湯之神・外婆！）
-window.SFTW.IMPLEMENTED_MAX_STAGE = 13; // 目前可遊玩實裝至第 13 話（含綠野仙蹤三連戰＆豬二哥回歸線！）
+window.SFTW.TOTAL_CAMPAIGN_STAGES = 25; // 全長篇戰役共 25 話（最終決戰五連戰：第 21～25 話，最終第 25 話迎戰外婆・紅豆湯武神！）
+window.SFTW.IMPLEMENTED_MAX_STAGE = 25; // 全 25 話完整實裝！
+window.SFTW.TEST_UNLOCK_ALL_CODEX = true; // 測試版本：圖鑑直接全開，方便隨時檢視所有敵我機體與駕駛員立繪！
 
 /**
  * 50 格全改造 BONUS（每台機體 5 項各滿 10 改 = 50 格完成後，6 選 1 永久鎖定不可更改！）
@@ -114,7 +115,10 @@ window.SFTW.Campaign = {
         sleepingbeauty: 7,
         woodpig: 11,
         snowwhite: 12,
-        alice: 13
+        alice: 13,
+        mermaid: 14,
+        hansel: 16,
+        gretel: 16
       };
       const rawRoster = Array.isArray(saved.roster) && saved.roster.length ? saved.roster.slice() : base.roster;
       const roster = rawRoster.filter(id => {
@@ -175,14 +179,17 @@ window.SFTW.Campaign = {
         pilots: {}
       };
       for (const id of this.data.roster) {
-        const oldUp = (saved.upgrades && saved.upgrades[id]) || {};
-        this.data.upgrades[id] = {
-          hp: oldUp.hp || 0,
-          armor: oldUp.armor || 0,
-          accuracy: oldUp.accuracy || 0,
-          mobility: typeof oldUp.mobility === "number" ? oldUp.mobility : (oldUp.evasion || 0),
-          weapon: oldUp.weapon || 0
-        };
+        const upKey = this.getUpgradeKey(id);
+        if (!this.data.upgrades[upKey]) {
+          const oldUp = (saved.upgrades && saved.upgrades[upKey]) || (saved.upgrades && saved.upgrades[id]) || {};
+          this.data.upgrades[upKey] = {
+            hp: oldUp.hp || 0,
+            armor: oldUp.armor || 0,
+            accuracy: oldUp.accuracy || 0,
+            mobility: typeof oldUp.mobility === "number" ? oldUp.mobility : (oldUp.evasion || 0),
+            weapon: oldUp.weapon || 0
+          };
+        }
 
         const defP = this.buildDefaultPilotState(id);
         const oldP = saved.pilots && saved.pilots[id];
@@ -356,13 +363,16 @@ window.SFTW.Campaign = {
 
   isDiscovered(codexId) {
     if (!this.data) this.load();
+    if (window.SFTW.TEST_UNLOCK_ALL_CODEX) return true;
     return this.data.discovered.includes(codexId);
   },
 
   getCodexProgress() {
     if (!this.data) this.load();
     const all = window.SFTW.CodexIds || [];
-    const found = all.filter(id => this.data.discovered.includes(id)).length;
+    const found = window.SFTW.TEST_UNLOCK_ALL_CODEX
+      ? all.length
+      : all.filter(id => this.data.discovered.includes(id)).length;
     const total = all.length || 1;
     return {
       found,
@@ -371,18 +381,45 @@ window.SFTW.Campaign = {
     };
   },
 
+  hasClearedStage(stageId) {
+    if (!this.data) this.load();
+    const cleared = this.data.clearedStages || [];
+    if (cleared.includes(stageId)) return true;
+    const maxCleared = cleared.length ? Math.max(...cleared) : 0;
+    if (maxCleared >= stageId) return true;
+    // 測試跳關直達後續關卡時，也視為前置武裝覺醒已解鎖
+    if ((this.data.lastStageId || 1) > stageId || (this.data.currentStageId || 1) > stageId) return true;
+    return false;
+  },
+
+  getUpgradeKey(templateId) {
+    const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[templateId];
+    return (tpl && tpl.syncUpgradeKey) ? tpl.syncUpgradeKey : templateId;
+  },
+
   unlockUnit(templateId) {
     if (!this.data) this.load();
-    if (!window.SFTW.UnitTemplates[templateId]) return;
+    const tpl = window.SFTW.UnitTemplates[templateId];
+    if (!tpl) return;
     this.discoverUnit(templateId);
     if (!this.data.roster.includes(templateId)) {
       this.data.roster.push(templateId);
     }
-    if (!this.data.upgrades[templateId]) {
-      this.data.upgrades[templateId] = { hp: 0, armor: 0, accuracy: 0, mobility: 0, weapon: 0 };
+    const upKey = this.getUpgradeKey(templateId);
+    if (!this.data.upgrades[upKey]) {
+      this.data.upgrades[upKey] = { hp: 0, armor: 0, accuracy: 0, mobility: 0, weapon: 0 };
     }
     if (!this.data.pilots[templateId]) {
       this.data.pilots[templateId] = this.buildDefaultPilotState(templateId);
+    }
+    // 雙核變形機（糖果屋兄妹 hansel ⇄ gretel）：解鎖其中一體時，另一形態同步登錄至格納庫與圖鑑！
+    if (tpl.transformPair && window.SFTW.UnitTemplates[tpl.transformPair] && !this.data.roster.includes(tpl.transformPair)) {
+      const pairId = tpl.transformPair;
+      this.discoverUnit(pairId);
+      this.data.roster.push(pairId);
+      if (!this.data.pilots[pairId]) {
+        this.data.pilots[pairId] = this.buildDefaultPilotState(pairId);
+      }
     }
     this.save();
   },
@@ -445,13 +482,15 @@ window.SFTW.Campaign = {
   getFullUpgradeBonus(templateId) {
     if (!this.data) this.load();
     if (!this.data.fullBonuses) this.data.fullBonuses = {};
-    return this.data.fullBonuses[templateId] || null;
+    const upKey = this.getUpgradeKey(templateId);
+    return this.data.fullBonuses[upKey] || null;
   },
 
   setFullUpgradeBonus(templateId, bonusId) {
     if (!this.data) this.load();
     if (!this.data.fullBonuses) this.data.fullBonuses = {};
-    if (this.data.fullBonuses[templateId]) {
+    const upKey = this.getUpgradeKey(templateId);
+    if (this.data.fullBonuses[upKey]) {
       return { ok: false, reason: "全改造獎勵選定後無法更改！" };
     }
     if (!this.isFullUpgraded(templateId)) {
@@ -460,20 +499,21 @@ window.SFTW.Campaign = {
     if (!window.SFTW.getFullBonusInfo(bonusId)) {
       return { ok: false, reason: "無效的獎勵項目！" };
     }
-    this.data.fullBonuses[templateId] = bonusId;
+    this.data.fullBonuses[upKey] = bonusId;
     this.save();
     return { ok: true, bonusId };
   },
 
   getUnitUpgrades(templateId) {
     if (!this.data) this.load();
-    if (!this.data.upgrades[templateId]) {
-      this.data.upgrades[templateId] = { hp: 0, armor: 0, accuracy: 0, mobility: 0, weapon: 0 };
+    const upKey = this.getUpgradeKey(templateId);
+    if (!this.data.upgrades[upKey]) {
+      this.data.upgrades[upKey] = { hp: 0, armor: 0, accuracy: 0, mobility: 0, weapon: 0 };
     }
-    if (typeof this.data.upgrades[templateId].weapon !== "number") {
-      this.data.upgrades[templateId].weapon = 0;
+    if (typeof this.data.upgrades[upKey].weapon !== "number") {
+      this.data.upgrades[upKey].weapon = 0;
     }
-    return this.data.upgrades[templateId];
+    return this.data.upgrades[upKey];
   },
 
   getPilotProgress(templateId) {
@@ -545,7 +585,7 @@ window.SFTW.Campaign = {
     };
   },
 
-  addPilotExp(templateId, expGained) {
+  addPilotExp(templateId, expGained, isTwinSync = false) {
     if (!this.data) this.load();
     const tpl = window.SFTW.UnitTemplates[templateId];
     if (!tpl || tpl.faction !== "player" || expGained <= 0) return null;
@@ -570,6 +610,11 @@ window.SFTW.Campaign = {
         statGains[key] += (next - before);
         p.stats[key] = next;
       }
+    }
+
+    // 雙核變形機（兄妹共乘同一台機甲）：副駕同乘亦同步獲得相同經驗值！
+    if (!isTwinSync && tpl.transformPair && window.SFTW.UnitTemplates[tpl.transformPair]) {
+      this.addPilotExp(tpl.transformPair, expGained, true);
     }
 
     this.save();
