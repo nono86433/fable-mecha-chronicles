@@ -96,15 +96,44 @@ window.SFTW.Campaign = {
 
     if (saved && typeof saved === "object") {
       const cleared = Array.isArray(saved.clearedStages) ? saved.clearedStages : [];
-      const defaultNext = cleared.includes(6) ? 7 : cleared.includes(5) ? 6 : cleared.includes(4) ? 5 : cleared.includes(3) ? 4 : cleared.includes(2) ? 3 : cleared.includes(1) ? 2 : 1;
-      const roster = Array.isArray(saved.roster) && saved.roster.length ? saved.roster.slice() : base.roster;
+      const maxCleared = cleared.length ? Math.max(...cleared) : 0;
+      const defaultNext = Math.min(this.IMPLEMENTED_MAX_STAGE, maxCleared + 1);
+      const curStageId = typeof saved.currentStageId === "number" ? saved.currentStageId : defaultNext;
+
+      // 自動修正舊版測試存檔：若某話的「現場新加入機體」尚未通關該話（且未被改造過）就被提早寫入格納庫，載入時自動移出
+      const newcomerClearStage = {
+        scarecrow: 3,
+        tinman: 4,
+        lion: 5,
+        cinderella: 6,
+        sleepingbeauty: 7,
+        woodpig: 11,
+        snowwhite: 12,
+        alice: 13
+      };
+      const rawRoster = Array.isArray(saved.roster) && saved.roster.length ? saved.roster.slice() : base.roster;
+      const roster = rawRoster.filter(id => {
+        const reqStage = newcomerClearStage[id];
+        if (!reqStage) return true;
+        if (cleared.includes(reqStage) || maxCleared >= reqStage || curStageId > reqStage) return true;
+        const oldUp = (saved.upgrades && saved.upgrades[id]) || {};
+        const totalUp = (oldUp.hp || 0) + (oldUp.armor || 0) + (oldUp.accuracy || 0) + (oldUp.mobility || 0) + (oldUp.weapon || 0);
+        return totalUp > 0;
+      });
+
       const discSet = new Set(Array.isArray(saved.discovered) ? saved.discovered : []);
       for (const id of roster) discSet.add(id);
       if (cleared.includes(1)) { discSet.add("wolf_grunt"); discSet.add("wolf_boss"); }
       if (cleared.includes(2)) { discSet.add("brickpig"); discSet.add("wolf_demolisher"); discSet.add("wolf_boss"); }
-      if (cleared.includes(3)) { discSet.add("cinderella"); discSet.add("strawpig"); discSet.add("clock_knight"); discSet.add("stepmother_boss"); }
-      if (cleared.includes(4)) { discSet.add("sleepingbeauty"); discSet.add("pillow_golem"); discSet.add("witch_subboss"); }
-      if (saved.redhoodState === "mk2" || cleared.includes(7)) { discSet.add("redhood_mk2"); }
+      if (cleared.includes(3)) { discSet.add("scarecrow"); discSet.add("witch_subboss"); }
+      if (cleared.includes(4)) { discSet.add("tinman"); }
+      if (cleared.includes(5)) { discSet.add("lion"); }
+      if (cleared.includes(6)) { discSet.add("cinderella"); discSet.add("clock_knight"); discSet.add("stepmother_boss"); }
+      if (cleared.includes(7)) { discSet.add("sleepingbeauty"); discSet.add("pillow_golem"); discSet.add("witch_subboss"); }
+      if (saved.redhoodState === "mk2" || cleared.includes(10)) { discSet.add("redhood_mk2"); }
+      if (cleared.includes(11)) { discSet.add("woodpig"); }
+      if (cleared.includes(12)) { discSet.add("snowwhite"); discSet.add("apple_drone"); discSet.add("evilqueen"); }
+      if (cleared.includes(13)) { discSet.add("alice"); }
 
       const inferredProgress = Boolean(
         saved.hasProgress
@@ -118,12 +147,12 @@ window.SFTW.Campaign = {
 
       this.data = {
         gold: typeof saved.gold === "number" ? Math.max(0, saved.gold) : 0,
-        currentStageId: typeof saved.currentStageId === "number" ? saved.currentStageId : defaultNext,
-        lastStageId: typeof saved.lastStageId === "number" ? saved.lastStageId : (typeof saved.currentStageId === "number" ? saved.currentStageId : defaultNext),
+        currentStageId: curStageId,
+        lastStageId: typeof saved.lastStageId === "number" ? saved.lastStageId : curStageId,
         lastScene: saved.lastScene === "intermission" ? "intermission" : "stage",
         hasProgress: inferredProgress,
         clearedStages: cleared,
-        redhoodState: saved.redhoodState || (cleared.includes(7) ? "mk2" : "mk1"),
+        redhoodState: saved.redhoodState || (cleared.includes(10) ? "mk2" : "mk1"),
         roster,
         discovered: Array.from(discSet),
         upgrades: {},
