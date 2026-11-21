@@ -15,7 +15,7 @@ window.SFTW.Sprites = {
       <!-- 紅帽機甲頭盔 -->
       <path d="M26 42 Q50 8 74 42 Z" fill="#dc2626" stroke="#fee2e2" stroke-width="2.5"/>
       <rect x="34" y="34" width="32" height="16" rx="5" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
-      <!-- 鋼彈風護目鏡 -->
+      <!-- 裝甲護目鏡 -->
       <rect x="38" y="38" width="24" height="7" rx="2" fill="#0f172a"/>
       <rect x="41" y="40" width="7" height="3" fill="#38bdf8"/>
       <rect x="52" y="40" width="7" height="3" fill="#38bdf8"/>
@@ -58,7 +58,7 @@ window.SFTW.Sprites = {
       <!-- 量產機身體 -->
       <rect x="26" y="48" width="48" height="34" rx="8" fill="#4b5563" stroke="#94a3b8" stroke-width="2.5"/>
       <rect x="36" y="56" width="28" height="14" rx="3" fill="#334155"/>
-      <!-- 薩克風獨眼狼頭 -->
+      <!-- 單眼裝甲狼頭 -->
       <rect x="28" y="24" width="44" height="28" rx="10" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
       <rect x="33" y="33" width="34" height="10" rx="4" fill="#0f172a"/>
       <!-- 經典單眼紅光 -->
@@ -206,34 +206,44 @@ window.SFTW.PilotSprites = {
 
 window.SFTW.MechImagePaths = {
   redhood: "assets/mechs/redhood_mech.jpg",
-  redhood_mk2: "assets/mechs/redhood_mk2_mech.svg",
+  redhood_shuttle: "assets/mechs/redhood_shuttle_mech.jpg",
+  redhood_mk2: "assets/mechs/redhood_mk2_mech.jpg",
   pinocchio: "assets/mechs/pinocchio_mech.jpg",
   brickpig: "assets/mechs/brickpig_mech.jpg",
   cinderella: "assets/mechs/cinderella_mech.jpg",
-  strawpig: "assets/mechs/strawpig_mech.svg",
-  sleepingbeauty: "assets/mechs/sleepingbeauty_mech.svg",
+  strawpig: "assets/mechs/strawpig_mech.jpg",
+  sleepingbeauty: "assets/mechs/sleepingbeauty_mech.jpg",
   wolf_grunt: "assets/mechs/wolf_grunt_mech.jpg",
   wolf_boss: "assets/mechs/wolf_boss_mech.jpg",
   clock_knight: "assets/mechs/clock_knight_mech.svg",
   stepmother_boss: "assets/mechs/stepmother_boss_mech.svg",
   pillow_golem: "assets/mechs/pillow_golem_mech.svg",
-  witch_subboss: "assets/mechs/witch_subboss_mech.svg"
+  witch_subboss: "assets/mechs/witch_subboss_mech.svg",
+  snowwhite: "assets/mechs/snowwhite_mech.jpg",
+  evilqueen: "assets/mechs/evilqueen_mech.svg",
+  apple_drone: "assets/mechs/apple_drone_mech.svg",
+  alice: "assets/mechs/alice_mech.svg"
 };
 
 window.SFTW.PilotImagePaths = {
   redhood: "assets/pilots/redhood_pilot.jpg",
+  redhood_shuttle: "assets/pilots/redhood_pilot.jpg",
   redhood_mk2: "assets/pilots/redhood_pilot.jpg",
   pinocchio: "assets/pilots/pinocchio_pilot.jpg",
   brickpig: "assets/pilots/brickpig_pilot.jpg",
-  cinderella: "assets/pilots/cinderella_pilot.svg",
-  strawpig: "assets/pilots/strawpig_pilot.svg",
+  cinderella: "assets/pilots/cinderella_pilot.jpg",
+  strawpig: "assets/pilots/strawpig_pilot.jpg",
   sleepingbeauty: "assets/pilots/sleepingbeauty_pilot.svg",
   wolf_grunt: "assets/pilots/wolf_grunt_pilot.jpg",
   wolf_boss: "assets/pilots/wolf_boss_pilot.jpg",
   clock_knight: "assets/pilots/clock_knight_pilot.svg",
   stepmother_boss: "assets/pilots/stepmother_boss_pilot.svg",
   pillow_golem: "assets/pilots/pillow_golem_pilot.svg",
-  witch_subboss: "assets/pilots/witch_subboss_pilot.svg"
+  witch_subboss: "assets/pilots/witch_subboss_pilot.svg",
+  snowwhite: "assets/pilots/snowwhite_pilot.svg",
+  evilqueen: "assets/pilots/evilqueen_pilot.svg",
+  apple_drone: "assets/pilots/apple_drone_pilot.svg",
+  alice: "assets/pilots/alice_pilot.jpg"
 };
 
 window.SFTW.getMechImagePath = function getMechImagePath(spriteId) {

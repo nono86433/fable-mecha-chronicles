@@ -1,0 +1,34 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="swpBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172554"/><stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="22" fill="url(#swpBg)"/>
+  <circle cx="200" cy="190" r="150" fill="#38bdf8" opacity="0.1"/>
+  <!-- 烏黑鮑伯短髮 -->
+  <path d="M106,178 Q108,76 200,74 Q292,76 294,178 Q304,242 270,264 L130,264 Q96,242 106,178 Z" fill="#1e293b" stroke="#0f172a" stroke-width="5"/>
+  <!-- 紅色大蝴蝶結通訊頭箍 -->
+  <path d="M126,118 Q200,82 274,118" fill="none" stroke="#e11d48" stroke-width="14" stroke-linecap="round"/>
+  <polygon points="200,98 164,74 170,114" fill="#f43f5e" stroke="#0f172a" stroke-width="3.5"/>
+  <polygon points="200,98 236,74 230,114" fill="#f43f5e" stroke="#0f172a" stroke-width="3.5"/>
+  <circle cx="200" cy="98" r="10" fill="#fde047" stroke="#0f172a" stroke-width="3"/>
+  <!-- 臉龐 -->
+  <ellipse cx="200" cy="184" rx="68" ry="74" fill="#fff1e6" stroke="#0f172a" stroke-width="4"/>
+  <!-- 瀏海 -->
+  <path d="M134,158 Q168,120 200,148 Q232,120 266,158 Q250,110 200,108 Q150,110 134,158 Z" fill="#1e293b"/>
+  <!-- 眼睛與笑容 -->
+  <ellipse cx="172" cy="184" rx="11" ry="13" fill="#0f172a"/>
+  <ellipse cx="228" cy="184" rx="11" ry="13" fill="#0f172a"/>
+  <circle cx="176" cy="179" r="4" fill="#fff"/><circle cx="232" cy="179" r="4" fill="#fff"/>
+  <circle cx="152" cy="204" r="9" fill="#fda4af" opacity="0.55"/>
+  <circle cx="248" cy="204" r="9" fill="#fda4af" opacity="0.55"/>
+  <path d="M184,218 Q200,232 216,218" fill="none" stroke="#be123c" stroke-width="4" stroke-linecap="round"/>
+  <!-- 駕駛服（藍白金工程指揮官服） -->
+  <path d="M110,278 Q200,248 290,278 L314,394 L86,394 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="5"/>
+  <polygon points="164,264 200,320 236,264" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
+  <rect x="184" y="318" width="32" height="22" rx="6" fill="#fde047" stroke="#0f172a" stroke-width="3"/>
+  <!-- 單側耳麥 -->
+  <circle cx="128" cy="194" r="14" fill="#38bdf8" stroke="#0f172a" stroke-width="3.5"/>
+  <path d="M132,206 Q150,224 176,222" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+</svg>

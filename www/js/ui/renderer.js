@@ -114,7 +114,10 @@ window.SFTW.Renderer = {
       intermissionOverlay: document.getElementById("intermission-overlay"),
       intermissionGold: document.getElementById("intermission-gold"),
       intermissionContent: document.getElementById("intermission-content"),
-      btnIntermissionSortie: document.getElementById("btn-intermission-sortie")
+      btnIntermissionSortie: document.getElementById("btn-intermission-sortie"),
+      fullBonusModal: document.getElementById("full-bonus-modal"),
+      fullBonusSubtitle: document.getElementById("full-bonus-subtitle"),
+      fullBonusGrid: document.getElementById("full-bonus-grid")
     };
 
     // 標題畫面展示五台代表機甲立繪
@@ -316,10 +319,13 @@ window.SFTW.Renderer = {
       if (r.trigger === "playerPhaseStart") when = `第 ${r.turn} 回合・我方階段開始`;
       else if (r.trigger === "enemyPhaseStart") when = `第 ${r.turn} 回合・敵方階段開始`;
       else if (r.trigger === "onUnitDefeated") when = `擊破特定目標時`;
-      else if (r.trigger === "onEnterArea") when = `踏入特定防線區域時`;
+      else if (r.trigger === "onEnterArea") when = r.transformUnitId ? `指揮艇抵達外婆家換乘二號機` : `踏入特定防線區域時`;
+      const combinedReinfLines = Array.isArray(r.enemyDialogue) && r.enemyDialogue.length
+        ? [...r.dialogue, ...r.enemyDialogue]
+        : r.dialogue;
       sections.push({
-        title: `⚡ 關卡中增援（${when}）`,
-        lines: r.dialogue
+        title: `⚡ 關卡中事件（${when}）`,
+        lines: combinedReinfLines
       });
     }
 
@@ -362,9 +368,14 @@ window.SFTW.Renderer = {
     }
 
     if (stage.victoryDialogue && stage.victoryDialogue.length) {
+      const combinedVictory = stage.victoryCutscene && Array.isArray(stage.victoryCutscene.beforeEncircle)
+        ? [...stage.victoryCutscene.beforeEncircle, ...stage.victoryDialogue]
+        : stage.victoryDialogue;
       sections.push({
-        title: "🏆 關卡結束後（過關與入隊劇情）",
-        lines: stage.victoryDialogue
+        title: stage.victoryCutscene
+          ? "🏆 關卡結束後（帝國大軍包圍演出＆撤退劇情）"
+          : "🏆 關卡結束後（過關與入隊劇情）",
+        lines: combinedVictory
       });
     }
 
@@ -465,6 +476,11 @@ window.SFTW.Renderer = {
     board.innerHTML = "";
     const { stage, units, selectedUnitId, selectedTile, highlights } = state;
 
+    // 動態支援 15×15 等任意大小棋盤格
+    board.classList.toggle("board-15", stage.width >= 15 || stage.height >= 15);
+    board.style.gridTemplateColumns = `repeat(${stage.width}, var(--tile-size))`;
+    board.style.gridTemplateRows = `repeat(${stage.height}, var(--tile-size))`;
+
     const moveSet = new Set((highlights.move || []).map(t => `${t.x},${t.y}`));
     const enemyMoveSet = new Set((highlights.enemyMove || []).map(t => `${t.x},${t.y}`));
     const attackSet = new Set((highlights.attack || []).map(t => `${t.x},${t.y}`));
@@ -491,6 +507,20 @@ window.SFTW.Renderer = {
         if (targetSet.has(k)) tile.classList.add("attack-target");
         if (threatSet.has(k)) tile.classList.add("threat-range");
 
+        // 目標格金色光標（例如第 7 話外婆家：引導小紅帽指揮艇移動上去開出二號機！）
+        const objTile = stage.objectiveTile;
+        const showObjMarker = objTile
+          && objTile.x === x
+          && objTile.y === y
+          && (!objTile.hideAfterEventId || !state.triggeredReinforcements.has(objTile.hideAfterEventId));
+        if (showObjMarker) {
+          tile.classList.add("objective-tile");
+          const marker = document.createElement("div");
+          marker.className = "objective-marker-tag";
+          marker.textContent = `🎯 ${objTile.label || "目標"}`;
+          tile.appendChild(marker);
+        }
+
         if (unit) {
           const allyCls = unit.faction === "player" ? "ally" : "enemy";
           const bossFrameCls = unit.faction === "enemy" && unit.bossTier === "main"
@@ -505,7 +535,8 @@ window.SFTW.Renderer = {
               : allyCls;
 
           const token = document.createElement("div");
-          token.className = `unit-token ${allyCls}-frame ${bossFrameCls} ${unit.hasActed && unit.faction === "player" ? "acted" : ""}`;
+          const spawnCls = unit.justSpawned ? "spawn-flash" : "";
+          token.className = `unit-token ${allyCls}-frame ${bossFrameCls} ${spawnCls} ${unit.hasActed && unit.faction === "player" ? "acted" : ""}`;
 
           const hpPct = Math.max(0, Math.round((unit.hp / unit.maxHp) * 100));
           const buffIcons = [];
@@ -881,6 +912,11 @@ window.SFTW.Renderer = {
       const up = unit.upgrades || { hp: 0, armor: 0, accuracy: 0, mobility: 0, weapon: 0 };
       const wBonus = (up.weapon || 0) * (window.SFTW.UpgradeConfig.weaponStep || 50);
 
+      const fullBonusObj = unit.fullBonusId ? window.SFTW.getFullBonusInfo(unit.fullBonusId) : null;
+      const fullBonusHtml = fullBonusObj
+        ? `<div class="full-bonus-badge">🏆 25格全改 BONUS：${fullBonusObj.icon} ${fullBonusObj.label}（已鎖定）</div>`
+        : "";
+
       const upgradeTagsHtml = unit.faction === "player"
         ? `
           <div class="inspect-upgrade-tags">
@@ -890,6 +926,7 @@ window.SFTW.Renderer = {
             <span class="upgrade-mini-tag">運動性 ${up.mobility}/5改</span>
             <span class="upgrade-mini-tag" style="border-color:#fb7185;color:#fecdd3;">武器 ${up.weapon || 0}/5改</span>
           </div>
+          ${fullBonusHtml}
         `
         : "";
 
@@ -1286,10 +1323,14 @@ window.SFTW.Renderer = {
               : stId === 4
                 ? "睡美人覺醒入隊——但緊急警報傳來，外婆家遭到反派聯軍突襲！整備後火速回防第 5 話！"
                 : stId === 5
-                  ? "紅帽一號機大破且遭遇帝國大軍包圍，眾人驚險撤退！整備後進入第 6 話，由夥伴們護送負傷的小紅帽突破封鎖尋找二號機！"
+                  ? "紅帽一號機大破且遭遇帝國大軍包圍，眾人驚險撤退！小紅帽改搭高速脆皮的【紅帽緊急指揮艇】，整備後進入第 6 話突圍！"
                   : stId === 6
-                    ? "沒有紅帽一號機依然成功突破黑魔女封鎖線，抵達外婆祕密工坊！整備後進入第 7 話迎接二號機覺醒！"
-                    : "傳說後繼機【紅帽二號機 RED-02】覺醒大破黑核軍團，並完整繼承一號機改造與駕駛員屬性！接下來就是帝國總部決戰了！")
+                    ? "成功護送小紅帽指揮艇突破黑魔女封鎖線！整備後進入第 7 話，殺進外婆家搶先開出【紅帽二號機】！"
+                    : stId === 7
+                      ? "傳說後繼機【紅帽二號機 RED-02】覺醒大破大野狼黑核軍團！大陸解放篇展開（全長 20 話），整備後馳援第 8 話《白雪與七矮人的水晶礦坑》！"
+                      : stId === 8
+                        ? "七矮人水晶礦場守住了！【白雪公主・史諾（魔鏡白雪號）】正式加盟！整備後追擊壞皇后前往第 9 話《奇境的量子茶會》！"
+                        : "奇境量子茶會解危！【愛麗絲（懷錶量子機）】正式加入聯軍！整備強化戰力，準備邁向後續帝國要塞與第 20 話最終決戰！")
       : "任務失敗……已賺取的資金與經驗值皆已保留，前往整備區改造強化後再戰吧！";
 
     const aliveAllies = state.units.filter(u => u.faction === "player" && u.hp > 0).length;
@@ -1373,21 +1414,27 @@ window.SFTW.Renderer = {
         const wBonus = eff.weaponBonus || 0;
         const isInjuredRed = id === "redhood" && Campaign.isRedhoodInjured();
         const statusBadge = isInjuredRed
-          ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#fb7185;">💥 一號機大破報廢・小紅帽負傷休養中（第 6 話無法出擊）</div>`
+          ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#38bdf8;">✈️ 暫時改搭緊急指揮艇 RED-CMD（一號機改造完整保留，換乘二號機立即繼承！）</div>`
           : (id === "redhood" && Campaign.isRedhoodMk2()
               ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#4ade80;">🔥 後繼機 RED-02 換乘完成（已繼承全部改造！）</div>`
               : "");
+        const fullBonusObj = eff.fullBonusId ? window.SFTW.getFullBonusInfo(eff.fullBonusId) : null;
+        const fullBonusBadge = fullBonusObj
+          ? `<div class="full-bonus-badge">🏆 25格全改 BONUS：${fullBonusObj.icon} ${fullBonusObj.label}</div>`
+          : "";
         const weaponsHtml = tpl.weapons.map(w => {
           const icon = window.SFTW.getWeaponIcon(w);
           const typeLabel = window.SFTW.getWeaponTypeLabel(w);
           const curPow = w.power + wBonus;
+          const effMaxRange = (eff.weaponRangeBonus > 0 && w.maxRange > 1) ? (w.maxRange + eff.weaponRangeBonus) : w.maxRange;
+          const rangeUpTag = effMaxRange > w.maxRange ? ` <span style="color:#4ade80;">(+${effMaxRange - w.maxRange})</span>` : "";
           return `
             <div class="weapon-item">
               <div class="weapon-item-head">
                 <span>${icon} ${w.name} <span style="font-size:11px;color:#93c5fd;">[${typeLabel}]</span></span>
                 <span>威力 ${curPow}${wBonus > 0 ? ` <span style="color:#4ade80;">(+${wBonus})</span>` : ""}</span>
               </div>
-              <div class="weapon-item-sub">射程 ${w.minRange}–${w.maxRange} ｜ 命中 +${w.hitBonus || 0}% ｜ 爆擊 +${w.critBonus || 0}%</div>
+              <div class="weapon-item-sub">射程 ${w.minRange}–${effMaxRange}${rangeUpTag} ｜ 命中 +${w.hitBonus || 0}% ｜ 爆擊 +${(w.critBonus || 0) + (eff.critBonusPct || 0)}%</div>
             </div>
           `;
         }).join("");
@@ -1404,6 +1451,7 @@ window.SFTW.Renderer = {
                 <div style="font-size:12px;color:#93c5fd;">駕駛員：${tpl.pilotName}（Lv.${eff.level}）</div>
                 <div style="font-size:11px;color:#9db0d6;margin-top:2px;">${tpl.role}</div>
                 ${statusBadge}
+                ${fullBonusBadge}
                 <div class="inspect-upgrade-tags">
                   <span class="upgrade-mini-tag">HP ${up.hp}/5</span>
                   <span class="upgrade-mini-tag">裝甲 ${up.armor}/5</span>
@@ -1597,6 +1645,38 @@ window.SFTW.Renderer = {
       </div>
     `;
 
+    const totalActiveUp = Campaign.getTotalUpgradeCount(activeId);
+    const activeFullBonusId = Campaign.getFullUpgradeBonus(activeId);
+    const activeFullBonusInfo = activeFullBonusId ? window.SFTW.getFullBonusInfo(activeFullBonusId) : null;
+
+    let fullBonusBannerHtml = "";
+    if (activeFullBonusInfo) {
+      fullBonusBannerHtml = `
+        <div class="full-bonus-banner locked">
+          <div>
+            <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 25 格全改造 BONUS（已永久鎖定）</div>
+            <div style="font-size:12px;color:#fef9c3;margin-top:2px;">${activeFullBonusInfo.icon} <strong>${activeFullBonusInfo.label}</strong> — ${activeFullBonusInfo.desc}</div>
+          </div>
+        </div>
+      `;
+    } else if (totalActiveUp >= 25) {
+      fullBonusBannerHtml = `
+        <div class="full-bonus-banner ready">
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#fde047;">🌟 25/25 格全改造達成！尚未選擇專屬 BONUS！</div>
+            <div style="font-size:11px;color:#dbeafe;margin-top:2px;">從 6 項強力永久獎勵中任選 1 項（選定後不可更改）</div>
+          </div>
+          <button type="button" class="big-btn primary" id="btn-claim-full-bonus" style="min-height:38px;font-size:13px;padding:6px 14px;">🎁 立即選擇 BONUS</button>
+        </div>
+      `;
+    } else {
+      fullBonusBannerHtml = `
+        <div class="full-bonus-banner progress">
+          <span>🌟 全改造 BONUS 進度：<strong>${totalActiveUp} / 25 格</strong>（全滿 25 格即可 6 選 1 解鎖永久強化獎勵！）</span>
+        </div>
+      `;
+    }
+
     container.innerHTML = `
       <div class="upgrade-layout">
         <div class="upgrade-unit-list">
@@ -1624,14 +1704,20 @@ window.SFTW.Renderer = {
             <div>
               <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.mechName}</div>
               <div style="font-size:12px;color:#9db0d6;margin-top:3px;">${tpl.role}</div>
-              <div style="font-size:12px;color:#93c5fd;margin-top:4px;">機體四項屬性與<strong>武器威力</strong>皆最多可改造 <strong>5 階段</strong>，改造後出擊立即生效！</div>
+              <div style="font-size:12px;color:#93c5fd;margin-top:4px;">機體四項屬性與<strong>武器威力</strong>皆最多可改造 <strong>5 階段</strong>，25 格全滿解鎖專屬 BONUS！</div>
             </div>
           </div>
+          ${fullBonusBannerHtml}
           ${statRowsHtml}
           ${weaponRowHtml}
         </div>
       </div>
     `;
+
+    const claimBtn = document.getElementById("btn-claim-full-bonus");
+    if (claimBtn && handlers.onOpenFullBonus) {
+      claimBtn.addEventListener("click", () => handlers.onOpenFullBonus(activeId));
+    }
 
     container.querySelectorAll(".upgrade-unit-btn").forEach(btn => {
       btn.addEventListener("click", () => handlers.onSelectMech(btn.dataset.uid));
@@ -1645,6 +1731,39 @@ window.SFTW.Renderer = {
         this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
       });
     });
+  },
+
+  /**
+   * 開啟 25 格全改造 BONUS 選擇彈窗（6 選 1，選定後永久鎖定不可更改！）
+   */
+  openFullBonusModal(templateId, onChooseBonus) {
+    if (!this.els.fullBonusModal) return;
+    const tpl = window.SFTW.getActiveTemplate(templateId);
+    const mechLabel = tpl ? `${tpl.mechName}（${tpl.pilotName}）` : templateId;
+    this.els.fullBonusSubtitle.textContent = `恭喜【${mechLabel}】達成 25/25 全改造上限！請選擇一項永久 BONUS：`;
+
+    const bonuses = window.SFTW.FullUpgradeBonuses || [];
+    this.els.fullBonusGrid.innerHTML = bonuses.map(b => `
+      <button type="button" class="full-bonus-choice" data-bid="${b.id}">
+        <div class="full-bonus-choice-head">${b.icon} ${b.label}</div>
+        <div class="full-bonus-choice-desc">${b.desc}</div>
+        <div class="full-bonus-choice-cta">點此永久鎖定 ▶</div>
+      </button>
+    `).join("");
+
+    this.els.fullBonusGrid.querySelectorAll(".full-bonus-choice").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const bid = btn.dataset.bid;
+        if (onChooseBonus) onChooseBonus(templateId, bid);
+      });
+    });
+
+    this.els.fullBonusModal.classList.remove("hidden");
+  },
+
+  closeFullBonusModal() {
+    if (!this.els.fullBonusModal) return;
+    this.els.fullBonusModal.classList.add("hidden");
   },
 
   /**

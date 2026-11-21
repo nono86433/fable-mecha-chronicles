@@ -12,31 +12,38 @@ window.SFTW.Stage3 = {
   title: "第 3 話：午夜十二點斷電危機！說得欠債的豬大哥！",
   shortTitle: "第 3 話：午夜斷電與說得豬大哥",
   objectiveText: "勝利條件：全滅敵軍（提示：讓豬三弟靠近豬大哥執行【說得】！）",
-  width: 10,
-  height: 8,
+  width: 15,
+  height: 15,
   unlockOnStart: ["brickpig", "cinderella"],
   map: [
-    ["F", "P", "P", "R", "R", "R", "R", "B", "P", "F"],
-    ["P", "P", "B", "R", "P", "P", "R", "P", "P", "P"],
-    ["P", "R", "R", "R", "P", "X", "R", "B", "P", "P"],
-    ["P", "R", "P", "P", "P", "P", "R", "R", "R", "P"],
-    ["P", "R", "P", "B", "R", "R", "R", "P", "P", "P"],
-    ["P", "R", "R", "R", "R", "P", "P", "B", "P", "F"],
-    ["F", "P", "P", "P", "X", "P", "F", "P", "P", "F"],
-    ["F", "F", "P", "P", "P", "P", "P", "P", "F", "F"]
+    ["F","F","P","P","R","R","R","R","R","R","B","P","P","F","F"],
+    ["F","P","P","B","R","P","P","P","P","R","P","P","P","P","F"],
+    ["P","P","R","R","R","P","X","P","P","R","B","P","P","P","P"],
+    ["P","P","R","P","P","P","P","P","R","R","R","R","P","P","P"],
+    ["P","P","R","P","B","P","P","R","R","P","P","R","P","F","P"],
+    ["P","F","R","P","P","P","R","R","P","P","X","R","P","P","P"],
+    ["P","P","R","R","R","R","R","P","P","B","P","R","P","P","P"],
+    ["P","P","P","P","P","R","P","P","P","P","P","R","R","R","P"],
+    ["P","F","P","B","P","R","P","F","P","P","P","P","P","P","P"],
+    ["P","P","P","P","R","R","P","P","P","B","P","P","F","P","P"],
+    ["P","P","R","R","R","P","P","X","P","P","P","P","P","P","F"],
+    ["P","P","R","P","P","P","F","P","P","P","B","P","P","F","F"],
+    ["F","P","R","P","P","P","P","P","P","F","P","P","F","F","F"],
+    ["F","P","P","P","F","P","P","P","P","P","P","F","F","F","F"],
+    ["F","F","P","P","P","P","F","P","P","P","F","F","F","F","F"]
   ],
 
   initialUnits: [
-    { id: "u3_redhood",    templateId: "redhood",         x: 1, y: 5 },
-    { id: "u3_pinocchio",  templateId: "pinocchio",       x: 1, y: 6 },
-    { id: "u3_brickpig",   templateId: "brickpig",        x: 2, y: 5 },
-    { id: "u3_cinderella", templateId: "cinderella",      x: 3, y: 4 },
+    { id: "u3_redhood",    templateId: "redhood",         x: 2,  y: 12 },
+    { id: "u3_pinocchio",  templateId: "pinocchio",       x: 1,  y: 13 },
+    { id: "u3_brickpig",   templateId: "brickpig",        x: 3,  y: 11 },
+    { id: "u3_cinderella", templateId: "cinderella",      x: 4,  y: 10 },
     // 豬大哥初始以「敵軍」登場，可被豬三弟相鄰【說得】轉為友軍！
     {
       id: "u3_strawpig",
       templateId: "strawpig",
-      x: 5,
-      y: 3,
+      x: 7,
+      y: 7,
       customName: "豬大哥・斯特羅（債奴）",
       overrides: {
         faction: "enemy",
@@ -44,9 +51,10 @@ window.SFTW.Stage3 = {
         bounty: 2200
       }
     },
-    { id: "u3_clock_1",    templateId: "clock_knight",    x: 6, y: 5, customName: "查封發條兵 A", overrides: { level: 3 } },
-    { id: "u3_clock_2",    templateId: "clock_knight",    x: 7, y: 3, customName: "查封發條兵 B", overrides: { level: 3 } },
-    { id: "u3_boss",       templateId: "stepmother_boss", x: 8, y: 1 }
+    { id: "u3_clock_1",    templateId: "clock_knight",    x: 9,  y: 9,  customName: "查封發條兵 A", overrides: { level: 3 } },
+    { id: "u3_clock_2",    templateId: "clock_knight",    x: 11, y: 5,  customName: "查封發條兵 B", overrides: { level: 3 } },
+    { id: "u3_clock_3",    templateId: "clock_knight",    x: 11, y: 8,  customName: "查封發條兵 C", overrides: { level: 3 } },
+    { id: "u3_boss",       templateId: "stepmother_boss", x: 12, y: 2  }
   ],
 
   // 經典機戰【💬 說得】事件設定
@@ -111,8 +119,8 @@ window.SFTW.Stage3 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u3_reinf_1", templateId: "clock_knight", x: 9, y: 4, customName: "午夜發條兵 A", overrides: { level: 3 } },
-        { id: "u3_reinf_2", templateId: "clock_knight", x: 9, y: 5, customName: "午夜發條兵 B", overrides: { level: 4 } }
+        { id: "u3_reinf_1", templateId: "clock_knight", x: 14, y: 7, customName: "午夜發條兵 A", overrides: { level: 3 } },
+        { id: "u3_reinf_2", templateId: "clock_knight", x: 14, y: 9, customName: "午夜發條兵 B", overrides: { level: 4 } }
       ],
       dialogue: [
         {
@@ -134,11 +142,11 @@ window.SFTW.Stage3 = {
     {
       id: "s3_reinf_zone",
       trigger: "onEnterArea",
-      area: { minX: 6, maxX: 9, minY: 0, maxY: 2 },
+      area: { minX: 9, maxX: 14, minY: 0, maxY: 4 },
       requireAliveTemplateId: "stepmother_boss",
       faction: "enemy",
       units: [
-        { id: "u3_guard_1", templateId: "clock_knight", x: 9, y: 1, customName: "繼母親衛發條騎士", overrides: { level: 4 } }
+        { id: "u3_guard_1", templateId: "clock_knight", x: 14, y: 2, customName: "繼母親衛發條騎士", overrides: { level: 4 } }
       ],
       dialogue: [
         {

@@ -8,29 +8,36 @@ window.SFTW.Stage2 = {
   title: "第 2 話：違章建築保衛戰！鋼筋水泥魔神出擊！",
   shortTitle: "第 2 話：違章建築保衛戰",
   objectiveText: "勝利條件：全滅敵軍（敗北：小紅帽或豬三弟被擊墜）",
-  width: 10,
-  height: 8,
+  width: 15,
+  height: 15,
   unlockOnStart: ["brickpig"],
-  // 10 欄 × 8 列（工地地形含 B=磚造堡壘）
+  // 15 × 15 工地地形（含 B=磚造堡壘）
   map: [
-    ["F", "P", "P", "P", "R", "R", "P", "P", "F", "F"],
-    ["P", "P", "F", "P", "R", "P", "P", "P", "P", "F"],
-    ["P", "R", "R", "R", "R", "X", "P", "B", "P", "P"],
-    ["P", "R", "P", "F", "P", "P", "R", "R", "B", "P"],
-    ["P", "R", "P", "P", "P", "R", "R", "B", "R", "P"],
-    ["P", "R", "R", "R", "R", "R", "P", "P", "P", "P"],
-    ["F", "P", "P", "X", "P", "F", "P", "B", "P", "F"],
-    ["F", "F", "P", "P", "P", "P", "P", "P", "F", "F"]
+    ["F","F","P","P","P","P","R","R","P","P","P","F","F","F","F"],
+    ["F","P","P","F","P","P","R","P","P","P","P","P","P","F","F"],
+    ["P","P","P","P","P","P","R","P","F","P","P","P","P","P","F"],
+    ["P","P","R","R","R","R","R","X","P","P","B","P","P","P","P"],
+    ["P","P","R","P","P","F","P","P","P","R","R","B","P","P","P"],
+    ["P","P","R","P","P","P","P","P","R","R","P","P","P","F","P"],
+    ["P","F","R","P","X","P","P","P","R","B","B","P","P","P","P"],
+    ["P","P","R","P","P","P","P","R","R","B","P","R","R","P","P"],
+    ["P","P","R","R","R","R","R","R","P","B","P","P","R","P","P"],
+    ["P","P","P","P","F","P","P","P","P","P","P","P","R","P","F"],
+    ["P","F","P","P","P","P","X","P","P","F","P","B","P","P","F"],
+    ["P","P","R","R","R","P","P","P","P","P","P","P","P","F","F"],
+    ["F","P","R","P","P","P","F","P","P","P","P","P","F","F","F"],
+    ["F","P","P","P","F","P","P","P","P","F","P","P","P","F","F"],
+    ["F","F","P","P","P","P","P","F","P","P","P","F","F","F","F"]
   ],
 
   initialUnits: [
-    { id: "u2_redhood",   templateId: "redhood",         x: 1, y: 5 },
-    { id: "u2_pinocchio", templateId: "pinocchio",       x: 1, y: 6 },
-    { id: "u2_brickpig",  templateId: "brickpig",        x: 7, y: 4 },
-    { id: "u2_wolf_1",    templateId: "wolf_grunt",      x: 4, y: 4, customName: "餓狼拆屋兵 A" },
-    { id: "u2_wolf_2",    templateId: "wolf_grunt",      x: 5, y: 6, customName: "餓狼拆屋兵 B" },
-    { id: "u2_demo_1",    templateId: "wolf_demolisher", x: 6, y: 2, customName: "餓狼工程砲兵" },
-    { id: "u2_boss",      templateId: "wolf_boss_s2",    x: 8, y: 1 }
+    { id: "u2_redhood",   templateId: "redhood",         x: 2,  y: 12 },
+    { id: "u2_pinocchio", templateId: "pinocchio",       x: 1,  y: 13 },
+    { id: "u2_brickpig",  templateId: "brickpig",        x: 9,  y: 7  },
+    { id: "u2_wolf_1",    templateId: "wolf_grunt",      x: 6,  y: 9,  customName: "餓狼拆屋兵 A" },
+    { id: "u2_wolf_2",    templateId: "wolf_grunt",      x: 8,  y: 11, customName: "餓狼拆屋兵 B" },
+    { id: "u2_demo_1",    templateId: "wolf_demolisher", x: 10, y: 4,  customName: "餓狼工程砲兵" },
+    { id: "u2_boss",      templateId: "wolf_boss_s2",    x: 12, y: 2  }
   ],
 
   // 第 3 回合【敵方階段開始】增援！（符合機戰敵軍增援時機規範）
@@ -41,8 +48,8 @@ window.SFTW.Stage2 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u2_reinf_1", templateId: "wolf_grunt",      x: 4, y: 0, customName: "加班餓狼兵 A" },
-        { id: "u2_reinf_2", templateId: "wolf_demolisher", x: 5, y: 0, customName: "加班砲擊狼 B" }
+        { id: "u2_reinf_1", templateId: "wolf_grunt",      x: 6, y: 0, customName: "加班餓狼兵 A" },
+        { id: "u2_reinf_2", templateId: "wolf_demolisher", x: 7, y: 0, customName: "加班砲擊狼 B" }
       ],
       dialogue: [
         {

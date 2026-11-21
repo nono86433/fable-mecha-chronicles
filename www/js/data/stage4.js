@@ -12,38 +12,45 @@ window.SFTW.Stage4 = {
   title: "第 4 話：不要叫我起床！強制睡眠領域攻防戰！",
   shortTitle: "第 4 話：不要叫我起床！雙BOSS攻防戰",
   objectiveText: "勝利條件：擊破黑魔女（小BOSS）與睡美人（大BOSS）並全滅敵軍",
-  width: 10,
-  height: 8,
+  width: 15,
+  height: 15,
   unlockOnStart: ["brickpig", "cinderella"],
   map: [
-    ["F", "F", "P", "P", "R", "R", "P", "B", "P", "F"],
-    ["F", "P", "P", "F", "R", "P", "P", "P", "B", "P"],
-    ["P", "P", "R", "R", "R", "X", "P", "P", "P", "P"],
-    ["P", "R", "R", "F", "P", "P", "B", "R", "R", "P"],
-    ["P", "R", "P", "P", "R", "R", "R", "R", "P", "P"],
-    ["P", "R", "R", "R", "R", "P", "F", "P", "P", "F"],
-    ["F", "P", "X", "P", "P", "P", "P", "B", "P", "F"],
-    ["F", "F", "P", "P", "F", "P", "P", "P", "F", "F"]
+    ["F","F","F","P","P","R","R","P","P","B","P","P","P","F","F"],
+    ["F","F","P","P","F","R","P","P","P","P","P","B","P","P","F"],
+    ["F","P","P","R","R","R","P","X","P","P","P","P","P","P","P"],
+    ["P","P","R","R","F","P","P","P","B","R","R","R","P","P","P"],
+    ["P","P","R","P","P","P","R","R","R","R","P","R","P","F","P"],
+    ["P","F","R","R","R","R","R","P","F","P","P","R","P","P","P"],
+    ["P","P","P","P","P","R","P","P","P","P","B","R","P","P","F"],
+    ["P","P","X","P","P","R","P","F","P","P","P","P","P","P","F"],
+    ["P","P","P","P","R","R","P","P","P","X","P","P","F","P","P"],
+    ["P","F","P","R","R","P","P","B","P","P","P","P","P","P","P"],
+    ["P","P","R","R","P","P","F","P","P","P","P","B","P","P","F"],
+    ["P","P","R","P","P","P","P","P","P","F","P","P","P","F","F"],
+    ["F","P","R","P","F","P","P","P","P","P","P","P","F","F","F"],
+    ["F","P","P","P","P","P","F","P","P","P","P","F","F","F","F"],
+    ["F","F","P","P","P","F","P","P","P","F","F","F","F","F","F"]
   ],
 
-  // 若玩家在第 3 話有說得豬大哥，prepareStage 可依隊伍自動帶出（或固定出擊核心四人＋已解鎖豬大哥！）
   initialUnits: [
-    { id: "u4_redhood",    templateId: "redhood",    x: 1, y: 5 },
-    { id: "u4_pinocchio",  templateId: "pinocchio",  x: 1, y: 6 },
-    { id: "u4_brickpig",   templateId: "brickpig",   x: 2, y: 5 },
-    { id: "u4_cinderella", templateId: "cinderella", x: 2, y: 4 },
-    { id: "u4_strawpig",   templateId: "strawpig",   x: 1, y: 4, requireUnlocked: "strawpig" },
+    { id: "u4_redhood",    templateId: "redhood",    x: 2, y: 12 },
+    { id: "u4_pinocchio",  templateId: "pinocchio",  x: 1, y: 13 },
+    { id: "u4_brickpig",   templateId: "brickpig",   x: 3, y: 11 },
+    { id: "u4_cinderella", templateId: "cinderella", x: 3, y: 12 },
+    { id: "u4_strawpig",   templateId: "strawpig",   x: 1, y: 11, requireUnlocked: "strawpig" },
     // 睡眠領域專屬小怪：夢魘枕頭兵
-    { id: "u4_pillow_1",   templateId: "pillow_golem",  x: 5, y: 5, customName: "夢魘枕頭兵 A" },
-    { id: "u4_pillow_2",   templateId: "pillow_golem",  x: 5, y: 3, customName: "夢魘枕頭兵 B" },
+    { id: "u4_pillow_1",   templateId: "pillow_golem",  x: 7,  y: 9, customName: "夢魘枕頭兵 A" },
+    { id: "u4_pillow_2",   templateId: "pillow_golem",  x: 8,  y: 6, customName: "夢魘枕頭兵 B" },
+    { id: "u4_pillow_3",   templateId: "pillow_golem",  x: 10, y: 9, customName: "夢魘枕頭兵 C" },
     // 小 BOSS：黑魔女・梅菲絲（Lv.5）
-    { id: "u4_subboss",    templateId: "witch_subboss", x: 6, y: 2 },
+    { id: "u4_subboss",    templateId: "witch_subboss", x: 9,  y: 5 },
     // 大 BOSS：睡美人・奧蘿拉（Lv.6，敵方要塞狀態）
     {
       id: "u4_mainboss",
       templateId: "sleepingbeauty",
-      x: 8,
-      y: 1,
+      x: 12,
+      y: 2,
       customName: "睡美人・奧蘿拉（賴床中）",
       overrides: {
         faction: "enemy",
@@ -66,8 +73,8 @@ window.SFTW.Stage4 = {
       targetTemplateId: "witch_subboss",
       faction: "enemy",
       units: [
-        { id: "u4_reinf_p1", templateId: "pillow_golem", x: 9, y: 2, customName: "起床氣枕頭兵 A", overrides: { level: 5 } },
-        { id: "u4_reinf_p2", templateId: "pillow_golem", x: 7, y: 0, customName: "起床氣枕頭兵 B", overrides: { level: 5 } }
+        { id: "u4_reinf_p1", templateId: "pillow_golem", x: 13, y: 4, customName: "起床氣枕頭兵 A", overrides: { level: 5 } },
+        { id: "u4_reinf_p2", templateId: "pillow_golem", x: 11, y: 0, customName: "起床氣枕頭兵 B", overrides: { level: 5 } }
       ],
       dialogue: [
         {
@@ -92,7 +99,7 @@ window.SFTW.Stage4 = {
       turn: 4,
       faction: "enemy",
       units: [
-        { id: "u4_reinf_p3", templateId: "pillow_golem", x: 9, y: 5, customName: "午休枕頭兵", overrides: { level: 5 } }
+        { id: "u4_reinf_p3", templateId: "pillow_golem", x: 14, y: 8, customName: "午休枕頭兵", overrides: { level: 5 } }
       ],
       dialogue: [
         {

@@ -15,6 +15,25 @@ window.SFTW.PilotStatMeta = [
   { key: "skill",    label: "技量", desc: "高於敵方技量時提高爆擊率" }
 ];
 
+window.SFTW.TOTAL_CAMPAIGN_STAGES = 20; // 全長篇戰役規劃共 20 話（最終決戰於第 20 話）
+window.SFTW.IMPLEMENTED_MAX_STAGE = 9;  // 目前可遊玩實裝至第 9 話
+
+/**
+ * 25 格全改造 BONUS（每台機體 5 項各滿 5 改 = 25 格完成後，6 選 1 永久鎖定不可更改！）
+ */
+window.SFTW.FullUpgradeBonuses = [
+  { id: "range_plus_1",      icon: "🎯", label: "攻擊距離 +1 格", desc: "全武裝最大射程 +1 格（原本射程上限為 1 格的武器無法增加）" },
+  { id: "move_plus_1",       icon: "🚀", label: "移動速度 +1 格", desc: "機體基礎移動力永久 +1 格" },
+  { id: "hp_plus_10pct",     icon: "❤️", label: "體力 +10%",      desc: "機體最大 HP 永久提升 +10%" },
+  { id: "armor_plus_10pct",  icon: "🛡️", label: "裝甲 +10%",      desc: "機體裝甲值永久提升 +10%" },
+  { id: "mobility_plus_10pct", icon: "💨", label: "運動性 +10%",  desc: "機體運動性永久提升 +10%" },
+  { id: "crit_plus_10pct",   icon: "⚡", label: "爆擊率 +10%",    desc: "全武裝最終爆擊機率永久提升 +10%" }
+];
+
+window.SFTW.getFullBonusInfo = function getFullBonusInfo(bonusId) {
+  return (window.SFTW.FullUpgradeBonuses || []).find(b => b.id === bonusId) || null;
+};
+
 window.SFTW.UpgradeConfig = {
   maxLevel: 5,
   costs: [1000, 1500, 2200, 3000, 4000],
@@ -62,6 +81,7 @@ window.SFTW.Campaign = {
       roster,
       discovered: roster.slice(),
       upgrades,
+      fullBonuses: {}, // { [templateId]: bonusId } 25格全改獎勵（選定後永久鎖定）
       pilots
     };
   },
@@ -106,6 +126,7 @@ window.SFTW.Campaign = {
         roster,
         discovered: Array.from(discSet),
         upgrades: {},
+        fullBonuses: (saved.fullBonuses && typeof saved.fullBonuses === "object") ? { ...saved.fullBonuses } : {},
         pilots: {}
       };
       for (const id of this.data.roster) {
@@ -262,7 +283,9 @@ window.SFTW.Campaign = {
   setRedhoodState(state) {
     if (!this.data) this.load();
     this.data.redhoodState = state;
-    if (state === "mk2") {
+    if (state === "injured") {
+      this.discoverUnit("redhood_shuttle");
+    } else if (state === "mk2") {
       this.discoverUnit("redhood_mk2");
     }
     this.save();
@@ -273,10 +296,43 @@ window.SFTW.Campaign = {
     if (!this.data.clearedStages.includes(stageId)) {
       this.data.clearedStages.push(stageId);
     }
-    if (stageId < 7 && this.data.currentStageId <= stageId) {
+    const maxPlayable = window.SFTW.IMPLEMENTED_MAX_STAGE || 9;
+    if (stageId < maxPlayable && this.data.currentStageId <= stageId) {
       this.data.currentStageId = stageId + 1;
     }
     this.save();
+  },
+
+  getTotalUpgradeCount(templateId) {
+    const up = this.getUnitUpgrades(templateId);
+    return (up.hp || 0) + (up.armor || 0) + (up.accuracy || 0) + (up.mobility || 0) + (up.weapon || 0);
+  },
+
+  isFullUpgraded(templateId) {
+    return this.getTotalUpgradeCount(templateId) >= 25;
+  },
+
+  getFullUpgradeBonus(templateId) {
+    if (!this.data) this.load();
+    if (!this.data.fullBonuses) this.data.fullBonuses = {};
+    return this.data.fullBonuses[templateId] || null;
+  },
+
+  setFullUpgradeBonus(templateId, bonusId) {
+    if (!this.data) this.load();
+    if (!this.data.fullBonuses) this.data.fullBonuses = {};
+    if (this.data.fullBonuses[templateId]) {
+      return { ok: false, reason: "全改造獎勵選定後無法更改！" };
+    }
+    if (!this.isFullUpgraded(templateId)) {
+      return { ok: false, reason: "尚未達成 25 格全改造！" };
+    }
+    if (!window.SFTW.getFullBonusInfo(bonusId)) {
+      return { ok: false, reason: "無效的獎勵項目！" };
+    }
+    this.data.fullBonuses[templateId] = bonusId;
+    this.save();
+    return { ok: true, bonusId };
   },
 
   getUnitUpgrades(templateId) {
@@ -320,19 +376,40 @@ window.SFTW.Campaign = {
 
     const cfg = window.SFTW.UpgradeConfig;
     const stepOf = (k) => cfg.stats.find(s => s.key === k).step;
-    const weaponLv = up.weapon || 0;
+    // 臨時指揮艇 RED-CMD 為脆皮替代機，不套用一號機的機體／武器改造（原有改造與全改獎勵會完整保留並於換乘二號機時 100% 繼承！）
+    const applyMechUp = isPlayer && !tpl.noMechUpgradeScaling;
+    const weaponLv = applyMechUp ? (up.weapon || 0) : 0;
+    const fullBonusId = applyMechUp ? this.getFullUpgradeBonus(keyId) : null;
+
+    let maxHp = tpl.maxHp + (applyMechUp ? up.hp * stepOf("hp") : 0);
+    let armor = tpl.armor + (applyMechUp ? up.armor * stepOf("armor") : 0);
+    const mechAccuracy = tpl.mechAccuracy + (applyMechUp ? up.accuracy * stepOf("accuracy") : 0);
+    let mobility = tpl.mobility + (applyMechUp ? up.mobility * stepOf("mobility") : 0);
+    let move = tpl.move;
+    let weaponRangeBonus = 0;
+    let critBonusPct = 0;
+
+    if (fullBonusId === "hp_plus_10pct") maxHp = Math.round(maxHp * 1.1);
+    else if (fullBonusId === "armor_plus_10pct") armor = Math.round(armor * 1.1);
+    else if (fullBonusId === "mobility_plus_10pct") mobility = Math.round(mobility * 1.1);
+    else if (fullBonusId === "move_plus_1") move += 1;
+    else if (fullBonusId === "range_plus_1") weaponRangeBonus = 1;
+    else if (fullBonusId === "crit_plus_10pct") critBonusPct = 10;
 
     return {
-      maxHp: tpl.maxHp + up.hp * stepOf("hp"),
-      armor: tpl.armor + up.armor * stepOf("armor"),
-      mechAccuracy: tpl.mechAccuracy + up.accuracy * stepOf("accuracy"),
-      mobility: tpl.mobility + up.mobility * stepOf("mobility"),
-      move: tpl.move,
+      maxHp,
+      armor,
+      mechAccuracy,
+      mobility,
+      move,
       maxSp: pilot.maxSp,
       level: pilot.level,
       exp: pilot.exp,
       weaponLevel: weaponLv,
       weaponBonus: weaponLv * cfg.weaponStep,
+      weaponRangeBonus,
+      critBonusPct,
+      fullBonusId,
       pilotStats: { ...pilot.stats },
       upgrades: { ...up }
     };
@@ -397,6 +474,15 @@ window.SFTW.Campaign = {
     this.data.gold -= cost;
     up[statKey] = lv + 1;
     this.save();
-    return { ok: true, newLevel: up[statKey], cost, remainingGold: this.data.gold };
+    const totalNow = this.getTotalUpgradeCount(templateId);
+    const justCompletedFull25 = totalNow >= 25 && !this.getFullUpgradeBonus(templateId);
+    return {
+      ok: true,
+      newLevel: up[statKey],
+      cost,
+      remainingGold: this.data.gold,
+      totalUpgrades: totalNow,
+      justCompletedFull25
+    };
   }
 };

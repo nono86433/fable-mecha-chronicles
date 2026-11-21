@@ -1,6 +1,6 @@
 {
-  "appId": "com.sftw.superfairytalewars",
-  "appName": "超級童話大戰",
+  "appId": "com.fmc.fablemechachronicles",
+  "appName": "童話機兵戰記",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {

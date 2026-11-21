@@ -16,19 +16,24 @@ window.SFTW.getWeaponTypeLabel = function getWeaponTypeLabel(weapon) {
  */
 window.SFTW.CodexIds = [
   "redhood",
+  "redhood_shuttle",
   "redhood_mk2",
   "pinocchio",
   "brickpig",
   "cinderella",
   "strawpig",
   "sleepingbeauty",
+  "snowwhite",
+  "alice",
   "wolf_grunt",
   "wolf_demolisher",
   "wolf_boss",
   "clock_knight",
   "stepmother_boss",
   "pillow_golem",
-  "witch_subboss"
+  "witch_subboss",
+  "apple_drone",
+  "evilqueen"
 ];
 
 window.SFTW.UnitTemplates = {
@@ -66,6 +71,65 @@ window.SFTW.UnitTemplates = {
       { id: "basket_beam", type: "ranged", name: "餐籃光束砲", minRange: 2, maxRange: 3, power: 340, hitBonus: 8, critBonus: 8, quote: "小心燙口！高熱量紅豆粒子砲，發射！" }
     ],
     defeatQuote: "嗚啊……紅豆湯灑出來了……外婆對不起……"
+  },
+
+  // 一號機大破後，小紅帽於第 6～7 話臨時改搭的高速緊急指揮艇（體力與裝甲偏弱、但運動性高、移動超快！）
+  redhood_shuttle: {
+    templateId: "redhood",
+    codexId: "redhood_shuttle",
+    spriteId: "redhood_shuttle",
+    noMechUpgradeScaling: true,
+    faction: "player",
+    factionLabel: "格林童話義勇隊（緊急替代機）",
+    level: 1,
+    mechName: "紅帽緊急指揮艇 RED-CMD",
+    pilotName: "小紅帽",
+    pilotBio: "一號機大破後改搭緊急指揮艇隨隊出擊！雖缺乏裝甲與重武裝，仍以高速機動與雷達指揮引導夥伴突圍。",
+    mechLore: "外婆格納庫備用的輕量化高速偵察指揮艇。幾乎沒有厚重裝甲、耐久與火力都偏弱，但搭載雙聯推進器與輕量雷達碟，擁有全隊最快的 6 格移動力與極高運動性，專門用來高速閃避並切入關鍵據點！",
+    pilotLore: "即使失去了慣用的紅帽一號機，小紅帽也沒有躲在後方袖手旁觀，而是駕著脆皮的緊急指揮艇穿梭戰場，只為了親手衝進外婆家開出二號機！",
+    shortTag: "艇",
+    role: "臨時指揮替代艇（低血低防・超高移動 6 格＆高運動性）",
+    maxHp: 620,
+    maxSp: 60,
+    move: 6,
+    armor: 45,
+    mechAccuracy: 68,
+    mobility: 92,
+    repairCost: 600,
+    bounty: 0,
+    pilotStats: { melee: 135, shooting: 125, evasion: 120, accuracy: 130, defense: 130, skill: 135 },
+    growth: { melee: 5, shooting: 4, evasion: 3, accuracy: 4, defense: 4, skill: 4 },
+    // 精神力跟著駕駛員小紅帽本人走，不因換乘指揮艇改變！
+    spirits: ["hotblood", "guts"],
+    spiritQuotes: {
+      hotblood: "就算只是指揮艇，為了救外婆我的鬥志一樣燃起來啦——！",
+      guts: "指揮艇再薄也絕不能在拿到二號機前倒下！"
+    },
+    weapons: [
+      {
+        id: "cmd_signal_laser",
+        type: "ranged",
+        name: "緊急信號牽制雷射",
+        minRange: 1,
+        maxRange: 2,
+        power: 195,
+        hitBonus: 6,
+        critBonus: 5,
+        quote: "指揮艇的防衛雷射威力不大，但牽制你們夠用了！"
+      },
+      {
+        id: "cmd_evasive_ram",
+        type: "melee",
+        name: "高速擦身衝撞",
+        minRange: 1,
+        maxRange: 1,
+        power: 170,
+        hitBonus: 5,
+        critBonus: 5,
+        quote: "借過借過——別擋住我衝去開二號機的路！"
+      }
+    ],
+    defeatQuote: "嗚啊！指揮艇裝甲撐不住了……大家快幫我掩護……！"
   },
 
   redhood_mk2: {
@@ -295,7 +359,7 @@ window.SFTW.UnitTemplates = {
     role: "重裝遠程砲擊要塞（高射擊＋高耐久）",
     maxHp: 1620,
     maxSp: 75,
-    move: 3,
+    move: 4,
     armor: 128,
     mechAccuracy: 84,
     mobility: 62,
@@ -303,16 +367,91 @@ window.SFTW.UnitTemplates = {
     bounty: 7500,
     pilotStats: { melee: 118, shooting: 156, evasion: 112, accuracy: 148, defense: 144, skill: 140 },
     growth: { melee: 2, shooting: 6, evasion: 3, accuracy: 5, defense: 5, skill: 4 },
-    spirits: ["surehit", "guts"],
+    spirits: ["surehit", "guts", "accel"],
     spiritQuotes: {
       surehit: "吵醒我睡覺的人，我閉著眼睛都能打中喔……！",
-      guts: "再讓我瞇五秒……好，電力回來了！"
+      guts: "再讓我瞇五秒……好，電力回來了！",
+      accel: "床底萬向輪全速滑行！搶回電費絕不遲到！"
     },
     weapons: [
       { id: "blanket_slam", type: "melee", name: "棉被泰山壓頂", minRange: 1, maxRange: 1, power: 370, hitBonus: 10, critBonus: 10, quote: "不要吵……全部給我一起乖乖蓋被子！" },
       { id: "alarm_cannon", type: "ranged", name: "雙聯裝貪睡鬧鐘砲", minRange: 1, maxRange: 3, power: 430, hitBonus: 12, critBonus: 16, quote: "叮鈴鈴鈴——！讓你們體驗最恐怖的起床氣波動砲！" }
     ],
     defeatQuote: "嗚嗚……我的頂級記憶床墊破洞了，先回去補眠……"
+  },
+
+  snowwhite: {
+    templateId: "snowwhite",
+    codexId: "snowwhite",
+    spriteId: "snowwhite",
+    faction: "player",
+    factionLabel: "七矮人重工礦業（盟友）",
+    level: 6,
+    mechName: "魔鏡白雪號 SNOW-MIRROR",
+    pilotName: "白雪公主・史諾",
+    pilotBio: "與七位矮人工程師共同經營合法礦場的精明公主，擅長用高反射水晶光鏡把毒蘋果彈回敵人臉上！",
+    mechLore: "七矮人重工以高純度礦晶打造的高精度光束機甲。左臂搭載『稜鏡折射盾』，右臂『冰晶反射雷射槍』射程極遠且命中極高，是中遠距離壓制戰線的優雅狙擊王牌。",
+    pilotLore: "受夠了壞皇后三番兩次派無人機來礦坑傾倒黑心毒蘋果，乾脆跟七個矮人合夥打造護礦機甲。聽說黑童話帝國正在四處作亂，果斷帶著礦業資源與紅帽一行人結盟！",
+    shortTag: "雪",
+    role: "中遠程高命中狙擊支援機（射擊＆防禦優秀）",
+    maxHp: 1480,
+    maxSp: 75,
+    move: 5,
+    armor: 112,
+    mechAccuracy: 94,
+    mobility: 78,
+    repairCost: 1600,
+    bounty: 0,
+    pilotStats: { melee: 115, shooting: 162, evasion: 132, accuracy: 164, defense: 138, skill: 152 },
+    growth: { melee: 2, shooting: 6, evasion: 4, accuracy: 6, defense: 4, skill: 5 },
+    spirits: ["surehit", "ironwall", "guts"],
+    spiritQuotes: {
+      surehit: "魔鏡雷達鎖定完畢，這一發絕對正中紅心！",
+      ironwall: "七矮人特調水晶稜鏡護盾，全面展開！",
+      guts: "礦場還沒收工，這點擦傷不算什麼！"
+    },
+    weapons: [
+      { id: "mirror_shield_bash", type: "melee", name: "水晶稜鏡衝擊盾", minRange: 1, maxRange: 1, power: 410, hitBonus: 14, critBonus: 14, quote: "近距離也別小看七矮人打造的純晶重盾！" },
+      { id: "prism_beam_rifle", type: "ranged", name: "魔鏡折射高能光束槍", minRange: 2, maxRange: 4, power: 455, hitBonus: 18, critBonus: 20, quote: "告訴我誰是最準的狙擊手？水晶光束，發射！" }
+    ],
+    defeatQuote: "呀啊！鏡面塗層刮花了……矮人們會唸我一整個星期啦……"
+  },
+
+  alice: {
+    templateId: "alice",
+    codexId: "alice",
+    spriteId: "alice",
+    faction: "player",
+    factionLabel: "奇境量子茶會（盟友）",
+    level: 7,
+    mechName: "懷錶量子機 CHRONO-RABBIT",
+    pilotName: "愛麗絲・汪德蘭",
+    pilotBio: "誤闖量子兔子洞後學會操控時間加速的元氣少女，最討厭別人害她趕不上三點鐘下午茶！",
+    mechLore: "背後裝配巨型金色懷錶推進環的超高機動量子機甲。擁有全隊頂尖的運動性、移動力與高爆擊秒針光束劍，擅長深入敵陣斬首並閃避所有反擊。",
+    pilotLore: "原本只是追著偷走她下午茶餅乾的機械白兔，卻意外查到黑童話帝國正在奇境偷抽時間能量。為了奪回安穩的下午茶時光，決定加入童話聯軍一路打到帝國核心！",
+    shortTag: "愛",
+    role: "超高機動近中距離爆擊王牌（移動 5 格＋高迴避）",
+    maxHp: 1360,
+    maxSp: 80,
+    move: 5,
+    armor: 94,
+    mechAccuracy: 90,
+    mobility: 96,
+    repairCost: 1650,
+    bounty: 0,
+    pilotStats: { melee: 158, shooting: 142, evasion: 166, accuracy: 152, defense: 118, skill: 168 },
+    growth: { melee: 5, shooting: 4, evasion: 6, accuracy: 5, defense: 3, skill: 6 },
+    spirits: ["accel", "flash", "hotblood"],
+    spiritQuotes: {
+      accel: "糟糕要遲到了！懷錶加速齒輪全開！",
+      flash: "時間跳躍零點五秒——你的攻擊打在殘影上囉！",
+      hotblood: "敢打翻我的紅茶跟點心，就準備吃我這記全力秒針斬！"
+    },
+    weapons: [
+      { id: "second_hand_saber", type: "melee", name: "量子秒針光束劍", minRange: 1, maxRange: 1, power: 475, hitBonus: 16, critBonus: 26, quote: "滴答、滴答——時間到囉，量子秒針斬！" },
+      { id: "teacup_pulse_cannon", type: "ranged", name: "超時空茶杯脈衝砲", minRange: 1, maxRange: 3, power: 430, hitBonus: 14, critBonus: 18, quote: "請享用滾燙的伯爵紅茶粒子砲！" }
+    ],
+    defeatQuote: "嗚哇！懷錶指針卡住了……下午茶要趕不上了啦……"
   },
 
   // ==================== 敵方勢力：大野狼軍團 ====================
@@ -323,10 +462,10 @@ window.SFTW.UnitTemplates = {
     faction: "enemy",
     factionLabel: "黑童話帝國・大野狼軍團",
     level: 1,
-    mechName: "量產型・餓狼薩克",
+    mechName: "量產型・鋼牙狼機",
     pilotName: "餓狼雜兵",
     pilotBio: "為了年底獎金與加薪而被派來搶紅豆湯的黑童話帝國基層員工。",
-    mechLore: "黑童話帝國最先投入量產的近戰雜魚機，造價便宜好維修，單眼攝影機致敬經典量產機設計。缺點是沒配遠程武器，很容易被放風箏。",
+    mechLore: "黑童話帝國最先投入量產的近戰雜魚機，造價便宜好維修，單眼攝影機具備夜間林間熱感應能力。缺點是沒配遠程武器，很容易被放風箏。",
     pilotLore: "大野狼沃爾夫麾下的打工狼群，平常最關心的是加班費有沒有照勞基法算、以及搶到紅豆湯後老大到底分不分他們喝一口。",
     shortTag: "狼",
     role: "大野狼軍團・近戰量產機",
@@ -343,7 +482,7 @@ window.SFTW.UnitTemplates = {
     weapons: [
       { id: "wolf_claw", type: "melee", name: "鋼鐵狼爪", minRange: 1, maxRange: 1, power: 310, hitBonus: 5, critBonus: 5, quote: "老大說搶到紅豆湯就幫我們加薪！上啊！" }
     ],
-    defeatQuote: "嗚哇！這年頭連送外賣的都開鋼彈嗎——！"
+    defeatQuote: "嗚哇！這年頭連送外賣的都開重裝機甲嗎——！"
   },
 
   wolf_demolisher: {
@@ -356,7 +495,7 @@ window.SFTW.UnitTemplates = {
     mechName: "拆屋型・餓狼砲擊機",
     pilotName: "餓狼工程兵",
     pilotBio: "領雙倍加班費來拆三隻小豬房子的黑童話帝國重砲雜兵。",
-    mechLore: "在餓狼薩克肩上硬加裝工業鼓風機迫擊砲的拆屋衍生型，專門負責在遠距離把茅草屋跟木頭屋轟飛。",
+    mechLore: "在鋼牙狼機肩上硬加裝工業鼓風機迫擊砲的拆屋衍生型，專門負責在遠距離把茅草屋跟木頭屋轟飛。",
     pilotLore: "擁有拆遷證照的野狼工程隊成員，座右銘是『只要吹得夠大力，沒有拆不掉的違建』——直到遇上磚屋王才踢到鐵板。",
     shortTag: "砲",
     role: "大野狼軍團・遠程砲擊量產機",
@@ -571,6 +710,71 @@ window.SFTW.UnitTemplates = {
       { id: "thorn_beam", type: "ranged", name: "翡翠荊棘魔導砲", minRange: 1, maxRange: 3, power: 375, hitBonus: 10, critBonus: 12, quote: "別想打擾我的夢境發電計畫，全部給我退下！" }
     ],
     defeatQuote: "哼……竟然敢弄壞我的紡錘機！奧蘿拉，有人吵你睡覺啦——！"
+  },
+
+  // ==================== 敵方勢力：壞皇后毒蘋果軍團（第 8～9 話核心） ====================
+  apple_drone: {
+    templateId: "apple_drone",
+    codexId: "apple_drone",
+    spriteId: "apple_drone",
+    faction: "enemy",
+    factionLabel: "黑童話帝國・壞皇后生技部",
+    level: 7,
+    mechName: "毒蘋果自走機 APPLE-BOT",
+    pilotName: "毒蘋果 AI 兵",
+    pilotBio: "壞皇后大量生產的自動巡邏毒果無人機，外表鮮紅可愛，靠近就會噴出酸蝕果汁雷射。",
+    mechLore: "將過期毒蘋果結合低成本球型裝甲量產的浮游砲擊無人機。機動靈活且配有中程毒霧雷射，是封鎖七矮人礦坑與奇境茶會的主力雜兵。",
+    pilotLore: "內建簡易行銷語音模組，每次發射飛彈前都會自動播放『買一顆送一顆，咬一口就睡著喔』的洗腦廣告。",
+    shortTag: "果",
+    role: "壞皇后專屬浮游射擊雜兵（中程干擾型）",
+    maxHp: 1320,
+    maxSp: 0,
+    move: 4,
+    armor: 88,
+    mechAccuracy: 80,
+    mobility: 74,
+    repairCost: 0,
+    bounty: 2400,
+    pilotStats: { melee: 116, shooting: 146, evasion: 130, accuracy: 138, defense: 118, skill: 128 },
+    spirits: [],
+    weapons: [
+      { id: "apple_ram", type: "melee", name: "鐵皮毒果撞擊", minRange: 1, maxRange: 1, power: 335, hitBonus: 8, critBonus: 6, quote: "嗶嗶——強制試吃免費毒蘋果！" },
+      { id: "toxic_juice_beam", type: "ranged", name: "酸蝕果汁擴散雷射", minRange: 1, maxRange: 3, power: 390, hitBonus: 10, critBonus: 10, quote: "滴滴答答！高濃縮過期蘋果酸雷射發射！" }
+    ],
+    defeatQuote: "嗶——果核過熱……蘋果派烤焦了……！"
+  },
+
+  evilqueen: {
+    templateId: "evilqueen",
+    codexId: "evilqueen",
+    spriteId: "evilqueen",
+    faction: "enemy",
+    factionLabel: "黑童話帝國・魔鏡審美委員會",
+    isBoss: true,
+    bossTier: "main",
+    level: 9,
+    mechName: "毒蘋果女皇號 POISON-QUEEN",
+    pilotName: "壞皇后・米勒",
+    pilotBio: "黑童話帝國四大天王之一！因嫉妒魔鏡說白雪公主比較受歡迎，率軍強佔七矮人礦場並壟斷水晶鏡原料。",
+    mechLore: "胸口嵌有高能『劇毒蘋果核反應爐』與背後巨型暗黑魔鏡光環的帝國幹部重裝機甲。擅長超遠距離魔鏡光束齊射與毒果導彈覆蓋轟炸！",
+    pilotLore: "每天早上都要問一次魔鏡自己是不是全大陸顏值第一。加入黑童話帝國的唯一條件就是『帝國保證幫她把白雪公主的礦場買下來改成私人化妝室』。",
+    shortTag: "后",
+    role: "帝國四天王級大 BOSS（遠程高火力壓制）",
+    maxHp: 3200,
+    maxSp: 0,
+    move: 4,
+    armor: 148,
+    mechAccuracy: 94,
+    mobility: 76,
+    repairCost: 0,
+    bounty: 11000,
+    pilotStats: { melee: 138, shooting: 176, evasion: 144, accuracy: 168, defense: 158, skill: 164 },
+    spirits: [],
+    weapons: [
+      { id: "queen_mirror_slash", type: "melee", name: "碎鏡荊棘鞭擊", minRange: 1, maxRange: 1, power: 465, hitBonus: 14, critBonus: 18, quote: "竟敢把我的鏡面裝甲弄髒，不可原諒！" },
+      { id: "poison_apple_salvo", type: "ranged", name: "劇毒蘋果連發導彈", minRange: 1, maxRange: 4, power: 495, hitBonus: 14, critBonus: 20, quote: "魔鏡啊魔鏡，把眼前這群討厭的傢伙通通炸飛吧！" }
+    ],
+    defeatQuote: "不可能！！魔鏡明明說過這台女皇號是最無敵的……我先撤回帝國要塞補妝！"
   }
 };
 
@@ -581,8 +785,13 @@ window.SFTW.getActiveTemplate = function getActiveTemplate(templateId, forceTemp
   if (forceTemplateKey && window.SFTW.UnitTemplates[forceTemplateKey]) {
     return window.SFTW.UnitTemplates[forceTemplateKey];
   }
-  if (templateId === "redhood" && window.SFTW.Campaign && window.SFTW.Campaign.isRedhoodMk2()) {
-    return window.SFTW.UnitTemplates.redhood_mk2;
+  if (templateId === "redhood" && window.SFTW.Campaign) {
+    if (window.SFTW.Campaign.isRedhoodMk2()) {
+      return window.SFTW.UnitTemplates.redhood_mk2;
+    }
+    if (window.SFTW.Campaign.isRedhoodInjured()) {
+      return window.SFTW.UnitTemplates.redhood_shuttle;
+    }
   }
   return window.SFTW.UnitTemplates[templateId];
 };
@@ -611,6 +820,7 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
       };
 
   const wBonus = eff.weaponBonus || 0;
+  const rangeBonus = eff.weaponRangeBonus || 0;
   const finalBossTier = overrides.bossTier !== undefined ? overrides.bossTier : (tpl.bossTier || null);
   const finalIsBoss = overrides.isBoss !== undefined ? !!overrides.isBoss : (!!tpl.isBoss || !!finalBossTier);
   const finalShortTag = overrides.shortTag || (finalBossTier === "main" ? "王" : finalBossTier === "sub" ? "副" : tpl.shortTag);
@@ -640,6 +850,8 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     armor: overrides.armor || eff.armor,
     mechAccuracy: eff.mechAccuracy,
     mobility: eff.mobility,
+    fullBonusId: eff.fullBonusId || null,
+    fullBonusCrit: eff.critBonusPct || 0,
     pilotStats: { ...eff.pilotStats },
     repairCost: tpl.repairCost || 0,
     bounty: overrides.bounty !== undefined ? overrides.bounty : (tpl.bounty || 0),
@@ -647,7 +859,13 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     upgrades: eff.upgrades,
     spirits: finalFaction === "player" ? tpl.spirits.slice() : [],
     spiritQuotes: tpl.spiritQuotes || {},
-    weapons: tpl.weapons.map(w => ({ ...w, basePower: w.power, power: w.power + wBonus })),
+    weapons: tpl.weapons.map(w => ({
+      ...w,
+      basePower: w.power,
+      power: w.power + wBonus,
+      // 25 格全改 BONUS「攻擊距離 +1」：原本射程上限為 1 格的武器（純近戰 1-1）不可增加射程！
+      maxRange: (rangeBonus > 0 && w.maxRange > 1) ? (w.maxRange + rangeBonus) : w.maxRange
+    })),
     defeatQuote: overrides.defeatQuote || tpl.defeatQuote,
     hasMoved: false,
     hasActed: false,

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>超級童話大戰 v0.2</title>
+  <title>童話機兵戰記 v0.2</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -113,12 +113,12 @@
     <div id="title-overlay" class="modal-overlay">
       <div class="title-card">
         <button type="button" class="title-info-btn" id="btn-title-info" title="玩法說明與基本指令" aria-label="玩法說明">i</button>
-        <div class="title-tag">SUPER FAIRY-TALE WARS // v0.2</div>
-        <h1 class="title-main">超級童話大戰</h1>
+        <div class="title-tag">FABLE MECHA CHRONICLES // v0.2</div>
+        <h1 class="title-main">童話機兵戰記</h1>
         <p class="title-sub">第 1 話：森林裡的紅衣死神，外賣絕不遲到！</p>
         <div class="title-showcase" id="title-showcase"></div>
         <p class="title-desc">
-          格林曆 0079 年，反派集體點滿重工業科技樹！<br />
+          童話機工曆 3026 年，反派集體點滿重工業科技樹！<br />
           操控小紅帽的祖傳機甲，用移動、射程攻擊與熱血精神力守住外婆的紅豆湯！
         </p>
         <div class="title-actions">
@@ -145,6 +145,8 @@
           <button type="button" class="debug-jump-btn" id="btn-start-stage5">🏠 跳至第 5 話（沃爾夫的陰謀）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage6">🛡️ 跳至第 6 話（突破！黑森林封鎖線）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage7">🔥 跳至第 7 話（赤紅的繼承者）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage8">❄️ 跳至第 8 話（白雪與七矮人的水晶礦坑）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage9">⏰ 跳至第 9 話（奇境的量子茶會）</button>
           <button type="button" class="debug-jump-btn accent" id="btn-open-intermission-title">🔧 直接進入整備畫面</button>
         </div>
       </div>
@@ -423,9 +425,24 @@
             <button type="button" class="stage-pick-btn" id="btn-pick-stage5" data-stage="5">第 5 話</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage6" data-stage="6">第 6 話</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage7" data-stage="7">第 7 話</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage8" data-stage="8">第 8 話</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage9" data-stage="9">第 9 話</button>
           </div>
-          <span>改造與圖鑑收集自動儲存！</span>
+          <span>全長 20 話戰役（目前開放至第 9 話）｜改造與圖鑑自動儲存！</span>
         </footer>
+      </div>
+    </div>
+
+    <!-- 25 格全改造完成 BONUS 獎勵選擇彈窗（6 選 1，選定後不可更改！） -->
+    <div id="full-bonus-modal" class="modal-overlay hidden">
+      <div class="modal-card full-bonus-card">
+        <div class="modal-header">
+          <h2>🌟 25 格全改造達成！選擇專屬強化 BONUS</h2>
+          <button type="button" class="close-btn" id="btn-close-full-bonus">✕</button>
+        </div>
+        <div class="full-bonus-subtitle" id="full-bonus-subtitle"></div>
+        <div class="full-bonus-warn">⚠️ 請謹慎挑選！每台機體只能選擇 <strong>1 項</strong> 全改造 BONUS，<strong>選定後永久生效且無法更改</strong>！</div>
+        <div class="full-bonus-grid" id="full-bonus-grid"></div>
       </div>
     </div>
   </div>
@@ -442,6 +459,8 @@
   <script src="js/data/stage5.js"></script>
   <script src="js/data/stage6.js"></script>
   <script src="js/data/stage7.js"></script>
+  <script src="js/data/stage8.js"></script>
+  <script src="js/data/stage9.js"></script>
   <script src="js/ui/sprites.js"></script>
   <script src="js/engine/grid.js"></script>
   <script src="js/engine/combat.js"></script>

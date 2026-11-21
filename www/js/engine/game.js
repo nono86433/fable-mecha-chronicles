@@ -187,6 +187,26 @@ window.SFTW.Game = {
       this.launchStage(7, false);
     });
 
+    document.getElementById("btn-start-stage8").addEventListener("click", () => {
+      A.unlock(); A.playClick();
+      R.els.titleOverlay.classList.add("hidden");
+      this.launchStage(8, false);
+    });
+
+    document.getElementById("btn-start-stage9").addEventListener("click", () => {
+      A.unlock(); A.playClick();
+      R.els.titleOverlay.classList.add("hidden");
+      this.launchStage(9, false);
+    });
+
+    const closeFullBonusBtn = document.getElementById("btn-close-full-bonus");
+    if (closeFullBonusBtn) {
+      closeFullBonusBtn.addEventListener("click", () => {
+        A.playClick();
+        R.closeFullBonusModal();
+      });
+    }
+
     document.getElementById("btn-start-skip").addEventListener("click", () => {
       A.unlock(); A.playClick();
       R.els.titleOverlay.classList.add("hidden");
@@ -302,7 +322,9 @@ window.SFTW.Game = {
     const units = stage.initialUnits
       .filter(u => !u.requireUnlocked || roster.includes(u.requireUnlocked))
       .map(u => {
-        if (window.SFTW.Campaign) window.SFTW.Campaign.discoverUnit(u.templateId);
+        if (window.SFTW.Campaign) {
+          window.SFTW.Campaign.discoverUnit((u.overrides && u.overrides.forceTemplateKey) || u.templateId);
+        }
         return window.SFTW.createUnitInstance(u.id, u.templateId, u.x, u.y, u.customName, u.overrides || {});
       });
 
@@ -638,13 +660,17 @@ window.SFTW.Game = {
     window.SFTW.AudioAdapter.playMove();
     window.SFTW.Renderer.addLog(`${unit.pilotName} 移動至 (${x + 1}, ${y + 1})。`);
 
-    // 檢查是否踏入特定區域觸發敵軍增援（觸發後鎖定本次移動不可撤銷）
+    // 檢查是否踏入特定區域觸發增援或換乘事件（觸發後鎖定本次移動不可撤銷）
     const triggered = await this.checkReinforcements("onEnterArea", { unit, x, y });
+    let nextActive = unit;
     if (triggered) {
       this.state.moveBackup = null;
-      this.state.selectedUnitId = unit.id;
+      const aliveCurrent = this.state.units.find(u => u.id === unit.id && u.hp > 0);
+      const selectedNow = this.state.units.find(u => u.id === this.state.selectedUnitId && u.hp > 0);
+      nextActive = aliveCurrent || selectedNow || unit;
+      this.state.selectedUnitId = nextActive.id;
     }
-    this.openUnitMenu(unit);
+    this.openUnitMenu(nextActive);
   },
 
   /**
@@ -1454,9 +1480,11 @@ window.SFTW.Game = {
       } else if (triggerType === "onEnterArea" && reinf.area && ctx.unit && ctx.unit.faction === "player") {
         const a = reinf.area;
         const inside = ctx.x >= a.minX && ctx.x <= a.maxX && ctx.y >= a.minY && ctx.y <= a.maxY;
+        const unitIdOk = !reinf.requireUnitId || ctx.unit.id === reinf.requireUnitId;
+        const unitTplOk = !reinf.requireTemplateId || ctx.unit.templateId === reinf.requireTemplateId;
         const aliveReqOk = !reinf.requireAliveTemplateId
           || this.state.units.some(u => u.templateId === reinf.requireAliveTemplateId && u.hp > 0);
-        matched = inside && aliveReqOk;
+        matched = inside && unitIdOk && unitTplOk && aliveReqOk;
       }
 
       if (!matched) continue;
@@ -1467,14 +1495,37 @@ window.SFTW.Game = {
       const prevBusy = this.state.busy;
       this.state.busy = true;
 
-      // 若此增援事件代表「小紅帽換乘紅帽二號機 RED-02」，立即切換機體狀態（100% 繼承改造與駕駛員屬性！）
+      // 若此事件代表「小紅帽抵達外婆家並換乘紅帽二號機 RED-02」，立即切換狀態並原地換乘（100% 繼承改造與駕駛員屬性！）
+      let transformedUnit = null;
       if (reinf.activateRedhoodMk2 && window.SFTW.Campaign) {
         window.SFTW.Campaign.setRedhoodState("mk2");
         window.SFTW.AudioAdapter.playLevelUp();
       }
 
+      if (reinf.transformUnitId) {
+        const idx = this.state.units.findIndex(u => u.id === reinf.transformUnitId && u.hp > 0);
+        if (idx >= 0) {
+          const oldUnit = this.state.units[idx];
+          const mk2Inst = window.SFTW.createUnitInstance(
+            reinf.transformedUnitId || "u7_redhood_mk2",
+            oldUnit.templateId,
+            oldUnit.x,
+            oldUnit.y,
+            null,
+            { forceTemplateKey: "redhood_mk2" }
+          );
+          mk2Inst.hasMoved = false;
+          mk2Inst.hasActed = false;
+          mk2Inst.justSpawned = true;
+          this.state.units.splice(idx, 1, mk2Inst);
+          transformedUnit = mk2Inst;
+          this.state.selectedUnitId = mk2Inst.id;
+          R.addLog(`🔥 換乘啟動！【${mk2Inst.pilotName}】開出傳說後繼機【${mk2Inst.mechName}】（完整繼承改造，立即可行動）！`, true);
+        }
+      }
+
       const uList = reinf.units ? reinf.units : (reinf.unit ? [reinf.unit] : []);
-      let lastSpawned = null;
+      let lastSpawned = transformedUnit;
       for (const uDef of uList) {
         const pos = window.SFTW.Grid.findNearestOpenTile(this.state.stage, this.state.units, uDef.x, uDef.y);
         const newUnit = window.SFTW.createUnitInstance(
@@ -1485,7 +1536,9 @@ window.SFTW.Game = {
           uDef.customName,
           uDef.overrides || {}
         );
-        if (window.SFTW.Campaign) window.SFTW.Campaign.discoverUnit(uDef.templateId);
+        if (window.SFTW.Campaign) {
+          window.SFTW.Campaign.discoverUnit((uDef.overrides && uDef.overrides.forceTemplateKey) || uDef.templateId);
+        }
         this.state.units.push(newUnit);
         lastSpawned = newUnit;
         const tag = newUnit.faction === "player" ? "✨ 我方增援" : "⚠️ 敵軍增援";
@@ -1497,6 +1550,35 @@ window.SFTW.Game = {
       if (reinf.dialogue && reinf.dialogue.length) {
         await R.playDialogue(reinf.dialogue);
       }
+
+      // 若開出二號機對話後緊接著觸發「大野狼率領手下強襲增援」，立刻於盤面生成並播放增援對話！
+      if (Array.isArray(reinf.enemyReinforcements) && reinf.enemyReinforcements.length > 0) {
+        window.SFTW.AudioAdapter.playAlarm();
+        for (const eDef of reinf.enemyReinforcements) {
+          const ePos = window.SFTW.Grid.findNearestOpenTile(this.state.stage, this.state.units, eDef.x, eDef.y);
+          const eUnit = window.SFTW.createUnitInstance(
+            eDef.id,
+            eDef.templateId,
+            ePos.x,
+            ePos.y,
+            eDef.customName,
+            eDef.overrides || {}
+          );
+          eUnit.justSpawned = true;
+          if (window.SFTW.Campaign) window.SFTW.Campaign.discoverUnit(eDef.templateId);
+          this.state.units.push(eUnit);
+          R.addLog(`⚠️ 敵軍增援【${eUnit.pilotName}／${eUnit.mechName}】緊急殺到！`, true);
+        }
+        this.refreshUI();
+        await this.sleep(360);
+        if (reinf.enemyDialogue && reinf.enemyDialogue.length) {
+          await R.playDialogue(reinf.enemyDialogue);
+        }
+      }
+
+      for (const u of this.state.units) u.justSpawned = false;
+      if (transformedUnit) this.state.selectedUnitId = transformedUnit.id;
+      this.refreshUI();
       this.state.busy = prevBusy;
     }
 
@@ -1577,6 +1659,18 @@ window.SFTW.Game = {
     this.renderIntermissionView();
   },
 
+  openFullBonusSelector(templateId) {
+    const R = window.SFTW.Renderer;
+    R.openFullBonusModal(templateId, (uid, bonusId) => {
+      const res = window.SFTW.Campaign.setFullUpgradeBonus(uid, bonusId);
+      if (res.ok) {
+        window.SFTW.AudioAdapter.playLevelUp();
+        R.closeFullBonusModal();
+        this.renderIntermissionView();
+      }
+    });
+  },
+
   renderIntermissionView() {
     window.SFTW.Renderer.renderIntermission(
       this.intermissionState.tab,
@@ -1593,7 +1687,15 @@ window.SFTW.Game = {
           if (res.ok) {
             window.SFTW.AudioAdapter.playUpgrade();
             this.renderIntermissionView();
+            if (res.justCompletedFull25) {
+              window.SFTW.AudioAdapter.playLevelUp();
+              this.openFullBonusSelector(uid);
+            }
           }
+        },
+        onOpenFullBonus: (uid) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.openFullBonusSelector(uid);
         },
         onSelectCodexSubTab: (sub) => {
           window.SFTW.AudioAdapter.playClick();
@@ -1610,14 +1712,16 @@ window.SFTW.Game = {
     const hero = this.state.units.find(u => u.templateId === "redhood");
     const brick = this.state.stage.id === 2 ? this.state.units.find(u => u.templateId === "brickpig") : null;
     const cindy = this.state.stage.id === 3 ? this.state.units.find(u => u.templateId === "cinderella") : null;
+    const snow = this.state.stage.id === 8 ? this.state.units.find(u => u.templateId === "snowwhite") : null;
+    const alice = this.state.stage.id === 9 ? this.state.units.find(u => u.templateId === "alice") : null;
     const aliveAllies = this.state.units.filter(u => u.faction === "player" && u.hp > 0);
     const aliveEnemies = this.state.units.filter(u => u.faction === "enemy" && u.hp > 0);
 
     // 敗北條件判定：
     // - 全滅一定敗北
-    // - 若非允許紅帽退場的關卡（第5/6話），且小紅帽已在場上時被擊墜則敗北
+    // - 若非允許紅帽退場的關卡（第 5 話），且小紅帽已在場上時被擊墜則敗北
     const redhoodRequiredAndDead = !this.state.stage.allowRedhoodDefeat && hero && hero.hp <= 0;
-    if (aliveAllies.length === 0 || redhoodRequiredAndDead || (brick && brick.hp <= 0) || (cindy && cindy.hp <= 0)) {
+    if (aliveAllies.length === 0 || redhoodRequiredAndDead || (brick && brick.hp <= 0) || (cindy && cindy.hp <= 0) || (snow && snow.hp <= 0) || (alice && alice.hp <= 0)) {
       this.state.ended = true;
       this.state.busy = true;
       window.SFTW.AudioAdapter.playDefeat();
@@ -1627,8 +1731,15 @@ window.SFTW.Game = {
       return true;
     }
 
-    // 勝利條件：敵軍全滅（若還有未觸發的伏兵劇情殺事件，先立刻觸發伏兵進場，避免速通跳過劇情！）
+    // 勝利條件：敵軍全滅（若有關卡必經事件未完成，如第 7 話尚未進入外婆家開出二號機，不提早判勝並提示玩家！）
     if (aliveEnemies.length === 0) {
+      if (this.state.stage.requireEventBeforeVictory && !this.state.triggeredReinforcements.has(this.state.stage.requireEventBeforeVictory)) {
+        const obj = this.state.stage.objectiveTile;
+        const coordHint = obj ? `(${obj.x + 1}, ${obj.y + 1})` : "目標地點";
+        R.addLog(`💡 外婆家周圍敵軍已清空！快讓小紅帽的【紅帽緊急指揮艇】移動至閃耀金框的【外婆家 ${coordHint}】開出二號機！`, true);
+        return false;
+      }
+
       const pendingAmbush = (this.state.stage.scriptedEvents || []).find(
         (ev, idx) => ev.action === "ambushAndScriptedDefeat" && !this.state.triggeredScriptedEvents.has(ev.id || `sev_${idx}`)
       );
@@ -1642,9 +1753,57 @@ window.SFTW.Game = {
 
       this.state.ended = true;
       this.state.busy = true;
-      window.SFTW.AudioAdapter.playVictory();
-      R.addLog(`🎉 敵軍全滅！STAGE ${this.state.stage.id} CLEAR！`, true);
-      await R.playDialogue(this.state.stage.victoryDialogue);
+      R.addLog(`🎉 先遣敵軍清光！STAGE ${this.state.stage.id} 進入戰後劇情！`, true);
+
+      // 若本話有戰後「盤面即時包圍增援演出」（如第 5 話帝國大軍圍滿棋盤四周）
+      const vc = this.state.stage.victoryCutscene;
+      if (vc) {
+        if (vc.beforeEncircle && vc.beforeEncircle.length) {
+          await R.playDialogue(vc.beforeEncircle);
+        }
+        if (Array.isArray(vc.encircleUnits) && vc.encircleUnits.length > 0) {
+          window.SFTW.AudioAdapter.playBgm("enemy");
+          window.SFTW.AudioAdapter.playAlarm();
+          R.syncAudioUI();
+          R.addLog("🚨 警告！！黑童話帝國主力大軍從四面八方蜂擁而至，將戰場徹底包圍！！", true);
+          this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [] };
+          this.state.selectedUnitId = null;
+
+          // 分波順時針快速在棋盤最外圍生成一整圈敵軍，讓玩家親眼看到被團團包圍！
+          for (let i = 0; i < vc.encircleUnits.length; i += 2) {
+            const batch = vc.encircleUnits.slice(i, i + 2);
+            for (const uDef of batch) {
+              const occupied = window.SFTW.Grid.getUnitAt(this.state.units, uDef.x, uDef.y);
+              const pos = occupied
+                ? window.SFTW.Grid.findNearestOpenTile(this.state.stage, this.state.units, uDef.x, uDef.y)
+                : { x: uDef.x, y: uDef.y };
+              const encUnit = window.SFTW.createUnitInstance(
+                uDef.id,
+                uDef.templateId,
+                pos.x,
+                pos.y,
+                uDef.customName,
+                uDef.overrides || {}
+              );
+              encUnit.justSpawned = true;
+              if (window.SFTW.Campaign) window.SFTW.Campaign.discoverUnit(uDef.templateId);
+              this.state.units.push(encUnit);
+            }
+            window.SFTW.AudioAdapter.playSpawn();
+            this.refreshUI();
+            await this.sleep(115);
+          }
+
+          // 停頓片刻讓玩家看清楚整圈帝國包圍網，再切入被包圍撤退對話！
+          await this.sleep(780);
+          for (const u of this.state.units) u.justSpawned = false;
+        }
+        await R.playDialogue(this.state.stage.victoryDialogue);
+        window.SFTW.AudioAdapter.playVictory();
+      } else {
+        window.SFTW.AudioAdapter.playVictory();
+        await R.playDialogue(this.state.stage.victoryDialogue);
+      }
       const settlement = this.buildSettlement(true);
       window.SFTW.Campaign.markStageCleared(this.state.stage.id);
       if (this.state.stage.id === 2) {
@@ -1657,6 +1816,10 @@ window.SFTW.Game = {
         window.SFTW.Campaign.setRedhoodState("injured");
       } else if (this.state.stage.id === 7) {
         window.SFTW.Campaign.setRedhoodState("mk2");
+      } else if (this.state.stage.id === 8) {
+        window.SFTW.Campaign.unlockUnit("snowwhite");
+      } else if (this.state.stage.id === 9) {
+        window.SFTW.Campaign.unlockUnit("alice");
       }
       window.SFTW.Campaign.recordLastPlayed(window.SFTW.Campaign.data.currentStageId || this.state.stage.id, "intermission");
       R.updateContinueButton();

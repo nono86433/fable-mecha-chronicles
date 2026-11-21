@@ -5,7 +5,7 @@ window.SFTW = window.SFTW || {};
 
 window.SFTW.Config = {
   VERSION: "0.2.0",
-  TITLE: "超級童話大戰",
+  TITLE: "童話機兵戰記",
   // 偵測是否運行在未來的 Capacitor Android 容器中
   isNativeApp() {
     return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -465,6 +465,19 @@ window.SFTW.AudioAdapter = {
   playRetreat() {
     this.noiseBurst(0.24, 0.1, 1600, 0);
     this.tone(620, 0.26, "sawtooth", 0.08, 160, 0.04);
+  },
+
+  // 雷達緊急警報音效（帝國大軍包圍時鳴響！）
+  playAlarm() {
+    this.tone(880, 0.12, "square", 0.09, 660, 0);
+    this.tone(880, 0.12, "square", 0.09, 660, 0.18);
+    this.tone(988, 0.18, "sawtooth", 0.1, 620, 0.36);
+  },
+
+  // 增援機體降落／包圍登場短促機械音
+  playSpawn() {
+    this.tone(240, 0.07, "sawtooth", 0.07, 460, 0);
+    this.noiseBurst(0.06, 0.06, 1200, 0.01);
   },
 
   // 過關凱旋號角

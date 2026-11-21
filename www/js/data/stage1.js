@@ -10,7 +10,7 @@ window.SFTW.Terrains = {
   F: { id: "forest",   icon: "🌲", name: "黑森林",   moveCost: 2,  defBonus: 15, evaBonus: 12, passable: true,  desc: "茂密樹林可有效掩護機體，但移動需消耗 2 格。" },
   B: { id: "fortress", icon: "🧱", name: "磚造堡壘", moveCost: 1,  defBonus: 25, evaBonus: 10, passable: true,  desc: "三弟親手砌成的鋼筋磚造防禦陣地，提供極高防禦加成！" },
   X: { id: "rock",     icon: "🪨", name: "巨岩障礙", moveCost: 99, defBonus: 0,  evaBonus: 0,  passable: false, desc: "無法通行的巨大障礙物。" },
-  H: { id: "house",    icon: "🏠", name: "外婆的家", moveCost: 99, defBonus: 0,  evaBonus: 0,  passable: false, desc: "外婆溫暖的小木屋，紅豆湯配送終點！" }
+  H: { id: "house",    icon: "🏠", name: "外婆的家", moveCost: 1,  defBonus: 20, evaBonus: 15, passable: true,  desc: "外婆溫暖的小木屋據點，可進入停駐並提供防禦與迴避加成！" }
 };
 
 window.SFTW.Stage1 = {
@@ -18,25 +18,33 @@ window.SFTW.Stage1 = {
   title: "第 1 話：森林裡的紅衣死神，外賣絕不遲到！",
   shortTitle: "第 1 話：森林裡的紅衣死神",
   objectiveText: "勝利條件：全滅敵軍（敗北：小紅帽被擊墜）",
-  width: 10,
-  height: 8,
-  // 10 欄 × 8 列
+  width: 15,
+  height: 15,
+  // 15 × 15 大型戰術棋盤
   map: [
-    ["F", "F", "P", "P", "P", "P", "P", "P", "F", "F"],
-    ["F", "P", "P", "F", "P", "P", "R", "R", "H", "F"],
-    ["P", "P", "F", "P", "P", "X", "R", "P", "P", "P"],
-    ["P", "F", "P", "P", "P", "P", "R", "F", "P", "P"],
-    ["P", "P", "X", "R", "R", "R", "R", "P", "P", "F"],
-    ["P", "P", "P", "F", "R", "P", "P", "F", "P", "P"],
-    ["P", "R", "R", "R", "R", "P", "P", "P", "P", "F"],
-    ["F", "P", "P", "P", "P", "F", "P", "P", "F", "F"]
+    ["F","F","F","P","P","P","P","F","F","P","P","P","P","F","F"],
+    ["F","F","P","P","F","P","P","P","P","P","R","R","R","H","F"],
+    ["F","P","P","P","P","P","F","P","P","P","R","P","P","P","F"],
+    ["P","P","F","P","P","X","P","P","F","P","R","P","F","P","P"],
+    ["P","P","P","P","P","P","P","P","P","R","R","P","P","P","P"],
+    ["P","F","P","P","F","P","P","X","P","R","P","P","F","P","P"],
+    ["P","P","P","P","P","P","R","R","R","R","P","P","P","P","F"],
+    ["P","P","F","P","P","P","R","P","P","P","P","F","P","P","F"],
+    ["P","P","P","P","X","P","R","P","F","P","P","P","P","P","P"],
+    ["P","F","P","P","P","R","R","P","P","P","X","P","F","P","P"],
+    ["P","P","P","F","P","R","P","P","P","P","P","P","P","P","P"],
+    ["P","P","R","R","R","R","P","F","P","P","P","F","P","P","F"],
+    ["P","P","R","P","P","P","P","P","P","F","P","P","P","F","F"],
+    ["F","P","R","P","F","P","P","P","P","P","P","P","F","F","F"],
+    ["F","F","P","P","P","F","P","P","P","P","F","F","F","F","F"]
   ],
 
   initialUnits: [
-    { id: "u_redhood",   templateId: "redhood",    x: 1, y: 5 },
-    { id: "u_wolf_a",    templateId: "wolf_grunt", x: 5, y: 5, customName: "餓狼雜兵 A" },
-    { id: "u_wolf_b",    templateId: "wolf_grunt", x: 6, y: 3, customName: "餓狼雜兵 B" },
-    { id: "u_wolf_boss", templateId: "wolf_boss",  x: 7, y: 2 }
+    { id: "u_redhood",   templateId: "redhood",    x: 2,  y: 12 },
+    { id: "u_wolf_a",    templateId: "wolf_grunt", x: 7,  y: 10, customName: "餓狼雜兵 A" },
+    { id: "u_wolf_b",    templateId: "wolf_grunt", x: 9,  y: 7,  customName: "餓狼雜兵 B" },
+    { id: "u_wolf_c",    templateId: "wolf_grunt", x: 10, y: 10, customName: "餓狼雜兵 C" },
+    { id: "u_wolf_boss", templateId: "wolf_boss",  x: 11, y: 3 }
   ],
 
   // 第 2 回合我方階段開始增援
@@ -45,7 +53,7 @@ window.SFTW.Stage1 = {
       id: "s1_reinf_pinocchio",
       trigger: "playerPhaseStart",
       turn: 2,
-      unit: { id: "u_pinocchio", templateId: "pinocchio", x: 1, y: 6 },
+      unit: { id: "u_pinocchio", templateId: "pinocchio", x: 1, y: 13 },
       dialogue: [
         {
           speaker: "皮諾丘",
@@ -150,7 +158,7 @@ window.SFTW.Stage1 = {
   // 序章戰前對話（外婆家廚房起承轉合 → 黑森林小徑遇敵）
   prologueDialogue: [
     {
-      scene: "📍 格林曆 0079 年・週六早晨｜小紅帽家的廚房",
+      scene: "📍 童話機工曆 3026 年・週六早晨｜小紅帽家的廚房",
       clearPortraits: true,
       speaker: "旁白",
       faction: "neutral",

@@ -1,0 +1,17 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="400" rx="22" fill="#171326"/>
+  <circle cx="200" cy="192" r="142" fill="#84cc16" opacity="0.1"/>
+  <!-- AI 毒蘋果核心頭盔 -->
+  <circle cx="200" cy="176" r="78" fill="#991b1b" stroke="#0f172a" stroke-width="5"/>
+  <rect x="142" y="152" width="116" height="44" rx="18" fill="#0f172a" stroke="#84cc16" stroke-width="4"/>
+  <circle cx="176" cy="174" r="11" fill="#a3e635"/>
+  <circle cx="224" cy="174" r="11" fill="#a3e635"/>
+  <path d="M174,218 L188,210 L200,218 L212,210 L226,218" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>
+  <!-- 天線 -->
+  <rect x="193" y="64" width="14" height="38" rx="5" fill="#475569" stroke="#0f172a" stroke-width="3.5"/>
+  <circle cx="200" cy="58" r="12" fill="#84cc16" stroke="#0f172a" stroke-width="3"/>
+  <!-- 機械軀幹 -->
+  <path d="M114,274 Q200,248 286,274 L306,394 L94,394 Z" fill="#334155" stroke="#0f172a" stroke-width="5"/>
+  <rect x="166" y="294" width="68" height="36" rx="8" fill="#0f172a" stroke="#84cc16" stroke-width="3"/>
+  <text x="200" y="318" text-anchor="middle" fill="#a3e635" font-family="monospace" font-weight="900" font-size="18">AI-08</text>
+</svg>

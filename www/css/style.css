@@ -1,5 +1,5 @@
 /* =========================================================
-   超級童話大戰 - 機戰戰術介面樣式（支援桌機與未來 Android APK）
+   童話機兵戰記 - 戰術機甲介面樣式（支援桌機與未來 Android APK）
    ========================================================= */
 :root {
   --bg-deep: #0b1020;
@@ -412,14 +412,142 @@ html, body {
 
 #grid-board {
   display: grid;
-  grid-template-columns: repeat(10, var(--tile-size));
-  grid-template-rows: repeat(8, var(--tile-size));
+  grid-template-columns: repeat(15, var(--tile-size));
+  grid-template-rows: repeat(15, var(--tile-size));
   gap: 2px;
   background: #13203b;
   padding: 4px;
   border-radius: 10px;
   border: 2px solid #3c5488;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+#grid-board.board-15 {
+  --tile-size: clamp(28px, min(5.1vh, 3.85vw), 48px);
+}
+
+#grid-board.board-15 .tile.terrain-house::before {
+  font-size: 17px;
+}
+
+#grid-board.board-15 .tile.terrain-house::after {
+  font-size: 8px;
+}
+
+#grid-board.board-15 .unit-tag-badge {
+  font-size: 9px;
+  padding: 0 3px;
+}
+
+/* 25 格全改造 BONUS 彈窗與標籤 */
+#full-bonus-modal {
+  z-index: 105;
+}
+
+.full-bonus-card {
+  max-width: 720px;
+}
+
+.full-bonus-subtitle {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fde047;
+  margin-bottom: 6px;
+}
+
+.full-bonus-warn {
+  font-size: 12px;
+  color: #fecdd3;
+  background: rgba(225, 29, 72, 0.2);
+  border: 1px solid rgba(251, 113, 133, 0.5);
+  border-radius: 8px;
+  padding: 8px 11px;
+  margin-bottom: 12px;
+}
+
+.full-bonus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.full-bonus-choice {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1.5px solid #4c6cb0;
+  background: linear-gradient(180deg, #1b2a4e, #121c36);
+  color: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+
+.full-bonus-choice:hover {
+  border-color: #facc15;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.4);
+  transform: translateY(-2px);
+}
+
+.full-bonus-choice-head {
+  font-size: 15px;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.full-bonus-choice-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.full-bonus-choice-cta {
+  font-size: 11px;
+  font-weight: 800;
+  color: #38bdf8;
+  margin-top: 2px;
+}
+
+.full-bonus-badge {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fef08a;
+  background: linear-gradient(90deg, rgba(202, 138, 4, 0.35), rgba(234, 88, 12, 0.28));
+  border: 1px solid #facc15;
+}
+
+.full-bonus-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.full-bonus-banner.progress {
+  background: rgba(30, 58, 138, 0.24);
+  border: 1px dashed #3b82f6;
+  color: #bfdbfe;
+}
+
+.full-bonus-banner.ready {
+  background: linear-gradient(90deg, rgba(234, 179, 8, 0.26), rgba(234, 88, 12, 0.22));
+  border: 1.5px solid #facc15;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.32);
+}
+
+.full-bonus-banner.locked {
+  background: linear-gradient(90deg, rgba(202, 138, 4, 0.25), rgba(22, 163, 74, 0.16));
+  border: 1.5px solid #facc15;
 }
 
 /* ==================== 棋盤格與地形 ==================== */
@@ -586,6 +714,34 @@ html, body {
   pointer-events: none;
 }
 
+/* 第 7 話外婆家（二號機所在地）金色閃爍目標標記 */
+.tile.objective-tile {
+  box-shadow: inset 0 0 0 2.5px #facc15, 0 0 16px rgba(250, 204, 21, 0.8);
+  animation: objBeaconPulse 1.3s ease-in-out infinite;
+}
+
+.objective-marker-tag {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #d97706, #facc15);
+  color: #0f172a;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+@keyframes objBeaconPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2.5px #facc15, 0 0 10px rgba(250, 204, 21, 0.55); }
+  50% { box-shadow: inset 0 0 0 3.5px #fef08a, 0 0 22px rgba(250, 204, 21, 0.95); }
+}
+
 @keyframes pulseTarget {
   from { transform: scale(0.98); }
   to { transform: scale(1.04); }
@@ -625,6 +781,29 @@ html, body {
 .unit-token.boss-main-frame {
   border: 2px solid #facc15;
   box-shadow: 0 0 14px rgba(250, 204, 21, 0.85), 0 0 6px rgba(244, 63, 94, 0.9);
+}
+
+.unit-token.spawn-flash {
+  animation: encircleSpawn 0.42s ease-out;
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.95), 0 0 28px rgba(244, 63, 94, 0.55);
+}
+
+@keyframes encircleSpawn {
+  0% {
+    opacity: 0;
+    transform: scale(1.65);
+    filter: brightness(2.2);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.94);
+    filter: brightness(1.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
 }
 
 .unit-tag-badge.boss-sub {

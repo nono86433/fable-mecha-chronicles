@@ -36,10 +36,11 @@ window.SFTW.Combat = {
       hitRate = Math.max(10, Math.min(100, Math.round(hitRate)));
     }
 
-    // 2. 爆擊率 = 基礎 10% + 武器爆擊補正 + 技量差加權（技量高於敵方時顯著提升）
+    // 2. 爆擊率 = 基礎 10% + 武器爆擊補正 + 全改造爆擊 BONUS + 技量差加權（技量高於敵方時顯著提升）
     const skillDiff = attP.skill - defP.skill;
     const skillBonus = skillDiff > 0 ? skillDiff * 0.6 : skillDiff * 0.25;
-    const critRate = Math.max(5, Math.min(95, Math.round(10 + (weapon.critBonus || 0) + skillBonus)));
+    const fullCritBonus = attacker.fullBonusCrit || 0;
+    const critRate = Math.max(5, Math.min(95, Math.round(10 + (weapon.critBonus || 0) + fullCritBonus + skillBonus)));
 
     // 3. 傷害 = 武器威力 * (近戰看格鬥 / 遠程看射擊 / 100) - (機體裝甲*0.8 + 駕駛防禦*0.65 + 地形防禦*2)
     const offenseStat = weapon.type === "ranged" ? attP.shooting : attP.melee;
