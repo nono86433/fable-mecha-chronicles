@@ -213,6 +213,7 @@ window.SFTW.MechImagePaths = {
   cinderella: "assets/mechs/cinderella_mech.jpg",
   strawpig: "assets/mechs/strawpig_mech.jpg",
   sleepingbeauty: "assets/mechs/sleepingbeauty_mech.jpg",
+  sleepingbeauty_boss: "assets/mechs/sleepingbeauty_boss_mech.jpg",
   wolf_grunt: "assets/mechs/wolf_grunt_mech.jpg",
   wolf_boss: "assets/mechs/wolf_boss_mech.jpg",
   clock_knight: "assets/mechs/clock_knight_mech.jpg",
@@ -225,6 +226,7 @@ window.SFTW.MechImagePaths = {
   alice: "assets/mechs/alice_mech.jpg",
   scarecrow: "assets/mechs/scarecrow_mech.jpg",
   tinman: "assets/mechs/tinman_mech.jpg",
+  lion_coward: "assets/mechs/lion_coward_mech.jpg",
   lion: "assets/mechs/lion_mech.jpg",
   woodpig: "assets/mechs/woodpig_mech.jpg",
   grandma_boss: "assets/mechs/grandma_boss_mech.jpg"
@@ -239,6 +241,7 @@ window.SFTW.PilotImagePaths = {
   cinderella: "assets/pilots/cinderella_pilot.jpg",
   strawpig: "assets/pilots/strawpig_pilot.jpg",
   sleepingbeauty: "assets/pilots/sleepingbeauty_pilot.jpg",
+  sleepingbeauty_boss: "assets/pilots/sleepingbeauty_boss_pilot.jpg",
   wolf_grunt: "assets/pilots/wolf_grunt_pilot.jpg",
   wolf_boss: "assets/pilots/wolf_boss_pilot.jpg",
   clock_knight: "assets/pilots/clock_knight_pilot.jpg",
@@ -251,6 +254,7 @@ window.SFTW.PilotImagePaths = {
   alice: "assets/pilots/alice_pilot.jpg",
   scarecrow: "assets/pilots/scarecrow_pilot.jpg",
   tinman: "assets/pilots/tinman_pilot.jpg",
+  lion_coward: "assets/pilots/lion_coward_pilot.jpg",
   lion: "assets/pilots/lion_pilot.jpg",
   woodpig: "assets/pilots/woodpig_pilot.jpg"
 };

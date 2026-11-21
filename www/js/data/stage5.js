@@ -47,14 +47,21 @@ window.SFTW.Stage5 = {
       templateId: "lion",
       x: 3,
       y: 13,
+      customName: "膽小獅・里昂（怯懦期）",
       overrides: {
+        spriteId: "lion_coward",
+        codexId: "lion_coward",
+        mechName: "勇氣獅王機（熄火怯懦態）",
         initialDebuff: {
           id: "coward_no_badge",
           icon: "😨",
           label: "失去勇氣（無法移動・全能力 -50%）",
           multiplier: 0.5,
           immobilize: true,
-          desc: "勇氣胸章在副指揮【黑魔女】手上！奪回胸章前無法移動且全數值減半（可發動精神力【💨 必閃】【💚 毅力】自保）；擊破副指揮即可解除並回滿 HP！"
+          restoreSpriteId: "lion",
+          restoreMechName: "勇氣獅王機 LION-BRAVE",
+          restorePilotName: "膽小獅・里昂（覺醒）",
+          desc: "勇氣胸章在副指揮【黑魔女】手上！奪回胸章前無法移動且全數值減半（可發動精神力【💨 必閃】【💚 毅力】自保）；擊破副指揮即可切換回勇氣覺醒立繪並回滿 HP！"
         }
       }
     },
@@ -264,7 +271,7 @@ window.SFTW.Stage5 = {
       speaker: "膽小獅・里昂",
       faction: "player",
       side: "left",
-      sprite: "lion",
+      sprite: "lion_coward",
       text: "嗚嗚……稻草人、錫鐵人，對不起……我的【勇氣胸章】被副指揮黑魔女搶走了，我現在嚇到雙腳發軟，根本一步都動彈不得……"
     },
     {

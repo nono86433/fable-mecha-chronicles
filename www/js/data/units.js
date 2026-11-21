@@ -36,7 +36,7 @@ window.SFTW.getRepairAmount = function getRepairAmount(unit) {
 };
 
 /**
- * 圖鑑收錄清單（共 23 筆：14 名我方機體＋9 名敵方雜兵與大小 BOSS）
+ * 圖鑑收錄清單（共 25 筆：15 名我方機體含膽小獅雙形態＋10 名敵方雜兵與大小 BOSS 含敵方睡美人 BOSS！）
  */
 window.SFTW.CodexIds = [
   "redhood",
@@ -46,6 +46,7 @@ window.SFTW.CodexIds = [
   "brickpig",
   "scarecrow",
   "tinman",
+  "lion_coward",
   "lion",
   "cinderella",
   "strawpig",
@@ -60,6 +61,7 @@ window.SFTW.CodexIds = [
   "stepmother_boss",
   "pillow_golem",
   "witch_subboss",
+  "sleepingbeauty_boss",
   "apple_drone",
   "evilqueen"
 ];
@@ -332,19 +334,53 @@ window.SFTW.UnitTemplates = {
     defeatQuote: "嗚……關節又有點卡油了……大家要平安無事啊……！"
   },
 
+  lion_coward: {
+    templateId: "lion_coward",
+    codexId: "lion_coward",
+    spriteId: "lion_coward",
+    roleType: "balanced",
+    faction: "player",
+    factionLabel: "奧茲遠征小隊（失去勇氣胸章期）",
+    level: 5,
+    mechName: "勇氣獅王機（熄火怯懦態）",
+    pilotName: "膽小獅・里昂（怯懦期）",
+    pilotBio: "勇氣胸章遭黑魔女搶走後陷入極度恐慌的膽小獅，雙腳發軟完全不敢往前邁出半步。",
+    mechLore: "失去胸口【勇氣胸章】同步共鳴的獅王機。雙肩獅鬃火焰徹底熄滅、只冒出微弱白煙，裝甲與武裝出力大幅萎縮，只能瑟縮在後方依靠【必閃】與【毅力】苦苦自保。",
+    pilotLore: "還未找回勇氣胸章時的里昂。只要聽到敵軍警報聲就渾身冷汗直冒，緊抓衣領不敢直視前線，與奪回胸章後的百獸之王判若兩人！",
+    shortTag: "獅",
+    role: "😨 失去勇氣狀態（無法移動・全能力減半）",
+    maxHp: 2500,
+    maxSp: 72,
+    move: 0,
+    armor: 64,
+    mechAccuracy: 43,
+    mobility: 40,
+    repairCost: 1650,
+    bounty: 0,
+    pilotStats: { melee: 79, shooting: 66, evasion: 66, accuracy: 69, defense: 68, skill: 73 },
+    growth: { melee: 6, shooting: 4, evasion: 4, accuracy: 4, defense: 4, skill: 5 },
+    spirits: ["hotblood", "guts", "flash"],
+    spiritQuotes: {},
+    weapons: [
+      { id: "lion_flame_claw", type: "melee", name: "黃金烈焰獅爪裂斬（弱化）", minRange: 1, maxRange: 1, power: 670, hitBonus: 14, critBonus: 22, quote: "嗚哇、別過來啊……！" },
+      { id: "roar_shockwave", type: "ranged", name: "百獸咆哮衝擊波（弱化）", minRange: 1, maxRange: 3, power: 590, hitBonus: 12, critBonus: 14, quote: "拜託不要靠近我……！" }
+    ],
+    defeatQuote: "嗚哇啊……我果然還是辦不到嗎……"
+  },
+
   lion: {
     templateId: "lion",
     codexId: "lion",
     spriteId: "lion",
     roleType: "balanced",
     faction: "player",
-    factionLabel: "奧茲遠征小隊",
+    factionLabel: "奧茲遠征小隊（勇氣覺醒期）",
     level: 5,
     mechName: "勇氣獅王機 LION-BRAVE",
-    pilotName: "膽小獅・里昂",
-    pilotBio: "在絕境中為了掩護奧茲夥伴而徹底覺醒「勇氣」的百獸之王，攻守與機動皆達高水準！",
-    mechLore: "雙肩配備黃金獅鬃推進器與烈焰獅爪拳刃的高輸出全面型機甲。血量、裝甲、命中與運動性全都在中上水準，近戰爆發力極為驚人！",
-    pilotLore: "以前一聽到警報聲就想找草叢躲起來，但在黃磚大道為稻草人與錫鐵人挺身而出後找回真正勇氣，成為無畏衝鋒的黃金雄獅。",
+    pilotName: "膽小獅・里昂（覺醒）",
+    pilotBio: "奪回【勇氣胸章】後徹底喚醒百獸之王氣魄的黃金雄獅，再也不對黑童話帝國退縮半步！",
+    mechLore: "重新嵌入胸口【勇氣胸章】後完全覺醒的超級機體！雙肩黃金獅鬃噴射出熊熊烈焰，獅首胸甲閃耀金光，血量與近戰爆發火力皆屬全隊頂尖！",
+    pilotLore: "原本嚇到腿軟的膽小獅，在黃磚大道奪回胸章瞬間徹底脫胎換骨，以無畏的笑容與烈焰獅爪帶領夥伴反攻帝國軍！",
     shortTag: "獅",
     role: "⚔️ 全面型高攻王牌機（全能中上・近戰爆發極強）",
     maxHp: 5000,
@@ -483,6 +519,43 @@ window.SFTW.UnitTemplates = {
       { id: "alarm_cannon", type: "ranged", name: "雙聯裝貪睡鬧鐘砲", minRange: 1, maxRange: 3, power: 1260, hitBonus: 12, critBonus: 16, quote: "叮鈴鈴鈴——！讓你們體驗最恐怖的起床氣波動砲！" }
     ],
     defeatQuote: "嗚嗚……我的頂級記憶床墊破洞了，先回去補眠……"
+  },
+
+  // 敵方 BOSS 時期的睡美人（第 7 話強制睡眠領域大 BOSS，於圖鑑中與友方時期分開呈現！）
+  sleepingbeauty_boss: {
+    templateId: "sleepingbeauty_boss",
+    codexId: "sleepingbeauty_boss",
+    spriteId: "sleepingbeauty_boss",
+    roleType: "tank",
+    faction: "enemy",
+    isBoss: true,
+    bossTier: "main",
+    factionLabel: "黑童話帝國・強制睡眠領域",
+    level: 6,
+    mechName: "極致賴床號（夢魘暴走要塞）",
+    pilotName: "睡美人・奧蘿拉（催眠暴走）",
+    pilotBio: "第 7 話遭黑魔女以紫色荊棘催眠結界控制、同時被吵醒而爆發恐怖起床氣的敵方大 BOSS！",
+    mechLore: "遭黑魔女偷偷接上高壓夢境抽電纜與暗紫荊棘魔力鎖鏈的暴走要塞形態！機首裝甲泛起暗紅警戒魔眼，雙肩砲口持續充能致命紫紅催眠光束，耐久高達 11,600。",
+    pilotLore: "敵對時期的奧蘿拉。在黑魔女催眠迷霧與百年賴床怨念雙重影響下雙瞳泛紫、冷笑著向所有企圖叫醒她的入侵者傾瀉重砲，直到鬧鐘砲被轟爆才清醒反水加入我方。",
+    shortTag: "王",
+    role: "👑 第 7 話大 BOSS・強制睡眠暴走要塞",
+    maxHp: 11600,
+    maxSp: 0,
+    move: 4,
+    armor: 158,
+    mechAccuracy: 84,
+    mobility: 60,
+    repairCost: 0,
+    bounty: 7500,
+    pilotStats: { melee: 126, shooting: 164, evasion: 108, accuracy: 150, defense: 158, skill: 146 },
+    growth: { melee: 2, shooting: 5, evasion: 2, accuracy: 4, defense: 5, skill: 4 },
+    spirits: [],
+    spiritQuotes: {},
+    weapons: [
+      { id: "nightmare_blanket_slam", type: "melee", name: "夢魘荊棘棉被壓頂", minRange: 1, maxRange: 1, power: 1180, hitBonus: 12, critBonus: 12, quote: "吵醒我睡覺的人……全都被紫荊棘跟棉被永遠埋起來吧！" },
+      { id: "nightmare_alarm_cannon", type: "ranged", name: "暗紫強制睡眠重砲", minRange: 1, maxRange: 3, power: 1320, hitBonus: 14, critBonus: 18, quote: "不准吵我補眠！！吃下強制睡眠領域的暗紫主砲吧！" }
+    ],
+    defeatQuote: "嗚哇——太吵了啦！！黑紫色的迷霧散開了……我起來了就是嘛！"
   },
 
   // 失蹤的豬二哥！第 11 話創意登場，三隻小豬兄弟正式大團圓！
@@ -987,16 +1060,20 @@ window.SFTW.applyStatDebuff = function applyStatDebuff(unit, config = {}) {
     label: config.label || "失去勇氣（全能力減半）",
     desc: config.desc || "全機體性能、武裝威力與駕駛員六維數值減半！",
     multiplier: mult,
-    immobilize: !!config.immobilize
+    immobilize: !!config.immobilize,
+    restoreSpriteId: config.restoreSpriteId || null,
+    restoreMechName: config.restoreMechName || null,
+    restorePilotName: config.restorePilotName || null
   };
   return unit;
 };
 
 /**
- * 解除「全能力減半 DEBUFF」並可選擇直接將 HP 回滿（同時完整保留期間升級獲得的六維成長！）
+ * 解除「全能力減半 DEBUFF」並可選擇直接將 HP 回滿（同時完整保留期間升級獲得的六維成長，並同步切換回覺醒立繪！）
  */
 window.SFTW.clearStatDebuff = function clearStatDebuff(unit, fullHeal = true) {
   if (!unit) return unit;
+  const oldDebuff = unit.statDebuff;
   const useCampaign = unit.faction === "player" && window.SFTW.Campaign;
   if (useCampaign) {
     const eff = window.SFTW.Campaign.getEffectiveStats(unit.templateId);
@@ -1023,6 +1100,12 @@ window.SFTW.clearStatDebuff = function clearStatDebuff(unit, fullHeal = true) {
     unit.weapons.forEach((w, idx) => {
       if (base.weaponsPower[idx] !== undefined) w.power = base.weaponsPower[idx];
     });
+  }
+  if (oldDebuff) {
+    if (oldDebuff.restoreSpriteId) unit.spriteId = oldDebuff.restoreSpriteId;
+    if (oldDebuff.restoreMechName) unit.mechName = oldDebuff.restoreMechName;
+    if (oldDebuff.restorePilotName) unit.pilotName = oldDebuff.restorePilotName;
+    if (window.SFTW.Campaign) window.SFTW.Campaign.discoverUnit(unit.templateId);
   }
   unit.statDebuff = null;
   unit._preDebuffStats = null;
@@ -1069,8 +1152,8 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
   const inst = {
     id: instanceId,
     templateId: tpl.templateId,
-    codexId: tpl.codexId || tpl.templateId,
-    spriteId: tpl.spriteId,
+    codexId: overrides.codexId || tpl.codexId || tpl.templateId,
+    spriteId: overrides.spriteId || tpl.spriteId,
     roleType: tpl.roleType || "balanced",
     canRepair: !!tpl.canRepair,
     faction: finalFaction,

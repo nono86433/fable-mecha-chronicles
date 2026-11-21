@@ -458,7 +458,7 @@ window.SFTW.Game = {
         if (def) {
           const ov = { ...((stage.unitOverrides && stage.unitOverrides[uid]) || {}), ...(def.overrides || {}) };
           if (window.SFTW.Campaign) {
-            window.SFTW.Campaign.discoverUnit(ov.forceTemplateKey || def.templateId);
+            window.SFTW.Campaign.discoverUnit(ov.codexId || ov.forceTemplateKey || def.templateId);
           }
           playerUnits.push(window.SFTW.createUnitInstance(def.id, def.templateId, def.x, def.y, def.customName, ov));
         } else {
@@ -496,7 +496,7 @@ window.SFTW.Game = {
         .filter(u => !u.requireUnlocked || roster.includes(u.requireUnlocked))
         .map(u => {
           if (window.SFTW.Campaign) {
-            window.SFTW.Campaign.discoverUnit((u.overrides && u.overrides.forceTemplateKey) || u.templateId);
+            window.SFTW.Campaign.discoverUnit((u.overrides && (u.overrides.codexId || u.overrides.forceTemplateKey)) || u.templateId);
           }
           return window.SFTW.createUnitInstance(u.id, u.templateId, u.x, u.y, u.customName, u.overrides || {});
         });

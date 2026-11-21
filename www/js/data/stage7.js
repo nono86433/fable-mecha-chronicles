@@ -51,13 +51,13 @@ window.SFTW.Stage7 = {
     { id: "u4_pillow_3",   templateId: "pillow_golem",  x: 10, y: 9, customName: "夢魘枕頭兵 C", overrides: { level: 6, maxHp: 4800 } },
     // 小 BOSS：黑魔女・梅菲絲（Lv.5）
     { id: "u4_subboss",    templateId: "witch_subboss", x: 9,  y: 5, overrides: { level: 6, maxHp: 8800, armor: 134 } },
-    // 大 BOSS：睡美人・奧蘿拉（Lv.6，敵方要塞狀態）
+    // 大 BOSS：睡美人・奧蘿拉（Lv.6，敵方強制睡眠暴走要塞形態，擁有專屬敵方 BOSS 立繪與圖鑑條目！）
     {
       id: "u4_mainboss",
-      templateId: "sleepingbeauty",
+      templateId: "sleepingbeauty_boss",
       x: 12,
       y: 2,
-      customName: "睡美人・奧蘿拉（賴床中）",
+      customName: "睡美人・奧蘿拉（強制睡眠暴走）",
       overrides: {
         faction: "enemy",
         isBoss: true,
@@ -66,7 +66,7 @@ window.SFTW.Stage7 = {
         maxHp: 11600,
         armor: 158,
         bounty: 7500,
-        role: "第 7 話大 BOSS・強制睡眠要塞"
+        role: "第 7 話大 BOSS・強制睡眠暴走要塞"
       }
     }
   ],
@@ -87,7 +87,7 @@ window.SFTW.Stage7 = {
           speaker: "睡美人・奧蘿拉",
           faction: "enemy",
           side: "right",
-          sprite: "sleepingbeauty",
+          sprite: "sleepingbeauty_boss",
           text: "唔嗯……外面的爆炸聲好吵喔……黑魔女你怎麼被打飛了啦！枕頭守衛隊，快出來幫我把窗簾拉上！"
         },
         {
@@ -159,7 +159,7 @@ window.SFTW.Stage7 = {
       id: "s4_red_vs_sleep",
       label: "小紅帽 vs 睡美人・奧蘿拉（大BOSS）",
       unitA: "redhood",
-      unitB: "sleepingbeauty",
+      unitB: "sleepingbeauty_boss",
       dialogue: [
         {
           speaker: "小紅帽",
@@ -172,7 +172,7 @@ window.SFTW.Stage7 = {
           speaker: "睡美人・奧蘿拉",
           faction: "enemy",
           side: "right",
-          sprite: "sleepingbeauty",
+          sprite: "sleepingbeauty_boss",
           text: "唔……再讓我睡五分鐘嘛……冷氣 18 度配頂級記憶床墊根本出不去，吵我的人一律吃棉被砲！"
         }
       ]
@@ -203,7 +203,7 @@ window.SFTW.Stage7 = {
       id: "s4_brick_vs_sleep",
       label: "豬三弟 vs 睡美人・奧蘿拉（大BOSS）",
       unitA: "brickpig",
-      unitB: "sleepingbeauty",
+      unitB: "sleepingbeauty_boss",
       dialogue: [
         {
           speaker: "豬三弟・布里克",
@@ -216,7 +216,7 @@ window.SFTW.Stage7 = {
           speaker: "睡美人・奧蘿拉",
           faction: "enemy",
           side: "right",
-          sprite: "sleepingbeauty",
+          sprite: "sleepingbeauty_boss",
           text: "嘿嘿……被內行人誇獎了呢……不過就算你誇我的床架，我也絕對不會起床的喔！"
         }
       ]
@@ -251,7 +251,7 @@ window.SFTW.Stage7 = {
       speaker: "睡美人・奧蘿拉",
       faction: "enemy",
       side: "right",
-      sprite: "sleepingbeauty",
+      sprite: "sleepingbeauty_boss",
       text: "唔嗯……梅菲絲，外面怎麼這麼吵呀……說好只要我繼續躺在頂級記憶床墊上，就不會有人來叫我起床的嘛……"
     },
     {
