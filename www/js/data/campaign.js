@@ -19,6 +19,131 @@ window.SFTW.TOTAL_CAMPAIGN_STAGES = 25; // 全長篇戰役共 25 話（含第 11
 window.SFTW.IMPLEMENTED_MAX_STAGE = 25; // 全 25 話（含 A／B 分支共 29 關）完整實裝！
 window.SFTW.TEST_UNLOCK_ALL_CODEX = true; // 測試版本：圖鑑直接全開，方便隨時檢視所有敵我機體與駕駛員立繪！
 window.SFTW.ACE_KILL_THRESHOLD = 50; // 擊破數達 50 台即覺醒王牌（ACE）特殊能力！
+window.SFTW.ALL_PLAYABLE_STAGE_KEYS = [
+  "1","2","3","4","5","6","7","8","9","10",
+  "11A","12A","13A","14A","11B","12B","13B","14B",
+  "15","16","17","18","19","20","21","22","23","24","25"
+];
+
+/**
+ * 10 項成就任務定義（含即時進度計算與永久保存解鎖！）
+ */
+window.SFTW.Achievements = [
+  {
+    id: "first_full_upgrade",
+    icon: "🔧",
+    name: "究極匠魂",
+    desc: "完成第一台我方機體的 50 格全改造上限。",
+    getProgress(camp) {
+      const req = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
+      let best = 0;
+      for (const id of (camp.data.roster || [])) {
+        best = Math.max(best, camp.getTotalUpgradeCount(id));
+      }
+      return { cur: Math.min(best, req), max: req, unit: "格" };
+    }
+  },
+  {
+    id: "first_ace_pilot",
+    icon: "👑",
+    name: "傳說王牌誕生",
+    desc: "第一位我方駕駛員累計擊破數達 50 台，覺醒 ACE 王牌資格。",
+    getProgress(camp) {
+      const req = window.SFTW.ACE_KILL_THRESHOLD || 50;
+      let best = 0;
+      for (const p of Object.values(camp.data.pilots || {})) {
+        best = Math.max(best, p.kills || 0);
+      }
+      return { cur: Math.min(best, req), max: req, unit: "台" };
+    }
+  },
+  {
+    id: "all_stages_cleared",
+    icon: "🗺️",
+    name: "童話大陸完全制霸",
+    desc: "全部 29 關卡全破（包含第 11～14 話 A 路線與 B 路線雙分支！）。",
+    getProgress(camp) {
+      const all = window.SFTW.ALL_PLAYABLE_STAGE_KEYS;
+      const cleared = new Set((camp.data.clearedStages || []).map(c => String(window.SFTW.normalizeStageId(c))));
+      const count = all.filter(k => cleared.has(k)).length;
+      return { cur: count, max: all.length, unit: "關" };
+    }
+  },
+  {
+    id: "millionaire_gold",
+    icon: "💰",
+    name: "百年紅豆湯大富翁",
+    desc: "戰役累計獲得金幣總額達到 1,000,000 G（100 萬金幣）。",
+    getProgress(camp) {
+      const req = 1000000;
+      const cur = Math.max((camp.data.achStats && camp.data.achStats.totalGoldEarned) || 0, camp.data.gold || 0);
+      return { cur: Math.min(cur, req), max: req, unit: "G" };
+    }
+  },
+  {
+    id: "over_10k_damage",
+    icon: "💥",
+    name: "一擊破萬！極限紅蓮",
+    desc: "戰鬥中我方機體單次攻擊造成超過 10,000 點傷害。",
+    getProgress(camp) {
+      const req = 10000;
+      const cur = (camp.data.achStats && camp.data.achStats.maxSingleDamage) || 0;
+      return { cur: Math.min(cur, req), max: req, unit: "傷害" };
+    }
+  },
+  {
+    id: "persuade_strawpig",
+    icon: "🤝",
+    name: "兄弟齊心・說得成功",
+    desc: "在戰場上使用經典「💬 說得」指令，成功勸降【豬大哥・斯特羅】重返我方陣營。",
+    getProgress(camp) {
+      const done = !!((camp.data.achStats && camp.data.achStats.persuadedStrawpig) || (camp.data.roster || []).includes("strawpig"));
+      return { cur: done ? 1 : 0, max: 1, unit: "次" };
+    }
+  },
+  {
+    id: "redhood_mk2_awakened",
+    icon: "🔥",
+    name: "赤紅的繼承者",
+    desc: "衝進《奶奶紅豆湯實驗室》，成功啟動並換乘傳說後繼機【紅帽二號機 RED-02】。",
+    getProgress(camp) {
+      const done = camp.data.redhoodState === "mk2";
+      return { cur: done ? 1 : 0, max: 1, unit: "次" };
+    }
+  },
+  {
+    id: "twin_transform_master",
+    icon: "🔄",
+    name: "雙核協奏曲",
+    desc: "在戰場上使用糖果屋兄妹的「🔄 變形」指令累計切換形態達 5 次。",
+    getProgress(camp) {
+      const req = 5;
+      const cur = (camp.data.achStats && camp.data.achStats.totalTransforms) || 0;
+      return { cur: Math.min(cur, req), max: req, unit: "次" };
+    }
+  },
+  {
+    id: "master_mechanic",
+    icon: "🛠️",
+    name: "戰場守護神",
+    desc: "使用修理機（皮諾丘或人魚公主）累計施展「🔧 修理隊友」達 10 次。",
+    getProgress(camp) {
+      const req = 10;
+      const cur = (camp.data.achStats && camp.data.achStats.totalRepairs) || 0;
+      return { cur: Math.min(cur, req), max: req, unit: "次" };
+    }
+  },
+  {
+    id: "grandma_graduate",
+    icon: "🥣",
+    name: "百年火候滿分畢業",
+    desc: "通關最終第 25 話，通過外婆【紅豆湯武神・百年大鍋皇】的最終畢業考！",
+    getProgress(camp) {
+      const cleared = new Set((camp.data.clearedStages || []).map(c => String(c)));
+      return { cur: cleared.has("25") ? 1 : 0, max: 1, unit: "次" };
+    }
+  }
+];
 
 /**
  * 各駕駛員 50 擊破 ACE 王牌特殊能力清單（預留欄位框架，後續可逐一補上專屬效果數值！）
@@ -160,7 +285,15 @@ window.SFTW.Campaign = {
       discovered: roster.slice(),
       upgrades,
       fullBonuses: {}, // { [templateId]: bonusId } 50格全改獎勵（選定後永久鎖定）
-      pilots
+      pilots,
+      achievements: [], // 已解鎖成就 ID 清單（跨輪次永久保留）
+      achStats: {
+        totalGoldEarned: 0,
+        maxSingleDamage: 0,
+        totalRepairs: 0,
+        totalTransforms: 0,
+        persuadedStrawpig: false
+      }
     };
   },
 
@@ -251,7 +384,17 @@ window.SFTW.Campaign = {
         discovered: Array.from(discSet),
         upgrades: {},
         fullBonuses: (saved.fullBonuses && typeof saved.fullBonuses === "object") ? { ...saved.fullBonuses } : {},
-        pilots: {}
+        pilots: {},
+        achievements: Array.isArray(saved.achievements) ? saved.achievements.slice() : [],
+        achStats: {
+          totalGoldEarned: (saved.achStats && typeof saved.achStats.totalGoldEarned === "number")
+            ? Math.max(saved.achStats.totalGoldEarned, typeof saved.gold === "number" ? saved.gold : 0)
+            : (typeof saved.gold === "number" ? saved.gold : 0),
+          maxSingleDamage: (saved.achStats && typeof saved.achStats.maxSingleDamage === "number") ? saved.achStats.maxSingleDamage : 0,
+          totalRepairs: (saved.achStats && typeof saved.achStats.totalRepairs === "number") ? saved.achStats.totalRepairs : 0,
+          totalTransforms: (saved.achStats && typeof saved.achStats.totalTransforms === "number") ? saved.achStats.totalTransforms : 0,
+          persuadedStrawpig: !!(saved.achStats && saved.achStats.persuadedStrawpig)
+        }
       };
       for (const id of this.data.roster) {
         const upKey = this.getUpgradeKey(id);
@@ -414,14 +557,18 @@ window.SFTW.Campaign = {
   },
 
   /**
-   * 開始新遊戲：重置關卡進度、資金、隊伍、改造與駕駛員等級（保留圖鑑收集紀錄）
+   * 開始新遊戲：重置關卡進度、資金、隊伍、改造與駕駛員等級（保留圖鑑與成就收集紀錄）
    */
   resetNewGame() {
     const prevDiscovered = (this.data && Array.isArray(this.data.discovered)) ? this.data.discovered.slice() : [];
+    const prevAchievements = (this.data && Array.isArray(this.data.achievements)) ? this.data.achievements.slice() : [];
+    const prevAchStats = (this.data && this.data.achStats) ? { ...this.data.achStats } : null;
     const fresh = this.defaultData();
     const discSet = new Set(fresh.discovered);
     for (const cid of prevDiscovered) discSet.add(cid);
     fresh.discovered = Array.from(discSet);
+    fresh.achievements = prevAchievements;
+    if (prevAchStats) fresh.achStats = prevAchStats;
     fresh.hasProgress = true;
     fresh.lastStageId = 1;
     fresh.lastScene = "stage";
@@ -523,8 +670,91 @@ window.SFTW.Campaign = {
   addGold(amount) {
     if (!this.data) this.load();
     this.data.gold = Math.max(0, this.data.gold + amount);
+    if (amount > 0) {
+      if (!this.data.achStats) this.data.achStats = { totalGoldEarned: 0, maxSingleDamage: 0, totalRepairs: 0, totalTransforms: 0, persuadedStrawpig: false };
+      this.data.achStats.totalGoldEarned = (this.data.achStats.totalGoldEarned || 0) + amount;
+    }
+    this.checkAchievements(true);
     this.save();
     return this.data.gold;
+  },
+
+  ensureAchStats() {
+    if (!this.data) this.load();
+    if (!Array.isArray(this.data.achievements)) this.data.achievements = [];
+    if (!this.data.achStats) {
+      this.data.achStats = { totalGoldEarned: this.data.gold || 0, maxSingleDamage: 0, totalRepairs: 0, totalTransforms: 0, persuadedStrawpig: false };
+    }
+    return this.data.achStats;
+  },
+
+  recordSingleDamage(dmg) {
+    const st = this.ensureAchStats();
+    if (typeof dmg === "number" && dmg > (st.maxSingleDamage || 0)) {
+      st.maxSingleDamage = dmg;
+    }
+    return this.checkAchievements(true);
+  },
+
+  recordRepairAction() {
+    const st = this.ensureAchStats();
+    st.totalRepairs = (st.totalRepairs || 0) + 1;
+    return this.checkAchievements(true);
+  },
+
+  recordTransformAction() {
+    const st = this.ensureAchStats();
+    st.totalTransforms = (st.totalTransforms || 0) + 1;
+    return this.checkAchievements(true);
+  },
+
+  recordPersuadeStrawpig() {
+    const st = this.ensureAchStats();
+    st.persuadedStrawpig = true;
+    return this.checkAchievements(true);
+  },
+
+  checkAchievements(notifyUI = false) {
+    if (!this.data) this.load();
+    this.ensureAchStats();
+    const newlyUnlocked = [];
+    for (const ach of (window.SFTW.Achievements || [])) {
+      if (this.data.achievements.includes(ach.id)) continue;
+      const prog = ach.getProgress(this);
+      if (prog.cur >= prog.max) {
+        this.data.achievements.push(ach.id);
+        newlyUnlocked.push(ach);
+      }
+    }
+    if (newlyUnlocked.length > 0) {
+      this.save();
+      if (notifyUI && window.SFTW.Renderer && window.SFTW.Renderer.showSaveToast) {
+        const names = newlyUnlocked.map(a => `${a.icon}【${a.name}】`).join("、");
+        window.SFTW.Renderer.showSaveToast(`🏆 成就解鎖：${names}！`);
+        if (window.SFTW.AudioAdapter && window.SFTW.AudioAdapter.playLevelUp) {
+          window.SFTW.AudioAdapter.playLevelUp();
+        }
+      }
+    }
+    return newlyUnlocked;
+  },
+
+  getAchievementsStatus() {
+    if (!this.data) this.load();
+    this.checkAchievements(false);
+    const unlockedSet = new Set(this.data.achievements || []);
+    return (window.SFTW.Achievements || []).map(ach => {
+      const prog = ach.getProgress(this);
+      const unlocked = unlockedSet.has(ach.id) || prog.cur >= prog.max;
+      return {
+        ...ach,
+        unlocked,
+        cur: unlocked ? prog.max : prog.cur,
+        max: prog.max,
+        unit: prog.unit,
+        percent: prog.max > 0 ? Math.min(100, Math.round(((unlocked ? prog.max : prog.cur) / prog.max) * 100)) : 0
+      };
+    });
   },
 
   isRedhoodInjured() {
@@ -545,6 +775,7 @@ window.SFTW.Campaign = {
     } else if (state === "mk2") {
       this.discoverUnit("redhood_mk2");
     }
+    this.checkAchievements(true);
     this.save();
   },
 
@@ -560,6 +791,7 @@ window.SFTW.Campaign = {
     if (clearedOrder < (window.SFTW.IMPLEMENTED_MAX_STAGE || 25) && curOrder <= clearedOrder) {
       this.data.currentStageId = nextId;
     }
+    this.checkAchievements(true);
     this.save();
   },
 
@@ -644,6 +876,7 @@ window.SFTW.Campaign = {
     const before = p.kills || 0;
     p.kills = before + count;
     const justReachedAce = before < threshold && p.kills >= threshold;
+    this.checkAchievements(true);
     this.save();
     return {
       kills: p.kills,
@@ -777,6 +1010,7 @@ window.SFTW.Campaign = {
 
     this.data.gold -= cost;
     up[statKey] = lv + 1;
+    this.checkAchievements(true);
     this.save();
     const totalNow = this.getTotalUpgradeCount(templateId);
     const maxSlots = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;

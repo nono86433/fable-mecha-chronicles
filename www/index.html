@@ -116,8 +116,6 @@
         <button type="button" class="title-info-btn" id="btn-title-info" title="玩法說明與基本指令" aria-label="玩法說明">i</button>
         <div class="title-tag">FABLE MECHA CHRONICLES // v0.3</div>
         <h1 class="title-main">童話機兵戰記</h1>
-        <p class="title-sub">第 1 話：森林裡的紅衣死神，外賣絕不遲到！</p>
-        <div class="title-showcase" id="title-showcase"></div>
         <p class="title-desc">
           童話機工曆 3026 年，反派集體點滿重工業科技樹！<br />
           操控小紅帽的祖傳機甲，用移動、射程攻擊與熱血精神力守住外婆的紅豆湯！
@@ -129,9 +127,10 @@
             <span class="continue-sub" id="continue-game-sub">尚無遊玩紀錄</span>
           </button>
           <button type="button" class="big-btn secondary" id="btn-open-flowchart-title">🗺️ 路線分支流程圖</button>
+          <button type="button" class="big-btn secondary ach-title-btn" id="btn-open-achievements-title">🏆 成就系統</button>
           <button type="button" class="big-btn secondary" id="btn-open-settings-title">⚙️ 設定與圖鑑</button>
         </div>
-        <!-- 遊戲開始介面內嵌：SRW 風格全 25 話路線分支流程預覽圖（點擊可放大／跳關） -->
+        <!-- 遊戲開始介面內嵌：SRW 風格全 25 話路線分支流程預覽圖（點擊展開完整路線圖） -->
         <div id="title-flowchart-preview" class="title-flowchart-preview" title="點擊展開完整路線分支流程圖"></div>
       </div>
 
@@ -571,6 +570,18 @@
         </div>
         <div id="flowchart-svg-container" class="flowchart-svg-container"></div>
         <div id="flowchart-node-detail" class="flowchart-node-detail"></div>
+      </div>
+    </div>
+
+    <!-- 🏆 成就系統彈窗（10 項成就任務＋即時進度條） -->
+    <div id="achievements-modal" class="modal-overlay hidden">
+      <div class="modal-card achievements-modal-card">
+        <div class="modal-header">
+          <h2>🏆 成就系統</h2>
+          <button type="button" class="close-btn" id="btn-close-achievements">✕</button>
+        </div>
+        <div id="achievements-summary" class="achievements-summary"></div>
+        <div id="achievements-body" class="achievements-body"></div>
       </div>
     </div>
   </div>

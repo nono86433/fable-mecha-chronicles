@@ -172,16 +172,10 @@ window.SFTW.Game = {
       }
     }
 
-    // 標題畫面「🗺️ 路線分支流程圖」按鈕＆預覽橫幅點擊開啟
+    // 標題畫面「🗺️ 路線分支流程圖」按鈕＆預覽橫幅點擊開啟（純檢視路線與劇情大綱，不提供跳關避免主線與存檔混亂）
     const openFlowchart = () => {
       A.unlock(); A.playClick();
-      R.openFlowchartModal((targetStageId) => {
-        A.playClick();
-        R.closeFlowchartModal();
-        R.els.titleOverlay.classList.add("hidden");
-        R.els.intermissionOverlay.classList.add("hidden");
-        this.launchStage(targetStageId, false);
-      });
+      R.openFlowchartModal();
     };
     const btnOpenFlowchartTitle = document.getElementById("btn-open-flowchart-title");
     if (btnOpenFlowchartTitle) btnOpenFlowchartTitle.addEventListener("click", openFlowchart);
@@ -192,6 +186,22 @@ window.SFTW.Game = {
       btnCloseFlowchart.addEventListener("click", () => {
         A.playClick();
         R.closeFlowchartModal();
+      });
+    }
+
+    // 標題畫面「🏆 成就系統」按鈕
+    const btnOpenAchTitle = document.getElementById("btn-open-achievements-title");
+    if (btnOpenAchTitle) {
+      btnOpenAchTitle.addEventListener("click", () => {
+        A.unlock(); A.playClick();
+        R.openAchievementsModal();
+      });
+    }
+    const btnCloseAch = document.getElementById("btn-close-achievements");
+    if (btnCloseAch) {
+      btnCloseAch.addEventListener("click", () => {
+        A.playClick();
+        R.closeAchievementsModal();
       });
     }
 
@@ -1069,6 +1079,7 @@ window.SFTW.Game = {
 
     if (window.SFTW.Campaign) {
       window.SFTW.Campaign.discoverUnit(nextId);
+      window.SFTW.Campaign.recordTransformAction();
     }
 
     const hpPct = Math.round(hpRatio * 100);
@@ -1185,6 +1196,7 @@ window.SFTW.Game = {
       window.SFTW.AudioAdapter.playSpirit();
     }
     R.addLog(`🔧 ${healer.pilotName}（Lv.${healer.level}）使用【現場應急木工修理】為 ${target.pilotName} 恢復 ${actualHeal} HP（${target.hp}/${target.maxHp}）！`, true);
+    if (window.SFTW.Campaign) window.SFTW.Campaign.recordRepairAction();
 
     // 修理支援經驗值：依【被修理友機等級 − 修理機等級】動態計算，並像戰鬥結算一樣彈出經驗值視窗！
     const expGained = window.SFTW.Combat.calculateRepairExpGain(healer, target);
@@ -1260,6 +1272,9 @@ window.SFTW.Game = {
     const tpl = window.SFTW.UnitTemplates[persuasion.unlockTemplateId || target.templateId];
     if (persuasion.unlockTemplateId) {
       window.SFTW.Campaign.unlockUnit(persuasion.unlockTemplateId);
+      if (persuasion.unlockTemplateId === "strawpig") {
+        window.SFTW.Campaign.recordPersuadeStrawpig();
+      }
     }
     target.faction = "player";
     target.pilotName = persuasion.newPilotName || (tpl ? tpl.pilotName : target.pilotName);
@@ -1516,6 +1531,9 @@ window.SFTW.Game = {
     if (strike1.hit) {
       const critTag = strike1.isCrit ? "⚡爆擊！" : "";
       R.addLog(`${attacker.pilotName} 以【${weapon.name}】${critTag}對 ${defender.pilotName} 造成 ${strike1.actualDamage} 傷害！`, strike1.isCrit || strike1.isHotblood || strike1.destroyed);
+      if (attacker.faction === "player" && window.SFTW.Campaign) {
+        window.SFTW.Campaign.recordSingleDamage(strike1.actualDamage);
+      }
     } else {
       R.addLog(`${attacker.pilotName} 的【${weapon.name}】被 ${defender.pilotName} 閃開了！`);
     }
@@ -1549,6 +1567,9 @@ window.SFTW.Game = {
         if (strike2.hit) {
           const critTag = strike2.isCrit ? "⚡爆擊！" : "";
           R.addLog(`${defender.pilotName} 反擊【${counterWeapon.name}】${critTag}造成 ${strike2.actualDamage} 傷害！`, strike2.isCrit || strike2.destroyed);
+          if (defender.faction === "player" && window.SFTW.Campaign) {
+            window.SFTW.Campaign.recordSingleDamage(strike2.actualDamage);
+          }
         } else {
           R.addLog(`${defender.pilotName} 的反擊落空了！`);
         }

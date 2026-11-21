@@ -126,13 +126,14 @@ window.SFTW.Renderer = {
       saveToast: document.getElementById("save-toast")
     };
 
-    // 標題畫面展示五台代表機甲立繪
-    this.els.titleShowcase.innerHTML =
-      window.SFTW.getSpriteSvg("redhood") +
-      window.SFTW.getSpriteSvg("pinocchio") +
-      window.SFTW.getSpriteSvg("brickpig") +
-      window.SFTW.getSpriteSvg("cinderella") +
-      window.SFTW.getSpriteSvg("wolf_boss");
+    if (this.els.titleShowcase) {
+      this.els.titleShowcase.innerHTML =
+        window.SFTW.getSpriteSvg("redhood") +
+        window.SFTW.getSpriteSvg("pinocchio") +
+        window.SFTW.getSpriteSvg("brickpig") +
+        window.SFTW.getSpriteSvg("cinderella") +
+        window.SFTW.getSpriteSvg("wolf_boss");
+    }
 
     // 綁定查看分頁切換
     this.els.inspectTabs.querySelectorAll(".inspect-tab-btn").forEach(btn => {
@@ -2333,7 +2334,7 @@ window.SFTW.Renderer = {
     el.innerHTML = `
       <div class="title-fc-head">
         <span>🗺️ 全 25 話關卡路線分支流程圖（第 10 話後分歧 A／B 線・第 14 話合流）</span>
-        <span class="title-fc-cta">🔍 點擊放大檢視／跳關</span>
+        <span class="title-fc-cta">🔍 點擊展開完整路線圖</span>
       </div>
       <div class="title-fc-scroll">${this.buildRouteFlowchartSvg(false)}</div>
     `;
@@ -2341,7 +2342,7 @@ window.SFTW.Renderer = {
     requestAnimationFrame(() => this.scrollFlowchartToCurrent(sc));
   },
 
-  openFlowchartModal(onJumpStage = null) {
+  openFlowchartModal() {
     const modal = document.getElementById("flowchart-modal");
     const canvas = document.getElementById("flowchart-svg-container");
     const detail = document.getElementById("flowchart-node-detail");
@@ -2383,14 +2384,9 @@ window.SFTW.Renderer = {
               ${isCur ? `<span style="font-size:11px;color:#0f172a;background:#facc15;padding:1px 7px;border-radius:999px;margin-left:4px;font-weight:900;">📍 目前進度</span>` : ""}
               ${cleared ? `<span style="font-size:12px;color:#4ade80;margin-left:4px;">✓ 已通關</span>` : ""}
             </div>
-            <div style="font-size:12.5px;color:#e2e8f0;margin-top:5px;line-height:1.55;">${synopsis}</div>
+            <div style="font-size:13px;color:#e2e8f0;margin-top:6px;line-height:1.6;">${synopsis}</div>
           </div>
-          <button type="button" class="big-btn primary" id="btn-fc-jump-now" style="padding:10px 16px;font-size:13px;white-space:nowrap;">🚀 跳至此關測試</button>
         `;
-        const jBtn = document.getElementById("btn-fc-jump-now");
-        if (jBtn && onJumpStage) {
-          jBtn.addEventListener("click", () => onJumpStage(st.id));
-        }
       }
     };
 
@@ -2411,6 +2407,59 @@ window.SFTW.Renderer = {
     const modal = document.getElementById("flowchart-modal");
     const popover = document.getElementById("flowchart-legend-popover");
     if (popover) popover.classList.add("hidden");
+    if (modal) modal.classList.add("hidden");
+  },
+
+  /**
+   * 渲染「🏆 成就系統」彈窗（10 項成就任務＋即時進度條＋達成率統計）
+   */
+  openAchievementsModal() {
+    const modal = document.getElementById("achievements-modal");
+    const body = document.getElementById("achievements-body");
+    const summary = document.getElementById("achievements-summary");
+    if (!modal || !body) return;
+    const list = window.SFTW.Campaign ? window.SFTW.Campaign.getAchievementsStatus() : [];
+    const doneCount = list.filter(a => a.unlocked).length;
+    const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+
+    if (summary) {
+      summary.innerHTML = `
+        <div class="ach-summary-row">
+          <span>🏆 成就達成進度：<strong>${doneCount} / ${list.length}</strong>（${pct}%）</span>
+          <span style="font-size:12px;color:#93c5fd;">成就紀錄跨輪次永久保留</span>
+        </div>
+        <div class="ach-summary-track"><div class="ach-summary-fill" style="width:${pct}%"></div></div>
+      `;
+    }
+
+    body.innerHTML = `
+      <div class="ach-grid">
+        ${list.map((a, idx) => `
+          <div class="ach-card ${a.unlocked ? "unlocked" : ""}">
+            <div class="ach-card-top">
+              <div class="ach-icon">${a.icon}</div>
+              <div class="ach-meta">
+                <div class="ach-title-row">
+                  <span class="ach-no">#${String(idx + 1).padStart(2, "0")}</span>
+                  <span class="ach-name">${a.name}</span>
+                  <span class="ach-badge ${a.unlocked ? "done" : ""}">${a.unlocked ? "✓ 已達成" : "未解鎖"}</span>
+                </div>
+                <div class="ach-desc">${a.desc}</div>
+              </div>
+            </div>
+            <div class="ach-prog-row">
+              <div class="ach-prog-track"><div class="ach-prog-fill" style="width:${a.percent}%"></div></div>
+              <span class="ach-prog-val">${a.cur.toLocaleString()} / ${a.max.toLocaleString()} ${a.unit}</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    modal.classList.remove("hidden");
+  },
+
+  closeAchievementsModal() {
+    const modal = document.getElementById("achievements-modal");
     if (modal) modal.classList.add("hidden");
   }
 };

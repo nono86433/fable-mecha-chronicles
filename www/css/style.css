@@ -4370,3 +4370,155 @@ html, body {
 .fc-radar-outer {
   animation: fcRadarPulse 1.8s ease-in-out infinite;
 }
+
+/* 🏆 成就系統彈窗與卡片樣式 */
+.big-btn.ach-title-btn {
+  border-color: rgba(250, 204, 21, 0.55);
+  color: #fef08a;
+}
+.big-btn.ach-title-btn:hover {
+  border-color: #fde047;
+  background: rgba(250, 204, 21, 0.16);
+}
+.achievements-modal-card {
+  width: min(94vw, 860px);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.achievements-summary {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  margin-bottom: 12px;
+}
+.ach-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: #fde047;
+  margin-bottom: 6px;
+}
+.ach-summary-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.85);
+  overflow: hidden;
+}
+.ach-summary-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+}
+.achievements-body {
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 10px;
+}
+.ach-card {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.78);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ach-card.unlocked {
+  border-color: rgba(250, 204, 21, 0.72);
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.34), rgba(15, 23, 42, 0.92));
+}
+.ach-card-top {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.ach-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.ach-card.unlocked .ach-icon {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.16);
+}
+.ach-meta {
+  flex: 1;
+  min-width: 0;
+}
+.ach-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ach-no {
+  font-size: 11px;
+  font-weight: 800;
+  color: #64748b;
+}
+.ach-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+.ach-card.unlocked .ach-name {
+  color: #fde047;
+}
+.ach-badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(71, 85, 105, 0.45);
+  color: #94a3b8;
+}
+.ach-badge.done {
+  background: rgba(34, 197, 94, 0.25);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.5);
+}
+.ach-desc {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.ach-prog-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ach-prog-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.85);
+  overflow: hidden;
+}
+.ach-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #4ade80);
+}
+.ach-card.unlocked .ach-prog-fill {
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+}
+.ach-prog-val {
+  font-size: 11px;
+  font-weight: 800;
+  color: #93c5fd;
+  white-space: nowrap;
+}
