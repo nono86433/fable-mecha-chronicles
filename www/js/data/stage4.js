@@ -204,7 +204,14 @@ window.SFTW.Stage4 = {
       faction: "player",
       side: "left",
       sprite: "tinman",
-      text: "我絕不丟下任何一位朋友！小紅帽，請讓我跟這顆滾燙的心陪你們一起衝去黃磚大道，幫里昂找回屬於百獸之王的『勇氣』！"
+      text: "我絕不丟下任何一位朋友！小紅帽，請讓我陪你們一起衝去黃磚大道，幫里昂奪回他的『勇氣胸章』！"
+    },
+    {
+      speaker: "小紅帽",
+      faction: "player",
+      side: "left",
+      sprite: "redhood",
+      text: "歡迎同行，汀曼先生！有你這麼穩重又溫柔的前排守護大家，里昂一定很快就能得救！"
     },
     {
       speaker: "系統提示",

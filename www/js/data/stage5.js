@@ -304,21 +304,42 @@ window.SFTW.Stage5 = {
       faction: "player",
       side: "left",
       sprite: "lion",
-      text: "哈哈哈！我終於明白了——智慧、感情、勇氣其實一直都在我們心裡！現在我再也不怕黑童話帝國的任何敵人了！"
+      text: "哈哈哈！謝謝你們幫我奪回勇氣胸章！現在我再也不會對黑童話帝國腿軟了！"
     },
     {
       speaker: "稻草人・史凱爾",
       faction: "player",
       side: "left",
       sprite: "scarecrow",
-      text: "根據我剛計算完的情報，黑童話帝國正在全大陸擴張。小紅帽，我們奧茲三人組決定正式加入格林童話義勇隊，跟你一起解放整個童話大陸！"
+      text: "根據剛剛截獲的情報，黑童話帝國正在全大陸四處掠奪其他村莊，看來這場仗才剛開始而已……"
+    },
+    {
+      speaker: "小紅帽",
+      faction: "player",
+      side: "left",
+      sprite: "redhood",
+      text: "史凱爾、汀曼、里昂——一路上跟你們並肩作戰真的超有默契！接下來對抗黑童話帝國還需要更多可靠的夥伴，你們願不願意正式加入我們的小隊，一起守護大家的童話大陸呢？"
+    },
+    {
+      speaker: "錫鐵人・汀曼",
+      faction: "player",
+      side: "left",
+      sprite: "tinman",
+      text: "（露出溫暖微笑）這正是我們心裡想說的話。跟小紅帽和大家並肩作戰，是最正確的選擇！"
+    },
+    {
+      speaker: "稻草人・史凱爾",
+      faction: "player",
+      side: "left",
+      sprite: "scarecrow",
+      text: "既然小紅帽正式邀請，我們奧茲三人組當然全力相挺！今後就一起把黑童話帝國徹底趕出大陸吧！"
     },
     {
       speaker: "皮諾丘",
       faction: "player",
       side: "left",
       sprite: "pinocchio",
-      text: "哇喔，我們現在足足有六台機甲了耶！以後出擊前可以依照關卡特性挑選要派誰上場囉！對了，剛剛皇宮鐘樓廣場傳來緊急求救訊號——"
+      text: "太好了，這下我們的陣容越來越豪華啦！對了，剛剛通訊器收到皇宮鐘樓廣場發來的緊急求救訊號——"
     },
     {
       speaker: "豬三弟・布里克",
@@ -331,7 +352,7 @@ window.SFTW.Stage5 = {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 5 CLEAR！【膽小獅（勇氣獅王機）】加入！綠野仙蹤三人組集結完成，後續關卡可自由於出擊前編組挑選機體！"
+      text: "STAGE 5 CLEAR！【膽小獅（勇氣獅王機）】加入！綠野仙蹤三人組正式合流，後續關卡可自由於出擊前編組挑選機體！"
     }
   ]
 };

@@ -217,7 +217,14 @@ window.SFTW.Stage3 = {
       faction: "player",
       side: "left",
       sprite: "scarecrow",
-      text: "沒錯！錫鐵人沒有『感情核心爐』就連機油都會凍住動彈不得。小紅帽，請讓我正式加入你們，一起殺進翡翠鍛造廠幫錫鐵人找回他的心！"
+      text: "沒錯！錫鐵人沒有『感情核心爐』就連機油都會凍住動彈不得。小紅帽，可以讓我跟你們一起行動嗎？我想跟大家一起殺進翡翠鍛造廠幫錫鐵人找回他的心！"
+    },
+    {
+      speaker: "小紅帽",
+      faction: "player",
+      side: "left",
+      sprite: "redhood",
+      text: "當然歡迎！有史凱爾這麼可靠的軍師一起同行，我們一定能順利救出錫鐵人，出發吧！"
     },
     {
       speaker: "系統提示",
