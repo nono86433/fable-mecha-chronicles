@@ -9,8 +9,9 @@ window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage8 = {
   id: 8,
-  maxDeploy: 6,
+  maxDeploy: 5,
   forcedUnits: ["redhood", "brickpig"],
+  stageGuestUnits: [],
   unitOverrides: { redhood: { id: "u5_redhood", forceTemplateKey: "redhood" } },
   allySpawnSlots: [{x:2,y:11},{x:3,y:11},{x:1,y:12},{x:3,y:12},{x:1,y:11},{x:2,y:13}],
   title: "第 8 話：沃爾夫的陰謀",

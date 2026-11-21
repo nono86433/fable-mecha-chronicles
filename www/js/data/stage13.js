@@ -8,8 +8,9 @@ window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage13 = {
   id: 13,
-  maxDeploy: 7,
-  forcedUnits: ["redhood", "alice"],
+  maxDeploy: 6,
+  forcedUnits: ["redhood"],
+  stageGuestUnits: ["alice"],
   unitOverrides: { redhood: { forceTemplateKey: "redhood_mk2" } },
   allySpawnSlots: [{x:7,y:7},{x:7,y:12},{x:6,y:12},{x:7,y:11},{x:8,y:12},{x:5,y:11},{x:9,y:11}],
   title: "第 13 話：奇境的量子茶會",
@@ -18,7 +19,7 @@ window.SFTW.Stage13 = {
   allowRedhoodDefeat: false,
   width: 15,
   height: 15,
-  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion", "cinderella", "sleepingbeauty", "woodpig", "snowwhite", "alice"],
+  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion", "cinderella", "sleepingbeauty", "woodpig", "snowwhite"],
   map: [
     ["F","F","P","P","R","R","P","B","P","R","R","P","P","F","F"],
     ["F","P","P","P","R","P","P","P","P","P","R","P","P","P","F"],

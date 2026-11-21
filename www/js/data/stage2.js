@@ -9,9 +9,10 @@ window.SFTW.Stage2 = {
   shortTitle: "第 2 話：違章建築保衛戰",
   objectiveText: "勝利條件：全滅敵軍（敗北：小紅帽或豬三弟被擊墜）",
   skipSortiePicker: true,
+  stageGuestUnits: ["brickpig"],
   width: 15,
   height: 15,
-  unlockOnStart: ["brickpig"],
+  unlockOnStart: [],
   // 15 × 15 工地地形（含 B=磚造堡壘）
   map: [
     ["F","F","P","P","P","P","R","R","P","P","P","F","F","F","F"],

@@ -751,9 +751,22 @@ window.SFTW.Renderer = {
         `);
       }
 
+      if (payload.repairInfo) {
+        const ri = payload.repairInfo;
+        blocks.push(`
+          <div class="reward-gold-card" style="border-color:#4ade80;background:linear-gradient(135deg,rgba(34,197,94,0.18),rgba(14,165,233,0.12));">
+            <div style="font-size:12px;color:#86efac;font-weight:800;">🔧 現場應急修理完成</div>
+            <div style="font-size:18px;font-weight:900;color:#4ade80;margin-top:3px;">${ri.targetName}（Lv.${ri.targetLevel}）回復 +${ri.actualHeal} HP</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">目前 HP：${ri.afterHp} / ${ri.maxHp}（依目標等級差計算支援經驗值）</div>
+          </div>
+        `);
+      }
+
       if (expResult && allyUnit) {
         const expPct = Math.min(100, Math.round((expResult.currentExp / expResult.expToNext) * 100));
-        const reasonTag = enemyKilled ? "擊破敵機獎賞" : "戰鬥交鋒經驗";
+        const reasonTag = payload.repairInfo
+          ? `修理 Lv.${payload.repairInfo.targetLevel} 友機支援經驗`
+          : (enemyKilled ? "擊破敵機獎賞" : "戰鬥交鋒經驗");
         blocks.push(`
           <div class="reward-exp-card">
             <div class="reward-exp-head">
@@ -795,11 +808,13 @@ window.SFTW.Renderer = {
         return;
       }
 
-      this.els.rewardModalTitle.textContent = expResult && expResult.leveledUp
-        ? "🎉 戰鬥結算 — 駕駛員升級！"
-        : goldReward
-          ? "💰 戰鬥結算 — 敵機擊墜！"
-          : "⭐ 戰鬥結算 — 獲得經驗值";
+      this.els.rewardModalTitle.textContent = payload.repairInfo
+        ? (expResult && expResult.leveledUp ? "🎉 修理結算 — 駕駛員升級！" : "🔧 修理結算 — 獲得支援經驗值")
+        : (expResult && expResult.leveledUp
+          ? "🎉 戰鬥結算 — 駕駛員升級！"
+          : goldReward
+            ? "💰 戰鬥結算 — 敵機擊墜！"
+            : "⭐ 戰鬥結算 — 獲得經驗值");
       this.els.rewardModalBody.innerHTML = blocks.join("");
       this.els.rewardModal.classList.remove("hidden");
 
@@ -1780,16 +1795,25 @@ window.SFTW.Renderer = {
   },
 
   /**
-   * 渲染「出擊機體編成」視窗（支援強制出擊鎖定＋自由勾選至本關上限！）
+   * 渲染「出擊機體編成」視窗（強制出擊置頂、不預設勾選其餘機體、排除本關新加入機體、上限不超過可用機數）
    */
-  renderSortieModal(stage, rosterIds, selectedSet, onToggleUnit) {
+  renderSortieModal(stage, rosterIds, selectedSet, onToggleUnit, effectiveMaxDeploy = null) {
     if (!this.els.sortieModal) return;
     const forced = new Set(stage.forcedUnits || []);
-    const maxDeploy = stage.maxDeploy || 6;
+    const maxDeploy = effectiveMaxDeploy || Math.min(stage.maxDeploy || 6, rosterIds.length);
     const Campaign = window.SFTW.Campaign;
 
+    const guestNames = (stage.stageGuestUnits || [])
+      .map(gid => {
+        const gt = window.SFTW.UnitTemplates[gid];
+        return gt ? `${gt.pilotName}（${gt.mechName}）` : gid;
+      });
+    const guestNote = guestNames.length > 0
+      ? `｜✨ 本話劇情現場參戰：${guestNames.join("、")}（不佔出擊名額）`
+      : "";
+
     this.els.sortieModalTitle.textContent = `🚀 出擊編成 — ${stage.shortTitle}`;
-    this.els.sortieStageDesc.textContent = `本關最多出擊 ${maxDeploy} 機（🔒 標記為劇情強制出擊角色，不可取消）`;
+    this.els.sortieStageDesc.textContent = `請自行點選本關出擊機體，最多 ${maxDeploy} 機（🔒 強制出擊角色固定置頂）${guestNote}`;
     this.els.sortieCountPill.textContent = `已選 ${selectedSet.size} / ${maxDeploy} 機`;
 
     this.els.sortieGrid.innerHTML = rosterIds.map(uid => {

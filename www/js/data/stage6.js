@@ -9,15 +9,16 @@ window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage6 = {
   id: 6,
-  maxDeploy: 6,
-  forcedUnits: ["redhood", "brickpig", "cinderella"],
+  maxDeploy: 5,
+  forcedUnits: ["redhood", "brickpig"],
+  stageGuestUnits: ["cinderella"],
   allySpawnSlots: [{x:2,y:12},{x:3,y:11},{x:4,y:10},{x:1,y:13},{x:2,y:11},{x:3,y:12}],
   title: "第 6 話：午夜十二點斷電危機！說得欠債的豬大哥！",
   shortTitle: "第 6 話：午夜斷電與說得豬大哥",
   objectiveText: "勝利條件：全滅敵軍（提示：讓豬三弟靠近豬大哥執行【說得】！）",
   width: 15,
   height: 15,
-  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion", "cinderella"],
+  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion"],
   map: [
     ["F","F","P","P","R","R","R","R","R","R","B","P","P","F","F"],
     ["F","P","P","B","R","P","P","P","P","R","P","P","P","P","F"],

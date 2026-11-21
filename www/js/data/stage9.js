@@ -7,8 +7,9 @@ window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage9 = {
   id: 9,
-  maxDeploy: 6,
+  maxDeploy: 5,
   forcedUnits: ["redhood", "brickpig"],
+  stageGuestUnits: [],
   unitOverrides: { redhood: { id: "u6_redhood_shuttle", forceTemplateKey: "redhood_shuttle" } },
   allySpawnSlots: [{x:1,y:12},{x:3,y:11},{x:2,y:11},{x:3,y:12},{x:2,y:12},{x:1,y:13}],
   title: "第 9 話：突破！黑森林封鎖線",

@@ -142,5 +142,33 @@ window.SFTW.Combat = {
     const ratio = killed ? 1.0 : 0.1;
     const minExp = killed ? 25 : 5;
     return Math.max(minExp, Math.round(STANDARD_KILL_EXP * ratio * mult));
+  },
+
+  /**
+   * 輔助機體「修理指令」經驗值公式：依【被修理友機等級 − 修理機等級】動態計算
+   * - 同等級基準 150 EXP；修理高等級友機倍率大幅提高（最高 4.0× = 600 EXP），讓輔助機體好練等！
+   * - 修理低等級友機倍率遞減，但保底至少 35 EXP
+   */
+  calculateRepairExpGain(healer, target) {
+    const STANDARD_REPAIR_EXP = 150;
+    const levelDiff = (target.level || 1) - (healer.level || 1);
+
+    let mult = 1.0;
+    if (levelDiff === 0) {
+      mult = 1.0;
+    } else if (levelDiff < 0) {
+      const above = Math.abs(levelDiff);
+      if (above === 1) mult = 0.75;
+      else if (above === 2) mult = 0.55;
+      else if (above === 3) mult = 0.40;
+      else mult = Math.max(0.25, 0.40 - (above - 3) * 0.05);
+    } else {
+      if (levelDiff === 1) mult = 1.35;
+      else if (levelDiff === 2) mult = 1.75;
+      else if (levelDiff === 3) mult = 2.20;
+      else mult = Math.min(4.0, 2.20 + (levelDiff - 3) * 0.45);
+    }
+
+    return Math.max(35, Math.round(STANDARD_REPAIR_EXP * mult));
   }
 };

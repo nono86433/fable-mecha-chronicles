@@ -258,23 +258,6 @@ window.SFTW.Game = {
     const btnSortieCancel = document.getElementById("btn-sortie-cancel");
     if (btnSortieCancel) btnSortieCancel.addEventListener("click", closeSortie);
 
-    const btnSortieAuto = document.getElementById("btn-sortie-auto");
-    if (btnSortieAuto) {
-      btnSortieAuto.addEventListener("click", () => {
-        if (!this.sortieState) return;
-        A.playClick();
-        const stg = (window.SFTW.Stages && window.SFTW.Stages[this.sortieState.stageId]) || window.SFTW.Stage1;
-        const maxDeploy = stg.maxDeploy || 6;
-        const nextSet = new Set(stg.forcedUnits || []);
-        for (const uid of this.sortieState.rosterIds) {
-          if (nextSet.size >= maxDeploy) break;
-          nextSet.add(uid);
-        }
-        this.sortieState.selectedSet = nextSet;
-        this.refreshSortieModal();
-      });
-    }
-
     const btnSortieConfirm = document.getElementById("btn-sortie-confirm");
     if (btnSortieConfirm) {
       btnSortieConfirm.addEventListener("click", () => {
@@ -314,57 +297,57 @@ window.SFTW.Game = {
   },
 
   /**
-   * 開啟出擊機體編成選單（第 1～2 話教學關跳過；其餘關卡可自由挑機並鎖定劇情強制出擊角色）
+   * 開啟出擊機體編成選單：
+   * - 第 1～2 話教學關跳過
+   * - 本關「新加入／現場參戰機體（stageGuestUnits）」不放進格納庫出擊選單，開戰後自動登場、過關才正式入庫
+   * - 強制出擊機體固定排在最前面；其餘機體預設皆為未選取，由玩家每關自行挑選
+   * - 上限人數絕不超過目前可用格納庫機體數
    */
   openSortiePicker(stageId, skipPrologue = false) {
     const stage = (window.SFTW.Stages && window.SFTW.Stages[stageId]) || window.SFTW.Stage1;
     const R = window.SFTW.Renderer;
 
-    // 確保本關卡開場加入或劇情強制出擊的角色已登錄在陣容中
+    const guestSet = new Set(stage.stageGuestUnits || []);
+
+    // 僅確保「前置既有機體」與「格納庫內強制出擊角色」已解鎖，絕不提前把本關新角色放進格納庫！
     if (Array.isArray(stage.unlockOnStart)) {
-      for (const uid of stage.unlockOnStart) window.SFTW.Campaign.unlockUnit(uid);
+      for (const uid of stage.unlockOnStart) {
+        if (!guestSet.has(uid)) window.SFTW.Campaign.unlockUnit(uid);
+      }
     }
     if (Array.isArray(stage.forcedUnits)) {
-      for (const uid of stage.forcedUnits) window.SFTW.Campaign.unlockUnit(uid);
+      for (const uid of stage.forcedUnits) {
+        if (!guestSet.has(uid)) window.SFTW.Campaign.unlockUnit(uid);
+      }
     }
 
-    const rosterIds = (window.SFTW.Campaign.data.roster || []).slice();
-    const maxDeploy = stage.maxDeploy || 6;
+    // 排除本關現場參戰的新加入機體，並將強制出擊機體固定排在最前面
+    const rawRoster = (window.SFTW.Campaign.data.roster || []).filter(uid => !guestSet.has(uid));
+    const forcedOrder = (stage.forcedUnits || []).filter(uid => rawRoster.includes(uid));
+    const forcedSet = new Set(forcedOrder);
+    const optionalUnits = rawRoster.filter(uid => !forcedSet.has(uid));
+    const rosterIds = forcedOrder.concat(optionalUnits);
 
-    if (stage.skipSortiePicker || rosterIds.length <= 2) {
+    if (stage.skipSortiePicker || rosterIds.length <= 1) {
       R.els.intermissionOverlay.classList.add("hidden");
       this.launchStage(stage.id, skipPrologue, null);
       return;
     }
 
-    const selectedSet = new Set();
-    for (const fId of (stage.forcedUnits || [])) {
-      if (rosterIds.includes(fId)) selectedSet.add(fId);
-    }
+    const effectiveMaxDeploy = Math.max(
+      forcedOrder.length,
+      Math.min(stage.maxDeploy || rosterIds.length, rosterIds.length)
+    );
 
-    // 優先預選本話原本 initialUnits 內的我方成員，再依陣容順序補滿至 maxDeploy
-    const defaultStageAllies = (stage.initialUnits || [])
-      .filter(u => {
-        const tpl = window.SFTW.UnitTemplates[u.templateId];
-        const isEnemy = (u.overrides && u.overrides.faction === "enemy") || (tpl && tpl.faction === "enemy");
-        return !isEnemy;
-      })
-      .map(u => u.templateId);
-
-    for (const uid of defaultStageAllies) {
-      if (selectedSet.size >= maxDeploy) break;
-      if (rosterIds.includes(uid)) selectedSet.add(uid);
-    }
-    for (const uid of rosterIds) {
-      if (selectedSet.size >= maxDeploy) break;
-      selectedSet.add(uid);
-    }
+    // 預設僅鎖定強制出擊機體，拿掉自動全選，其餘機體皆由玩家每關手動勾選！
+    const selectedSet = new Set(forcedOrder);
 
     this.sortieState = {
       stageId: stage.id,
       skipPrologue,
       rosterIds,
-      selectedSet
+      selectedSet,
+      effectiveMaxDeploy
     };
     this.refreshSortieModal();
   },
@@ -376,7 +359,8 @@ window.SFTW.Game = {
       stage,
       this.sortieState.rosterIds,
       this.sortieState.selectedSet,
-      (uid) => this.toggleSortieUnit(uid)
+      (uid) => this.toggleSortieUnit(uid),
+      this.sortieState.effectiveMaxDeploy
     );
   },
 
@@ -384,7 +368,7 @@ window.SFTW.Game = {
     if (!this.sortieState) return;
     const stage = (window.SFTW.Stages && window.SFTW.Stages[this.sortieState.stageId]) || window.SFTW.Stage1;
     const forced = new Set(stage.forcedUnits || []);
-    const maxDeploy = stage.maxDeploy || 6;
+    const maxDeploy = this.sortieState.effectiveMaxDeploy || Math.min(stage.maxDeploy || 6, this.sortieState.rosterIds.length);
     const sel = this.sortieState.selectedSet;
 
     if (forced.has(uid)) {
@@ -402,15 +386,16 @@ window.SFTW.Game = {
 
   launchStage(stageId, skipPrologue, selectedRosterIds = null) {
     const stage = (window.SFTW.Stages && window.SFTW.Stages[stageId]) || window.SFTW.Stage1;
-    // 若此關卡有新加入或強制出擊角色，立即登錄至隊伍陣容
+    const guestSet = new Set(stage.stageGuestUnits || []);
+    // 僅登錄前置既有機體與格納庫強制角色；本關新加入機體維持在過關後才入庫
     if (Array.isArray(stage.unlockOnStart)) {
       for (const uid of stage.unlockOnStart) {
-        window.SFTW.Campaign.unlockUnit(uid);
+        if (!guestSet.has(uid)) window.SFTW.Campaign.unlockUnit(uid);
       }
     }
     if (Array.isArray(stage.forcedUnits)) {
       for (const uid of stage.forcedUnits) {
-        window.SFTW.Campaign.unlockUnit(uid);
+        if (!guestSet.has(uid)) window.SFTW.Campaign.unlockUnit(uid);
       }
     }
     this.lastSortieSelection = selectedRosterIds
@@ -447,6 +432,12 @@ window.SFTW.Game = {
         }
       }
 
+      // 合併玩家自選的格納庫機體＋本關劇情現場參戰的新加入機體（stageGuestUnits）
+      const deployIds = selectedRosterIds.slice();
+      for (const gid of (stage.stageGuestUnits || [])) {
+        if (!deployIds.includes(gid)) deployIds.push(gid);
+      }
+
       // 先建立全部敵軍單位（確保尋找備用空位時不會與敵機重疊）
       const enemyUnits = enemyDefs.map(u => {
         if (window.SFTW.Campaign) {
@@ -462,7 +453,7 @@ window.SFTW.Game = {
 
       // 兩段式生成：先放置原關卡已有指定座標的劇情／既定機體（保留精準 ID 與站位）
       const extraChosen = [];
-      for (const uid of selectedRosterIds) {
+      for (const uid of deployIds) {
         const def = stagePlayerDefs.get(uid);
         if (def) {
           const ov = { ...((stage.unitOverrides && stage.unitOverrides[uid]) || {}), ...(def.overrides || {}) };
@@ -947,15 +938,15 @@ window.SFTW.Game = {
     }
     R.addLog(`🔧 ${healer.pilotName}（Lv.${healer.level}）使用【現場應急木工修理】為 ${target.pilotName} 恢復 ${actualHeal} HP（${target.hp}/${target.maxHp}）！`, true);
 
-    // 修理支援獲得經驗值，等級提升後修理量也會跟著成長！
-    const expGained = 80;
+    // 修理支援經驗值：依【被修理友機等級 − 修理機等級】動態計算，並像戰鬥結算一樣彈出經驗值視窗！
+    const expGained = window.SFTW.Combat.calculateRepairExpGain(healer, target);
     const expRes = window.SFTW.Campaign.addPilotExp(healer.templateId, expGained);
     if (expRes) {
       healer.level = expRes.newLevel;
       healer.exp = expRes.currentExp;
       healer.maxSp = expRes.maxSp;
       healer.pilotStats = { ...expRes.stats };
-      R.addLog(`⭐ ${healer.pilotName} 執行現場修理獲得 ${expGained} EXP！`, expRes.leveledUp);
+      R.addLog(`⭐ ${healer.pilotName} 修理 Lv.${target.level || 1} ${target.pilotName} 獲得 ${expGained} EXP！`, expRes.leveledUp);
       if (expRes.leveledUp) {
         window.SFTW.AudioAdapter.playLevelUp();
         const nextHeal = window.SFTW.getRepairAmount ? window.SFTW.getRepairAmount(healer) : rawHeal;
@@ -964,12 +955,19 @@ window.SFTW.Game = {
     }
 
     this.refreshUI();
-    if (expRes && expRes.leveledUp) {
+    if (expRes) {
       await R.showCombatRewardModal({
         goldReward: null,
         expResult: expRes,
         allyUnit: healer,
-        enemyKilled: false
+        enemyKilled: false,
+        repairInfo: {
+          targetName: target.pilotName,
+          targetLevel: target.level || 1,
+          actualHeal,
+          afterHp: target.hp,
+          maxHp: target.maxHp
+        }
       });
     }
 
@@ -2014,10 +2012,12 @@ window.SFTW.Game = {
   async checkWinLoss() {
     const R = window.SFTW.Renderer;
     const hero = this.state.units.find(u => u.templateId === "redhood");
-    const forcedProtectedIds = (this.state.stage.forcedUnits || []).filter(uid => {
-      if (uid === "redhood" && this.state.stage.allowRedhoodDefeat) return false;
-      return true;
-    });
+    const forcedProtectedIds = []
+      .concat(this.state.stage.forcedUnits || [], this.state.stage.stageGuestUnits || [])
+      .filter(uid => {
+        if (uid === "redhood" && this.state.stage.allowRedhoodDefeat) return false;
+        return true;
+      });
     const requiredHeroDead = forcedProtectedIds.some(uid => {
       const u = this.state.units.find(unit => unit.templateId === uid && unit.faction === "player");
       return u && u.hp <= 0;

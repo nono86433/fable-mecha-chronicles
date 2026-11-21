@@ -8,8 +8,9 @@ window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage12 = {
   id: 12,
-  maxDeploy: 7,
-  forcedUnits: ["redhood", "snowwhite"],
+  maxDeploy: 6,
+  forcedUnits: ["redhood"],
+  stageGuestUnits: ["snowwhite"],
   unitOverrides: { redhood: { forceTemplateKey: "redhood_mk2" } },
   allySpawnSlots: [{x:7,y:7},{x:7,y:12},{x:6,y:11},{x:8,y:11},{x:5,y:12},{x:9,y:12},{x:7,y:13}],
   title: "第 12 話：白雪與七矮人的水晶礦坑",
@@ -18,7 +19,7 @@ window.SFTW.Stage12 = {
   allowRedhoodDefeat: false,
   width: 15,
   height: 15,
-  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion", "cinderella", "sleepingbeauty", "woodpig", "snowwhite"],
+  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion", "cinderella", "sleepingbeauty", "woodpig"],
   map: [
     ["F","F","P","P","P","B","R","R","R","B","P","P","P","F","F"],
     ["F","P","P","X","P","P","R","P","R","P","P","X","P","P","F"],

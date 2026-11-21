@@ -9,8 +9,9 @@ window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage7 = {
   id: 7,
-  maxDeploy: 6,
+  maxDeploy: 5,
   forcedUnits: ["redhood"],
+  stageGuestUnits: [],
   allySpawnSlots: [{x:2,y:12},{x:1,y:13},{x:3,y:11},{x:3,y:12},{x:1,y:11},{x:2,y:11}],
   title: "第 7 話：不要叫我起床！強制睡眠領域攻防戰！",
   shortTitle: "第 7 話：不要叫我起床！雙BOSS攻防戰",

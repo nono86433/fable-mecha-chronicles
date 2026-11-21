@@ -14,9 +14,10 @@ window.SFTW.Stage5 = {
   allowRedhoodDefeat: false,
   width: 15,
   height: 15,
-  maxDeploy: 6,
-  forcedUnits: ["redhood", "scarecrow", "tinman", "lion"],
-  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion"],
+  maxDeploy: 4,
+  forcedUnits: ["redhood", "scarecrow", "tinman"],
+  stageGuestUnits: ["lion"],
+  unlockOnStart: ["brickpig", "scarecrow", "tinman"],
   allySpawnSlots: [
     { x: 2, y: 12 }, { x: 4, y: 11 }, { x: 3, y: 11 }, { x: 3, y: 12 }, { x: 1, y: 12 }, { x: 2, y: 13 }
   ],
