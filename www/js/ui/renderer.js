@@ -736,9 +736,9 @@ window.SFTW.Renderer = {
   },
 
   /**
-   * 戰鬥結束後的「金幣／經驗值／升級」確認視窗（由玩家手動點掉）
+   * 戰鬥／修理結束後的「金幣／修理／經驗值／升級」確認視窗（由玩家手動點掉）
    */
-  showCombatRewardModal({ goldReward, expResult, allyUnit, enemyKilled }) {
+  showCombatRewardModal({ goldReward, expResult, allyUnit, enemyKilled, repairInfo } = {}) {
     return new Promise(resolve => {
       const blocks = [];
 
@@ -751,8 +751,8 @@ window.SFTW.Renderer = {
         `);
       }
 
-      if (payload.repairInfo) {
-        const ri = payload.repairInfo;
+      if (repairInfo) {
+        const ri = repairInfo;
         blocks.push(`
           <div class="reward-gold-card" style="border-color:#4ade80;background:linear-gradient(135deg,rgba(34,197,94,0.18),rgba(14,165,233,0.12));">
             <div style="font-size:12px;color:#86efac;font-weight:800;">🔧 現場應急修理完成</div>
@@ -764,8 +764,8 @@ window.SFTW.Renderer = {
 
       if (expResult && allyUnit) {
         const expPct = Math.min(100, Math.round((expResult.currentExp / expResult.expToNext) * 100));
-        const reasonTag = payload.repairInfo
-          ? `修理 Lv.${payload.repairInfo.targetLevel} 友機支援經驗`
+        const reasonTag = repairInfo
+          ? `修理 Lv.${repairInfo.targetLevel} 友機支援經驗`
           : (enemyKilled ? "擊破敵機獎賞" : "戰鬥交鋒經驗");
         blocks.push(`
           <div class="reward-exp-card">
@@ -808,7 +808,7 @@ window.SFTW.Renderer = {
         return;
       }
 
-      this.els.rewardModalTitle.textContent = payload.repairInfo
+      this.els.rewardModalTitle.textContent = repairInfo
         ? (expResult && expResult.leveledUp ? "🎉 修理結算 — 駕駛員升級！" : "🔧 修理結算 — 獲得支援經驗值")
         : (expResult && expResult.leveledUp
           ? "🎉 戰鬥結算 — 駕駛員升級！"
