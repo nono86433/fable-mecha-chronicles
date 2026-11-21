@@ -341,7 +341,7 @@ window.SFTW.Renderer = {
       if (r.trigger === "playerPhaseStart") when = `第 ${r.turn} 回合・我方階段開始`;
       else if (r.trigger === "enemyPhaseStart") when = `第 ${r.turn} 回合・敵方階段開始`;
       else if (r.trigger === "onUnitDefeated") when = `擊破特定目標時`;
-      else if (r.trigger === "onEnterArea") when = r.transformUnitId ? `指揮艇抵達外婆家換乘二號機` : `踏入特定防線區域時`;
+      else if (r.trigger === "onEnterArea") when = r.transformUnitId ? `指揮艇抵達紅豆湯實驗室換乘二號機` : `踏入特定防線區域時`;
       const combinedReinfLines = Array.isArray(r.enemyDialogue) && r.enemyDialogue.length
         ? [...r.dialogue, ...r.enemyDialogue]
         : r.dialogue;
@@ -1406,7 +1406,7 @@ window.SFTW.Renderer = {
       6: "午夜斷電危機解除！【灰姑娘】正式入隊！整備後編組出擊第 7 話《強制睡眠領域》！",
       7: "睡美人覺醒入隊——但緊急警報傳來，外婆家遭聯軍突襲！整備後火速回防第 8 話！",
       8: "紅帽一號機大破並遭遇帝國大軍包圍撤退！小紅帽改搭高速【紅帽緊急指揮艇】，整備後出擊第 9 話！",
-      9: "成功護送小紅帽指揮艇突破封鎖！整備後出擊第 10 話殺進外婆家啟動【紅帽二號機】！",
+      9: "成功護送小紅帽指揮艇突破封鎖！整備後出擊第 10 話殺進紅豆湯實驗室啟動【紅帽二號機】！",
       10: "傳說後繼機【紅帽二號機 RED-02】覺醒大破大野狼！整備後趕赴第 11 話尋找失蹤的豬二哥！",
       11: "三隻小豬世紀大團圓！【豬二哥・伍迪（千年原木重裝機）】入隊，整備後出擊第 12 話支援白雪公主！",
       12: "七矮人水晶礦場守住了！【白雪公主（魔鏡白雪號）】加盟！整備後追擊壞皇后進入第 13 話！",
@@ -1497,9 +1497,9 @@ window.SFTW.Renderer = {
         const wBonus = eff.weaponBonus || 0;
         const isInjuredRed = id === "redhood" && Campaign.isRedhoodInjured();
         const statusBadge = isInjuredRed
-          ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#38bdf8;">✈️ 暫時改搭緊急指揮艇 RED-CMD（一號機改造完整保留，換乘二號機立即繼承！）</div>`
+          ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#38bdf8;">✈️ 暫時改搭緊急指揮艇 RED-CMD</div>`
           : (id === "redhood" && Campaign.isRedhoodMk2()
-              ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#4ade80;">🔥 後繼機 RED-02 換乘完成（已繼承全部改造！）</div>`
+              ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#4ade80;">🔥 後繼機 RED-02 換乘完成</div>`
               : "");
         const fullBonusObj = eff.fullBonusId ? window.SFTW.getFullBonusInfo(eff.fullBonusId) : null;
         const fullBonusBadge = fullBonusObj

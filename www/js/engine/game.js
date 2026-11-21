@@ -1968,7 +1968,7 @@ window.SFTW.Game = {
           this.state.units.splice(idx, 1, mk2Inst);
           transformedUnit = mk2Inst;
           this.state.selectedUnitId = mk2Inst.id;
-          R.addLog(`🔥 換乘啟動！【${mk2Inst.pilotName}】開出傳說後繼機【${mk2Inst.mechName}】（完整繼承改造，立即可行動）！`, true);
+          R.addLog(`🔥 換乘啟動！【${mk2Inst.pilotName}】開出傳說後繼機【${mk2Inst.mechName}】（本回合可立刻行動）！`, true);
         }
       }
 
@@ -2246,7 +2246,8 @@ window.SFTW.Game = {
       if (this.state.stage.requireEventBeforeVictory && !this.state.triggeredReinforcements.has(this.state.stage.requireEventBeforeVictory)) {
         const obj = this.state.stage.objectiveTile;
         const coordHint = obj ? `(${obj.x + 1}, ${obj.y + 1})` : "目標地點";
-        R.addLog(`💡 外婆家周圍敵軍已清空！快讓小紅帽的【紅帽緊急指揮艇】移動至閃耀金框的【外婆家 ${coordHint}】開出二號機！`, true);
+        const labelHint = (obj && obj.label) ? obj.label : "紅豆湯實驗室";
+        R.addLog(`💡 實驗室周圍敵軍已清空！快讓小紅帽的【紅帽緊急指揮艇】移動至閃耀金框的【${labelHint} ${coordHint}】開出二號機！`, true);
         return false;
       }
 
