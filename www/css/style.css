@@ -699,6 +699,21 @@ html, body {
   z-index: 5;
 }
 
+/* 皮諾丘輔助修理目標（翠綠閃爍亮框） */
+.tile.repair-target {
+  box-shadow: inset 0 0 0 3px #22c55e, 0 0 15px rgba(34, 197, 94, 0.95);
+  animation: pulseTarget 0.85s infinite alternate;
+  z-index: 5;
+}
+
+.tile.repair-target::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 197, 94, 0.28);
+  pointer-events: none;
+}
+
 /* 敵方攻擊延伸範圍（紅色虛線框，與移動範圍清楚區隔） */
 .tile.threat-range {
   box-shadow: inset 0 0 0 2px rgba(244, 63, 94, 0.85);
@@ -3068,14 +3083,15 @@ html, body {
 
 .upgrade-pips {
   display: flex;
-  gap: 6px;
+  gap: 3px;
   align-items: center;
 }
 
 .upgrade-pip {
   flex: 1;
+  min-width: 8px;
   height: 14px;
-  border-radius: 4px;
+  border-radius: 3px;
   background: #1e293b;
   border: 1px solid #475569;
   transition: background 0.2s, box-shadow 0.2s;
@@ -3640,5 +3656,235 @@ html, body {
   .forecast-vs {
     text-align: center;
     font-size: 15px;
+  }
+}
+
+/* ==================== v0.3 機體定位標籤、修理指令與出擊編成彈窗 ==================== */
+.cmd-btn.repair-highlight {
+  border-color: #22c55e;
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.45), rgba(15, 23, 42, 0.92));
+  color: #dcfce7;
+}
+
+.cmd-btn.repair-highlight:hover {
+  border-color: #4ade80;
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+}
+
+.role-type-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
+  border: 1px solid #475569;
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+}
+
+.role-type-badge.tank {
+  border-color: #f59e0b;
+  background: rgba(217, 119, 6, 0.24);
+  color: #fde68a;
+}
+
+.role-type-badge.balanced {
+  border-color: #38bdf8;
+  background: rgba(2, 132, 199, 0.24);
+  color: #bae6fd;
+}
+
+.role-type-badge.agile {
+  border-color: #a855f7;
+  background: rgba(147, 51, 234, 0.24);
+  color: #e9d5ff;
+}
+
+.role-type-badge.support {
+  border-color: #22c55e;
+  background: rgba(22, 163, 74, 0.24);
+  color: #bbf7d0;
+}
+
+#sortie-modal {
+  z-index: 95;
+}
+
+.sortie-card {
+  max-width: 820px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sortie-info-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(30, 58, 138, 0.28);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: #dbeafe;
+}
+
+.sortie-count-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d97706, #ea580c);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.sortie-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.sortie-unit-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #334873;
+  background: #101933;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.14s, background 0.14s, box-shadow 0.14s;
+}
+
+.sortie-unit-card:hover {
+  border-color: #60a5fa;
+  background: #17254a;
+}
+
+.sortie-unit-card.selected {
+  border-color: #38bdf8;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), #122042);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+}
+
+.sortie-unit-card.forced {
+  border-color: #facc15;
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.22), #1a2444);
+  cursor: default;
+}
+
+.sortie-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid #4c6cb0;
+  background: #0a1020;
+  flex-shrink: 0;
+}
+
+.sortie-thumb img,
+.sortie-thumb svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sortie-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sortie-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.sortie-pilot-row {
+  font-size: 12px;
+  color: #93c5fd;
+  font-weight: 700;
+}
+
+.sortie-stat-row {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.sortie-lock-pill {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.24);
+  border: 1px solid #facc15;
+  color: #fef08a;
+  white-space: nowrap;
+}
+
+.sortie-check-pill {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.24);
+  border: 1px solid #4ade80;
+  color: #bbf7d0;
+  white-space: nowrap;
+}
+
+.sortie-off-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.25);
+  border: 1px solid #475569;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.sortie-mini-tag.repair {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(34, 197, 94, 0.22);
+  border: 1px solid #4ade80;
+  color: #bbf7d0;
+  font-weight: 800;
+}
+
+.sortie-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px solid #2b3f6b;
+}
+
+@media (max-width: 720px) {
+  .sortie-grid {
+    grid-template-columns: 1fr;
   }
 }

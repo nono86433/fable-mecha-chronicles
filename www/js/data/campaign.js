@@ -15,19 +15,19 @@ window.SFTW.PilotStatMeta = [
   { key: "skill",    label: "技量", desc: "高於敵方技量時提高爆擊率" }
 ];
 
-window.SFTW.TOTAL_CAMPAIGN_STAGES = 20; // 全長篇戰役規劃共 20 話（最終決戰於第 20 話）
-window.SFTW.IMPLEMENTED_MAX_STAGE = 9;  // 目前可遊玩實裝至第 9 話
+window.SFTW.TOTAL_CAMPAIGN_STAGES = 20; // 全長篇戰役規劃共 20 話（最終決戰於第 20 話：紅豆湯之神・外婆！）
+window.SFTW.IMPLEMENTED_MAX_STAGE = 13; // 目前可遊玩實裝至第 13 話（含綠野仙蹤三連戰＆豬二哥回歸線！）
 
 /**
- * 25 格全改造 BONUS（每台機體 5 項各滿 5 改 = 25 格完成後，6 選 1 永久鎖定不可更改！）
+ * 50 格全改造 BONUS（每台機體 5 項各滿 10 改 = 50 格完成後，6 選 1 永久鎖定不可更改！）
  */
 window.SFTW.FullUpgradeBonuses = [
-  { id: "range_plus_1",      icon: "🎯", label: "攻擊距離 +1 格", desc: "全武裝最大射程 +1 格（原本射程上限為 1 格的武器無法增加）" },
-  { id: "move_plus_1",       icon: "🚀", label: "移動速度 +1 格", desc: "機體基礎移動力永久 +1 格" },
-  { id: "hp_plus_10pct",     icon: "❤️", label: "體力 +10%",      desc: "機體最大 HP 永久提升 +10%" },
-  { id: "armor_plus_10pct",  icon: "🛡️", label: "裝甲 +10%",      desc: "機體裝甲值永久提升 +10%" },
-  { id: "mobility_plus_10pct", icon: "💨", label: "運動性 +10%",  desc: "機體運動性永久提升 +10%" },
-  { id: "crit_plus_10pct",   icon: "⚡", label: "爆擊率 +10%",    desc: "全武裝最終爆擊機率永久提升 +10%" }
+  { id: "range_plus_1",        icon: "🎯", label: "攻擊距離 +1 格", desc: "全武裝最大射程 +1 格（原本射程上限為 1 格的武器無法增加）" },
+  { id: "move_plus_1",         icon: "🚀", label: "移動速度 +1 格", desc: "機體基礎移動力永久 +1 格" },
+  { id: "hp_plus_10pct",       icon: "❤️", label: "體力 +10%",      desc: "機體最大 HP 永久提升 +10%" },
+  { id: "armor_plus_10pct",    icon: "🛡️", label: "裝甲 +10%",      desc: "機體裝甲值永久提升 +10%" },
+  { id: "mobility_plus_10pct", icon: "💨", label: "運動性 +10%",    desc: "機體運動性永久提升 +10%" },
+  { id: "crit_plus_10pct",     icon: "⚡", label: "爆擊率 +10%",    desc: "全武裝最終爆擊機率永久提升 +10%" }
 ];
 
 window.SFTW.getFullBonusInfo = function getFullBonusInfo(bonusId) {
@@ -35,15 +35,16 @@ window.SFTW.getFullBonusInfo = function getFullBonusInfo(bonusId) {
 };
 
 window.SFTW.UpgradeConfig = {
-  maxLevel: 5,
-  costs: [1000, 1500, 2200, 3000, 4000],
-  weaponCosts: [1500, 2200, 3000, 4200, 5500],
-  weaponStep: 50,
+  maxLevel: 10,
+  totalMaxSlots: 50,
+  costs:       [1000, 1500, 2200, 3000, 4000, 5200, 6600, 8200, 10000, 12500],
+  weaponCosts: [1500, 2200, 3000, 4200, 5500, 7000, 8800, 10800, 13000, 16000],
+  weaponStep: 110,
   stats: [
-    { key: "hp",       label: "HP 上限", step: 150, unit: "", desc: "每改 +150 HP" },
-    { key: "armor",    label: "裝甲值",  step: 18,  unit: "", desc: "每改 +18 裝甲（降低受傷）" },
-    { key: "accuracy", label: "命中",    step: 6,   unit: "", desc: "每改 +6 機體命中（照準）" },
-    { key: "mobility", label: "運動性",  step: 8,   unit: "", desc: "每改 +8 運動性（與迴避合併計算）" }
+    { key: "hp",       label: "HP 上限", step: 220, unit: "", desc: "每改 +220 HP" },
+    { key: "armor",    label: "裝甲值",  step: 16,  unit: "", desc: "每改 +16 裝甲（降低受傷）" },
+    { key: "accuracy", label: "命中",    step: 4,   unit: "", desc: "每改 +4 機體命中（照準）" },
+    { key: "mobility", label: "運動性",  step: 5,   unit: "", desc: "每改 +5 運動性（與迴避合併計算）" }
   ]
 };
 
@@ -309,7 +310,8 @@ window.SFTW.Campaign = {
   },
 
   isFullUpgraded(templateId) {
-    return this.getTotalUpgradeCount(templateId) >= 25;
+    const req = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
+    return this.getTotalUpgradeCount(templateId) >= req;
   },
 
   getFullUpgradeBonus(templateId) {
@@ -325,7 +327,7 @@ window.SFTW.Campaign = {
       return { ok: false, reason: "全改造獎勵選定後無法更改！" };
     }
     if (!this.isFullUpgraded(templateId)) {
-      return { ok: false, reason: "尚未達成 25 格全改造！" };
+      return { ok: false, reason: "尚未達成 50 格全改造！" };
     }
     if (!window.SFTW.getFullBonusInfo(bonusId)) {
       return { ok: false, reason: "無效的獎勵項目！" };
@@ -475,14 +477,16 @@ window.SFTW.Campaign = {
     up[statKey] = lv + 1;
     this.save();
     const totalNow = this.getTotalUpgradeCount(templateId);
-    const justCompletedFull25 = totalNow >= 25 && !this.getFullUpgradeBonus(templateId);
+    const maxSlots = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
+    const justCompletedFull = totalNow >= maxSlots && !this.getFullUpgradeBonus(templateId);
     return {
       ok: true,
       newLevel: up[statKey],
       cost,
       remainingGold: this.data.gold,
       totalUpgrades: totalNow,
-      justCompletedFull25
+      justCompletedFull25: justCompletedFull,
+      justCompletedFull
     };
   }
 };

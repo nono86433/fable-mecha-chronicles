@@ -8,6 +8,7 @@ window.SFTW.Stage2 = {
   title: "第 2 話：違章建築保衛戰！鋼筋水泥魔神出擊！",
   shortTitle: "第 2 話：違章建築保衛戰",
   objectiveText: "勝利條件：全滅敵軍（敗北：小紅帽或豬三弟被擊墜）",
+  skipSortiePicker: true,
   width: 15,
   height: 15,
   unlockOnStart: ["brickpig"],
@@ -34,22 +35,23 @@ window.SFTW.Stage2 = {
     { id: "u2_redhood",   templateId: "redhood",         x: 2,  y: 12 },
     { id: "u2_pinocchio", templateId: "pinocchio",       x: 1,  y: 13 },
     { id: "u2_brickpig",  templateId: "brickpig",        x: 9,  y: 7  },
-    { id: "u2_wolf_1",    templateId: "wolf_grunt",      x: 6,  y: 9,  customName: "餓狼拆屋兵 A" },
-    { id: "u2_wolf_2",    templateId: "wolf_grunt",      x: 8,  y: 11, customName: "餓狼拆屋兵 B" },
-    { id: "u2_demo_1",    templateId: "wolf_demolisher", x: 10, y: 4,  customName: "餓狼工程砲兵" },
-    { id: "u2_boss",      templateId: "wolf_boss_s2",    x: 12, y: 2  }
+    { id: "u2_wolf_1",    templateId: "wolf_grunt",      x: 6,  y: 9,  customName: "餓狼拆屋兵 A", overrides: { level: 2, maxHp: 3200 } },
+    { id: "u2_wolf_2",    templateId: "wolf_grunt",      x: 8,  y: 11, customName: "餓狼拆屋兵 B", overrides: { level: 2, maxHp: 3200 } },
+    { id: "u2_wolf_3",    templateId: "wolf_grunt",      x: 11, y: 9,  customName: "餓狼拆屋兵 C", overrides: { level: 2, maxHp: 3200 } },
+    { id: "u2_demo_1",    templateId: "wolf_demolisher", x: 10, y: 4,  customName: "餓狼工程砲兵", overrides: { level: 2, maxHp: 3800 } },
+    { id: "u2_boss",      templateId: "wolf_boss_s2",    x: 12, y: 2,  overrides: { level: 3, maxHp: 8200 } }
   ],
 
-  // 第 3 回合【敵方階段開始】增援！（符合機戰敵軍增援時機規範）
+  // 第 2 回合【敵方階段開始】增援！（提早增援避免太快清關）
   reinforcements: [
     {
       id: "s2_reinf_enemy_t3",
       trigger: "enemyPhaseStart",
-      turn: 3,
+      turn: 2,
       faction: "enemy",
       units: [
-        { id: "u2_reinf_1", templateId: "wolf_grunt",      x: 6, y: 0, customName: "加班餓狼兵 A" },
-        { id: "u2_reinf_2", templateId: "wolf_demolisher", x: 7, y: 0, customName: "加班砲擊狼 B" }
+        { id: "u2_reinf_1", templateId: "wolf_grunt",      x: 6, y: 0, customName: "加班餓狼兵 A", overrides: { level: 2, maxHp: 3200 } },
+        { id: "u2_reinf_2", templateId: "wolf_demolisher", x: 7, y: 0, customName: "加班砲擊狼 B", overrides: { level: 2, maxHp: 3800 } }
       ],
       dialogue: [
         {
@@ -270,7 +272,7 @@ window.SFTW.Stage2 = {
       faction: "player",
       side: "left",
       sprite: "brickpig",
-      text: "你說得對……而且我最放不下心的，是剛才慌慌張張跑去外面『借錢重建』的大哥。他那種看到路邊貸款傳單就會腦衝簽名的個性，八成會落到黑童話帝國手裡！"
+      text: "你說得對……而且大哥剛剛跑去亂借錢重建、二哥『伍迪』更是在木屋被吹爆後氣沖沖跑進深山不知去向！我一定要一邊打擊黑童話帝國，一邊把兩位哥哥都找回來！"
     },
     {
       speaker: "皮諾丘",
@@ -284,7 +286,7 @@ window.SFTW.Stage2 = {
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "沒錯！豬三弟，要不要加入我們一起對抗黑童話帝國？主動出擊打垮他們，既能保住你的工地，也能把你大哥從陷阱裡揪回來！"
+      text: "沒錯！豬三弟，要不要加入我們一起對抗黑童話帝國？主動出擊打垮他們，既能保住你的工地，也能把你兩位哥哥平安找回來！"
     },
     {
       speaker: "豬三弟・布里克",
@@ -294,25 +296,25 @@ window.SFTW.Stage2 = {
       text: "……說得好！與其傻傻等他們下次開更大的拆屋機上門，不如我主動把這群黑心反派通通敲扁！算我一份，鋼筋水泥魔神・磚屋王正式加入小隊！"
     },
     {
-      scene: "📍 格納庫緊急通訊響起！",
+      scene: "📍 黃磚大道北口傳來緊急求救訊號！",
       speaker: "皮諾丘",
       faction: "player",
       side: "left",
       sprite: "pinocchio",
-      text: "說曹操曹操到！無線電剛接到『灰姑娘』發來的十萬火急求救訊號，而且她傳來的現場雷達畫面裡……竟然出現一台黃色稻草機甲耶！"
+      text: "欸欸大家快看雷達！往西邊走的奧茲麥田農場正在冒煙，有個自稱『稻草人』的駕駛員在求救，說黑童話帝國搶走了他跟兩位同伴的重要零件！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "求救訊息寫著：『南瓜機午夜十二點就要斷電了，邪惡繼母帶著討債部隊跟奇怪的豬大哥來查封，救命！』——快回格納庫整備，立刻趕去皇宮廣場！"
+      text: "又是黑童話帝國在欺負人！快回格納庫整備，我們立刻去奧茲農場救人，說不定還能順便打聽大哥跟二哥的下落！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 2 CLEAR！【豬三弟・布里克／磚屋王】正式加入整備格納庫，整備完即可出擊第 3 話！"
+      text: "STAGE 2 CLEAR！【豬三弟・布里克／磚屋王】正式加入整備格納庫！整備完即可進入綠野仙蹤篇（第 3～5 話）！"
     }
   ]
 };

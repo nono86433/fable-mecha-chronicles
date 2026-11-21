@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>童話機兵戰記 v0.2</title>
+  <title>童話機兵戰記 v0.3</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -113,7 +113,7 @@
     <div id="title-overlay" class="modal-overlay">
       <div class="title-card">
         <button type="button" class="title-info-btn" id="btn-title-info" title="玩法說明與基本指令" aria-label="玩法說明">i</button>
-        <div class="title-tag">FABLE MECHA CHRONICLES // v0.2</div>
+        <div class="title-tag">FABLE MECHA CHRONICLES // v0.3</div>
         <h1 class="title-main">童話機兵戰記</h1>
         <p class="title-sub">第 1 話：森林裡的紅衣死神，外賣絕不遲到！</p>
         <div class="title-showcase" id="title-showcase"></div>
@@ -139,14 +139,18 @@
         </div>
         <div class="title-debug-body" id="title-debug-body">
           <button type="button" class="debug-jump-btn" id="btn-start-skip">⚡ 跳過序章直接開戰（第 1 話）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage2">🧱 跳至第 2 話（違章建築保衛戰）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage3">🕛 跳至第 3 話（午夜斷電＆說得豬大哥）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage4">🛏️ 跳至第 4 話（強制睡眠領域・雙BOSS）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage5">🏠 跳至第 5 話（沃爾夫的陰謀）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage6">🛡️ 跳至第 6 話（突破！黑森林封鎖線）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage7">🔥 跳至第 7 話（赤紅的繼承者）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage8">❄️ 跳至第 8 話（白雪與七矮人的水晶礦坑）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage9">⏰ 跳至第 9 話（奇境的量子茶會）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage2">🧱 第 2 話（違章建築保衛戰・豬三弟）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage3">🧠 第 3 話（奧茲篇 I・稻草人之智）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage4">❤️ 第 4 話（奧茲篇 II・錫鐵人之心）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage5">🦁 第 5 話（奧茲篇 III・獅王之勇）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage6">🕛 第 6 話（灰姑娘＆說得豬大哥）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage7">🛏️ 第 7 話（睡美人・雙BOSS）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage8">🏠 第 8 話（沃爾夫的陰謀）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage9">✈️ 第 9 話（突破！黑森林封鎖線）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage10">🔥 第 10 話（赤紅的繼承者・二號機）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage11">🪵 第 11 話（三隻小豬團圓・豬二哥）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage12">❄️ 第 12 話（白雪與七矮人的水晶礦坑）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage13">⏰ 第 13 話（奇境的量子茶會・愛麗絲）</button>
           <button type="button" class="debug-jump-btn accent" id="btn-open-intermission-title">🔧 直接進入整備畫面</button>
         </div>
       </div>
@@ -401,15 +405,15 @@
               <span class="intermission-gold-label">持有資金</span>
               <span class="intermission-gold-val" id="intermission-gold">0 G</span>
             </div>
-            <button class="test-gold-btn" id="btn-intermission-add-gold" title="測試階段專用：增加資金以便測試改造與火力">🧪 +5,000 G（測試）</button>
-            <button class="big-btn primary intermission-sortie-btn" id="btn-intermission-sortie">🚀 整備完畢・再次出擊！</button>
+            <button class="test-gold-btn" id="btn-intermission-add-gold" title="測試階段專用：一次增加 50,000 G 方便測試 10 改與全改 BONUS">🧪 +50,000 G（測試）</button>
+            <button class="big-btn primary intermission-sortie-btn" id="btn-intermission-sortie">🚀 整備完畢・選擇出擊！</button>
           </div>
         </header>
 
         <nav class="intermission-tabs">
           <button class="intermission-tab active" data-tab="mechs">🤖 機體一覽</button>
           <button class="intermission-tab" data-tab="pilots">🧑‍✈️ 駕駛員一覽</button>
-          <button class="intermission-tab" data-tab="upgrade">🔧 機體改造（最多 5 改）</button>
+          <button class="intermission-tab" data-tab="upgrade">🔧 機體改造（最多 10 改）</button>
           <button class="intermission-tab" data-tab="codex">📖 敵我圖鑑</button>
         </nav>
 
@@ -427,17 +431,41 @@
             <button type="button" class="stage-pick-btn" id="btn-pick-stage7" data-stage="7">第 7 話</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage8" data-stage="8">第 8 話</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage9" data-stage="9">第 9 話</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage10" data-stage="10">第 10 話</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage11" data-stage="11">第 11 話</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage12" data-stage="12">第 12 話</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage13" data-stage="13">第 13 話</button>
           </div>
-          <span>全長 20 話戰役（目前開放至第 9 話）｜改造與圖鑑自動儲存！</span>
+          <span>全長 20 話戰役（目前開放至第 13 話｜最終第 20 話決戰）</span>
         </footer>
       </div>
     </div>
 
-    <!-- 25 格全改造完成 BONUS 獎勵選擇彈窗（6 選 1，選定後不可更改！） -->
+    <!-- 出擊機體編成選單（從整備室選擇出擊時彈出，支援強制出擊鎖定＋自由選機！） -->
+    <div id="sortie-modal" class="modal-overlay hidden">
+      <div class="modal-card sortie-card">
+        <div class="modal-header">
+          <h2 id="sortie-modal-title">🚀 選擇出擊機體編成</h2>
+          <button type="button" class="close-btn" id="btn-close-sortie">✕</button>
+        </div>
+        <div class="sortie-info-bar">
+          <span id="sortie-stage-desc">請挑選本關出擊機體（鎖定標記為劇情強制出擊角色）</span>
+          <span class="sortie-count-pill" id="sortie-count-pill">已選 0 / 6 機</span>
+        </div>
+        <div class="sortie-grid" id="sortie-grid"></div>
+        <div class="sortie-actions">
+          <button type="button" class="big-btn secondary" id="btn-sortie-auto">✨ 自動選滿隊伍</button>
+          <button type="button" class="big-btn secondary" id="btn-sortie-cancel">↩ 返回整備室</button>
+          <button type="button" class="big-btn primary" id="btn-sortie-confirm">🚀 確認編成・立刻出擊！</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 50 格全改造完成 BONUS 獎勵選擇彈窗（6 選 1，選定後不可更改！） -->
     <div id="full-bonus-modal" class="modal-overlay hidden">
       <div class="modal-card full-bonus-card">
         <div class="modal-header">
-          <h2>🌟 25 格全改造達成！選擇專屬強化 BONUS</h2>
+          <h2>🌟 50 格全改造達成！選擇專屬強化 BONUS</h2>
           <button type="button" class="close-btn" id="btn-close-full-bonus">✕</button>
         </div>
         <div class="full-bonus-subtitle" id="full-bonus-subtitle"></div>
@@ -461,6 +489,10 @@
   <script src="js/data/stage7.js"></script>
   <script src="js/data/stage8.js"></script>
   <script src="js/data/stage9.js"></script>
+  <script src="js/data/stage10.js"></script>
+  <script src="js/data/stage11.js"></script>
+  <script src="js/data/stage12.js"></script>
+  <script src="js/data/stage13.js"></script>
   <script src="js/ui/sprites.js"></script>
   <script src="js/engine/grid.js"></script>
   <script src="js/engine/combat.js"></script>

@@ -5,6 +5,8 @@ window.SFTW = window.SFTW || {};
 
 window.SFTW.Game = {
   state: null,
+  sortieState: null,
+  lastSortieSelection: null,
   intermissionState: {
     tab: "mechs",
     codexSubTab: "mechs",
@@ -150,54 +152,17 @@ window.SFTW.Game = {
       });
     });
 
-    // 測試跳關浮動視窗內的所有跳關／整備捷徑
-    document.getElementById("btn-start-stage2").addEventListener("click", () => {
-      A.unlock(); A.playClick();
-      R.els.titleOverlay.classList.add("hidden");
-      this.launchStage(2, false);
-    });
-
-    document.getElementById("btn-start-stage3").addEventListener("click", () => {
-      A.unlock(); A.playClick();
-      R.els.titleOverlay.classList.add("hidden");
-      this.launchStage(3, false);
-    });
-
-    document.getElementById("btn-start-stage4").addEventListener("click", () => {
-      A.unlock(); A.playClick();
-      R.els.titleOverlay.classList.add("hidden");
-      this.launchStage(4, false);
-    });
-
-    document.getElementById("btn-start-stage5").addEventListener("click", () => {
-      A.unlock(); A.playClick();
-      R.els.titleOverlay.classList.add("hidden");
-      this.launchStage(5, false);
-    });
-
-    document.getElementById("btn-start-stage6").addEventListener("click", () => {
-      A.unlock(); A.playClick();
-      R.els.titleOverlay.classList.add("hidden");
-      this.launchStage(6, false);
-    });
-
-    document.getElementById("btn-start-stage7").addEventListener("click", () => {
-      A.unlock(); A.playClick();
-      R.els.titleOverlay.classList.add("hidden");
-      this.launchStage(7, false);
-    });
-
-    document.getElementById("btn-start-stage8").addEventListener("click", () => {
-      A.unlock(); A.playClick();
-      R.els.titleOverlay.classList.add("hidden");
-      this.launchStage(8, false);
-    });
-
-    document.getElementById("btn-start-stage9").addEventListener("click", () => {
-      A.unlock(); A.playClick();
-      R.els.titleOverlay.classList.add("hidden");
-      this.launchStage(9, false);
-    });
+    // 測試跳關浮動視窗內的所有跳關／整備捷徑（第 2～13 話）
+    for (let sid = 2; sid <= 13; sid++) {
+      const jumpBtn = document.getElementById(`btn-start-stage${sid}`);
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => {
+          A.unlock(); A.playClick();
+          R.els.titleOverlay.classList.add("hidden");
+          this.launchStage(sid, false);
+        });
+      }
+    }
 
     const closeFullBonusBtn = document.getElementById("btn-close-full-bonus");
     if (closeFullBonusBtn) {
@@ -229,7 +194,10 @@ window.SFTW.Game = {
       A.playClick();
       R.els.resultModal.classList.add("hidden");
       const curId = this.state ? this.state.stage.id : 1;
-      this.launchStage(curId, true);
+      const prevPick = (this.lastSortieSelection && this.lastSortieSelection.stageId === curId)
+        ? this.lastSortieSelection.selectedRosterIds
+        : null;
+      this.launchStage(curId, true, prevPick);
     });
 
     document.getElementById("btn-result-intermission").addEventListener("click", () => {
@@ -243,7 +211,10 @@ window.SFTW.Game = {
       A.playClick();
       R.els.resultModal.classList.add("hidden");
       const curId = this.state ? this.state.stage.id : 1;
-      this.launchStage(curId, false);
+      const prevPick = (this.lastSortieSelection && this.lastSortieSelection.stageId === curId)
+        ? this.lastSortieSelection.selectedRosterIds
+        : null;
+      this.launchStage(curId, false, prevPick);
     });
 
     // 整備階段分頁、關卡切換、測試加金幣與出擊按鈕
@@ -265,18 +236,59 @@ window.SFTW.Game = {
 
     document.getElementById("btn-intermission-add-gold").addEventListener("click", () => {
       A.playCoin();
-      window.SFTW.Campaign.addGold(5000);
+      window.SFTW.Campaign.addGold(50000);
       this.renderIntermissionView();
       if (this.state) this.refreshUI();
     });
 
     document.getElementById("btn-intermission-sortie").addEventListener("click", () => {
       A.playClick();
-      R.els.intermissionOverlay.classList.add("hidden");
       const targetId = this.intermissionState.selectedStageId || 1;
-      // 從整備出擊一律播放該話開場劇情（想略過時可點對話框右上角「跳過劇情」）
-      this.launchStage(targetId, false);
+      this.openSortiePicker(targetId, false);
     });
+
+    // 出擊機體編成彈窗按鈕
+    const closeSortie = () => {
+      A.playClick();
+      R.closeSortieModal();
+      this.sortieState = null;
+    };
+    const btnCloseSortie = document.getElementById("btn-close-sortie");
+    if (btnCloseSortie) btnCloseSortie.addEventListener("click", closeSortie);
+    const btnSortieCancel = document.getElementById("btn-sortie-cancel");
+    if (btnSortieCancel) btnSortieCancel.addEventListener("click", closeSortie);
+
+    const btnSortieAuto = document.getElementById("btn-sortie-auto");
+    if (btnSortieAuto) {
+      btnSortieAuto.addEventListener("click", () => {
+        if (!this.sortieState) return;
+        A.playClick();
+        const stg = (window.SFTW.Stages && window.SFTW.Stages[this.sortieState.stageId]) || window.SFTW.Stage1;
+        const maxDeploy = stg.maxDeploy || 6;
+        const nextSet = new Set(stg.forcedUnits || []);
+        for (const uid of this.sortieState.rosterIds) {
+          if (nextSet.size >= maxDeploy) break;
+          nextSet.add(uid);
+        }
+        this.sortieState.selectedSet = nextSet;
+        this.refreshSortieModal();
+      });
+    }
+
+    const btnSortieConfirm = document.getElementById("btn-sortie-confirm");
+    if (btnSortieConfirm) {
+      btnSortieConfirm.addEventListener("click", () => {
+        if (!this.sortieState) return;
+        const { stageId, skipPrologue, selectedSet } = this.sortieState;
+        if (selectedSet.size === 0) return;
+        A.playClick();
+        const chosen = Array.from(selectedSet);
+        R.closeSortieModal();
+        R.els.intermissionOverlay.classList.add("hidden");
+        this.sortieState = null;
+        this.launchStage(stageId, skipPrologue, chosen);
+      });
+    }
 
     document.getElementById("btn-sound").addEventListener("click", () => {
       A.unlock();
@@ -301,32 +313,203 @@ window.SFTW.Game = {
     });
   },
 
-  launchStage(stageId, skipPrologue) {
+  /**
+   * 開啟出擊機體編成選單（第 1～2 話教學關跳過；其餘關卡可自由挑機並鎖定劇情強制出擊角色）
+   */
+  openSortiePicker(stageId, skipPrologue = false) {
     const stage = (window.SFTW.Stages && window.SFTW.Stages[stageId]) || window.SFTW.Stage1;
-    // 若此關卡有新加入角色（如第 2 話的豬三弟），立即登錄至隊伍陣容
+    const R = window.SFTW.Renderer;
+
+    // 確保本關卡開場加入或劇情強制出擊的角色已登錄在陣容中
+    if (Array.isArray(stage.unlockOnStart)) {
+      for (const uid of stage.unlockOnStart) window.SFTW.Campaign.unlockUnit(uid);
+    }
+    if (Array.isArray(stage.forcedUnits)) {
+      for (const uid of stage.forcedUnits) window.SFTW.Campaign.unlockUnit(uid);
+    }
+
+    const rosterIds = (window.SFTW.Campaign.data.roster || []).slice();
+    const maxDeploy = stage.maxDeploy || 6;
+
+    if (stage.skipSortiePicker || rosterIds.length <= 2) {
+      R.els.intermissionOverlay.classList.add("hidden");
+      this.launchStage(stage.id, skipPrologue, null);
+      return;
+    }
+
+    const selectedSet = new Set();
+    for (const fId of (stage.forcedUnits || [])) {
+      if (rosterIds.includes(fId)) selectedSet.add(fId);
+    }
+
+    // 優先預選本話原本 initialUnits 內的我方成員，再依陣容順序補滿至 maxDeploy
+    const defaultStageAllies = (stage.initialUnits || [])
+      .filter(u => {
+        const tpl = window.SFTW.UnitTemplates[u.templateId];
+        const isEnemy = (u.overrides && u.overrides.faction === "enemy") || (tpl && tpl.faction === "enemy");
+        return !isEnemy;
+      })
+      .map(u => u.templateId);
+
+    for (const uid of defaultStageAllies) {
+      if (selectedSet.size >= maxDeploy) break;
+      if (rosterIds.includes(uid)) selectedSet.add(uid);
+    }
+    for (const uid of rosterIds) {
+      if (selectedSet.size >= maxDeploy) break;
+      selectedSet.add(uid);
+    }
+
+    this.sortieState = {
+      stageId: stage.id,
+      skipPrologue,
+      rosterIds,
+      selectedSet
+    };
+    this.refreshSortieModal();
+  },
+
+  refreshSortieModal() {
+    if (!this.sortieState) return;
+    const stage = (window.SFTW.Stages && window.SFTW.Stages[this.sortieState.stageId]) || window.SFTW.Stage1;
+    window.SFTW.Renderer.renderSortieModal(
+      stage,
+      this.sortieState.rosterIds,
+      this.sortieState.selectedSet,
+      (uid) => this.toggleSortieUnit(uid)
+    );
+  },
+
+  toggleSortieUnit(uid) {
+    if (!this.sortieState) return;
+    const stage = (window.SFTW.Stages && window.SFTW.Stages[this.sortieState.stageId]) || window.SFTW.Stage1;
+    const forced = new Set(stage.forcedUnits || []);
+    const maxDeploy = stage.maxDeploy || 6;
+    const sel = this.sortieState.selectedSet;
+
+    if (forced.has(uid)) {
+      window.SFTW.AudioAdapter.playClick();
+      return;
+    }
+    if (sel.has(uid)) {
+      sel.delete(uid);
+    } else if (sel.size < maxDeploy) {
+      sel.add(uid);
+    }
+    window.SFTW.AudioAdapter.playClick();
+    this.refreshSortieModal();
+  },
+
+  launchStage(stageId, skipPrologue, selectedRosterIds = null) {
+    const stage = (window.SFTW.Stages && window.SFTW.Stages[stageId]) || window.SFTW.Stage1;
+    // 若此關卡有新加入或強制出擊角色，立即登錄至隊伍陣容
     if (Array.isArray(stage.unlockOnStart)) {
       for (const uid of stage.unlockOnStart) {
         window.SFTW.Campaign.unlockUnit(uid);
       }
     }
+    if (Array.isArray(stage.forcedUnits)) {
+      for (const uid of stage.forcedUnits) {
+        window.SFTW.Campaign.unlockUnit(uid);
+      }
+    }
+    this.lastSortieSelection = selectedRosterIds
+      ? { stageId: stage.id, selectedRosterIds: selectedRosterIds.slice() }
+      : null;
+
     window.SFTW.Campaign.recordLastPlayed(stage.id, "stage");
     window.SFTW.Renderer.updateContinueButton();
     window.SFTW.AudioAdapter.playBgm("battle");
     window.SFTW.Renderer.syncAudioUI();
-    this.prepareStage(stage);
+    this.prepareStage(stage, selectedRosterIds);
     this.startStage(skipPrologue);
   },
 
-  prepareStage(stage) {
+  prepareStage(stage, selectedRosterIds = null) {
     const roster = window.SFTW.Campaign ? window.SFTW.Campaign.data.roster : [];
-    const units = stage.initialUnits
-      .filter(u => !u.requireUnlocked || roster.includes(u.requireUnlocked))
-      .map(u => {
+    const Grid = window.SFTW.Grid;
+    const isEnemyDef = (u) => {
+      if (u.overrides && u.overrides.faction === "enemy") return true;
+      if (u.overrides && u.overrides.faction === "player") return false;
+      const tpl = window.SFTW.UnitTemplates[u.templateId];
+      return tpl ? tpl.faction === "enemy" : false;
+    };
+
+    let units = [];
+    if (Array.isArray(selectedRosterIds) && selectedRosterIds.length > 0) {
+      const stagePlayerDefs = new Map();
+      const enemyDefs = [];
+      for (const u of stage.initialUnits) {
+        if (isEnemyDef(u)) {
+          enemyDefs.push(u);
+        } else if (!stagePlayerDefs.has(u.templateId)) {
+          stagePlayerDefs.set(u.templateId, u);
+        }
+      }
+
+      // 先建立全部敵軍單位（確保尋找備用空位時不會與敵機重疊）
+      const enemyUnits = enemyDefs.map(u => {
         if (window.SFTW.Campaign) {
           window.SFTW.Campaign.discoverUnit((u.overrides && u.overrides.forceTemplateKey) || u.templateId);
         }
         return window.SFTW.createUnitInstance(u.id, u.templateId, u.x, u.y, u.customName, u.overrides || {});
       });
+
+      const playerUnits = [];
+      const occupiedSoFar = () => playerUnits.concat(enemyUnits);
+      const spawnSlots = Array.isArray(stage.allySpawnSlots) ? stage.allySpawnSlots : [];
+      let slotCursor = 0;
+
+      // 兩段式生成：先放置原關卡已有指定座標的劇情／既定機體（保留精準 ID 與站位）
+      const extraChosen = [];
+      for (const uid of selectedRosterIds) {
+        const def = stagePlayerDefs.get(uid);
+        if (def) {
+          const ov = { ...((stage.unitOverrides && stage.unitOverrides[uid]) || {}), ...(def.overrides || {}) };
+          if (window.SFTW.Campaign) {
+            window.SFTW.Campaign.discoverUnit(ov.forceTemplateKey || def.templateId);
+          }
+          playerUnits.push(window.SFTW.createUnitInstance(def.id, def.templateId, def.x, def.y, def.customName, ov));
+        } else {
+          extraChosen.push(uid);
+        }
+      }
+
+      // 再放置玩家從編成畫面額外挑選的隊友至 allySpawnSlots（或鄰近空地）
+      for (const uid of extraChosen) {
+        let chosenPos = null;
+        while (slotCursor < spawnSlots.length) {
+          const cand = spawnSlots[slotCursor++];
+          const t = Grid.getTerrain(stage, cand.x, cand.y);
+          if (t && t.passable && !Grid.getUnitAt(occupiedSoFar(), cand.x, cand.y)) {
+            chosenPos = { x: cand.x, y: cand.y };
+            break;
+          }
+        }
+        if (!chosenPos) {
+          const anchor = playerUnits[0] || { x: 2, y: Math.floor((stage.rows || 15) / 2) };
+          chosenPos = Grid.findNearestOpenTile(stage, occupiedSoFar(), anchor.x, anchor.y);
+        }
+        const ov = (stage.unitOverrides && stage.unitOverrides[uid]) ? { ...stage.unitOverrides[uid] } : {};
+        const customId = ov.id || `u${stage.id}_pick_${uid}`;
+        if (ov.id) delete ov.id;
+        if (window.SFTW.Campaign) {
+          window.SFTW.Campaign.discoverUnit(ov.forceTemplateKey || uid);
+        }
+        playerUnits.push(window.SFTW.createUnitInstance(customId, uid, chosenPos.x, chosenPos.y, null, ov));
+      }
+
+      units = playerUnits.concat(enemyUnits);
+    } else {
+      units = stage.initialUnits
+        .filter(u => !u.requireUnlocked || roster.includes(u.requireUnlocked))
+        .map(u => {
+          if (window.SFTW.Campaign) {
+            window.SFTW.Campaign.discoverUnit((u.overrides && u.overrides.forceTemplateKey) || u.templateId);
+          }
+          return window.SFTW.createUnitInstance(u.id, u.templateId, u.x, u.y, u.customName, u.overrides || {});
+        });
+    }
 
     this.state = {
       stage,
@@ -338,7 +521,7 @@ window.SFTW.Game = {
       selectedTile: null,
       selectedWeapon: null,
       moveBackup: null,
-      highlights: { move: [], enemyMove: [], attack: [], targets: [], threat: [] },
+      highlights: { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] },
       triggeredReinforcements: new Set(),
       triggeredDefeatDialogues: new Set(),
       triggeredPersuasions: new Set(),
@@ -393,7 +576,7 @@ window.SFTW.Game = {
     this.state.selectedWeapon = null;
     this.state.moveBackup = null;
     this.state.mode = "idle";
-    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [] };
+    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
     this.refreshUI();
     window.SFTW.Renderer.renderCommands("行動指令", []);
   },
@@ -442,6 +625,18 @@ window.SFTW.Game = {
       return;
     }
 
+    // 2.5 正在選擇「🔧 修理目標」（皮諾丘輔助修理機）
+    if (this.state.mode === "chooseRepair" && activeUnit) {
+      const isValidRepair = (this.state.highlights.repair || []).some(t => t.x === x && t.y === y);
+      if (isValidRepair && clickedUnit && clickedUnit.faction === "player") {
+        this.executeRepair(activeUnit, clickedUnit);
+        return;
+      }
+      Audio.playClick();
+      this.openUnitMenu(activeUnit);
+      return;
+    }
+
     // 3. 若有未提交的移動先還原
     if (activeUnit && activeUnit.hasMoved && !activeUnit.hasActed && this.state.moveBackup) {
       if (!clickedUnit || clickedUnit.id !== activeUnit.id) {
@@ -465,7 +660,7 @@ window.SFTW.Game = {
     this.state.selectedTile = { x, y };
     this.state.selectedWeapon = null;
     this.state.mode = "idle";
-    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [] };
+    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
     this.refreshUI();
     window.SFTW.Renderer.renderCommands(`地形檢視 — ${terrain.icon || ""} ${terrain.name}`, [
       {
@@ -483,7 +678,7 @@ window.SFTW.Game = {
     this.state.selectedUnitId = unit.id;
     this.state.selectedTile = null;
     this.state.selectedWeapon = null;
-    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [] };
+    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
 
     if (unit.faction === "player" && !unit.hasActed) {
       this.openUnitMenu(unit);
@@ -539,7 +734,7 @@ window.SFTW.Game = {
 
     this.state.mode = "unitMenu";
     this.state.selectedWeapon = null;
-    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [] };
+    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
 
     const usableWeapons = Grid.getUsableWeapons(this.state.units, unit);
     const buttons = [];
@@ -564,6 +759,21 @@ window.SFTW.Game = {
         onClick: () => {
           window.SFTW.AudioAdapter.playClick();
           this.openWeaponMenu(unit);
+        }
+      });
+    }
+
+    // 🔧 輔助修理指令：當具備修理裝置（如皮諾丘）且相鄰 1 格內有受損我方機體時顯示！
+    const repairTargets = this.getAdjacentRepairTargets(unit);
+    if (repairTargets.length > 0) {
+      const healAmt = window.SFTW.getRepairAmount ? window.SFTW.getRepairAmount(unit) : 500;
+      buttons.push({
+        label: `🔧 修理隊友（+${healAmt} HP）`,
+        sub: `附近有 ${repairTargets.length} 架受損友機`,
+        cls: "repair-highlight",
+        onClick: () => {
+          window.SFTW.AudioAdapter.playClick();
+          this.enterRepairMode(unit);
         }
       });
     }
@@ -674,6 +884,100 @@ window.SFTW.Game = {
   },
 
   /**
+   * 查詢輔助修理機（皮諾丘）相鄰 1 格內所有受損的我方友機
+   */
+  getAdjacentRepairTargets(unit) {
+    if (!unit || !unit.canRepair) return [];
+    const Grid = window.SFTW.Grid;
+    return this.state.units.filter(u =>
+      u.faction === "player" &&
+      u.hp > 0 &&
+      u.hp < u.maxHp &&
+      u.id !== unit.id &&
+      Grid.distance(unit.x, unit.y, u.x, u.y) === 1
+    );
+  },
+
+  enterRepairMode(unit) {
+    const targets = this.getAdjacentRepairTargets(unit);
+    if (targets.length === 0) {
+      this.openUnitMenu(unit);
+      return;
+    }
+    const healAmt = window.SFTW.getRepairAmount ? window.SFTW.getRepairAmount(unit) : 500;
+    this.state.mode = "chooseRepair";
+    this.state.highlights = {
+      move: [],
+      enemyMove: [],
+      attack: [],
+      targets: [],
+      threat: [],
+      repair: targets.map(t => ({ x: t.x, y: t.y }))
+    };
+    this.refreshUI();
+    window.SFTW.Renderer.renderCommands(`🔧 點擊綠框受損友機修理（+${healAmt} HP）`, [
+      {
+        label: "↩ 返回指令",
+        cls: "cancel-btn",
+        onClick: () => {
+          window.SFTW.AudioAdapter.playClick();
+          this.openUnitMenu(unit);
+        }
+      }
+    ]);
+  },
+
+  async executeRepair(healer, target) {
+    const R = window.SFTW.Renderer;
+    const rawHeal = window.SFTW.getRepairAmount ? window.SFTW.getRepairAmount(healer) : 500;
+    const actualHeal = Math.min(target.maxHp - target.hp, rawHeal);
+    if (actualHeal <= 0) {
+      this.openUnitMenu(healer);
+      return;
+    }
+
+    this.state.busy = true;
+    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
+    target.hp += actualHeal;
+
+    if (window.SFTW.AudioAdapter.playRepair) {
+      window.SFTW.AudioAdapter.playRepair();
+    } else {
+      window.SFTW.AudioAdapter.playSpirit();
+    }
+    R.addLog(`🔧 ${healer.pilotName}（Lv.${healer.level}）使用【現場應急木工修理】為 ${target.pilotName} 恢復 ${actualHeal} HP（${target.hp}/${target.maxHp}）！`, true);
+
+    // 修理支援獲得經驗值，等級提升後修理量也會跟著成長！
+    const expGained = 80;
+    const expRes = window.SFTW.Campaign.addPilotExp(healer.templateId, expGained);
+    if (expRes) {
+      healer.level = expRes.newLevel;
+      healer.exp = expRes.currentExp;
+      healer.maxSp = expRes.maxSp;
+      healer.pilotStats = { ...expRes.stats };
+      R.addLog(`⭐ ${healer.pilotName} 執行現場修理獲得 ${expGained} EXP！`, expRes.leveledUp);
+      if (expRes.leveledUp) {
+        window.SFTW.AudioAdapter.playLevelUp();
+        const nextHeal = window.SFTW.getRepairAmount ? window.SFTW.getRepairAmount(healer) : rawHeal;
+        R.addLog(`🎉 ${healer.pilotName} 升級！Lv.${expRes.oldLevel} → Lv.${expRes.newLevel}（修理量提升至 +${nextHeal} HP）！`, true);
+      }
+    }
+
+    this.refreshUI();
+    if (expRes && expRes.leveledUp) {
+      await R.showCombatRewardModal({
+        goldReward: null,
+        expResult: expRes,
+        allyUnit: healer,
+        enemyKilled: false
+      });
+    }
+
+    this.state.busy = false;
+    this.finishUnitTurn(healer);
+  },
+
+  /**
    * 查詢機體目前相鄰 1 格內是否有可執行【說得】的劇情對象
    */
   getAvailablePersuasions(unit) {
@@ -700,7 +1004,7 @@ window.SFTW.Game = {
     const R = window.SFTW.Renderer;
     this.state.busy = true;
     this.state.triggeredPersuasions.add(persuasion.id);
-    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [] };
+    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
     this.refreshUI();
 
     window.SFTW.AudioAdapter.playPersuade();
@@ -806,7 +1110,7 @@ window.SFTW.Game = {
         cls: "cancel-btn",
         onClick: () => {
           window.SFTW.AudioAdapter.playClick();
-          this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [] };
+          this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
           this.refreshUI();
           this.openWeaponMenu(unit);
         }
@@ -945,7 +1249,7 @@ window.SFTW.Game = {
     const R = window.SFTW.Renderer;
 
     this.state.busy = true;
-    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [] };
+    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
     this.refreshUI();
 
     const allyUnit = attacker.faction === "player" ? attacker : defender;
@@ -1687,7 +1991,7 @@ window.SFTW.Game = {
           if (res.ok) {
             window.SFTW.AudioAdapter.playUpgrade();
             this.renderIntermissionView();
-            if (res.justCompletedFull25) {
+            if (res.justCompletedFull || res.justCompletedFull25) {
               window.SFTW.AudioAdapter.playLevelUp();
               this.openFullBonusSelector(uid);
             }
@@ -1710,18 +2014,22 @@ window.SFTW.Game = {
   async checkWinLoss() {
     const R = window.SFTW.Renderer;
     const hero = this.state.units.find(u => u.templateId === "redhood");
-    const brick = this.state.stage.id === 2 ? this.state.units.find(u => u.templateId === "brickpig") : null;
-    const cindy = this.state.stage.id === 3 ? this.state.units.find(u => u.templateId === "cinderella") : null;
-    const snow = this.state.stage.id === 8 ? this.state.units.find(u => u.templateId === "snowwhite") : null;
-    const alice = this.state.stage.id === 9 ? this.state.units.find(u => u.templateId === "alice") : null;
+    const forcedProtectedIds = (this.state.stage.forcedUnits || []).filter(uid => {
+      if (uid === "redhood" && this.state.stage.allowRedhoodDefeat) return false;
+      return true;
+    });
+    const requiredHeroDead = forcedProtectedIds.some(uid => {
+      const u = this.state.units.find(unit => unit.templateId === uid && unit.faction === "player");
+      return u && u.hp <= 0;
+    });
     const aliveAllies = this.state.units.filter(u => u.faction === "player" && u.hp > 0);
     const aliveEnemies = this.state.units.filter(u => u.faction === "enemy" && u.hp > 0);
 
     // 敗北條件判定：
     // - 全滅一定敗北
-    // - 若非允許紅帽退場的關卡（第 5 話），且小紅帽已在場上時被擊墜則敗北
+    // - 若非允許紅帽退場的關卡（第 8 話），且小紅帽或本關強制出擊主線角色被擊墜則敗北
     const redhoodRequiredAndDead = !this.state.stage.allowRedhoodDefeat && hero && hero.hp <= 0;
-    if (aliveAllies.length === 0 || redhoodRequiredAndDead || (brick && brick.hp <= 0) || (cindy && cindy.hp <= 0) || (snow && snow.hp <= 0) || (alice && alice.hp <= 0)) {
+    if (aliveAllies.length === 0 || redhoodRequiredAndDead || requiredHeroDead) {
       this.state.ended = true;
       this.state.busy = true;
       window.SFTW.AudioAdapter.playDefeat();
@@ -1766,7 +2074,7 @@ window.SFTW.Game = {
           window.SFTW.AudioAdapter.playAlarm();
           R.syncAudioUI();
           R.addLog("🚨 警告！！黑童話帝國主力大軍從四面八方蜂擁而至，將戰場徹底包圍！！", true);
-          this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [] };
+          this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
           this.state.selectedUnitId = null;
 
           // 分波順時針快速在棋盤最外圍生成一整圈敵軍，讓玩家親眼看到被團團包圍！
@@ -1809,16 +2117,24 @@ window.SFTW.Game = {
       if (this.state.stage.id === 2) {
         window.SFTW.Campaign.unlockUnit("brickpig");
       } else if (this.state.stage.id === 3) {
-        window.SFTW.Campaign.unlockUnit("cinderella");
+        window.SFTW.Campaign.unlockUnit("scarecrow");
       } else if (this.state.stage.id === 4) {
-        window.SFTW.Campaign.unlockUnit("sleepingbeauty");
-      } else if (this.state.stage.id === 5 && !window.SFTW.Campaign.isRedhoodMk2()) {
-        window.SFTW.Campaign.setRedhoodState("injured");
+        window.SFTW.Campaign.unlockUnit("tinman");
+      } else if (this.state.stage.id === 5) {
+        window.SFTW.Campaign.unlockUnit("lion");
+      } else if (this.state.stage.id === 6) {
+        window.SFTW.Campaign.unlockUnit("cinderella");
       } else if (this.state.stage.id === 7) {
+        window.SFTW.Campaign.unlockUnit("sleepingbeauty");
+      } else if (this.state.stage.id === 8 && !window.SFTW.Campaign.isRedhoodMk2()) {
+        window.SFTW.Campaign.setRedhoodState("injured");
+      } else if (this.state.stage.id === 10) {
         window.SFTW.Campaign.setRedhoodState("mk2");
-      } else if (this.state.stage.id === 8) {
+      } else if (this.state.stage.id === 11) {
+        window.SFTW.Campaign.unlockUnit("woodpig");
+      } else if (this.state.stage.id === 12) {
         window.SFTW.Campaign.unlockUnit("snowwhite");
-      } else if (this.state.stage.id === 9) {
+      } else if (this.state.stage.id === 13) {
         window.SFTW.Campaign.unlockUnit("alice");
       }
       window.SFTW.Campaign.recordLastPlayed(window.SFTW.Campaign.data.currentStageId || this.state.stage.id, "intermission");

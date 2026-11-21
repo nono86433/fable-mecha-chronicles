@@ -1,0 +1,24 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="400" rx="22" fill="#102116"/>
+  <circle cx="200" cy="196" r="148" fill="#22c55e" opacity="0.12"/>
+  <!-- 千年原木屋頂肩甲＋樹葉再生盾！ -->
+  <polygon points="88,128 200,66 312,128 292,158 108,158" fill="#7c2d12" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="110" cy="108" r="24" fill="#16a34a" stroke="#0f172a" stroke-width="4"/>
+  <circle cx="290" cy="108" r="24" fill="#16a34a" stroke="#0f172a" stroke-width="4"/>
+  <!-- 原木裝甲頭部 -->
+  <rect x="166" y="100" width="68" height="48" rx="12" fill="#9a3412" stroke="#0f172a" stroke-width="4"/>
+  <rect x="176" y="116" width="48" height="16" rx="5" fill="#0f172a" stroke="#4ade80" stroke-width="3"/>
+  <circle cx="200" cy="124" r="6" fill="#4ade80"/>
+  <!-- 鋼箍紅檜重裝軀幹 -->
+  <rect x="128" y="152" width="144" height="106" rx="16" fill="#92400e" stroke="#0f172a" stroke-width="5"/>
+  <rect x="128" y="182" width="144" height="16" fill="#475569" stroke="#0f172a" stroke-width="3"/>
+  <rect x="128" y="216" width="144" height="16" fill="#475569" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="200" cy="206" r="18" fill="#4ade80" stroke="#fef08a" stroke-width="3.5"/>
+  <!-- 右手：攻城紅檜原木撞角；左手：巨型旋轉圓鋸盾 -->
+  <rect x="52" y="182" width="76" height="42" rx="10" fill="#78350f" stroke="#facc15" stroke-width="4"/>
+  <circle cx="322" cy="212" r="42" fill="#cbd5e1" stroke="#0f172a" stroke-width="5" stroke-dasharray="14 6"/>
+  <circle cx="322" cy="212" r="16" fill="#16a34a" stroke="#0f172a" stroke-width="3"/>
+  <!-- 粗壯木構雙腿 -->
+  <rect x="136" y="260" width="52" height="100" rx="12" fill="#78350f" stroke="#0f172a" stroke-width="5"/>
+  <rect x="212" y="260" width="52" height="100" rx="12" fill="#78350f" stroke="#0f172a" stroke-width="5"/>
+</svg>

@@ -222,7 +222,11 @@ window.SFTW.MechImagePaths = {
   snowwhite: "assets/mechs/snowwhite_mech.jpg",
   evilqueen: "assets/mechs/evilqueen_mech.svg",
   apple_drone: "assets/mechs/apple_drone_mech.svg",
-  alice: "assets/mechs/alice_mech.svg"
+  alice: "assets/mechs/alice_mech.svg",
+  scarecrow: "assets/mechs/scarecrow_mech.svg",
+  tinman: "assets/mechs/tinman_mech.svg",
+  lion: "assets/mechs/lion_mech.svg",
+  woodpig: "assets/mechs/woodpig_mech.svg"
 };
 
 window.SFTW.PilotImagePaths = {
@@ -243,7 +247,11 @@ window.SFTW.PilotImagePaths = {
   snowwhite: "assets/pilots/snowwhite_pilot.svg",
   evilqueen: "assets/pilots/evilqueen_pilot.svg",
   apple_drone: "assets/pilots/apple_drone_pilot.svg",
-  alice: "assets/pilots/alice_pilot.jpg"
+  alice: "assets/pilots/alice_pilot.jpg",
+  scarecrow: "assets/pilots/scarecrow_pilot.svg",
+  tinman: "assets/pilots/tinman_pilot.svg",
+  lion: "assets/pilots/lion_pilot.svg",
+  woodpig: "assets/pilots/woodpig_pilot.svg"
 };
 
 window.SFTW.getMechImagePath = function getMechImagePath(spriteId) {

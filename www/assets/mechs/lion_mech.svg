@@ -1,0 +1,24 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="400" rx="22" fill="#1e130b"/>
+  <circle cx="200" cy="196" r="148" fill="#f59e0b" opacity="0.14"/>
+  <!-- 黃金獅鬃能量肩甲＋烈焰獅頭胸甲！ -->
+  <polygon points="94,108 156,126 140,214 70,186" fill="#d97706" stroke="#0f172a" stroke-width="5"/>
+  <polygon points="306,108 244,126 260,214 330,186" fill="#d97706" stroke="#0f172a" stroke-width="5"/>
+  <!-- 頭盔＋勇氣金冠 -->
+  <polygon points="154,100 176,56 200,78 224,56 246,100" fill="#facc15" stroke="#0f172a" stroke-width="4"/>
+  <rect x="164" y="92" width="72" height="52" rx="14" fill="#b45309" stroke="#0f172a" stroke-width="4"/>
+  <rect x="176" y="110" width="48" height="14" rx="5" fill="#0f172a" stroke="#facc15" stroke-width="3"/>
+  <polygon points="184,114 196,118 184,122" fill="#facc15"/>
+  <polygon points="216,114 204,118 216,122" fill="#facc15"/>
+  <!-- 軀幹：霸氣黃金雄獅胸甲 -->
+  <polygon points="136,148 264,148 246,248 154,248" fill="#f59e0b" stroke="#0f172a" stroke-width="5"/>
+  <circle cx="200" cy="196" r="32" fill="#fde047" stroke="#92400e" stroke-width="5"/>
+  <polygon points="186,188 200,196 186,204" fill="#dc2626"/>
+  <polygon points="214,188 200,196 214,204" fill="#dc2626"/>
+  <!-- 雙手發光獅爪拳刃 -->
+  <polygon points="62,218 118,218 106,284 48,268" fill="#fde047" stroke="#dc2626" stroke-width="4"/>
+  <polygon points="338,218 282,218 294,284 352,268" fill="#fde047" stroke="#dc2626" stroke-width="4"/>
+  <!-- 強壯雙腿 -->
+  <polygon points="152,250 132,358 182,358 194,264" fill="#d97706" stroke="#0f172a" stroke-width="5"/>
+  <polygon points="248,250 268,358 218,358 206,264" fill="#d97706" stroke="#0f172a" stroke-width="5"/>
+</svg>

@@ -4,7 +4,7 @@
 window.SFTW = window.SFTW || {};
 
 window.SFTW.Config = {
-  VERSION: "0.2.0",
+  VERSION: "0.3.0",
   TITLE: "童話機兵戰記",
   // 偵測是否運行在未來的 Capacitor Android 容器中
   isNativeApp() {
@@ -478,6 +478,13 @@ window.SFTW.AudioAdapter = {
   playSpawn() {
     this.tone(240, 0.07, "sawtooth", 0.07, 460, 0);
     this.noiseBurst(0.06, 0.06, 1200, 0.01);
+  },
+
+  // 皮諾丘輔助修理回血音效（溫暖上升機械修復音）
+  playRepair() {
+    this.tone(440, 0.09, "triangle", 0.08, 554.37, 0);
+    this.tone(587.33, 0.1, "triangle", 0.09, 783.99, 0.08);
+    this.tone(880, 0.2, "sine", 0.1, 1046.5, 0.17);
   },
 
   // 過關凱旋號角

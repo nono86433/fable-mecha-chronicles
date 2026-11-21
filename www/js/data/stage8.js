@@ -1,240 +1,536 @@
 /**
- * 第八話：《魔鏡的審美審判！七矮人水晶礦坑保衛戰》
- * - 20 話長篇戰役「大陸解放篇」首戰！15×15 大型戰場！
- * - 新童話夥伴：白雪公主・史諾（魔鏡白雪號 SNOW-MIRROR）——與七矮人守護水晶礦場，因共同對抗帝國理念正式加盟！
- * - 新敵軍勢力：帝國四天王之一【壞皇后・米勒（毒蘋果女皇號）】＋【毒蘋果自走機 APPLE-BOT】！
+ * 第五話：《沃爾夫的陰謀》
+ * - 標題與開場完全不劇透！開場由邪惡繼母與聯軍前哨佔領外婆家門口（大野狼尚未出場，避免提早被擊墜造成邏輯衝突）。
+ * - 第 2 回合敵方階段開始：大野狼・沃爾夫以伏兵增援突襲登場，發動禁斷黑核砲【劇情殺】大破紅帽一號機、小紅帽負傷撤離！
+ * - 剩餘夥伴替小紅帽報仇：當大野狼血量低於 50% 時觸發【半血撤退】逃回總部（若能用熱血一擊秒殺則可奪取全額獎金！）。
+ * - 清光其餘敵軍後，黑魔女率領帝國大軍包圍外婆家 → 我方被迫撤退，同時從外婆紙條得知【紅帽二號機】秘密工坊！
  */
 window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage8 = {
   id: 8,
-  title: "第 8 話：白雪與七矮人的水晶礦坑",
-  shortTitle: "第 8 話：白雪與七矮人的水晶礦坑",
-  objectiveText: "勝利條件：擊退壞皇后與毒蘋果軍團，守住礦坑（敗北：小紅帽或白雪公主被擊墜）",
-  allowRedhoodDefeat: false,
+  maxDeploy: 6,
+  forcedUnits: ["redhood", "brickpig"],
+  unitOverrides: { redhood: { id: "u5_redhood", forceTemplateKey: "redhood" } },
+  allySpawnSlots: [{x:2,y:11},{x:3,y:11},{x:1,y:12},{x:3,y:12},{x:1,y:11},{x:2,y:13}],
+  title: "第 8 話：沃爾夫的陰謀",
+  shortTitle: "第 8 話：沃爾夫的陰謀",
+  objectiveText: "勝利條件：擊退敵軍奪回外婆家（敗北：我方全滅）",
+  allowRedhoodDefeat: true,
   width: 15,
   height: 15,
-  unlockOnStart: ["brickpig", "cinderella", "sleepingbeauty", "snowwhite"],
+  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion", "cinderella", "sleepingbeauty"],
   map: [
-    ["F","F","P","P","P","B","R","R","R","B","P","P","P","F","F"],
-    ["F","P","P","X","P","P","R","P","R","P","P","X","P","P","F"],
-    ["P","P","P","P","P","R","R","P","R","R","P","P","P","P","P"],
-    ["P","B","P","P","R","R","P","B","P","R","R","P","P","B","P"],
-    ["P","P","P","R","R","P","P","P","P","P","R","R","P","P","P"],
-    ["P","P","R","R","P","P","X","P","X","P","P","R","R","P","P"],
-    ["P","F","R","P","P","B","P","P","P","B","P","P","R","F","P"],
-    ["P","P","R","P","P","P","P","R","P","P","P","P","R","P","P"],
-    ["P","P","R","R","P","P","R","R","R","P","P","R","R","P","P"],
-    ["P","F","P","R","R","R","R","P","R","R","R","R","P","F","P"],
-    ["P","P","P","P","P","P","P","P","P","P","P","P","P","P","P"],
-    ["P","B","P","F","P","B","P","R","P","B","P","F","P","B","P"],
-    ["F","P","P","P","P","P","R","R","R","P","P","P","P","P","F"],
-    ["F","F","P","P","P","P","P","R","P","P","P","P","P","F","F"],
-    ["F","F","F","P","P","F","P","P","P","F","P","P","F","F","F"]
+    ["F","F","F","P","P","P","P","P","R","R","P","P","P","F","F"],
+    ["F","F","P","P","F","P","P","B","R","P","P","R","R","H","F"],
+    ["F","P","P","P","P","P","F","P","R","P","X","R","B","P","F"],
+    ["P","P","F","P","P","P","P","P","R","R","R","R","P","P","P"],
+    ["P","P","P","P","X","P","P","R","R","P","P","P","F","P","P"],
+    ["P","F","P","P","P","P","R","R","P","P","B","P","P","P","P"],
+    ["P","P","P","F","P","R","R","P","P","P","P","P","F","P","P"],
+    ["P","P","P","P","R","R","P","P","X","P","P","R","R","P","P"],
+    ["P","F","P","P","R","P","P","B","P","P","P","R","P","P","F"],
+    ["P","P","P","R","R","P","P","P","P","F","P","R","P","P","F"],
+    ["P","P","R","R","P","P","F","P","P","P","P","P","P","F","F"],
+    ["P","P","R","P","P","P","P","P","P","B","P","P","P","F","F"],
+    ["F","P","R","P","F","P","P","P","P","P","P","P","F","F","F"],
+    ["F","P","P","P","P","P","F","P","P","P","P","F","F","F","F"],
+    ["F","F","P","P","P","P","P","F","P","P","F","F","F","F","F"]
   ],
 
+  // 開場刻意不配置大野狼！由邪惡繼母與聯軍前哨迎戰，大野狼於第 2 回合敵方階段以伏兵劇情殺進場！
   initialUnits: [
-    // 白雪公主於礦坑中線死守，紅帽二號機與夥伴從南方馳援！
-    { id: "u8_snowwhite",      templateId: "snowwhite",      x: 7,  y: 7  },
-    { id: "u8_redhood",        templateId: "redhood",        x: 7,  y: 12, overrides: { forceTemplateKey: "redhood_mk2" } },
-    { id: "u8_brickpig",       templateId: "brickpig",       x: 6,  y: 11 },
-    { id: "u8_pinocchio",      templateId: "pinocchio",      x: 8,  y: 11 },
-    { id: "u8_cinderella",     templateId: "cinderella",     x: 5,  y: 12 },
-    { id: "u8_sleepingbeauty", templateId: "sleepingbeauty", x: 9,  y: 12 },
-    { id: "u8_strawpig",       templateId: "strawpig",       x: 7,  y: 13, requireUnlocked: "strawpig" },
-    // 壞皇后與毒蘋果無人機大隊
-    { id: "u8_apple_1", templateId: "apple_drone", x: 5,  y: 4, customName: "毒蘋果無人機 A", overrides: { level: 7 } },
-    { id: "u8_apple_2", templateId: "apple_drone", x: 9,  y: 4, customName: "毒蘋果無人機 B", overrides: { level: 7 } },
-    { id: "u8_apple_3", templateId: "apple_drone", x: 3,  y: 6, customName: "毒蘋果無人機 C", overrides: { level: 7 } },
-    { id: "u8_apple_4", templateId: "apple_drone", x: 11, y: 6, customName: "毒蘋果無人機 D", overrides: { level: 7 } },
-    { id: "u8_clock_1", templateId: "clock_knight", x: 7, y: 3, customName: "皇后護衛發條兵", overrides: { level: 7 } },
-    // 大 BOSS：壞皇后・米勒（四天王級 Lv.9）
+    { id: "u5_redhood",        templateId: "redhood",        x: 2,  y: 11, overrides: { forceTemplateKey: "redhood" } },
+    { id: "u5_pinocchio",      templateId: "pinocchio",      x: 1,  y: 12 },
+    { id: "u5_brickpig",       templateId: "brickpig",       x: 3,  y: 11 },
+    { id: "u5_cinderella",     templateId: "cinderella",     x: 3,  y: 12 },
+    { id: "u5_sleepingbeauty", templateId: "sleepingbeauty", x: 1,  y: 11 },
+    { id: "u5_strawpig",       templateId: "strawpig",       x: 2,  y: 13, requireUnlocked: "strawpig" },
+    // 聯軍手下（大野狼先遣工程兵＋邪惡繼母發條親衛）
+    { id: "u5_wolf_1",  templateId: "wolf_demolisher", x: 7,  y: 10, customName: "野狼突擊砲兵 A", overrides: { level: 6, maxHp: 4400 } },
+    { id: "u5_wolf_3",  templateId: "wolf_grunt",      x: 9,  y: 10, customName: "帝國突擊狼兵 C", overrides: { level: 6, maxHp: 3800 } },
+    { id: "u5_pillow_1", templateId: "pillow_golem",   x: 9,  y: 7,  customName: "聯軍重盾枕頭兵", overrides: { level: 6, maxHp: 4900 } },
+    { id: "u5_wolf_2",  templateId: "wolf_demolisher", x: 7,  y: 6,  customName: "野狼突擊砲兵 B", overrides: { level: 6, maxHp: 4300 } },
+    { id: "u5_clock_1", templateId: "clock_knight",    x: 10, y: 5,  customName: "繼母發條親衛 A", overrides: { level: 6, maxHp: 4300 } },
+    { id: "u5_clock_2", templateId: "clock_knight",    x: 11, y: 8,  customName: "繼母發條親衛 B", overrides: { level: 6, maxHp: 4300 } },
+    // 大 BOSS：邪惡繼母・特蕾梅（Lv.7）
     {
-      id: "u8_boss_queen",
-      templateId: "evilqueen",
-      x: 7,
-      y: 1,
-      customName: "壞皇后・米勒（魔鏡女皇）",
+      id: "u5_mainboss_step",
+      templateId: "stepmother_boss",
+      x: 12,
+      y: 2,
+      customName: "邪惡繼母・特蕾梅（全力型）",
       overrides: {
         isBoss: true,
         bossTier: "main",
-        level: 9,
-        maxHp: 3200,
+        level: 7,
+        maxHp: 12200,
         armor: 148,
-        bounty: 11000
+        bounty: 8200,
+        role: "第 8 話大 BOSS・外婆家包圍指揮官"
       }
     }
   ],
 
-  reinforcements: [
+  // 第 2 回合敵方階段開始：大野狼以伏兵增援現身偷襲 → 劇情殺大破紅帽一號機！
+  scriptedEvents: [
     {
-      id: "s8_reinf_enemy_t4",
+      id: "s5_event_wolf_ambush",
+      label: "💥 伏兵突襲：大野狼增援登場大破一號機",
       trigger: "enemyPhaseStart",
-      turn: 4,
-      faction: "enemy",
-      units: [
-        { id: "u8_reinf_a1", templateId: "apple_drone", x: 0,  y: 3, customName: "增援毒蘋果機 A", overrides: { level: 8 } },
-        { id: "u8_reinf_a2", templateId: "apple_drone", x: 14, y: 3, customName: "增援毒蘋果機 B", overrides: { level: 8 } }
-      ],
-      dialogue: [
+      turn: 2,
+      action: "ambushAndScriptedDefeat",
+      targetUnitId: "u5_redhood",
+      setRedhoodInjured: true,
+      spawnUnits: [
         {
-          speaker: "壞皇后・米勒",
+          id: "u5_subboss_wolf",
+          templateId: "wolf_boss_s2",
+          x: 8,
+          y: 7,
+          customName: "大野狼・沃爾夫（黑核型）",
+          overrides: {
+            isBoss: true,
+            bossTier: "sub",
+            level: 6,
+            maxHp: 9800,
+            armor: 140,
+            bounty: 5500,
+            retreatHpRatio: 0.5, // HP 低於 50% 即觸發半血撤退逃回總部！
+            role: "第 8 話小 BOSS・伏兵黑核機（HP 50% 以下撤退）"
+          }
+        }
+      ],
+      dialogueBefore: [
+        {
+          scene: "📍 森林死角突然傳出黑核引擎轟鳴！",
+          speaker: "邪惡繼母・特蕾梅",
           faction: "enemy",
           side: "right",
-          sprite: "evilqueen",
-          text: "哼！你們竟然敢刮花我完美的魔鏡塗裝？備用毒蘋果無人機隊，從礦坑兩翼給我包抄上去！"
+          sprite: "stepmother_boss",
+          text: "呵呵呵，終於把那台紅斗篷引進包圍圈中心了呢。沃爾夫，該輪到你登場收網了！"
         },
         {
-          speaker: "白雪公主・史諾",
+          speaker: "大野狼・沃爾夫",
+          faction: "enemy",
+          side: "right",
+          sprite: "wolf_boss",
+          text: "桀桀桀！久等啦小紅帽！我一直躲在樹林死角等你露出破綻——收下帝國高層賜予我的禁斷武裝『黑核狼牙破甲砲』吧！！"
+        },
+        {
+          speaker: "豬三弟・布里克",
           faction: "player",
           side: "left",
-          sprite: "snowwhite",
-          text: "兩側高地出現新的無人機反應！大家別慌，我的『魔鏡折射光束槍』射程很長，會在中距離幫各位精準點射！"
+          sprite: "brickpig",
+          text: "糟了！是從側翼死角偷襲的黑紫色光束！小紅帽快退到我磚屋王盾牌後面——！"
+        },
+        {
+          speaker: "小紅帽",
+          faction: "player",
+          side: "left",
+          sprite: "redhood",
+          text: "來不及閃開了……！！紅帽一號機，裝甲出力全開——！"
+        },
+        {
+          speaker: "旁白",
+          faction: "neutral",
+          side: "none",
+          text: "（轟隆隆隆——！！漆黑高能光束瞬間貫穿紅斗篷塗層，紅帽一號機 RED-01 反應爐劇烈爆炸、機體徹底大破！）"
+        }
+      ],
+      dialogueAfter: [
+        {
+          speaker: "小紅帽",
+          faction: "player",
+          side: "left",
+          sprite: "redhood",
+          text: "嗚啊……咳咳……一號機徹底動不了了……手臂也扭傷了……對不起大家……"
+        },
+        {
+          speaker: "灰姑娘・辛德瑞拉",
+          faction: "player",
+          side: "left",
+          sprite: "cinderella",
+          text: "小紅帽別逞強！我立刻用救援艙把你送回後方包紮，這裡交給我們！"
+        },
+        {
+          speaker: "大野狼・沃爾夫",
+          faction: "enemy",
+          side: "right",
+          sprite: "wolf_boss",
+          text: "嘖，黑核模組開一砲就過熱冒煙了……算了，反正最礙眼的紅帽一號機已經報廢！剩下的傢伙通通一起收拾掉！"
+        },
+        {
+          speaker: "豬三弟・布里克",
+          faction: "player",
+          side: "left",
+          sprite: "brickpig",
+          text: "可惡的卑鄙野狼，居然躲在暗處玩偷襲！！各位，接下來由我磚屋王死守前排，我們一起把大野狼揍扁替小紅帽報仇！"
+        },
+        {
+          speaker: "系統提示",
+          faction: "neutral",
+          side: "none",
+          text: "【劇情事件】大野狼伏兵登場並大破紅帽一號機（不計修理費）！請操作剩餘夥伴為小紅帽報仇！（提示：大野狼 HP 低於 50% 將會撤退）"
         }
       ]
     }
   ],
 
-  unitDefeatDialogues: {
-    u8_boss_queen: [
+  // 第 4 回合敵方階段開始：黑魔女派夢魘枕頭兵包抄（當回合立刻行動）
+  reinforcements: [
+    {
+      id: "s5_reinf_enemy_t3",
+      trigger: "enemyPhaseStart",
+      turn: 3,
+      faction: "enemy",
+      units: [
+        { id: "u5_reinf_p1", templateId: "pillow_golem", x: 6, y: 0, customName: "黑魔女支援枕頭兵 A", overrides: { level: 6, maxHp: 4300 } },
+        { id: "u5_reinf_p2", templateId: "pillow_golem", x: 8, y: 0, customName: "黑魔女支援枕頭兵 B", overrides: { level: 6, maxHp: 4300 } }
+      ],
+      dialogue: [
+        {
+          speaker: "黑魔女・梅菲絲",
+          faction: "enemy",
+          side: "right",
+          sprite: "witch_subboss",
+          text: "（無線電通訊）特蕾梅、沃爾夫，我已經把那位老奶奶安全押送去帝國總部了！這兩台枕頭兵留給你們拖住這群小鬼，主力部隊馬上就到！"
+        },
+        {
+          speaker: "皮諾丘",
+          faction: "player",
+          side: "left",
+          sprite: "pinocchio",
+          text: "糟糕，北邊樹林又衝出敵軍增援了！趁帝國大部隊合圍前，大家快把眼前這些傢伙解決掉！"
+        }
+      ]
+    }
+  ],
+
+  // 大野狼血量低於 50% 觸發的半血撤退對話！
+  unitRetreatDialogues: {
+    u5_subboss_wolf: [
       {
-        speaker: "壞皇后・米勒",
+        speaker: "大野狼・沃爾夫",
         faction: "enemy",
         side: "right",
-        sprite: "evilqueen",
-        text: "不可能！！魔鏡明明保證我今天戰力顏值雙料第一的……可惡，這台赤紅二號機跟那台水晶鏡機聯手怎麼這麼棘手！我先退往奇境前哨站重整旗鼓！"
+        sprite: "wolf_boss",
+        text: "咕唔……這群傢伙為了替紅帽報仇，火力怎麼突然這麼猛？！黑核模組還在過熱冷卻，再硬拚機甲又要修到破產了……"
+      },
+      {
+        speaker: "大野狼・沃爾夫",
+        faction: "enemy",
+        side: "right",
+        sprite: "wolf_boss",
+        text: "反正一號機已經被我打爆，目的達成了！特蕾梅，剩下交給你殿後，我先撤回帝國總部領功啦！桀桀桀！"
+      },
+      {
+        speaker: "豬三弟・布里克",
+        faction: "player",
+        side: "left",
+        sprite: "brickpig",
+        text: "可惡，被那傢伙趁亂溜走了！大家別鬆懈，把邪惡繼母跟剩下的敵軍全清光！"
+      }
+    ]
+  },
+
+  // 單位直接被擊墜當下觸發的對話（若玩家高火力一擊直接秒殺大野狼也會播專屬驚訝對話！）
+  unitDefeatDialogues: {
+    u5_subboss_wolf: [
+      {
+        speaker: "大野狼・沃爾夫",
+        faction: "enemy",
+        side: "right",
+        sprite: "wolf_boss",
+        text: "什、什麼？！還沒來得及撤退就被你們一鼓作氣打爆了？！這群傢伙替小紅帽報仇的氣勢也太嚇人了吧——逃生艙彈射！！"
       },
       {
         speaker: "旁白",
         faction: "neutral",
         side: "none",
-        text: "（毒蘋果女皇號拋出紫色煙幕彈，狼狽撤離七矮人水晶礦場！）"
+        text: "（大野狼狼狽彈射逃生艙，一路冒煙逃回帝國總部！）"
+      }
+    ],
+    u5_mainboss_step: [
+      {
+        speaker: "邪惡繼母・特蕾梅",
+        faction: "enemy",
+        side: "right",
+        sprite: "stepmother_boss",
+        text: "哼，別以為贏了這一小仗就能高興！看看你們四周的雷達吧，黑魔女的帝國主力大軍已經把整座黑森林團團包圍了！"
+      },
+      {
+        speaker: "旁白",
+        faction: "neutral",
+        side: "none",
+        text: "（魔鏡催債號拉開煙幕，緊急撤退回黑童話帝國深處！）"
       }
     ]
   },
 
   battleDialogues: [
     {
-      id: "s8_snow_vs_queen",
-      label: "白雪公主 vs 壞皇后（魔鏡宿敵對決！）",
-      unitA: "snowwhite",
-      unitB: "evilqueen",
+      id: "s5_brick_vs_wolf_revenge",
+      label: "豬三弟 vs 伏兵大野狼（替小紅帽報仇！）",
+      unitA: "brickpig",
+      unitB: "wolf_boss_s2",
       dialogue: [
         {
-          speaker: "壞皇后・米勒",
-          faction: "enemy",
-          side: "right",
-          sprite: "evilqueen",
-          text: "白雪！每次問魔鏡全大陸誰最受歡迎，螢幕都給我跳出你跟七矮人礦業的年度財報！今天我就要連礦坑帶機甲一起沒收！"
-        },
-        {
-          speaker: "白雪公主・史諾",
+          speaker: "豬三弟・布里克",
           faction: "player",
           side: "left",
-          sprite: "snowwhite",
-          text: "皇后陛下，礦場是七位矮人合法採礦、按時繳稅經營的！亂丟過期毒蘋果已經違反環評法，請吃我一記水晶稜鏡光束！"
+          sprite: "brickpig",
+          text: "大野狼！敢從死角偷襲小紅帽，這筆帳今天由我這台鋼筋水泥魔神親自向你討回來！"
+        },
+        {
+          speaker: "大野狼・沃爾夫",
+          faction: "enemy",
+          side: "right",
+          sprite: "wolf_boss",
+          text: "嘖！怎麼每次都是這台硬梆梆的磚屋王衝在最前面啊！別想擋住我的黑核機！"
         }
       ]
     },
     {
-      id: "s8_red2_vs_queen",
-      label: "小紅帽（二號機） vs 壞皇后",
-      unitA: "redhood",
-      unitB: "evilqueen",
+      id: "s5_pinocchio_vs_wolf_revenge",
+      label: "皮諾丘 vs 伏兵大野狼",
+      unitA: "pinocchio",
+      unitB: "wolf_boss_s2",
       dialogue: [
         {
-          speaker: "小紅帽",
+          speaker: "皮諾丘",
           faction: "player",
           side: "left",
-          sprite: "redhood",
-          text: "你就是黑童話帝國的四天王之一嗎？快老實交代外婆被你們關在哪裡！"
+          sprite: "pinocchio",
+          text: "大野狼，剛才那招偷襲我發誓我一點都沒生氣——才怪！！這次我鼻子沒變長，我是真的氣到要戳穿你的駕駛艙！"
         },
         {
-          speaker: "壞皇后・米勒",
+          speaker: "大野狼・沃爾夫",
           faction: "enemy",
           side: "right",
-          sprite: "evilqueen",
-          text: "區區送紅豆湯的小丫頭也敢直視本皇后的魔鏡？想進帝國核心救人，先過我毒蘋果導彈這一關！"
+          sprite: "wolf_boss",
+          text: "連木偶都氣到說真話了嗎？！少拿你那根電磁長鼻往我臉上戳！"
+        }
+      ]
+    },
+    {
+      id: "s5_cindy_vs_stepmother_rematch",
+      label: "灰姑娘 vs 邪惡繼母（宿敵再戰）",
+      unitA: "cinderella",
+      unitB: "stepmother_boss",
+      dialogue: [
+        {
+          speaker: "邪惡繼母・特蕾梅",
+          faction: "enemy",
+          side: "right",
+          sprite: "stepmother_boss",
+          text: "辛德瑞拉，竟敢帶著外人回來壞我好事？今天連這座地下格納庫我也一併查封！"
+        },
+        {
+          speaker: "灰姑娘・辛德瑞拉",
+          faction: "player",
+          side: "left",
+          sprite: "cinderella",
+          text: "現在我已經有夥伴跟滿滿電力了！繼母，休想再欺負小紅帽跟外婆！"
+        }
+      ]
+    },
+    {
+      id: "s5_sleep_vs_pillow",
+      label: "睡美人 vs 夢魘枕頭兵",
+      unitA: "sleepingbeauty",
+      unitB: "pillow_golem",
+      dialogue: [
+        {
+          speaker: "睡美人・奧蘿拉",
+          faction: "player",
+          side: "left",
+          sprite: "sleepingbeauty",
+          text: "黑魔女竟然連我城堡裡的枕頭守衛都派來欺負小紅帽的外婆，全部給我通通回去重洗枕頭套！"
+        },
+        {
+          speaker: "黑魔女支援枕頭兵 A",
+          faction: "enemy",
+          side: "right",
+          sprite: "pillow_golem",
+          text: "嗚啊……公主清醒過來的氣勢好可怕……但我們領的是黑魔女的加班費啊……"
         }
       ]
     }
   ],
 
+  // 第 8 話開場劇情（大野狼尚未露面，埋下伏兵陰謀！）
   prologueDialogue: [
     {
-      scene: "📍 北方・七矮人水晶礦業基地",
+      scene: "📍 黑森林・外婆家門口（十萬火急折返！）",
       clearPortraits: true,
-      speaker: "白雪公主・史諾",
+      speaker: "小紅帽",
       faction: "player",
       side: "left",
-      sprite: "snowwhite",
-      text: "七位矮人工程師快進防空坑道避難！壞皇后的毒蘋果無人機大軍又來強拆礦脈了，由我開著『魔鏡白雪號』擋在前面！"
+      sprite: "redhood",
+      text: "外婆！我們回來了——可惡，院子裡全都是繼母的發條騎士跟野狼工程兵！"
     },
     {
-      speaker: "壞皇后・米勒",
+      speaker: "邪惡繼母・特蕾梅",
       faction: "enemy",
       side: "right",
-      sprite: "evilqueen",
-      text: "呵呵呵，白雪，只要把你的高純度水晶礦脈全部搶過來，帝國核心的最終護盾就能完工了！毒蘋果軍團，全軍壓上！"
+      sprite: "stepmother_boss",
+      text: "哎呀呀，比預料中還早趕回來呢。不過很可惜，你們外婆剛剛已經被黑魔女小姐『禮貌地』請去黑童話帝國總部作客囉！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "白雪公主，我們收到求救訊號趕來支援了！紅帽二號機與格林童話義勇隊，立刻投入戰線！"
+      text: "可惡，邪惡繼母你把外婆藏去哪了？！奇怪……明明到處都是野狼砲兵，大野狼怎麼不見人影？"
     },
     {
-      speaker: "白雪公主・史諾",
+      speaker: "邪惡繼母・特蕾梅",
+      faction: "enemy",
+      side: "right",
+      sprite: "stepmother_boss",
+      text: "呵呵，誰知道呢？說不定他正在某個你看不見的地方，準備一份大驚喜給你喔……全軍列陣，給我攔住他們！"
+    },
+    {
+      speaker: "豬三弟・布里克",
       faction: "player",
       side: "left",
-      sprite: "snowwhite",
-      text: "太感謝你們了！我們一起把壞皇后的毒蘋果軍團趕出礦區！"
+      sprite: "brickpig",
+      text: "好卑鄙，打不過就綁架長輩！小紅帽別慌，最前面由我磚屋王來扛著！所有砲火衝我這副鋼筋裝甲來，大家跟我一起突破進去！"
+    },
+    {
+      speaker: "睡美人・奧蘿拉",
+      faction: "player",
+      side: "left",
+      sprite: "sleepingbeauty",
+      text: "黑魔女竟然又跑去當主謀了……剛好把新仇舊恨一次算清，雙聯裝鬧鐘砲預備！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "第 8 話開戰！新夥伴【白雪公主・史諾（魔鏡白雪號）】具備 2–4 格遠程高命中狙擊火力，合力擊潰壞皇后！"
+      text: "第 8 話《沃爾夫的陰謀》開戰！突破繼母的聯軍防線，小心四周森林的異常動靜！"
     }
   ],
 
+  // 第 8 話過關反轉演出：先找到外婆紙條 → 棋盤四周真實圍出一整圈帝國增援大軍 → 再播放被包圍撤退與二號機揭曉對話！
+  victoryCutscene: {
+    beforeEncircle: [
+      {
+        scene: "📍 外婆家小木屋（暫時擊退先遣聯軍後）",
+        clearPortraits: true,
+        speaker: "皮諾丘",
+        faction: "player",
+        side: "left",
+        sprite: "pinocchio",
+        text: "呼……總算把眼前這批敵軍清光了！欸大家快看，外婆家餐桌上壓著一張急忙寫下的便條紙！"
+      }
+    ],
+    // 順時針繞著 15×15 棋盤最外圍一整圈出現的 24 台帝國包圍大軍（真實渲染在盤面上！）
+    encircleUnits: [
+      // 上緣（北側封鎖線，黑魔女坐鎮中央）
+      { id: "u5_enc_01", templateId: "witch_subboss",   x: 7,  y: 0,  customName: "黑魔女・梅菲絲（主力指揮）", overrides: { isBoss: true, bossTier: "main", level: 7 } },
+      { id: "u5_enc_02", templateId: "pillow_golem",    x: 9,  y: 0,  customName: "帝國包圍枕頭兵" },
+      { id: "u5_enc_03", templateId: "clock_knight",    x: 11, y: 0,  customName: "帝國親衛發條兵" },
+      { id: "u5_enc_04", templateId: "wolf_demolisher", x: 13, y: 0,  customName: "帝國重裝砲擊狼" },
+      { id: "u5_enc_05", templateId: "wolf_grunt",      x: 14, y: 0,  customName: "帝國量產狼部隊" },
+      // 右緣（東側封鎖線）
+      { id: "u5_enc_06", templateId: "clock_knight",    x: 14, y: 2,  customName: "帝國親衛發條兵" },
+      { id: "u5_enc_07", templateId: "pillow_golem",    x: 14, y: 5,  customName: "帝國包圍枕頭兵" },
+      { id: "u5_enc_08", templateId: "wolf_demolisher", x: 14, y: 8,  customName: "帝國重裝砲擊狼" },
+      { id: "u5_enc_09", templateId: "wolf_grunt",      x: 14, y: 11, customName: "帝國量產狼部隊" },
+      { id: "u5_enc_10", templateId: "clock_knight",    x: 14, y: 14, customName: "帝國親衛發條兵" },
+      // 下緣（南側封鎖線）
+      { id: "u5_enc_11", templateId: "pillow_golem",    x: 12, y: 14, customName: "帝國包圍枕頭兵" },
+      { id: "u5_enc_12", templateId: "wolf_demolisher", x: 10, y: 14, customName: "帝國重裝砲擊狼" },
+      { id: "u5_enc_13", templateId: "wolf_grunt",      x: 8,  y: 14, customName: "帝國量產狼部隊" },
+      { id: "u5_enc_14", templateId: "clock_knight",    x: 6,  y: 14, customName: "帝國親衛發條兵" },
+      { id: "u5_enc_15", templateId: "pillow_golem",    x: 4,  y: 14, customName: "帝國包圍枕頭兵" },
+      { id: "u5_enc_16", templateId: "wolf_demolisher", x: 2,  y: 14, customName: "帝國重裝砲擊狼" },
+      { id: "u5_enc_17", templateId: "wolf_grunt",      x: 0,  y: 14, customName: "帝國量產狼部隊" },
+      // 左緣（西側封鎖線，徹底合圍！）
+      { id: "u5_enc_18", templateId: "clock_knight",    x: 0,  y: 11, customName: "帝國親衛發條兵" },
+      { id: "u5_enc_19", templateId: "pillow_golem",    x: 0,  y: 8,  customName: "帝國包圍枕頭兵" },
+      { id: "u5_enc_20", templateId: "wolf_demolisher", x: 0,  y: 5,  customName: "帝國重裝砲擊狼" },
+      { id: "u5_enc_21", templateId: "wolf_grunt",      x: 0,  y: 2,  customName: "帝國量產狼部隊" },
+      { id: "u5_enc_22", templateId: "clock_knight",    x: 0,  y: 0,  customName: "帝國親衛發條兵" },
+      { id: "u5_enc_23", templateId: "wolf_demolisher", x: 2,  y: 0,  customName: "帝國重裝砲擊狼" },
+      { id: "u5_enc_24", templateId: "pillow_golem",    x: 5,  y: 0,  customName: "帝國包圍枕頭兵" }
+    ]
+  },
+
+  // 帝國大軍包圍完成後接續播放的對話（此時後方棋盤四周已密密麻麻圍滿敵軍！）
   victoryDialogue: [
     {
-      scene: "📍 七矮人水晶礦場（擊退壞皇后軍團後）",
+      scene: "🚨 緊急警報！黑童話帝國主力大軍合圍外婆家！",
       clearPortraits: true,
-      speaker: "白雪公主・史諾",
+      speaker: "旁白",
+      faction: "neutral",
+      side: "none",
+      text: "（嗶——嗶——嗶——！！四周雷達瞬間被密密麻麻的紅點填滿，黑童話帝國主力大軍從黑森林四面八方湧出，將整個外婆家團團包圍！）"
+    },
+    {
+      speaker: "黑魔女・梅菲絲",
+      faction: "enemy",
+      side: "right",
+      sprite: "witch_subboss",
+      text: "（高空廣播）呵呵呵，以為打退先遣隊就贏了嗎？外婆已經在我們手裡，帝國主力大軍已經把四周團團圍死——今天就是格林義勇隊的末日！"
+    },
+    {
+      speaker: "灰姑娘・辛德瑞拉",
       faction: "player",
       side: "left",
-      sprite: "snowwhite",
-      text: "呼……礦場總算保住了！七矮人們也傳來消息，這批水晶本來是帝國拿來強化最終要塞護盾的關鍵材料。"
+      sprite: "cinderella",
+      text: "糟了！敵人數量是我們的十倍以上，而且小紅帽還受著傷、一號機也徹底報廢了……硬拚下去我們會全軍覆沒！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "原來帝國四天王一直在各地強搶資源……白雪公主，既然我們共同的敵人都是黑童話帝國，要不要跟我們一起並肩作戰，徹底瓦解他們的四道護盾？"
+      text: "（忍著手臂劇痛，冷靜下令）……可惡，這是我們第一次徹底吃鱉！大家別硬撐，收好外婆的紙條，立刻從地下格納庫的緊急逃生隧道全員撤退！"
     },
     {
-      speaker: "白雪公主・史諾",
+      scene: "📍 地下緊急撤退隧道（驚險脫離包圍網後）",
+      clearPortraits: true,
+      speaker: "豬三弟・布里克",
       faction: "player",
       side: "left",
-      sprite: "snowwhite",
-      text: "正合我意！就算只是為了不讓壞皇后三天兩頭跑來礦坑倒毒蘋果，我也必須親自把黑童話帝國連根拔起。請讓我與魔鏡白雪號正式加入聯軍！"
+      sprite: "brickpig",
+      text: "呼、呼……總算甩開帝國主力了，但外婆家跟地下格納庫都暫時淪陷了啊……小紅帽，你的傷還好嗎？"
     },
     {
-      speaker: "皮諾丘",
+      speaker: "小紅帽",
       faction: "player",
       side: "left",
-      sprite: "pinocchio",
-      text: "太棒了，我們隊伍越來越有正規軍的氣勢了！欸，壞皇后剛剛撤退的方向，是西邊的『奇境量子茶會』區域喔！"
+      sprite: "redhood",
+      text: "只是皮外傷跟扭傷，休息幾天就能開機甲……但紅帽一號機已經徹底燒毀，連反應爐都碎了……咦？外婆紙條的背面好像還寫了字！"
+    },
+    {
+      speaker: "旁白",
+      faction: "neutral",
+      side: "none",
+      text: "（紙條背面寫著：『乖孫女，外婆被請去總部順便驗收這群反派的紅豆湯火候了，完全不用擔心！外婆要看看乖孫女能不能靠自己跟夥伴一路闖進總部，證明你有資格接手外婆的百年紅豆湯事業喔！外婆早料到一號機撐不住黑核兵器，早就把最新開發完成的【紅帽二號機 RED-02】藏在西邊廢棄磨坊底下的祕密工坊！快帶夥伴去把二號機開出來，順便來接外婆回家～』）"
+    },
+    {
+      speaker: "睡美人・奧蘿拉",
+      faction: "player",
+      side: "left",
+      sprite: "sleepingbeauty",
+      text: "外婆也太深謀遠慮了吧！居然偷偷把後繼機都開發好了！"
+    },
+    {
+      speaker: "小紅帽",
+      faction: "player",
+      side: "left",
+      sprite: "redhood",
+      text: "外婆……謝謝你！雖然一號機大破了，但我還可以駕駛格納庫備用的【紅帽緊急指揮艇】跟大家一起行動！它裝甲薄又沒什麼火力，但速度跟閃避都超快，接下來突圍去取二號機就拜託大家掩護我了！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 8 CLEAR！【白雪公主・史諾（魔鏡白雪號）】正式加入格納庫！整備後追蹤壞皇后前往第 9 話《奇境的量子茶會》！"
+      text: "STAGE 8 CLEAR！【紅帽一號機 RED-01】已大破，小紅帽暫時改搭高機動脆皮的【紅帽緊急指揮艇 RED-CMD】（原有改造完整保留，待換乘二號機時 100% 繼承）！整備後進入第 9 話！"
     }
   ]
 };

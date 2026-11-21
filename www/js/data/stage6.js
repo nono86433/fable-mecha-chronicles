@@ -1,181 +1,286 @@
 /**
- * 第六話：《突破！黑森林封鎖線》
- * - 一號機大破後，小紅帽改搭高機動脆皮替代機【紅帽緊急指揮艇 RED-CMD】（HP/裝甲偏弱，但運動性高、移動 6 格超快）隨隊突圍！
- * - 夥伴們掩護小紅帽突破黑魔女追擊隊的封鎖線，得知大野狼與帝國軍已發現外婆藏放二號機的祕密小屋、並企圖將二號機完整奪走！
+ * 第三話：《午夜十二點斷電危機！說得欠債的豬大哥！》
+ * - 新我方：灰姑娘・辛德瑞拉（南瓜變形機 PUMPKIN-MK2）
+ * - 經典機戰【💬 說得】系統：豬大哥因草屋被吹爆誤簽高利貸被迫站在敵陣，讓「豬三弟」靠近相鄰 1 格執行【說得】即可讓他反水加入我方！
+ * - 敵方增援時機：第 3 回合【敵方階段開始】＋ 踏入皇宮鐘樓防線【區域觸發】！
+ * - BOSS 擊墜當下立即觸發對話！
  */
 window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage6 = {
   id: 6,
-  title: "第 6 話：突破！黑森林封鎖線",
-  shortTitle: "第 6 話：突破！黑森林封鎖線",
-  objectiveText: "勝利條件：全滅封鎖部隊（護送小紅帽指揮艇安全突圍，敗北：小紅帽被擊墜或全滅）",
-  allowRedhoodDefeat: false,
+  maxDeploy: 6,
+  forcedUnits: ["redhood", "brickpig", "cinderella"],
+  allySpawnSlots: [{x:2,y:12},{x:3,y:11},{x:4,y:10},{x:1,y:13},{x:2,y:11},{x:3,y:12}],
+  title: "第 6 話：午夜十二點斷電危機！說得欠債的豬大哥！",
+  shortTitle: "第 6 話：午夜斷電與說得豬大哥",
+  objectiveText: "勝利條件：全滅敵軍（提示：讓豬三弟靠近豬大哥執行【說得】！）",
   width: 15,
   height: 15,
-  unlockOnStart: ["brickpig", "cinderella", "sleepingbeauty"],
+  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion", "cinderella"],
   map: [
-    ["F","F","F","P","P","P","R","R","P","P","P","P","F","F","F"],
-    ["F","F","P","P","B","P","R","P","P","P","B","P","P","F","F"],
-    ["F","P","P","P","P","R","R","P","X","R","R","P","P","P","F"],
-    ["P","P","P","R","R","R","P","P","P","R","F","P","P","P","P"],
-    ["P","P","R","R","F","P","P","R","R","R","P","B","P","P","P"],
-    ["P","P","R","P","P","B","R","R","P","P","P","P","P","F","P"],
-    ["P","F","R","P","P","P","R","P","P","X","P","P","P","P","P"],
-    ["P","P","R","R","R","R","R","P","F","P","P","R","R","P","P"],
-    ["P","P","P","P","P","R","P","P","P","P","B","R","P","P","P"],
-    ["P","F","P","B","P","R","P","P","P","P","P","R","P","P","F"],
-    ["P","P","P","P","R","R","P","F","P","X","P","P","P","F","F"],
-    ["P","P","R","R","R","P","P","P","P","P","P","B","P","F","F"],
-    ["F","P","R","P","P","P","F","P","P","P","P","P","F","F","F"],
-    ["F","P","P","P","F","P","P","P","P","F","P","P","F","F","F"],
+    ["F","F","P","P","R","R","R","R","R","R","B","P","P","F","F"],
+    ["F","P","P","B","R","P","P","P","P","R","P","P","P","P","F"],
+    ["P","P","R","R","R","P","X","P","P","R","B","P","P","P","P"],
+    ["P","P","R","P","P","P","P","P","R","R","R","R","P","P","P"],
+    ["P","P","R","P","B","P","P","R","R","P","P","R","P","F","P"],
+    ["P","F","R","P","P","P","R","R","P","P","X","R","P","P","P"],
+    ["P","P","R","R","R","R","R","P","P","B","P","R","P","P","P"],
+    ["P","P","P","P","P","R","P","P","P","P","P","R","R","R","P"],
+    ["P","F","P","B","P","R","P","F","P","P","P","P","P","P","P"],
+    ["P","P","P","P","R","R","P","P","P","B","P","P","F","P","P"],
+    ["P","P","R","R","R","P","P","X","P","P","P","P","P","P","F"],
+    ["P","P","R","P","P","P","F","P","P","P","B","P","P","F","F"],
+    ["F","P","R","P","P","P","P","P","P","F","P","P","F","F","F"],
+    ["F","P","P","P","F","P","P","P","P","P","P","F","F","F","F"],
     ["F","F","P","P","P","P","F","P","P","P","F","F","F","F","F"]
   ],
 
-  // 本關小紅帽改搭【紅帽緊急指揮艇 RED-CMD】上陣！高移動高運動性但非常脆皮，需妥善走位與隊友掩護！
   initialUnits: [
-    { id: "u6_redhood_shuttle", templateId: "redhood",        x: 1,  y: 12, overrides: { forceTemplateKey: "redhood_shuttle" } },
-    { id: "u6_brickpig",        templateId: "brickpig",       x: 3,  y: 11 },
-    { id: "u6_pinocchio",       templateId: "pinocchio",      x: 2,  y: 11 },
-    { id: "u6_cinderella",      templateId: "cinderella",     x: 3,  y: 12 },
-    { id: "u6_sleepingbeauty",  templateId: "sleepingbeauty", x: 2,  y: 12 },
-    { id: "u6_strawpig",        templateId: "strawpig",       x: 1,  y: 13, requireUnlocked: "strawpig" },
-    // 黑魔女追擊封鎖隊
-    { id: "u6_clock_1",  templateId: "clock_knight", x: 7,  y: 10, customName: "追擊發條騎士 A", overrides: { level: 6 } },
-    { id: "u6_clock_2",  templateId: "clock_knight", x: 8,  y: 6,  customName: "追擊發條騎士 B", overrides: { level: 6 } },
-    { id: "u6_pillow_1", templateId: "pillow_golem", x: 10, y: 8,  customName: "封鎖枕頭守衛 A", overrides: { level: 6 } },
-    { id: "u6_pillow_2", templateId: "pillow_golem", x: 10, y: 4,  customName: "封鎖枕頭守衛 B", overrides: { level: 6 } },
-    // 本關 BOSS：黑魔女・梅菲絲（追擊指揮官 Lv.7）
+    { id: "u3_redhood",    templateId: "redhood",         x: 2,  y: 12 },
+    { id: "u3_pinocchio",  templateId: "pinocchio",       x: 1,  y: 13 },
+    { id: "u3_brickpig",   templateId: "brickpig",        x: 3,  y: 11 },
+    { id: "u3_cinderella", templateId: "cinderella",      x: 4,  y: 10 },
+    // 豬大哥初始以「敵軍」登場，可被豬三弟相鄰【說得】轉為友軍！
     {
-      id: "u6_boss_witch",
-      templateId: "witch_subboss",
-      x: 12,
-      y: 2,
-      customName: "黑魔女・梅菲絲（追擊隊）",
+      id: "u3_strawpig",
+      templateId: "strawpig",
+      x: 7,
+      y: 7,
+      customName: "豬大哥・斯特羅（債奴）",
       overrides: {
-        isBoss: true,
-        bossTier: "main",
-        level: 7,
-        maxHp: 2200,
-        armor: 124,
-        bounty: 6800,
-        role: "第 6 話追擊總指揮 BOSS"
-      }
-    }
-  ],
-
-  // 第 3 回合敵方階段開始增援（且當回合即可行動！）
-  reinforcements: [
-    {
-      id: "s6_reinf_enemy_t3",
-      trigger: "enemyPhaseStart",
-      turn: 3,
-      faction: "enemy",
-      units: [
-        { id: "u6_reinf_1", templateId: "wolf_demolisher", x: 14, y: 8, customName: "攔截餓狼砲兵 A", overrides: { level: 6 } },
-        { id: "u6_reinf_2", templateId: "clock_knight",    x: 14, y: 5, customName: "攔截發條騎士 B", overrides: { level: 6 } }
-      ],
-      dialogue: [
-        {
-          speaker: "黑魔女・梅菲絲",
-          faction: "enemy",
-          side: "right",
-          sprite: "witch_subboss",
-          text: "哼，別想靠那台玩具指揮艇溜過去！攔截部隊已經從側翼繞過來堵死峽谷出口了！"
-        },
-        {
-          speaker: "小紅帽",
-          faction: "player",
-          side: "left",
-          sprite: "redhood",
-          text: "指揮艇的高速雷達抓到右側增援了！大家別被包抄，我靠高移動速度拉開距離支援，掩護就靠各位了！"
-        }
-      ]
-    }
-  ],
-
-  unitDefeatDialogues: {
-    u6_boss_witch: [
-      {
-        speaker: "黑魔女・梅菲絲",
         faction: "enemy",
-        side: "right",
-        sprite: "witch_subboss",
-        text: "什麼？！少了紅帽一號機，你們居然還能突破我的荊棘封鎖網？！……哼，太遲了，我們早就查出外婆藏放【二號機】的地點，我馬上回去守住外婆家，等沃爾夫開重型拖車來把二號機整台帶回帝國！"
-      },
-      {
-        speaker: "旁白",
-        faction: "neutral",
-        side: "none",
-        text: "（黑魔女化作翠綠閃光撤離，火速飛往藏放紅帽二號機的外婆祕密小屋！）"
+        level: 3,
+        bounty: 2400, maxHp: 3900
       }
-    ]
-  },
+    },
+    { id: "u3_clock_1",    templateId: "clock_knight",    x: 9,  y: 9,  customName: "查封發條兵 A", overrides: { level: 5, maxHp: 4000 } },
+    { id: "u3_clock_4",    templateId: "wolf_demolisher", x: 8,  y: 5,  customName: "查封重砲狼", overrides: { level: 5, maxHp: 4300 } },
+    { id: "u3_clock_5",    templateId: "pillow_golem",    x: 11, y: 4,  customName: "查封重裝枕頭兵", overrides: { level: 5, maxHp: 4800 } },
+    { id: "u3_clock_2",    templateId: "clock_knight",    x: 11, y: 5,  customName: "查封發條兵 B", overrides: { level: 5, maxHp: 4000 } },
+    { id: "u3_clock_3",    templateId: "clock_knight",    x: 11, y: 8,  customName: "查封發條兵 C", overrides: { level: 5, maxHp: 4000 } },
+    { id: "u3_boss",       templateId: "stepmother_boss", x: 12, y: 2, overrides: { level: 6, maxHp: 11200, armor: 144 } }
+  ],
 
-  battleDialogues: [
+  // 經典機戰【💬 說得】事件設定
+  persuasions: [
     {
-      id: "s6_red_shuttle_vs_witch",
-      label: "小紅帽（指揮艇） vs 黑魔女",
-      unitA: "redhood",
-      unitB: "witch_subboss",
+      id: "s3_persuade_strawpig",
+      speakerTemplateId: "brickpig",
+      targetUnitId: "u3_strawpig",
+      unlockTemplateId: "strawpig",
+      newPilotName: "豬大哥・斯特羅",
       dialogue: [
         {
-          speaker: "黑魔女・梅菲絲",
-          faction: "enemy",
-          side: "right",
-          sprite: "witch_subboss",
-          text: "哈哈哈，沒了一號機就只敢開一台薄得像紙的指揮艇出來嗎？我一根紡錘就能把你戳破！"
-        },
-        {
-          speaker: "小紅帽",
+          speaker: "豬三弟・布里克",
           faction: "player",
           side: "left",
-          sprite: "redhood",
-          text: "先打得中我再說吧！這台指揮艇別的不行，飆車閃子彈可比你的掃把還靈活！"
-        }
-      ]
-    },
-    {
-      id: "s6_sleep_vs_witch",
-      label: "睡美人 vs 黑魔女（親自討電費！）",
-      unitA: "sleepingbeauty",
-      unitB: "witch_subboss",
-      dialogue: [
-        {
-          speaker: "睡美人・奧蘿拉",
-          faction: "player",
-          side: "left",
-          sprite: "sleepingbeauty",
-          text: "黑魔女！終於讓我逮到你了！偷接我床墊底下的電表還幫著抓走小紅帽外婆，今天不把你打成熊貓眼我絕不回頭睡覺！"
+          sprite: "brickpig",
+          text: "大哥！快停手！你怎麼會幫邪惡繼母打工，連合約利率都沒看清楚就簽名嗎？！"
         },
         {
-          speaker: "黑魔女・梅菲絲",
+          speaker: "豬大哥・斯特羅",
           faction: "enemy",
           side: "right",
-          sprite: "witch_subboss",
-          text: "吵死了！不過是一台移動雙人床，看我的詛咒紡錘把你的彈簧床墊拆得稀巴爛！"
-        }
-      ]
-    },
-    {
-      id: "s6_brick_vs_witch",
-      label: "豬三弟 vs 黑魔女（坦克護送宣言）",
-      unitA: "brickpig",
-      unitB: "witch_subboss",
-      dialogue: [
-        {
-          speaker: "黑魔女・梅菲絲",
-          faction: "enemy",
-          side: "right",
-          sprite: "witch_subboss",
-          text: "少了紅帽一號機，你們竟然敢派一台建築工地機甲當領隊？真是笑死人了！"
+          sprite: "strawpig",
+          text: "三弟我也不想啊！昨天草屋被大野狼吹爆，繼母說『首月零利率免保人』，誰知道第二個月日息 999% 啦！"
         },
         {
           speaker: "豬三弟・布里克",
           faction: "player",
           side: "left",
           sprite: "brickpig",
-          text: "少看扁人了！在小紅帽順利換乘二號機之前，最前排由我磚屋王一肩扛起，絕不讓你們傷到指揮艇一根寒毛！"
+          text: "真是敗給你了……我剛用工地營收幫你把債轉去格林公股銀行低利分期了，快關掉敵我識別過來幫忙！"
+        },
+        {
+          speaker: "豬大哥・斯特羅",
+          faction: "player",
+          side: "left",
+          sprite: "strawpig",
+          text: "真的嗎？！三弟你簡直是我的再生父母！老子不幹帝國打工仔啦，繼母你那張高利貸合約自己留著燒吧！"
+        },
+        {
+          speaker: "邪惡繼母・特蕾梅",
+          faction: "enemy",
+          side: "right",
+          sprite: "stepmother_boss",
+          text: "可惡的債務人竟然當場違約反水！討債部隊，把他們兄弟倆一起查封！"
+        },
+        {
+          speaker: "系統提示",
+          faction: "neutral",
+          side: "none",
+          text: "💬 說得成功！【豬大哥・斯特羅（稻草重裝改）】由敵軍轉為我方友軍，並正式加入格納庫陣容！"
+        }
+      ]
+    }
+  ],
+
+  // 敵軍增援：嚴格遵守「敵方階段開始」或「進入特定區域」觸發！
+  reinforcements: [
+    {
+      id: "s3_reinf_enemy_t3",
+      trigger: "enemyPhaseStart",
+      turn: 2,
+      faction: "enemy",
+      units: [
+        { id: "u3_reinf_1", templateId: "clock_knight", x: 14, y: 7, customName: "午夜發條兵 A", overrides: { level: 5, maxHp: 4000 } },
+        { id: "u3_reinf_2", templateId: "clock_knight", x: 14, y: 9, customName: "午夜發條兵 B", overrides: { level: 5, maxHp: 4200 } }
+      ],
+      dialogue: [
+        {
+          speaker: "邪惡繼母・特蕾梅",
+          faction: "enemy",
+          side: "right",
+          sprite: "stepmother_boss",
+          text: "哼哼，時間快逼近午夜十二點了！午夜發條查封隊，立刻進場接管那台南瓜變形機！"
+        },
+        {
+          speaker: "灰姑娘・辛德瑞拉",
+          faction: "player",
+          side: "left",
+          sprite: "cinderella",
+          text: "糟了，繼母的發條騎士團趁敵方回合增援了！大家快幫我撐住，我只要不斷電就能用【閃身】避開攻擊！"
+        }
+      ]
+    },
+    {
+      id: "s3_reinf_zone",
+      trigger: "onEnterArea",
+      area: { minX: 9, maxX: 14, minY: 0, maxY: 4 },
+      requireAliveTemplateId: "stepmother_boss",
+      faction: "enemy",
+      units: [
+        { id: "u3_guard_1", templateId: "clock_knight", x: 14, y: 2, customName: "繼母親衛發條騎士", overrides: { level: 5, maxHp: 4200 } }
+      ],
+      dialogue: [
+        {
+          speaker: "邪惡繼母・特蕾梅",
+          faction: "enemy",
+          side: "right",
+          sprite: "stepmother_boss",
+          text: "竟然逼近我的鐘樓防線！親衛發條騎士，出來擋住這群野蠻人！"
+        }
+      ]
+    }
+  ],
+
+  // 特定機體擊墜當下立即觸發對話（非關卡結束才播！）
+  unitDefeatDialogues: {
+    stepmother_boss: [
+      {
+        speaker: "邪惡繼母・特蕾梅",
+        faction: "enemy",
+        side: "right",
+        sprite: "stepmother_boss",
+        text: "荒唐……我的貴賓魔鏡催債號竟然被一群童話屁孩打壞了！這筆維修費我一定會連本帶利向你們索賠！"
+      },
+      {
+        speaker: "旁白",
+        faction: "neutral",
+        side: "none",
+        text: "（魔鏡催債號冒出濃煙，繼母氣急敗壞地啟動緊急傳送撤離了戰場！）"
+      }
+    ],
+    u3_strawpig: [
+      {
+        speaker: "豬大哥・斯特羅",
+        faction: "enemy",
+        side: "right",
+        sprite: "strawpig",
+        text: "痛痛痛！三弟你這鋼筋鐵拳也太狠了吧，竟然連親大哥都照打不誤！我先開逃生艙回家躲債了——！"
+      },
+      {
+        speaker: "豬三弟・布里克",
+        faction: "player",
+        side: "left",
+        sprite: "brickpig",
+        text: "啊……不小心力道沒收住把大哥打飛了，希望打完這場還能找得到他……"
+      }
+    ]
+  },
+
+  // 死對頭首次交戰專屬對話（角色對話保持沉浸不出戲，不提系統指令詞）
+  battleDialogues: [
+    {
+      id: "s3_cindy_vs_stepmother",
+      label: "灰姑娘 vs 邪惡繼母・特蕾梅",
+      unitA: "cinderella",
+      unitB: "stepmother_boss",
+      dialogue: [
+        {
+          speaker: "邪惡繼母・特蕾梅",
+          faction: "enemy",
+          side: "right",
+          sprite: "stepmother_boss",
+          text: "呵呵呵，辛德瑞拉，距離午夜十二點只剩幾分鐘，等你的南瓜機自動斷電，我就能免費收編這台限量機體了！"
+        },
+        {
+          speaker: "灰姑娘・辛德瑞拉",
+          faction: "player",
+          side: "left",
+          sprite: "cinderella",
+          text: "少做夢了繼母！那條『十二點強制斷電』分明是你在我充電樁動的手腳吧！"
+        },
+        {
+          speaker: "邪惡繼母・特蕾梅",
+          faction: "enemy",
+          side: "right",
+          sprite: "stepmother_boss",
+          text: "誰叫你沒付清皇宮舞會的加班電費呢？乖乖接受魔鏡極光砲的強制查封吧！"
+        },
+        {
+          speaker: "灰姑娘・辛德瑞拉",
+          faction: "player",
+          side: "left",
+          sprite: "cinderella",
+          text: "在電池歸零之前，我會先用玻璃鞋光束踢把你的魔鏡踢成萬花筒！"
+        }
+      ]
+    },
+    {
+      id: "s3_brick_vs_straw_enemy",
+      label: "豬三弟 vs 敵對豬大哥（交鋒）",
+      unitA: "brickpig",
+      unitB: "strawpig",
+      requireUnitBFaction: "enemy",
+      dialogue: [
+        {
+          speaker: "豬大哥・斯特羅",
+          faction: "enemy",
+          side: "right",
+          sprite: "strawpig",
+          text: "等、等等三弟！幹嘛真的動手啦，我是被那張吸血合約逼的，我們是親兄弟有話好好談嘛！"
+        },
+        {
+          speaker: "豬三弟・布里克",
+          faction: "player",
+          side: "left",
+          sprite: "brickpig",
+          text: "誰叫你嘴上喊救命、手裡稻草叉還往我裝甲上戳！先別亂動，等我靠近你再好好把你罵醒！"
+        }
+      ]
+    },
+    {
+      id: "s3_straw_ally_vs_stepmother",
+      label: "反水後的豬大哥 vs 邪惡繼母",
+      unitA: "strawpig",
+      unitB: "stepmother_boss",
+      requireUnitAFaction: "player",
+      dialogue: [
+        {
+          speaker: "豬大哥・斯特羅",
+          faction: "player",
+          side: "left",
+          sprite: "strawpig",
+          text: "邪惡繼母！我三弟已經幫我辦好公股銀行低利轉貸了，你那張 999% 吸血合約今天正式作廢！"
+        },
+        {
+          speaker: "邪惡繼母・特蕾梅",
+          faction: "enemy",
+          side: "right",
+          sprite: "stepmother_boss",
+          text: "區區一隻欠債的稻草豬也敢對債主大小聲！看我連你的違約金一起討回來！"
         }
       ]
     }
@@ -183,94 +288,133 @@ window.SFTW.Stage6 = {
 
   prologueDialogue: [
     {
-      scene: "📍 黑森林西側峽谷｜前往外婆祕密小屋途中",
+      scene: "📍 午夜 11:45｜皇宮鐘樓廣場",
       clearPortraits: true,
       speaker: "旁白",
       faction: "neutral",
       side: "none",
-      text: "從外婆家主屋緊急撤退後，小紅帽換乘了格納庫備用的輕型【紅帽緊急指揮艇 RED-CMD】，與夥伴們一同朝外婆紙條指示的祕密藏匿小屋疾馳……"
+      text: "午夜鐘聲步步逼近。皇宮廣場上，灰姑娘的『南瓜變形機』正閃爍著刺眼的低電量紅燈……"
     },
     {
+      speaker: "灰姑娘・辛德瑞拉",
+      faction: "player",
+      side: "left",
+      sprite: "cinderella",
+      text: "糟了糟了，電量只剩 15%，午夜十二點就要強制斷電關機了！繼母你別再追著我貼查封條啦！"
+    },
+    {
+      speaker: "邪惡繼母・特蕾梅",
+      faction: "enemy",
+      side: "right",
+      sprite: "stepmother_boss",
+      text: "呵呵呵，辛德瑞拉，這台南瓜機的魔力充電費你已經拖欠三期了！而且我今天還剛簽下一位新的免費打工仔幫忙喔——"
+    },
+    {
+      speaker: "豬大哥・斯特羅",
+      faction: "enemy",
+      side: "right",
+      sprite: "strawpig",
+      text: "（欲哭無淚）那個……灰姑娘小姐不好意思，我真的只是不小心簽錯『日息 999%』重建貸款才來兼差討債的……"
+    },
+    {
+      scene: "📍 皇宮西側大道（小紅帽小隊火速趕到！）",
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "這台備用指揮艇操作起來好輕快！雖然裝甲薄得像紙糊的、武器也只有牽制雷射，但雙引擎推進速度跟閃避性能超級靈活！"
+      text: "灰姑娘撐住，我們接到求救訊號趕來支援了！……等等，豬三弟，你快看繼母旁邊那台黃色機甲！"
     },
     {
       speaker: "豬三弟・布里克",
       faction: "player",
       side: "left",
       sprite: "brickpig",
-      text: "小紅帽千萬別拿指揮艇硬扛砲火啊！前面由我磚屋王扛著，你善用高移動力跟運動性在後方支援、真被打到就開【毅力】穩住就對了！"
+      text: "大、大哥？！我就知道你亂簽高利貸傳單了！怎麼連機甲都被改塗裝抓去當討債打手啊！"
     },
     {
-      speaker: "黑魔女・梅菲絲",
+      speaker: "豬大哥・斯特羅",
       faction: "enemy",
       side: "right",
-      sprite: "witch_subboss",
-      text: "呵呵呵，果然被我攔在峽谷口了！沒了紅帽一號機，竟然只剩一台毫無裝甲的偵察指揮艇？封鎖部隊全軍列陣，先把那台指揮艇擊落！"
+      sprite: "strawpig",
+      text: "三弟救命啊！！她說只要不把你們打跑，明天利息就要再翻倍啦！！"
     },
     {
       speaker: "皮諾丘",
       faction: "player",
       side: "left",
       sprite: "pinocchio",
-      text: "哇，黑魔女居然親自帶隊堵路！放心吧小紅帽，我發誓今天我一發都不會打歪（卡擦——鼻子微伸）……咳，大家掩護指揮艇殺出去！"
-    },
-    {
-      speaker: "灰姑娘・辛德瑞拉",
-      faction: "player",
-      side: "left",
-      sprite: "cinderella",
-      text: "一定要平安突破封鎖線，趕去取回紅帽二號機！各位，全機突圍開始！"
+      text: "這利率比我的債主還狠欸！三弟，快開磚屋王靠近大哥跟他喊話，幫他把債處理掉就能勸他反水回來了！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "本關小紅帽駕駛【紅帽緊急指揮艇 RED-CMD】出戰！HP 與裝甲較低、但移動 6 格且運動性高達 92，善用高速走位與隊友掩護突破封鎖線！"
+      text: "【💬 說得】提示：讓【豬三弟・布里克】移動至【豬大哥】相鄰 1 格內，即可出現【💬 說得】指令讓他轉為我方友軍！"
     }
   ],
 
+  // 第 6 話過關劇情：灰姑娘原本就決心反抗黑童話帝國壓榨，與小紅帽一拍即合受邀入隊！
   victoryDialogue: [
     {
-      scene: "📍 峽谷出口（突破黑魔女封鎖線後）",
+      scene: "📍 午夜 11:59｜皇宮鐘樓廣場（戰鬥結束後）",
       clearPortraits: true,
-      speaker: "豬三弟・布里克",
+      speaker: "灰姑娘・辛德瑞拉",
       faction: "player",
       side: "left",
-      sprite: "brickpig",
-      text: "哈啊……總算把封鎖線撕開了！但剛剛黑魔女撤退時說什麼……他們已經找到藏放二號機的外婆祕密小屋了？！"
+      sprite: "cinderella",
+      text: "呼……距離午夜十二點只剩三十秒，總算把繼母跟發條騎士團全部打跑了！謝謝你們特地趕來，不然今晚南瓜機真的要被查封了。"
     },
     {
       speaker: "灰姑娘・辛德瑞拉",
       faction: "player",
       side: "left",
       sprite: "cinderella",
-      text: "不好！黑魔女剛才說，帝國高層下令【不得摧毀二號機】，要大野狼調重型運輸部隊去把二號機完整擄回帝國總部研究！"
+      text: "其實這幾個月我一直在暗中調查繼母背後的那個『黑童話帝國』。他們不只壓榨我，還到處用高利貸跟武力欺負整個童話大陸的居民，我早就想徹底反抗他們了！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "什麼？！外婆辛苦幫我開發的二號機，怎麼可能讓那群壞蛋搶走！趁大野狼的搬運主力還沒抵達前，大家快幫我殺出一條路——我立刻開著指揮艇衝進外婆家把二號機開出來！"
+      text: "原來你跟我們想的一樣！剛才連我外婆的紅豆湯跟豬三弟的工地都差點被他們搞砸——既然我們目標都是把黑童話帝國掀掉，灰姑娘，要不要正式加入我們一起作戰？"
     },
     {
-      speaker: "睡美人・奧蘿拉",
+      speaker: "豬三弟・布里克",
       faction: "player",
       side: "left",
-      sprite: "sleepingbeauty",
-      text: "沒問題！指揮艇速度最快，我們負責打通包圍網，你直接衝進去把二號機搶先啟動！"
+      sprite: "brickpig",
+      text: "沒錯！你的南瓜機機動性這麼強，有你幫我們切後排，邪惡繼母下次再來就別想跑掉了！"
+    },
+    {
+      speaker: "灰姑娘・辛德瑞拉",
+      faction: "player",
+      side: "left",
+      sprite: "cinderella",
+      text: "這正是我求之不得的！順便幫我把外婆那顆行動電源借接一下，我灰姑娘與南瓜變形機，從今天起就與各位並肩作戰到底！"
+    },
+    {
+      scene: "📍 灰姑娘攔截到帝國加密頻道！",
+      speaker: "灰姑娘・辛德瑞拉",
+      faction: "player",
+      side: "left",
+      sprite: "cinderella",
+      text: "對了，我之前追蹤繼母資金流向時發現——她把大筆經費都撥去北邊森林的『強制睡眠領域』，似乎是『黑魔女』跟『睡美人』那邊正在進行某種發電計畫！"
+    },
+    {
+      speaker: "小紅帽",
+      faction: "player",
+      side: "left",
+      sprite: "redhood",
+      text: "強制睡眠領域？聽起來超可疑的，我們先回格納庫整頓裝備，馬上出發去北邊查個水落石出！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 6 CLEAR！眾人火速趕往外婆祕密小屋！整備後迎接第 7 話《赤紅的繼承者》！"
+      text: "STAGE 6 CLEAR！【灰姑娘／南瓜變形機】正式加入整備格納庫（若成功說得豬大哥，豬大哥亦已永久加入）！整備後即可出擊第 7 話！"
     }
   ]
 };
 
+window.SFTW.Stages = window.SFTW.Stages || {};
 window.SFTW.Stages[6] = window.SFTW.Stage6;

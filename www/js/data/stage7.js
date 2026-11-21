@@ -1,382 +1,355 @@
 /**
- * 第七話：《赤紅的繼承者》
- * - 劇情設定：大野狼與黑魔女搶先發現藏放【紅帽二號機】的外婆祕密小屋，帝國高層下令「不得摧毀、必須完整擄走」！
- * - 開場敵軍（黑魔女＋帝國奪取守備隊）團團圍在外婆家 (9, 2) 周圍戒備，大野狼暫時去調遣搬運主力尚未登場。
- * - 核心玩法：我方從左側殺出重圍，讓小紅帽駕駛高機動的【紅帽緊急指揮艇 RED-CMD】衝上外婆家格 (9, 2)！
- * - 抵達外婆家瞬間：小紅帽現場啟動並換乘【紅帽二號機 RED-02・赤紅獵手】（100% 繼承一號機改造＋小紅帽屬性），
- *   隨即大野狼（黑核完全體）帶著搬運強襲手下緊急增援登場——因大野狼早知道有二號機，氣急敗壞痛罵被小紅帽搶先一步開走！
+ * 第四話：《不要叫我起床！強制睡眠領域攻防戰！》
+ * - 複數 BOSS 關卡範例：小 BOSS「黑魔女・梅菲絲（荊棘紡錘機）」＋ 大 BOSS「睡美人・奧蘿拉（極致賴床號）」！
+ * - 專屬夢境手下：「羽絨催眠機／夢魘枕頭兵（pillow_golem）」！
+ * - 擊破小 BOSS 黑魔女立刻觸發「擊墜對話」＋「onUnitDefeated 增援（睡美人起床氣召喚枕頭兵）」！
+ * - 過關後包含完整「邀請睡美人入隊」劇情，解鎖睡美人加入整備格納庫！
  */
 window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage7 = {
   id: 7,
-  title: "第 7 話：赤紅的繼承者",
-  shortTitle: "第 7 話：赤紅的繼承者",
-  objectiveText: "勝利條件：護送小紅帽指揮艇進入外婆家 (13,3) 開出【二號機】，並擊潰敵軍！（敗北：小紅帽被擊墜或全滅）",
-  allowRedhoodDefeat: false,
-  requireEventBeforeVictory: "s7_board_redhood_mk2",
-  objectiveTile: {
-    x: 12,
-    y: 2,
-    label: "外婆家・二號機",
-    hideAfterEventId: "s7_board_redhood_mk2"
-  },
+  maxDeploy: 6,
+  forcedUnits: ["redhood"],
+  allySpawnSlots: [{x:2,y:12},{x:1,y:13},{x:3,y:11},{x:3,y:12},{x:1,y:11},{x:2,y:11}],
+  title: "第 7 話：不要叫我起床！強制睡眠領域攻防戰！",
+  shortTitle: "第 7 話：不要叫我起床！雙BOSS攻防戰",
+  objectiveText: "勝利條件：擊破黑魔女（小BOSS）與睡美人（大BOSS）並全滅敵軍",
   width: 15,
   height: 15,
-  unlockOnStart: ["brickpig", "cinderella", "sleepingbeauty"],
+  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion", "cinderella"],
   map: [
-    ["F","F","F","P","P","P","P","P","R","R","P","P","P","F","F"],
-    ["F","F","P","P","B","P","P","R","R","P","P","P","P","P","F"],
-    ["F","P","P","P","P","P","R","R","P","X","P","R","H","P","F"],
-    ["P","P","P","R","R","R","R","P","P","P","P","R","P","P","P"],
-    ["P","P","R","R","F","P","P","P","B","P","R","R","P","P","P"],
-    ["P","F","R","P","P","P","R","R","R","R","R","P","P","F","P"],
-    ["P","P","R","P","B","P","R","P","P","X","P","P","P","P","P"],
-    ["P","P","R","R","R","R","R","P","F","P","P","B","R","P","P"],
-    ["P","P","P","P","P","R","P","P","P","P","P","P","R","P","P"],
-    ["P","F","P","B","P","R","P","P","X","P","P","R","R","P","F"],
-    ["P","P","P","P","R","R","P","F","P","P","P","R","P","F","F"],
-    ["P","P","R","R","R","P","P","P","P","B","P","P","P","F","F"],
-    ["F","P","R","P","P","P","F","P","P","P","P","P","F","F","F"],
-    ["F","P","P","P","F","P","P","P","P","F","P","P","F","F","F"],
-    ["F","F","P","P","P","P","F","P","P","P","F","F","F","F","F"]
+    ["F","F","F","P","P","R","R","P","P","B","P","P","P","F","F"],
+    ["F","F","P","P","F","R","P","P","P","P","P","B","P","P","F"],
+    ["F","P","P","R","R","R","P","X","P","P","P","P","P","P","P"],
+    ["P","P","R","R","F","P","P","P","B","R","R","R","P","P","P"],
+    ["P","P","R","P","P","P","R","R","R","R","P","R","P","F","P"],
+    ["P","F","R","R","R","R","R","P","F","P","P","R","P","P","P"],
+    ["P","P","P","P","P","R","P","P","P","P","B","R","P","P","F"],
+    ["P","P","X","P","P","R","P","F","P","P","P","P","P","P","F"],
+    ["P","P","P","P","R","R","P","P","P","X","P","P","F","P","P"],
+    ["P","F","P","R","R","P","P","B","P","P","P","P","P","P","P"],
+    ["P","P","R","R","P","P","F","P","P","P","P","B","P","P","F"],
+    ["P","P","R","P","P","P","P","P","P","F","P","P","P","F","F"],
+    ["F","P","R","P","F","P","P","P","P","P","P","P","F","F","F"],
+    ["F","P","P","P","P","P","F","P","P","P","P","F","F","F","F"],
+    ["F","F","P","P","P","F","P","P","P","F","F","F","F","F","F"]
   ],
 
-  // 開場配置：小紅帽開【紅帽緊急指揮艇】與夥伴從左下殺入；黑魔女與帝國奪取守備隊圍在右上外婆家 (12,2) 周圍！
   initialUnits: [
-    { id: "u7_redhood_shuttle", templateId: "redhood",        x: 1,  y: 12, overrides: { forceTemplateKey: "redhood_shuttle" } },
-    { id: "u7_brickpig",        templateId: "brickpig",       x: 3,  y: 11 },
-    { id: "u7_pinocchio",       templateId: "pinocchio",      x: 2,  y: 11 },
-    { id: "u7_cinderella",      templateId: "cinderella",     x: 3,  y: 12 },
-    { id: "u7_sleepingbeauty",  templateId: "sleepingbeauty", x: 2,  y: 12 },
-    { id: "u7_strawpig",        templateId: "strawpig",       x: 1,  y: 13, requireUnlocked: "strawpig" },
-    // 敵方：圍在外婆家 (12,2) 周圍準備完整擄走二號機的帝國守備隊（大野狼尚未進場！）
-    { id: "u7_wolf_1",   templateId: "wolf_demolisher", x: 9,  y: 3, customName: "奪取部隊砲擊狼 A", overrides: { level: 6 } },
-    { id: "u7_wolf_2",   templateId: "wolf_demolisher", x: 10, y: 5, customName: "奪取部隊砲擊狼 B", overrides: { level: 6 } },
-    { id: "u7_clock_1",  templateId: "clock_knight",    x: 11, y: 3, customName: "外婆家封鎖發條兵 A", overrides: { level: 6 } },
-    { id: "u7_pillow_1", templateId: "pillow_golem",    x: 13, y: 4, customName: "外婆家封鎖枕頭兵 B", overrides: { level: 6 } },
-    // 小 BOSS：黑魔女・梅菲絲（現場監督守備指揮 Lv.7）
+    { id: "u4_redhood",    templateId: "redhood",    x: 2, y: 12 },
+    { id: "u4_pinocchio",  templateId: "pinocchio",  x: 1, y: 13 },
+    { id: "u4_brickpig",   templateId: "brickpig",   x: 3, y: 11 },
+    { id: "u4_cinderella", templateId: "cinderella", x: 3, y: 12 },
+    { id: "u4_strawpig",   templateId: "strawpig",   x: 1, y: 11, requireUnlocked: "strawpig" },
+    // 睡眠領域專屬小怪：夢魘枕頭兵
+    { id: "u4_pillow_1",   templateId: "pillow_golem",  x: 7,  y: 9, customName: "夢魘枕頭兵 A", overrides: { level: 6, maxHp: 4800 } },
+    { id: "u4_pillow_4",   templateId: "clock_knight",  x: 6,  y: 7, customName: "夢境巡邏發條兵 A", overrides: { level: 6, maxHp: 4100 } },
+    { id: "u4_pillow_5",   templateId: "wolf_demolisher", x: 11, y: 7, customName: "夢境重砲支援狼", overrides: { level: 6, maxHp: 4400 } },
+    { id: "u4_pillow_2",   templateId: "pillow_golem",  x: 8,  y: 6, customName: "夢魘枕頭兵 B", overrides: { level: 6, maxHp: 4800 } },
+    { id: "u4_pillow_3",   templateId: "pillow_golem",  x: 10, y: 9, customName: "夢魘枕頭兵 C", overrides: { level: 6, maxHp: 4800 } },
+    // 小 BOSS：黑魔女・梅菲絲（Lv.5）
+    { id: "u4_subboss",    templateId: "witch_subboss", x: 9,  y: 5, overrides: { level: 6, maxHp: 8800, armor: 134 } },
+    // 大 BOSS：睡美人・奧蘿拉（Lv.6，敵方要塞狀態）
     {
-      id: "u7_subboss_witch",
-      templateId: "witch_subboss",
-      x: 11,
-      y: 1,
-      customName: "黑魔女・梅菲絲（守備監督）",
+      id: "u4_mainboss",
+      templateId: "sleepingbeauty",
+      x: 12,
+      y: 2,
+      customName: "睡美人・奧蘿拉（賴床中）",
       overrides: {
+        faction: "enemy",
         isBoss: true,
-        bossTier: "sub",
-        level: 7,
-        maxHp: 2250,
-        armor: 126,
-        bounty: 6000,
-        role: "第 7 話小 BOSS・二號機奪取現場指揮"
+        bossTier: "main",
+        level: 6,
+        maxHp: 11600,
+        armor: 158,
+        bounty: 7500,
+        role: "第 7 話大 BOSS・強制睡眠要塞"
       }
     }
   ],
 
-  // 核心事件：小紅帽駕駛指揮艇移動到外婆家 (12,2) → 當場換乘開出【紅帽二號機 RED-02】→ 隨即大野狼率領搬運強襲部隊增援登場！
+  // 增援：1. 擊破小 BOSS 黑魔女立即觸發（onUnitDefeated）；2. 第 4 回合敵方階段開始（enemyPhaseStart）
   reinforcements: [
     {
-      id: "s7_board_redhood_mk2",
-      trigger: "onEnterArea",
-      requireUnitId: "u7_redhood_shuttle",
-      area: { minX: 12, maxX: 12, minY: 2, maxY: 2 },
-      activateRedhoodMk2: true,
-      transformUnitId: "u7_redhood_shuttle",
-      transformedUnitId: "u7_redhood_mk2",
+      id: "s4_reinf_on_subboss",
+      trigger: "onUnitDefeated",
+      targetTemplateId: "witch_subboss",
+      faction: "enemy",
+      units: [
+        { id: "u4_reinf_p1", templateId: "pillow_golem", x: 13, y: 4, customName: "起床氣枕頭兵 A", overrides: { level: 6, maxHp: 4800 } },
+        { id: "u4_reinf_p2", templateId: "pillow_golem", x: 11, y: 0, customName: "起床氣枕頭兵 B", overrides: { level: 6, maxHp: 4800 } }
+      ],
       dialogue: [
         {
-          scene: "📍 外婆祕密小屋地下格納庫・緊急啟動！",
-          speaker: "小紅帽",
-          faction: "player",
-          side: "left",
-          sprite: "redhood",
-          text: "衝進外婆家了！地下閘門密碼輸入完成——快開門，紅帽二號機！！"
-        },
-        {
-          speaker: "旁白",
-          faction: "neutral",
-          side: "none",
-          text: "（轟隆隆隆——！！外婆家地板轟然滑開，熾熱的赤紅粒子光柱衝破屋頂，搭載紅蓮光翼的全新機甲一躍升空！）"
-        },
-        {
-          speaker: "小紅帽",
-          faction: "player",
-          side: "left",
-          sprite: "redhood",
-          text: "久等了各位！外婆留下來的傳說後繼機——『紅帽二號機 RED-02・赤紅獵手』，一號機改造資料全部繼承完畢，糖分反應爐出力 200%！！"
-        },
-        {
-          speaker: "豬三弟・布里克",
-          faction: "player",
-          side: "left",
-          sprite: "brickpig",
-          text: "太神啦！！這對赤紅雙斧跟光翼披風也太帥了吧！小紅帽，歡迎回到最前線！"
-        },
-        {
-          speaker: "黑魔女・梅菲絲",
+          speaker: "睡美人・奧蘿拉",
           faction: "enemy",
           side: "right",
-          sprite: "witch_subboss",
-          text: "糟、糟糕！！居然讓那丫頭開著指揮艇鑽過封鎖線，搶先把二號機啟動出來了！！沃爾夫，別管拖吊車了，快帶主力進來把她壓制住！"
+          sprite: "sleepingbeauty",
+          text: "唔嗯……外面的爆炸聲好吵喔……黑魔女你怎麼被打飛了啦！枕頭守衛隊，快出來幫我把窗簾拉上！"
+        },
+        {
+          speaker: "小紅帽",
+          faction: "player",
+          side: "left",
+          sprite: "redhood",
+          text: "不好！打倒小 BOSS 黑魔女把大 BOSS 睡美人的起床氣吵醒，她叫出枕頭兵增援了！"
         }
+      ]
+    },
+    {
+      id: "s4_reinf_enemy_t4",
+      trigger: "enemyPhaseStart",
+      turn: 2,
+      faction: "enemy",
+      units: [
+        { id: "u4_reinf_p3", templateId: "pillow_golem", x: 14, y: 8, customName: "午休枕頭兵", overrides: { level: 6, maxHp: 4800 } }
       ],
-      // 開出二號機對話完畢後，大野狼立刻率領手下強襲增援登場！
-      enemyReinforcements: [
+      dialogue: [
         {
-          id: "u7_mainboss_wolf",
-          templateId: "wolf_boss_s2",
-          x: 14,
-          y: 5,
-          customName: "大野狼・沃爾夫（黑核完全體）",
-          overrides: {
-            isBoss: true,
-            bossTier: "main",
-            level: 8,
-            maxHp: 2900,
-            armor: 140,
-            bounty: 9500,
-            role: "第 7 話大 BOSS・二號機奪取總指揮"
-          }
-        },
-        { id: "u7_reinf_e1", templateId: "wolf_demolisher", x: 14, y: 8, customName: "黑核搬運強襲狼 A", overrides: { level: 7 } },
-        { id: "u7_reinf_e2", templateId: "clock_knight",    x: 12, y: 9, customName: "帝國親衛發條兵 B", overrides: { level: 7 } },
-        { id: "u7_reinf_e3", templateId: "wolf_grunt",      x: 14, y: 2, customName: "黑核先鋒狼兵 C", overrides: { level: 6 } }
-      ],
-      enemyDialogue: [
-        {
-          scene: "🚨 敵軍增援！大野狼・沃爾夫率領黑核強襲隊趕到！",
-          speaker: "大野狼・沃爾夫",
+          speaker: "午休枕頭兵",
           faction: "enemy",
           side: "right",
-          sprite: "wolf_boss",
-          text: "可惡！！我才剛去調重型搬運車過來，你們居然搶先一步衝進外婆家把【二號機】開出來了？！"
-        },
-        {
-          speaker: "大野狼・沃爾夫",
-          faction: "enemy",
-          side: "right",
-          sprite: "wolf_boss",
-          text: "帝國高層原本還千叮嚀萬交代要我把這台二號機完好無缺擄回去研究……嘖，既然已經被你啟動了，那就只好用我的黑核完全體把你連人帶機打停再拖回去交差！！"
-        },
-        {
-          speaker: "小紅帽",
-          faction: "player",
-          side: "left",
-          sprite: "redhood",
-          text: "大野狼，你終於現身了！還想打外婆二號機的主意？上回偷襲一號機跟抓走外婆的帳，現在就用這台【紅帽二號機】連本帶利一起算清！"
-        },
-        {
-          speaker: "系統提示",
-          faction: "neutral",
-          side: "none",
-          text: "🔥 小紅帽成功換乘【紅帽二號機 RED-02】（100% 繼承一號機全部改造與駕駛員屬性，且本回合可立刻行動）！擊潰增援登場的大野狼與全數敵軍吧！"
+          sprite: "pillow_golem",
+          text: "哈啊……輪到我值班把這群不睡午覺的人蓋被子了嗎……"
         }
       ]
     }
   ],
 
+  // 雙 BOSS 擊墜當下立即觸發對話！
   unitDefeatDialogues: {
-    u7_subboss_witch: [
+    witch_subboss: [
       {
         speaker: "黑魔女・梅菲絲",
         faction: "enemy",
         side: "right",
         sprite: "witch_subboss",
-        text: "難以置信……連外婆家的包圍陣線都被你們正面擊穿了！看來只能先退回黑童話帝國總部啟動最終防衛陣了！"
+        text: "可惡……我的荊棘紡錘機居然撐不住！算了，反正奧蘿拉的極致賴床號已經啟動，這下你們自己去承受她的起床氣吧！"
       },
       {
         speaker: "旁白",
         faction: "neutral",
         side: "none",
-        text: "（黑魔女見勢不妙，連忙張開傳送陣逃往帝國總部！）"
+        text: "（黑魔女化作一團翡翠煙霧，狼狽地逃離了睡眠城堡前線！）"
       }
     ],
-    u7_mainboss_wolf: [
-      {
-        speaker: "大野狼・沃爾夫",
-        faction: "enemy",
-        side: "right",
-        sprite: "wolf_boss",
-        text: "嗚啊啊啊——原本是來把二號機搬回家的，結果我的黑核完全體反被一斧劈成兩半！！那個送外賣的外婆到底是什麼怪物工程師啊！！逃生艙彈射回總部——！"
-      },
+    u4_mainboss: [
       {
         speaker: "旁白",
         faction: "neutral",
         side: "none",
-        text: "（大野狼的黑核機甲徹底解體冒煙，彈射逃生艙一路旋轉著朝黑童話帝國總部飛去！）"
+        text: "（叮鈴鈴鈴鈴——！！極致賴床號的雙門鬧鐘被震得齊聲狂響，頂級記憶床墊護盾徹底失效！）"
+      },
+      {
+        speaker: "睡美人・奧蘿拉",
+        faction: "enemy",
+        side: "right",
+        sprite: "sleepingbeauty",
+        text: "嗚哇——太吵了啦！！我起來了、我起來了就是嘛！別再搖我的床架了！！"
       }
     ]
   },
 
+  // 宿敵首次交戰對話
   battleDialogues: [
     {
-      id: "s7_red2_vs_wolf",
-      label: "紅帽二號機・小紅帽 vs 黑核大野狼（雪恥對決！）",
+      id: "s4_red_vs_sleep",
+      label: "小紅帽 vs 睡美人・奧蘿拉（大BOSS）",
       unitA: "redhood",
-      unitB: "wolf_boss_s2",
+      unitB: "sleepingbeauty",
       dialogue: [
         {
           speaker: "小紅帽",
           faction: "player",
           side: "left",
           sprite: "redhood",
-          text: "大野狼！還記得你之前在外婆家門口偷襲一號機的那一砲嗎？今天換我開著二號機正面把你的黑核劈碎！"
+          text: "睡美人！都已經下午三點了，你開著強制睡眠領域讓整座小鎮都在打瞌睡，快點起床啦！"
         },
         {
-          speaker: "大野狼・沃爾夫",
+          speaker: "睡美人・奧蘿拉",
           faction: "enemy",
           side: "right",
-          sprite: "wolf_boss",
-          text: "咕唔……早知道就不聽上面說什麼要完整回收，直接遠遠炸了算了！別小看黑核完全體，我照樣能把二號機打趴！"
-        },
-        {
-          speaker: "小紅帽",
-          faction: "player",
-          side: "left",
-          sprite: "redhood",
-          text: "少說大話！這台機體裝滿了外婆的心血跟大家的怒火——接招吧！"
+          sprite: "sleepingbeauty",
+          text: "唔……再讓我睡五分鐘嘛……冷氣 18 度配頂級記憶床墊根本出不去，吵我的人一律吃棉被砲！"
         }
       ]
     },
     {
-      id: "s7_cindy_vs_wolf",
-      label: "灰姑娘 vs 黑核大野狼",
+      id: "s4_cindy_vs_witch",
+      label: "灰姑娘 vs 黑魔女・梅菲絲（小BOSS）",
       unitA: "cinderella",
-      unitB: "wolf_boss_s2",
+      unitB: "witch_subboss",
       dialogue: [
         {
           speaker: "灰姑娘・辛德瑞拉",
           faction: "player",
           side: "left",
           sprite: "cinderella",
-          text: "大野狼，想把外婆的二號機整台擄走？先過我南瓜變形機這一關！"
-        },
-        {
-          speaker: "大野狼・沃爾夫",
-          faction: "enemy",
-          side: "right",
-          sprite: "wolf_boss",
-          text: "閃來閃去的南瓜車真煩人！都已經被搶先開走了還擋什麼路，給我吹飛吧！"
-        }
-      ]
-    },
-    {
-      // 修正：無論玩家是否已先開出二號機，這段宿敵對話在劇情時間軸上皆 100% 合理！
-      id: "s7_sleep_vs_witch_s7",
-      label: "睡美人 vs 黑魔女（外婆家攻防戰）",
-      unitA: "sleepingbeauty",
-      unitB: "witch_subboss",
-      dialogue: [
-        {
-          speaker: "睡美人・奧蘿拉",
-          faction: "player",
-          side: "left",
-          sprite: "sleepingbeauty",
-          text: "黑魔女！偷接我床墊電表就算了，現在還敢帶隊圍在外婆家門前想強搶小紅帽的二號機？全部給我躺平睡午覺去吧！"
+          text: "繼母才剛逼我午夜十二點斷電，你們又逼大家下午強制睡覺——黑童話帝國根本是作息糾察隊吧？！"
         },
         {
           speaker: "黑魔女・梅菲絲",
           faction: "enemy",
           side: "right",
           sprite: "witch_subboss",
-          text: "真是一群陰魂不散的童話主角……絕不能讓你們碰那台二號機一根手指，給我守住外婆家！"
+          text: "哼，你懂什麼？只要全大陸都陷入深層睡眠，帝國就能白嫖源源不絕的夢境電力！乖乖被紡錘刺中吧！"
+        }
+      ]
+    },
+    {
+      id: "s4_brick_vs_sleep",
+      label: "豬三弟 vs 睡美人・奧蘿拉（大BOSS）",
+      unitA: "brickpig",
+      unitB: "sleepingbeauty",
+      dialogue: [
+        {
+          speaker: "豬三弟・布里克",
+          faction: "player",
+          side: "left",
+          sprite: "brickpig",
+          text: "慢著！你這台雙人床要塞的床架居然用的是 H 型鋼結構？！這抗震係數簡直是建築奇蹟啊！"
+        },
+        {
+          speaker: "睡美人・奧蘿拉",
+          faction: "enemy",
+          side: "right",
+          sprite: "sleepingbeauty",
+          text: "嘿嘿……被內行人誇獎了呢……不過就算你誇我的床架，我也絕對不會起床的喔！"
         }
       ]
     }
   ],
 
+  // 第 7 話開場劇情（接續第 3 話尾聲 → 揭曉黑魔女與睡美人雙 BOSS 登場！）
   prologueDialogue: [
     {
-      scene: "📍 外婆祕密小屋周圍（帝國守備隊已團團戒備！）",
+      scene: "📍 北境荊棘城堡外圍｜強制睡眠領域",
       clearPortraits: true,
+      speaker: "旁白",
+      faction: "neutral",
+      side: "none",
+      text: "小紅帽一行人追著帝國訊號來到北境城堡，空氣中竟飄滿了令人眼皮直往下掉的淡淡薰衣草霧氣……"
+    },
+    {
+      speaker: "皮諾丘",
+      faction: "player",
+      side: "left",
+      sprite: "pinocchio",
+      text: "哈啊……奇怪，我明明是木頭做的一點都不會想睡……（卡擦！鼻子伸長）好吧我現在超想直接躺草地睡午覺的！"
+    },
+    {
       speaker: "黑魔女・梅菲絲",
       faction: "enemy",
       side: "right",
       sprite: "witch_subboss",
-      text: "確認過地下格納庫的紅豆能量反應了，那台傳說中的【紅帽二號機】確實就藏在這棟小屋底下！記住帝國高層的命令——絕對不准開砲摧毀屋子，我們要把二號機完好無缺擄回總部！"
+      text: "呵呵呵，歡迎光臨『強制睡眠領域』！為了給黑童話帝國發電，就請你們乖乖加入奧蘿拉的百年午休行列吧！"
     },
     {
-      speaker: "奪取部隊砲擊狼 A",
+      speaker: "睡美人・奧蘿拉",
       faction: "enemy",
       side: "right",
-      sprite: "wolf_grunt",
-      text: "了解！大野狼隊長已經去後方調重型拖吊車跟主力部隊了，我們就在外婆家周圍架起封鎖線，不准任何敵人靠近屋子半步！"
-    },
-    {
-      speaker: "豬三弟・布里克",
-      faction: "player",
-      side: "left",
-      sprite: "brickpig",
-      text: "太好了，還來得及！敵人正圍在外婆家四周等大野狼把二號機拖走，大野狼的主力還沒趕到！"
-    },
-    {
-      speaker: "小紅帽",
-      faction: "player",
-      side: "left",
-      sprite: "redhood",
-      text: "機會只有現在！大家幫我在外婆家周圍殺出一條血路，我立刻駕著高速【紅帽緊急指揮艇】衝進外婆家，搶在大野狼回來前把二號機開出來！"
-    },
-    {
-      speaker: "皮諾丘",
-      faction: "player",
-      side: "left",
-      sprite: "pinocchio",
-      text: "交給我們開路吧！記住指揮艇裝甲很薄，善用高移動速度跟運動性閃避，一有空隙就直接衝進發光的【外婆家】格子！"
-    },
-    {
-      speaker: "系統提示",
-      faction: "neutral",
-      side: "none",
-      text: "作戰目標：突破外婆家周圍敵軍，讓小紅帽的【紅帽緊急指揮艇】移動至閃耀金框的【外婆家 (13,3)】格即可啟動【紅帽二號機 RED-02】！"
-    }
-  ],
-
-  victoryDialogue: [
-    {
-      scene: "📍 外婆祕密小屋前（大破大野狼黑核完全體後）",
-      clearPortraits: true,
-      speaker: "小紅帽",
-      faction: "player",
-      side: "left",
-      sprite: "redhood",
-      text: "呼……這就是外婆留給我的『紅帽二號機』嗎……手感跟一號機一樣順手，但威力跟速度根本是另一個次元！"
-    },
-    {
-      speaker: "皮諾丘",
-      faction: "player",
-      side: "left",
-      sprite: "pinocchio",
-      text: "剛才大野狼本來還想開拖吊車來搶二號機，結果反被紅蓮爆炎斬劈到只剩逃生艙！這下我們終於有正面對抗帝國主力的底氣了！"
+      sprite: "sleepingbeauty",
+      text: "唔嗯……梅菲絲，外面怎麼這麼吵呀……說好只要我繼續躺在頂級記憶床墊上，就不會有人來叫我起床的嘛……"
     },
     {
       speaker: "灰姑娘・辛德瑞拉",
       faction: "player",
       side: "left",
       sprite: "cinderella",
-      text: "不過別太早放鬆……剛剛我攔截到帝國加密通訊，黑童話帝國總部外圍被四道能量護盾層層封死，外婆被關在最深處的最終要塞裡，靠我們現在的人數還攻不進去。"
-    },
-    {
-      speaker: "睡美人・奧蘿拉",
-      faction: "player",
-      side: "left",
-      sprite: "sleepingbeauty",
-      text: "看來這是一場漫長的童話大陸解放戰呢！正好通訊器剛收到北方【七矮人水晶礦場】的求救訊號——白雪公主的礦區遭到帝國四天王之一『壞皇后』率軍包圍了！"
+      text: "天哪，前面是小 BOSS【黑魔女】，後方那台超巨大的移動雙人床要塞就是大 BOSS【睡美人】本人嗎？！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "好！那我們就一邊解放各地的童話夥伴、集結最強聯軍，一邊逐一拔除帝國據點，最後一口氣殺進帝國核心把外婆接回家！下一站——七矮人礦坑！"
+      text: "大家打起精神！先把顧門的黑魔女解決，再去把睡美人的鬧鐘砲徹底敲響、把她叫醒吧！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 7 CLEAR！【紅帽二號機 RED-02】已永久登錄格納庫！大陸解放篇正式展開（全長 20 話戰役），整備後前往第 8 話支援白雪公主！"
+      text: "本關為雙 BOSS 戰！先突破前線【副・黑魔女（小BOSS）】與夢魘枕頭兵，再聯手迎戰後方【王・睡美人（大BOSS）】！"
+    }
+  ],
+
+  // 第 7 話過關劇情：睡美人發現被偷抽電力氣炸主動要討公道受邀入隊 → 劇情急轉直下回扣小紅帽主線「外婆被綁架了？！」
+  victoryDialogue: [
+    {
+      scene: "📍 荊棘城堡庭院（鬧鐘停止後）",
+      clearPortraits: true,
+      speaker: "睡美人・奧蘿拉",
+      faction: "player",
+      side: "left",
+      sprite: "sleepingbeauty",
+      text: "揉揉眼睛……呼，被你們這麼一轟我終於徹底清醒了。等等，剛才黑魔女逃跑時是不是說了什麼『夢境發電計畫』？"
+    },
+    {
+      speaker: "豬三弟・布里克",
+      faction: "player",
+      side: "left",
+      sprite: "brickpig",
+      text: "我剛檢查了一下你床墊底下的線路——黑魔女根本偷偷接了高壓電纜，把你的瞌睡能量全抽去給黑童話帝國當免費電力啊！"
+    },
+    {
+      speaker: "睡美人・奧蘿拉",
+      faction: "player",
+      side: "left",
+      sprite: "sleepingbeauty",
+      text: "什麼？！難怪我睡了一百年還覺得越睡越累！！敢騙我躺床墊還偷接電表，黑魔女這個仇我一定要親自討回來！"
+    },
+    {
+      speaker: "小紅帽",
+      faction: "player",
+      side: "left",
+      sprite: "redhood",
+      text: "看你起床氣這麼有幹勁——奧蘿拉，我們正要追查逃跑的黑魔女跟黑童話帝國，要不要一起加入小隊，親自把那筆電費討回來？"
+    },
+    {
+      speaker: "睡美人・奧蘿拉",
+      faction: "player",
+      side: "left",
+      sprite: "sleepingbeauty",
+      text: "正合我意！這口氣不討回來我根本睡不著覺，我跟『極致賴床號』現在就跟你們出發！"
+    },
+    {
+      scene: "📍 突發緊急警報！小紅帽的通訊器突然響起！",
+      speaker: "旁白",
+      faction: "neutral",
+      side: "none",
+      text: "（嗶——嗶——嗶——！小紅帽的加密頻道突然彈出外婆家地下格納庫的防盜警報！）"
+    },
+    {
+      speaker: "小紅帽",
+      faction: "player",
+      side: "left",
+      sprite: "redhood",
+      text: "咦？！是外婆家的防盜系統？！……什麼？！監視器畫面裡……大野狼、邪惡繼母，還有剛逃走的黑魔女竟然聯手包圍了外婆家，把外婆抓走了？！"
+    },
+    {
+      speaker: "皮諾丘",
+      faction: "player",
+      side: "left",
+      sprite: "pinocchio",
+      text: "糟糕！他們一定是趁我們跑來北境森林，反過來偷襲我們大本營！"
+    },
+    {
+      speaker: "小紅帽",
+      faction: "player",
+      side: "left",
+      sprite: "redhood",
+      text: "這群傢伙竟然敢動我外婆！！大家立刻全速折返黑森林——整備完馬上殺回外婆家救人！"
+    },
+    {
+      speaker: "系統提示",
+      faction: "neutral",
+      side: "none",
+      text: "STAGE 7 CLEAR！【睡美人・奧蘿拉／極致賴床號】正式加入小隊！劇情急轉直下——整備後火速回防第 8 話《緊急回防！外婆被綁架了？！》！"
     }
   ]
 };
 
+window.SFTW.Stages = window.SFTW.Stages || {};
 window.SFTW.Stages[7] = window.SFTW.Stage7;

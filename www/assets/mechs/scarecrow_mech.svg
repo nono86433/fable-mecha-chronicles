@@ -1,0 +1,24 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="400" rx="22" fill="#131c31"/>
+  <circle cx="200" cy="192" r="144" fill="#f59e0b" opacity="0.1"/>
+  <!-- 稻草尖頂感應帽 -->
+  <polygon points="104,118 200,32 296,118" fill="#92400e" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="200" cy="118" rx="108" ry="18" fill="#b45309" stroke="#0f172a" stroke-width="4"/>
+  <!-- 發光智慧晶片腦核心頭盔 -->
+  <rect x="164" y="108" width="72" height="54" rx="14" fill="#d97706" stroke="#0f172a" stroke-width="4"/>
+  <rect x="174" y="124" width="52" height="18" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+  <circle cx="188" cy="133" r="5" fill="#38bdf8"/><circle cx="212" cy="133" r="5" fill="#38bdf8"/>
+  <!-- 輕量高機動稻草合金軀幹＋發光邏輯電路 -->
+  <polygon points="148,166 252,166 234,252 166,252" fill="#78350f" stroke="#0f172a" stroke-width="4"/>
+  <polygon points="172,178 228,178 218,236 182,236" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+  <circle cx="200" cy="206" r="14" fill="#0ea5e9" stroke="#fef08a" stroke-width="3"/>
+  <!-- 雙臂與高速稻草披風肩甲 -->
+  <polygon points="88,168 152,168 144,216 78,208" fill="#ca8a04" stroke="#0f172a" stroke-width="4"/>
+  <polygon points="312,168 248,168 256,216 322,208" fill="#ca8a04" stroke="#0f172a" stroke-width="4"/>
+  <!-- 長程智慧光束狙擊杖 -->
+  <rect x="294" y="96" width="16" height="224" rx="6" fill="#475569" stroke="#0f172a" stroke-width="4"/>
+  <circle cx="302" cy="92" r="18" fill="#38bdf8" stroke="#fef08a" stroke-width="4"/>
+  <!-- 雙腿 -->
+  <polygon points="164,252 142,356 184,356 196,266" fill="#b45309" stroke="#0f172a" stroke-width="4"/>
+  <polygon points="236,252 258,356 216,356 204,266" fill="#b45309" stroke="#0f172a" stroke-width="4"/>
+</svg>

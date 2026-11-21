@@ -117,7 +117,12 @@ window.SFTW.Renderer = {
       btnIntermissionSortie: document.getElementById("btn-intermission-sortie"),
       fullBonusModal: document.getElementById("full-bonus-modal"),
       fullBonusSubtitle: document.getElementById("full-bonus-subtitle"),
-      fullBonusGrid: document.getElementById("full-bonus-grid")
+      fullBonusGrid: document.getElementById("full-bonus-grid"),
+      sortieModal: document.getElementById("sortie-modal"),
+      sortieModalTitle: document.getElementById("sortie-modal-title"),
+      sortieStageDesc: document.getElementById("sortie-stage-desc"),
+      sortieCountPill: document.getElementById("sortie-count-pill"),
+      sortieGrid: document.getElementById("sortie-grid")
     };
 
     // 標題畫面展示五台代表機甲立繪
@@ -486,6 +491,7 @@ window.SFTW.Renderer = {
     const attackSet = new Set((highlights.attack || []).map(t => `${t.x},${t.y}`));
     const targetSet = new Set((highlights.targets || []).map(t => `${t.x},${t.y}`));
     const threatSet = new Set((highlights.threat || []).map(t => `${t.x},${t.y}`));
+    const repairSet = new Set((highlights.repair || []).map(t => `${t.x},${t.y}`));
 
     for (let y = 0; y < stage.height; y++) {
       for (let x = 0; x < stage.width; x++) {
@@ -506,6 +512,7 @@ window.SFTW.Renderer = {
         if (attackSet.has(k)) tile.classList.add("attack-range");
         if (targetSet.has(k)) tile.classList.add("attack-target");
         if (threatSet.has(k)) tile.classList.add("threat-range");
+        if (repairSet.has(k)) tile.classList.add("repair-target");
 
         // 目標格金色光標（例如第 7 話外婆家：引導小紅帽指揮艇移動上去開出二號機！）
         const objTile = stage.objectiveTile;
@@ -571,7 +578,8 @@ window.SFTW.Renderer = {
       this.els.summaryContent.classList.remove("hidden");
 
       this.els.summaryPortrait.innerHTML = window.SFTW.getSpriteSvg(unit.spriteId);
-      this.els.summaryUnitName.textContent = unit.mechName;
+      const roleBadge = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(unit.roleType) : "";
+      this.els.summaryUnitName.textContent = `${unit.mechName}  ${roleBadge}`;
       const moveVal = window.SFTW.Grid.getEffectiveMove(unit);
       this.els.summaryPilotName.textContent = `駕駛：${unit.pilotName} Lv.${unit.level || 1} ｜ 🦶 移動力 ${moveVal} 格`;
 
@@ -912,19 +920,20 @@ window.SFTW.Renderer = {
       const up = unit.upgrades || { hp: 0, armor: 0, accuracy: 0, mobility: 0, weapon: 0 };
       const wBonus = (up.weapon || 0) * (window.SFTW.UpgradeConfig.weaponStep || 50);
 
+      const maxLv = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.maxLevel) || 10;
       const fullBonusObj = unit.fullBonusId ? window.SFTW.getFullBonusInfo(unit.fullBonusId) : null;
       const fullBonusHtml = fullBonusObj
-        ? `<div class="full-bonus-badge">🏆 25格全改 BONUS：${fullBonusObj.icon} ${fullBonusObj.label}（已鎖定）</div>`
+        ? `<div class="full-bonus-badge">🏆 全改 BONUS：${fullBonusObj.icon} ${fullBonusObj.label}（已鎖定）</div>`
         : "";
 
       const upgradeTagsHtml = unit.faction === "player"
         ? `
           <div class="inspect-upgrade-tags">
-            <span class="upgrade-mini-tag">HP ${up.hp}/5改</span>
-            <span class="upgrade-mini-tag">裝甲 ${up.armor}/5改</span>
-            <span class="upgrade-mini-tag">命中 ${up.accuracy}/5改</span>
-            <span class="upgrade-mini-tag">運動性 ${up.mobility}/5改</span>
-            <span class="upgrade-mini-tag" style="border-color:#fb7185;color:#fecdd3;">武器 ${up.weapon || 0}/5改</span>
+            <span class="upgrade-mini-tag">HP ${up.hp}/${maxLv}改</span>
+            <span class="upgrade-mini-tag">裝甲 ${up.armor}/${maxLv}改</span>
+            <span class="upgrade-mini-tag">命中 ${up.accuracy}/${maxLv}改</span>
+            <span class="upgrade-mini-tag">運動性 ${up.mobility}/${maxLv}改</span>
+            <span class="upgrade-mini-tag" style="border-color:#fb7185;color:#fecdd3;">武器 ${up.weapon || 0}/${maxLv}改</span>
           </div>
           ${fullBonusHtml}
         `
@@ -1313,24 +1322,23 @@ window.SFTW.Renderer = {
     const stId = state.stage.id;
     this.els.resultBadge.textContent = isVictory ? `STAGE ${stId} CLEAR` : "GAME OVER";
     this.els.resultTitle.textContent = isVictory ? `🎉 第 ${stId} 話過關！` : "💥 任務失敗……";
+    const stageResultDescs = {
+      1: "紅豆湯保溫送達！皮諾丘正式入隊，進入整備階段改造機體後出擊第 2 話！",
+      2: "三隻小豬工地守住了！豬三弟入隊，整備後趕赴第 3 話展開綠野仙蹤篇！",
+      3: "智慧大腦晶片奪回！【稻草人（智腦稻草機）】正式入隊，整備後前往第 4 話幫錫鐵人找回心！",
+      4: "感情紅心爐奪回！【錫鐵人（重裝鋼心機）】正式入隊，整備後前往第 5 話喚醒膽小獅的勇氣！",
+      5: "奧茲三人組大合流！【膽小獅（勇氣獅王機）】入隊，整備後可自由編組出擊第 6 話支援灰姑娘！",
+      6: "午夜斷電危機解除！【灰姑娘】正式入隊！整備後編組出擊第 7 話《強制睡眠領域》！",
+      7: "睡美人覺醒入隊——但緊急警報傳來，外婆家遭聯軍突襲！整備後火速回防第 8 話！",
+      8: "紅帽一號機大破並遭遇帝國大軍包圍撤退！小紅帽改搭高速【紅帽緊急指揮艇】，整備後出擊第 9 話！",
+      9: "成功護送小紅帽指揮艇突破封鎖！整備後出擊第 10 話殺進外婆家啟動【紅帽二號機】！",
+      10: "傳說後繼機【紅帽二號機 RED-02】覺醒大破大野狼！整備後趕赴第 11 話尋找失蹤的豬二哥！",
+      11: "三隻小豬世紀大團圓！【豬二哥・伍迪（千年原木重裝機）】入隊，整備後出擊第 12 話支援白雪公主！",
+      12: "七矮人水晶礦場守住了！【白雪公主（魔鏡白雪號）】加盟！整備後追擊壞皇后進入第 13 話！",
+      13: "奇境量子茶會解危！【愛麗絲（懷錶量子機）】正式加入！魔鏡揭開了總部廚房『神秘老奶奶』的震撼伏筆，朝第 20 話最終決戰邁進！"
+    };
     this.els.resultDesc.textContent = isVictory
-      ? (stId === 1
-          ? "紅豆湯保溫送達！進入整備階段改造機體與武器後，即可出擊第 2 話《違章建築保衛戰》！"
-          : stId === 2
-            ? "三隻小豬的建築工地守住了！豬三弟與磚屋王已正式加入小隊，整備後準備出擊第 3 話！"
-            : stId === 3
-              ? "午夜十二點前成功擊退繼母查封隊！灰姑娘正式入隊，整備後準備出擊第 4 話！"
-              : stId === 4
-                ? "睡美人覺醒入隊——但緊急警報傳來，外婆家遭到反派聯軍突襲！整備後火速回防第 5 話！"
-                : stId === 5
-                  ? "紅帽一號機大破且遭遇帝國大軍包圍，眾人驚險撤退！小紅帽改搭高速脆皮的【紅帽緊急指揮艇】，整備後進入第 6 話突圍！"
-                  : stId === 6
-                    ? "成功護送小紅帽指揮艇突破黑魔女封鎖線！整備後進入第 7 話，殺進外婆家搶先開出【紅帽二號機】！"
-                    : stId === 7
-                      ? "傳說後繼機【紅帽二號機 RED-02】覺醒大破大野狼黑核軍團！大陸解放篇展開（全長 20 話），整備後馳援第 8 話《白雪與七矮人的水晶礦坑》！"
-                      : stId === 8
-                        ? "七矮人水晶礦場守住了！【白雪公主・史諾（魔鏡白雪號）】正式加盟！整備後追擊壞皇后前往第 9 話《奇境的量子茶會》！"
-                        : "奇境量子茶會解危！【愛麗絲（懷錶量子機）】正式加入聯軍！整備強化戰力，準備邁向後續帝國要塞與第 20 話最終決戰！")
+      ? (stageResultDescs[stId] || `第 ${stId} 話過關！進入整備階段強化戰力吧！`)
       : "任務失敗……已賺取的資金與經驗值皆已保留，前往整備區改造強化後再戰吧！";
 
     const aliveAllies = state.units.filter(u => u.faction === "player" && u.hp > 0).length;
@@ -1439,6 +1447,8 @@ window.SFTW.Renderer = {
           `;
         }).join("");
 
+        const maxLv = UpCfg.maxLevel || 10;
+        const roleTag = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(tpl.roleType) : "";
         return `
           <div class="roster-card" style="${isInjuredRed ? "border-color:#e11d48;opacity:0.86;" : ""}">
             <div class="roster-card-head">
@@ -1447,17 +1457,17 @@ window.SFTW.Renderer = {
                 <span class="zoom-badge-corner">🔍</span>
               </div>
               <div>
-                <div style="font-size:17px;font-weight:900;color:#f8fafc;">${tpl.mechName}</div>
+                <div style="font-size:17px;font-weight:900;color:#f8fafc;">${tpl.mechName} <span class="role-type-badge ${tpl.roleType || "balanced"}">${roleTag}</span></div>
                 <div style="font-size:12px;color:#93c5fd;">駕駛員：${tpl.pilotName}（Lv.${eff.level}）</div>
                 <div style="font-size:11px;color:#9db0d6;margin-top:2px;">${tpl.role}</div>
                 ${statusBadge}
                 ${fullBonusBadge}
                 <div class="inspect-upgrade-tags">
-                  <span class="upgrade-mini-tag">HP ${up.hp}/5</span>
-                  <span class="upgrade-mini-tag">裝甲 ${up.armor}/5</span>
-                  <span class="upgrade-mini-tag">命中 ${up.accuracy}/5</span>
-                  <span class="upgrade-mini-tag">運動性 ${up.mobility}/5</span>
-                  <span class="upgrade-mini-tag" style="border-color:#fb7185;color:#fecdd3;">武器 ${up.weapon || 0}/5</span>
+                  <span class="upgrade-mini-tag">HP ${up.hp}/${maxLv}</span>
+                  <span class="upgrade-mini-tag">裝甲 ${up.armor}/${maxLv}</span>
+                  <span class="upgrade-mini-tag">命中 ${up.accuracy}/${maxLv}</span>
+                  <span class="upgrade-mini-tag">運動性 ${up.mobility}/${maxLv}</span>
+                  <span class="upgrade-mini-tag" style="border-color:#fb7185;color:#fecdd3;">武器 ${up.weapon || 0}/${maxLv}</span>
                 </div>
               </div>
             </div>
@@ -1546,17 +1556,19 @@ window.SFTW.Renderer = {
     const eff = Campaign.getEffectiveStats(activeId);
     const up = eff.upgrades;
 
+    const maxSlots = UpCfg.totalMaxSlots || (UpCfg.maxLevel * 5) || 50;
     const unitListHtml = roster.map(id => {
       const t = window.SFTW.getActiveTemplate(id);
       const uUp = Campaign.getUnitUpgrades(id);
       const totalLv = uUp.hp + uUp.armor + uUp.accuracy + uUp.mobility + (uUp.weapon || 0);
-      const inj = (id === "redhood" && Campaign.isRedhoodInjured()) ? "（大破待換乘）" : "";
+      const inj = (id === "redhood" && Campaign.isRedhoodInjured()) ? "（指揮艇狀態）" : "";
+      const rBadge = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(t.roleType) : "";
       return `
         <button type="button" class="upgrade-unit-btn ${id === activeId ? "active" : ""}" data-uid="${id}">
           <div class="upgrade-unit-thumb">${window.SFTW.getSpriteSvg(t.spriteId)}</div>
           <div>
-            <div style="font-weight:900;font-size:14px;">${t.mechName}</div>
-            <div style="font-size:11px;color:#93c5fd;">${t.pilotName}${inj}｜累計改造 ${totalLv}/25</div>
+            <div style="font-weight:900;font-size:13px;">${t.mechName}</div>
+            <div style="font-size:11px;color:#93c5fd;">${t.pilotName}${inj}｜${rBadge}｜${totalLv}/${maxSlots}</div>
           </div>
         </button>
       `;
@@ -1579,7 +1591,7 @@ window.SFTW.Renderer = {
       ).join("");
 
       const btnLabel = isMax
-        ? "★ 已達 5 改上限"
+        ? `★ 已達 ${UpCfg.maxLevel} 改上限`
         : canAfford
           ? `🔧 改造（${cost.toLocaleString()} G）`
           : `資金不足（${cost.toLocaleString()} G）`;
@@ -1614,7 +1626,7 @@ window.SFTW.Renderer = {
       `<div class="upgrade-pip ${i < wLv ? "filled" : ""}"></div>`
     ).join("");
     const wBtnLabel = wMax
-      ? "★ 武器 5 改上限"
+      ? `★ 武器 ${UpCfg.maxLevel} 改上限`
       : wCanAfford
         ? `⚔️ 強化武器（${wCost.toLocaleString()} G）`
         : `資金不足（${wCost.toLocaleString()} G）`;
@@ -1654,16 +1666,16 @@ window.SFTW.Renderer = {
       fullBonusBannerHtml = `
         <div class="full-bonus-banner locked">
           <div>
-            <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 25 格全改造 BONUS（已永久鎖定）</div>
+            <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 ${maxSlots} 格全改造 BONUS（已永久鎖定）</div>
             <div style="font-size:12px;color:#fef9c3;margin-top:2px;">${activeFullBonusInfo.icon} <strong>${activeFullBonusInfo.label}</strong> — ${activeFullBonusInfo.desc}</div>
           </div>
         </div>
       `;
-    } else if (totalActiveUp >= 25) {
+    } else if (totalActiveUp >= maxSlots) {
       fullBonusBannerHtml = `
         <div class="full-bonus-banner ready">
           <div>
-            <div style="font-size:14px;font-weight:900;color:#fde047;">🌟 25/25 格全改造達成！尚未選擇專屬 BONUS！</div>
+            <div style="font-size:14px;font-weight:900;color:#fde047;">🌟 ${maxSlots}/${maxSlots} 格全改造達成！尚未選擇專屬 BONUS！</div>
             <div style="font-size:11px;color:#dbeafe;margin-top:2px;">從 6 項強力永久獎勵中任選 1 項（選定後不可更改）</div>
           </div>
           <button type="button" class="big-btn primary" id="btn-claim-full-bonus" style="min-height:38px;font-size:13px;padding:6px 14px;">🎁 立即選擇 BONUS</button>
@@ -1672,7 +1684,7 @@ window.SFTW.Renderer = {
     } else {
       fullBonusBannerHtml = `
         <div class="full-bonus-banner progress">
-          <span>🌟 全改造 BONUS 進度：<strong>${totalActiveUp} / 25 格</strong>（全滿 25 格即可 6 選 1 解鎖永久強化獎勵！）</span>
+          <span>🌟 全改造 BONUS 進度：<strong>${totalActiveUp} / ${maxSlots} 格</strong>（全滿 ${maxSlots} 格即可 6 選 1 解鎖永久強化獎勵！）</span>
         </div>
       `;
     }
@@ -1704,7 +1716,7 @@ window.SFTW.Renderer = {
             <div>
               <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.mechName}</div>
               <div style="font-size:12px;color:#9db0d6;margin-top:3px;">${tpl.role}</div>
-              <div style="font-size:12px;color:#93c5fd;margin-top:4px;">機體四項屬性與<strong>武器威力</strong>皆最多可改造 <strong>5 階段</strong>，25 格全滿解鎖專屬 BONUS！</div>
+              <div style="font-size:12px;color:#93c5fd;margin-top:4px;">機體四項屬性與<strong>武器威力</strong>皆最多可改造 <strong>${UpCfg.maxLevel} 階段</strong>，${maxSlots} 格全滿解鎖專屬 BONUS！</div>
             </div>
           </div>
           ${fullBonusBannerHtml}
@@ -1740,7 +1752,8 @@ window.SFTW.Renderer = {
     if (!this.els.fullBonusModal) return;
     const tpl = window.SFTW.getActiveTemplate(templateId);
     const mechLabel = tpl ? `${tpl.mechName}（${tpl.pilotName}）` : templateId;
-    this.els.fullBonusSubtitle.textContent = `恭喜【${mechLabel}】達成 25/25 全改造上限！請選擇一項永久 BONUS：`;
+    const maxSlots = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
+    this.els.fullBonusSubtitle.textContent = `恭喜【${mechLabel}】達成 ${maxSlots}/${maxSlots} 全改造上限！請選擇一項永久 BONUS：`;
 
     const bonuses = window.SFTW.FullUpgradeBonuses || [];
     this.els.fullBonusGrid.innerHTML = bonuses.map(b => `
@@ -1764,6 +1777,57 @@ window.SFTW.Renderer = {
   closeFullBonusModal() {
     if (!this.els.fullBonusModal) return;
     this.els.fullBonusModal.classList.add("hidden");
+  },
+
+  /**
+   * 渲染「出擊機體編成」視窗（支援強制出擊鎖定＋自由勾選至本關上限！）
+   */
+  renderSortieModal(stage, rosterIds, selectedSet, onToggleUnit) {
+    if (!this.els.sortieModal) return;
+    const forced = new Set(stage.forcedUnits || []);
+    const maxDeploy = stage.maxDeploy || 6;
+    const Campaign = window.SFTW.Campaign;
+
+    this.els.sortieModalTitle.textContent = `🚀 出擊編成 — ${stage.shortTitle}`;
+    this.els.sortieStageDesc.textContent = `本關最多出擊 ${maxDeploy} 機（🔒 標記為劇情強制出擊角色，不可取消）`;
+    this.els.sortieCountPill.textContent = `已選 ${selectedSet.size} / ${maxDeploy} 機`;
+
+    this.els.sortieGrid.innerHTML = rosterIds.map(uid => {
+      const overrideKey = stage.unitOverrides && stage.unitOverrides[uid] && stage.unitOverrides[uid].forceTemplateKey;
+      const tpl = window.SFTW.getActiveTemplate(uid, overrideKey || null);
+      const eff = Campaign.getEffectiveStats(uid, overrideKey || null);
+      const isForced = forced.has(uid);
+      const isSelected = selectedSet.has(uid);
+      const rBadge = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(tpl.roleType) : "";
+      const repairTag = tpl.canRepair ? `<span class="sortie-mini-tag repair">🔧 可修理 +${window.SFTW.getRepairAmount({ level: eff.level })} HP</span>` : "";
+
+      return `
+        <button type="button" class="sortie-unit-card ${isSelected ? "selected" : ""} ${isForced ? "forced" : ""}" data-uid="${uid}">
+          <div class="sortie-thumb">${window.SFTW.getSpriteSvg(tpl.spriteId)}</div>
+          <div class="sortie-meta">
+            <div class="sortie-name-row">
+              <span>${tpl.mechName}</span>
+              ${isForced ? `<span class="sortie-lock-pill">🔒 強制出擊</span>` : (isSelected ? `<span class="sortie-check-pill">✔ 出擊</span>` : `<span class="sortie-off-pill">待機</span>`)}
+            </div>
+            <div class="sortie-pilot-row">${tpl.pilotName} Lv.${eff.level} ｜ <span class="role-type-badge ${tpl.roleType || "balanced"}">${rBadge}</span></div>
+            <div class="sortie-stat-row">HP ${eff.maxHp} ｜ 裝甲 ${eff.armor} ｜ 運動 ${eff.mobility} ｜ 移動 ${eff.move} ${repairTag}</div>
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    this.els.sortieGrid.querySelectorAll(".sortie-unit-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (onToggleUnit) onToggleUnit(btn.dataset.uid);
+      });
+    });
+
+    this.els.sortieModal.classList.remove("hidden");
+  },
+
+  closeSortieModal() {
+    if (!this.els.sortieModal) return;
+    this.els.sortieModal.classList.add("hidden");
   },
 
   /**

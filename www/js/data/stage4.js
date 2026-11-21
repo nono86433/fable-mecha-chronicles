@@ -1,354 +1,217 @@
 /**
- * 第四話：《不要叫我起床！強制睡眠領域攻防戰！》
- * - 複數 BOSS 關卡範例：小 BOSS「黑魔女・梅菲絲（荊棘紡錘機）」＋ 大 BOSS「睡美人・奧蘿拉（極致賴床號）」！
- * - 專屬夢境手下：「羽絨催眠機／夢魘枕頭兵（pillow_golem）」！
- * - 擊破小 BOSS 黑魔女立刻觸發「擊墜對話」＋「onUnitDefeated 增援（睡美人起床氣召喚枕頭兵）」！
- * - 過關後包含完整「邀請睡美人入隊」劇情，解鎖睡美人加入整備格納庫！
+ * 第四話：《生鏽的鋼鐵之心！翡翠鍛造廠奪還戰》（綠野仙蹤篇 II — 錫鐵人主線）
+ * - 強制出擊：小紅帽、稻草人、錫鐵人（重裝鋼心機 TIN-HEART）
+ * - 劇情：殺入帝國翡翠鍛造廠，奪回被搶走的「感情核心爐」，讓錫鐵人重獲炙熱之心成為超硬坦型守護神！
+ * - 難度設計：7 台敵軍＋第 2 回合敵方階段增援 3 台，大野狼領軍把守鍛造廠！
  */
 window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage4 = {
   id: 4,
-  title: "第 4 話：不要叫我起床！強制睡眠領域攻防戰！",
-  shortTitle: "第 4 話：不要叫我起床！雙BOSS攻防戰",
-  objectiveText: "勝利條件：擊破黑魔女（小BOSS）與睡美人（大BOSS）並全滅敵軍",
+  title: "第 4 話：生鏽的鋼鐵之心！翡翠鍛造廠奪還戰",
+  shortTitle: "第 4 話：翡翠鍛造廠・錫鐵人之心",
+  objectiveText: "勝利條件：擊潰鍛造廠敵軍並打倒大野狼奪回感情核心（敗北：小紅帽或錫鐵人被擊墜）",
+  allowRedhoodDefeat: false,
   width: 15,
   height: 15,
-  unlockOnStart: ["brickpig", "cinderella"],
+  maxDeploy: 5,
+  forcedUnits: ["redhood", "scarecrow", "tinman"],
+  unlockOnStart: ["brickpig", "scarecrow", "tinman"],
+  allySpawnSlots: [
+    { x: 2, y: 12 }, { x: 4, y: 11 }, { x: 3, y: 11 }, { x: 1, y: 12 }, { x: 2, y: 13 }, { x: 4, y: 12 }
+  ],
   map: [
-    ["F","F","F","P","P","R","R","P","P","B","P","P","P","F","F"],
-    ["F","F","P","P","F","R","P","P","P","P","P","B","P","P","F"],
-    ["F","P","P","R","R","R","P","X","P","P","P","P","P","P","P"],
-    ["P","P","R","R","F","P","P","P","B","R","R","R","P","P","P"],
-    ["P","P","R","P","P","P","R","R","R","R","P","R","P","F","P"],
-    ["P","F","R","R","R","R","R","P","F","P","P","R","P","P","P"],
-    ["P","P","P","P","P","R","P","P","P","P","B","R","P","P","F"],
-    ["P","P","X","P","P","R","P","F","P","P","P","P","P","P","F"],
-    ["P","P","P","P","R","R","P","P","P","X","P","P","F","P","P"],
-    ["P","F","P","R","R","P","P","B","P","P","P","P","P","P","P"],
-    ["P","P","R","R","P","P","F","P","P","P","P","B","P","P","F"],
-    ["P","P","R","P","P","P","P","P","P","F","P","P","P","F","F"],
-    ["F","P","R","P","F","P","P","P","P","P","P","P","F","F","F"],
-    ["F","P","P","P","P","P","F","P","P","P","P","F","F","F","F"],
-    ["F","F","P","P","P","F","P","P","P","F","F","F","F","F","F"]
+    ["F","F","P","P","B","R","R","R","B","P","P","P","F","F","F"],
+    ["F","P","P","P","P","R","P","R","P","P","B","P","P","F","F"],
+    ["P","P","B","P","P","R","P","R","P","X","P","P","P","P","F"],
+    ["P","P","P","R","R","R","B","R","R","R","P","P","B","P","P"],
+    ["P","F","P","R","P","P","P","P","P","R","P","P","P","P","P"],
+    ["P","P","R","R","P","X","P","B","P","R","R","R","P","F","P"],
+    ["P","P","R","P","P","P","P","P","P","P","P","R","P","P","P"],
+    ["P","B","R","P","P","R","R","R","R","P","P","R","P","P","P"],
+    ["P","P","R","R","R","R","P","P","R","P","B","R","P","P","F"],
+    ["P","F","P","P","P","R","P","X","R","R","R","R","P","F","F"],
+    ["P","P","P","B","P","R","P","P","P","P","P","P","P","F","F"],
+    ["P","P","R","R","R","R","P","F","P","B","P","P","F","F","F"],
+    ["F","P","R","P","P","P","P","P","P","P","P","F","F","F","F"],
+    ["F","P","P","P","F","P","P","P","P","F","P","F","F","F","F"],
+    ["F","F","P","P","P","P","F","P","P","P","F","F","F","F","F"]
   ],
 
   initialUnits: [
-    { id: "u4_redhood",    templateId: "redhood",    x: 2, y: 12 },
-    { id: "u4_pinocchio",  templateId: "pinocchio",  x: 1, y: 13 },
-    { id: "u4_brickpig",   templateId: "brickpig",   x: 3, y: 11 },
-    { id: "u4_cinderella", templateId: "cinderella", x: 3, y: 12 },
-    { id: "u4_strawpig",   templateId: "strawpig",   x: 1, y: 11, requireUnlocked: "strawpig" },
-    // 睡眠領域專屬小怪：夢魘枕頭兵
-    { id: "u4_pillow_1",   templateId: "pillow_golem",  x: 7,  y: 9, customName: "夢魘枕頭兵 A" },
-    { id: "u4_pillow_2",   templateId: "pillow_golem",  x: 8,  y: 6, customName: "夢魘枕頭兵 B" },
-    { id: "u4_pillow_3",   templateId: "pillow_golem",  x: 10, y: 9, customName: "夢魘枕頭兵 C" },
-    // 小 BOSS：黑魔女・梅菲絲（Lv.5）
-    { id: "u4_subboss",    templateId: "witch_subboss", x: 9,  y: 5 },
-    // 大 BOSS：睡美人・奧蘿拉（Lv.6，敵方要塞狀態）
+    { id: "u4_redhood",   templateId: "redhood",   x: 2, y: 12 },
+    { id: "u4_tinman",    templateId: "tinman",    x: 4, y: 11 },
+    { id: "u4_scarecrow", templateId: "scarecrow", x: 3, y: 11 },
+    { id: "u4_pinocchio", templateId: "pinocchio", x: 1, y: 12 },
+    { id: "u4_brickpig",  templateId: "brickpig",  x: 2, y: 13 },
+    // 敵軍 7 台（多元配置＋大野狼領銜守廠）
+    { id: "u4_w1", templateId: "wolf_grunt",      x: 6,  y: 9,  customName: "鍛造廠警衛狼 A", overrides: { level: 4, maxHp: 3600 } },
+    { id: "u4_w2", templateId: "wolf_demolisher", x: 9,  y: 9,  customName: "鍛造廠重砲狼 B", overrides: { level: 4, maxHp: 4200 } },
+    { id: "u4_c1", templateId: "clock_knight",    x: 7,  y: 6,  customName: "熔爐發條守衛 A", overrides: { level: 4, maxHp: 3900 } },
+    { id: "u4_c2", templateId: "clock_knight",    x: 11, y: 7,  customName: "熔爐發條守衛 B", overrides: { level: 4, maxHp: 3900 } },
+    { id: "u4_p1", templateId: "pillow_golem",    x: 8,  y: 4,  customName: "帝國防爆枕頭兵", overrides: { level: 4, maxHp: 4600 } },
+    { id: "u4_w3", templateId: "wolf_demolisher", x: 11, y: 4,  customName: "鍛造廠重砲狼 C", overrides: { level: 4, maxHp: 4200 } },
     {
-      id: "u4_mainboss",
-      templateId: "sleepingbeauty",
-      x: 12,
-      y: 2,
-      customName: "睡美人・奧蘿拉（賴床中）",
+      id: "u4_boss_wolf",
+      templateId: "wolf_boss_s2",
+      x: 7,
+      y: 1,
+      customName: "大野狼・沃爾夫（鍛造廠監工）",
       overrides: {
-        faction: "enemy",
         isBoss: true,
         bossTier: "main",
-        level: 6,
-        maxHp: 2350,
-        armor: 126,
-        bounty: 7500,
-        role: "第 4 話大 BOSS・強制睡眠要塞"
+        level: 5,
+        maxHp: 9600,
+        armor: 140,
+        bounty: 7600,
+        role: "第 4 話大王・感情核心保管監工"
       }
     }
   ],
 
-  // 增援：1. 擊破小 BOSS 黑魔女立即觸發（onUnitDefeated）；2. 第 4 回合敵方階段開始（enemyPhaseStart）
   reinforcements: [
     {
-      id: "s4_reinf_on_subboss",
-      trigger: "onUnitDefeated",
-      targetTemplateId: "witch_subboss",
+      id: "s4_oz_reinf_t2",
+      trigger: "enemyPhaseStart",
+      turn: 2,
       faction: "enemy",
       units: [
-        { id: "u4_reinf_p1", templateId: "pillow_golem", x: 13, y: 4, customName: "起床氣枕頭兵 A", overrides: { level: 5 } },
-        { id: "u4_reinf_p2", templateId: "pillow_golem", x: 11, y: 0, customName: "起床氣枕頭兵 B", overrides: { level: 5 } }
+        { id: "u4_r1", templateId: "wolf_demolisher", x: 13, y: 4, customName: "熔爐增援砲狼 A", overrides: { level: 4, maxHp: 4200 } },
+        { id: "u4_r2", templateId: "clock_knight",    x: 13, y: 6, customName: "熔爐增援發條兵 B", overrides: { level: 4, maxHp: 3900 } },
+        { id: "u4_r3", templateId: "wolf_grunt",      x: 4,  y: 0, customName: "熔爐增援狼兵 C", overrides: { level: 4, maxHp: 3600 } }
       ],
       dialogue: [
         {
-          speaker: "睡美人・奧蘿拉",
+          speaker: "大野狼・沃爾夫",
           faction: "enemy",
           side: "right",
-          sprite: "sleepingbeauty",
-          text: "唔嗯……外面的爆炸聲好吵喔……黑魔女你怎麼被打飛了啦！枕頭守衛隊，快出來幫我把窗簾拉上！"
+          sprite: "wolf_boss",
+          text: "桀桀桀！這顆發熱的『感情核心爐』正好拿來當高爐燃料！增援全部給我圍上來，把這台生鏽鐵皮罐拆去煉鋼！"
         },
         {
-          speaker: "小紅帽",
+          speaker: "錫鐵人・汀曼",
           faction: "player",
           side: "left",
-          sprite: "redhood",
-          text: "不好！打倒小 BOSS 黑魔女把大 BOSS 睡美人的起床氣吵醒，她叫出枕頭兵增援了！"
-        }
-      ]
-    },
-    {
-      id: "s4_reinf_enemy_t4",
-      trigger: "enemyPhaseStart",
-      turn: 4,
-      faction: "enemy",
-      units: [
-        { id: "u4_reinf_p3", templateId: "pillow_golem", x: 14, y: 8, customName: "午休枕頭兵", overrides: { level: 5 } }
-      ],
-      dialogue: [
-        {
-          speaker: "午休枕頭兵",
-          faction: "enemy",
-          side: "right",
-          sprite: "pillow_golem",
-          text: "哈啊……輪到我值班把這群不睡午覺的人蓋被子了嗎……"
+          sprite: "tinman",
+          text: "就算全身生鏽，我也不會讓你們傷害小紅帽跟稻草人！大家退後，我的重裝鋼甲能扛下所有砲火！"
         }
       ]
     }
   ],
 
-  // 雙 BOSS 擊墜當下立即觸發對話！
   unitDefeatDialogues: {
-    witch_subboss: [
+    u4_boss_wolf: [
       {
-        speaker: "黑魔女・梅菲絲",
+        speaker: "大野狼・沃爾夫",
         faction: "enemy",
         side: "right",
-        sprite: "witch_subboss",
-        text: "可惡……我的荊棘紡錘機居然撐不住！算了，反正奧蘿拉的極致賴床號已經啟動，這下你們自己去承受她的起床氣吧！"
+        sprite: "wolf_boss",
+        text: "嗚啊！！這台鐵皮人找回感情核心之後怎麼硬得跟磚屋王一樣誇張？！先撤去黃磚大道跟那隻膽小獅的看守部隊會合！"
       },
       {
         speaker: "旁白",
         faction: "neutral",
         side: "none",
-        text: "（黑魔女化作一團翡翠煙霧，狼狽地逃離了睡眠城堡前線！）"
-      }
-    ],
-    u4_mainboss: [
-      {
-        speaker: "旁白",
-        faction: "neutral",
-        side: "none",
-        text: "（叮鈴鈴鈴鈴——！！極致賴床號的雙門鬧鐘被震得齊聲狂響，頂級記憶床墊護盾徹底失效！）"
-      },
-      {
-        speaker: "睡美人・奧蘿拉",
-        faction: "enemy",
-        side: "right",
-        sprite: "sleepingbeauty",
-        text: "嗚哇——太吵了啦！！我起來了、我起來了就是嘛！別再搖我的床架了！！"
+        text: "（炙熱發光的『感情紅心核心爐』回到錫鐵人胸口，發出溫暖而震撼的脈動！）"
       }
     ]
   },
 
-  // 宿敵首次交戰對話
   battleDialogues: [
     {
-      id: "s4_red_vs_sleep",
-      label: "小紅帽 vs 睡美人・奧蘿拉（大BOSS）",
-      unitA: "redhood",
-      unitB: "sleepingbeauty",
+      id: "s4_tinman_vs_wolf",
+      label: "錫鐵人 vs 大野狼（奪回感情之心！）",
+      unitA: "tinman",
+      unitB: "wolf_boss_s2",
       dialogue: [
         {
-          speaker: "小紅帽",
+          speaker: "錫鐵人・汀曼",
           faction: "player",
           side: "left",
-          sprite: "redhood",
-          text: "睡美人！都已經下午三點了，你開著強制睡眠領域讓整座小鎮都在打瞌睡，快點起床啦！"
+          sprite: "tinman",
+          text: "大野狼，快把我的『感情核心爐』還給我！沒有心，我就沒辦法真切感受夥伴們的溫暖啊！"
         },
         {
-          speaker: "睡美人・奧蘿拉",
+          speaker: "大野狼・沃爾夫",
           faction: "enemy",
           side: "right",
-          sprite: "sleepingbeauty",
-          text: "唔……再讓我睡五分鐘嘛……冷氣 18 度配頂級記憶床墊根本出不去，吵我的人一律吃棉被砲！"
-        }
-      ]
-    },
-    {
-      id: "s4_cindy_vs_witch",
-      label: "灰姑娘 vs 黑魔女・梅菲絲（小BOSS）",
-      unitA: "cinderella",
-      unitB: "witch_subboss",
-      dialogue: [
-        {
-          speaker: "灰姑娘・辛德瑞拉",
-          faction: "player",
-          side: "left",
-          sprite: "cinderella",
-          text: "繼母才剛逼我午夜十二點斷電，你們又逼大家下午強制睡覺——黑童話帝國根本是作息糾察隊吧？！"
-        },
-        {
-          speaker: "黑魔女・梅菲絲",
-          faction: "enemy",
-          side: "right",
-          sprite: "witch_subboss",
-          text: "哼，你懂什麼？只要全大陸都陷入深層睡眠，帝國就能白嫖源源不絕的夢境電力！乖乖被紡錘刺中吧！"
-        }
-      ]
-    },
-    {
-      id: "s4_brick_vs_sleep",
-      label: "豬三弟 vs 睡美人・奧蘿拉（大BOSS）",
-      unitA: "brickpig",
-      unitB: "sleepingbeauty",
-      dialogue: [
-        {
-          speaker: "豬三弟・布里克",
-          faction: "player",
-          side: "left",
-          sprite: "brickpig",
-          text: "慢著！你這台雙人床要塞的床架居然用的是 H 型鋼結構？！這抗震係數簡直是建築奇蹟啊！"
-        },
-        {
-          speaker: "睡美人・奧蘿拉",
-          faction: "enemy",
-          side: "right",
-          sprite: "sleepingbeauty",
-          text: "嘿嘿……被內行人誇獎了呢……不過就算你誇我的床架，我也絕對不會起床的喔！"
+          sprite: "wolf_boss",
+          text: "囉嗦！鐵疙瘩要什麼感情，拿來幫我煮紅豆湯還比較實際——呃，我是說拿來熔煉黑核裝甲啦！"
         }
       ]
     }
   ],
 
-  // 第 4 話開場劇情（接續第 3 話尾聲 → 揭曉黑魔女與睡美人雙 BOSS 登場！）
   prologueDialogue: [
     {
-      scene: "📍 北境荊棘城堡外圍｜強制睡眠領域",
+      scene: "📍 翡翠鍛造廠外圍（奧茲遠征線 II）",
       clearPortraits: true,
-      speaker: "旁白",
-      faction: "neutral",
-      side: "none",
-      text: "小紅帽一行人追著帝國訊號來到北境城堡，空氣中竟飄滿了令人眼皮直往下掉的淡淡薰衣草霧氣……"
-    },
-    {
-      speaker: "皮諾丘",
+      speaker: "錫鐵人・汀曼",
       faction: "player",
       side: "left",
-      sprite: "pinocchio",
-      text: "哈啊……奇怪，我明明是木頭做的一點都不會想睡……（卡擦！鼻子伸長）好吧我現在超想直接躺草地睡午覺的！"
+      sprite: "tinman",
+      text: "（關節發出嘎吱聲）謝謝你們幫我噴上潤滑油……大野狼把我的『感情核心爐』搶進鍛造廠裡面了。如果沒有那顆心，我覺得自己只是冰冷的鐵殼……"
     },
     {
-      speaker: "黑魔女・梅菲絲",
-      faction: "enemy",
-      side: "right",
-      sprite: "witch_subboss",
-      text: "呵呵呵，歡迎光臨『強制睡眠領域』！為了給黑童話帝國發電，就請你們乖乖加入奧蘿拉的百年午休行列吧！"
-    },
-    {
-      speaker: "睡美人・奧蘿拉",
-      faction: "enemy",
-      side: "right",
-      sprite: "sleepingbeauty",
-      text: "唔嗯……梅菲絲，外面怎麼這麼吵呀……說好只要我繼續躺在頂級記憶床墊上，就不會有人來叫我起床的嘛……"
-    },
-    {
-      speaker: "灰姑娘・辛德瑞拉",
+      speaker: "稻草人・史凱爾",
       faction: "player",
       side: "left",
-      sprite: "cinderella",
-      text: "天哪，前面是小 BOSS【黑魔女】，後方那台超巨大的移動雙人床要塞就是大 BOSS【睡美人】本人嗎？！"
+      sprite: "scarecrow",
+      text: "別說傻話了汀曼！你剛剛在廠外還拼命替我擋下流彈，這份溫柔本身就是最棒的心！我們這就幫你把核心爐奪回來！"
+    },
+    {
+      speaker: "大野狼・沃爾夫",
+      faction: "enemy",
+      side: "right",
+      sprite: "wolf_boss",
+      text: "哼，才剛把這批貨清點好，小紅帽你怎麼又追上來了！全體警衛出動，守住翡翠鍛造廠！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "大家打起精神！先把顧門的黑魔女解決，再去把睡美人的鬧鐘砲徹底敲響、把她叫醒吧！"
+      text: "錫鐵人先生跟豬三弟在前排頂住，皮諾丘隨時準備【🔧 修理】，我們一口氣打進鍛造廠！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "本關為雙 BOSS 戰！先突破前線【副・黑魔女（小BOSS）】與夢魘枕頭兵，再聯手迎戰後方【王・睡美人（大BOSS）】！"
+      text: "綠野仙蹤篇 II 開戰！本關【錫鐵人】強制出擊（超厚坦型前排，HP 高達 5,600、裝甲 182）！"
     }
   ],
 
-  // 第 4 話過關劇情：睡美人發現被偷抽電力氣炸主動要討公道受邀入隊 → 劇情急轉直下回扣小紅帽主線「外婆被綁架了？！」
   victoryDialogue: [
     {
-      scene: "📍 荊棘城堡庭院（鬧鐘停止後）",
+      scene: "📍 翡翠鍛造廠中央（奪回感情核心爐後）",
       clearPortraits: true,
-      speaker: "睡美人・奧蘿拉",
+      speaker: "錫鐵人・汀曼",
       faction: "player",
       side: "left",
-      sprite: "sleepingbeauty",
-      text: "揉揉眼睛……呼，被你們這麼一轟我終於徹底清醒了。等等，剛才黑魔女逃跑時是不是說了什麼『夢境發電計畫』？"
+      sprite: "tinman",
+      text: "（胸口紅心爐散發溫暖金紅光芒，眼角閃過一滴機油淚光）好溫暖……我真的聽見自己的心跳聲了！謝謝你們，小紅帽、稻草人、還有各位！"
     },
     {
-      speaker: "豬三弟・布里克",
+      speaker: "稻草人・史凱爾",
       faction: "player",
       side: "left",
-      sprite: "brickpig",
-      text: "我剛檢查了一下你床墊底下的線路——黑魔女根本偷偷接了高壓電纜，把你的瞌睡能量全抽去給黑童話帝國當免費電力啊！"
+      sprite: "scarecrow",
+      text: "智慧回來了，心也回來了——現在只剩下我們最後一位夥伴『膽小獅・里昂』！大野狼剛剛逃往黃磚大道，獅子應該正被邪惡繼母與野狼聯軍困在那裡！"
     },
     {
-      speaker: "睡美人・奧蘿拉",
+      speaker: "錫鐵人・汀曼",
       faction: "player",
       side: "left",
-      sprite: "sleepingbeauty",
-      text: "什麼？！難怪我睡了一百年還覺得越睡越累！！敢騙我躺床墊還偷接電表，黑魔女這個仇我一定要親自討回來！"
-    },
-    {
-      speaker: "小紅帽",
-      faction: "player",
-      side: "left",
-      sprite: "redhood",
-      text: "看你起床氣這麼有幹勁——奧蘿拉，我們正要追查逃跑的黑魔女跟黑童話帝國，要不要一起加入小隊，親自把那筆電費討回來？"
-    },
-    {
-      speaker: "睡美人・奧蘿拉",
-      faction: "player",
-      side: "left",
-      sprite: "sleepingbeauty",
-      text: "正合我意！這口氣不討回來我根本睡不著覺，我跟『極致賴床號』現在就跟你們出發！"
-    },
-    {
-      scene: "📍 突發緊急警報！小紅帽的通訊器突然響起！",
-      speaker: "旁白",
-      faction: "neutral",
-      side: "none",
-      text: "（嗶——嗶——嗶——！小紅帽的加密頻道突然彈出外婆家地下格納庫的防盜警報！）"
-    },
-    {
-      speaker: "小紅帽",
-      faction: "player",
-      side: "left",
-      sprite: "redhood",
-      text: "咦？！是外婆家的防盜系統？！……什麼？！監視器畫面裡……大野狼、邪惡繼母，還有剛逃走的黑魔女竟然聯手包圍了外婆家，把外婆抓走了？！"
-    },
-    {
-      speaker: "皮諾丘",
-      faction: "player",
-      side: "left",
-      sprite: "pinocchio",
-      text: "糟糕！他們一定是趁我們跑來北境森林，反過來偷襲我們大本營！"
-    },
-    {
-      speaker: "小紅帽",
-      faction: "player",
-      side: "left",
-      sprite: "redhood",
-      text: "這群傢伙竟然敢動我外婆！！大家立刻全速折返黑森林——整備完馬上殺回外婆家救人！"
+      sprite: "tinman",
+      text: "我絕不丟下任何一位朋友！小紅帽，請讓我跟這顆滾燙的心陪你們一起衝去黃磚大道，幫里昂找回屬於百獸之王的『勇氣』！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 4 CLEAR！【睡美人・奧蘿拉／極致賴床號】正式加入小隊！劇情急轉直下——整備後火速回防第 5 話《緊急回防！外婆被綁架了？！》！"
+      text: "STAGE 4 CLEAR！【錫鐵人・汀曼（重裝鋼心機）】正式加入格納庫！整備後前往第 5 話《黃磚大道・獅王之勇》！"
     }
   ]
 };
 
-window.SFTW.Stages = {
-  1: window.SFTW.Stage1,
-  2: window.SFTW.Stage2,
-  3: window.SFTW.Stage3,
-  4: window.SFTW.Stage4
-};
+window.SFTW.Stages[4] = window.SFTW.Stage4;

@@ -1,186 +1,102 @@
 /**
- * 第五話：《沃爾夫的陰謀》
- * - 標題與開場完全不劇透！開場由邪惡繼母與聯軍前哨佔領外婆家門口（大野狼尚未出場，避免提早被擊墜造成邏輯衝突）。
- * - 第 2 回合敵方階段開始：大野狼・沃爾夫以伏兵增援突襲登場，發動禁斷黑核砲【劇情殺】大破紅帽一號機、小紅帽負傷撤離！
- * - 剩餘夥伴替小紅帽報仇：當大野狼血量低於 50% 時觸發【半血撤退】逃回總部（若能用熱血一擊秒殺則可奪取全額獎金！）。
- * - 清光其餘敵軍後，黑魔女率領帝國大軍包圍外婆家 → 我方被迫撤退，同時從外婆紙條得知【紅帽二號機】秘密工坊！
+ * 第五話：《覺醒的百獸咆哮！黃磚大道總攻防》（綠野仙蹤篇 III — 膽小獅主線）
+ * - 強制出擊：小紅帽、稻草人、錫鐵人、膽小獅（勇氣獅王機 LION-BRAVE）
+ * - 劇情：膽小獅原本嚇到不敢上前線，眼見稻草人與錫鐵人被雙 BOSS 包夾，終於突破恐懼覺醒「勇氣」大爆發！
+ * - 綠野仙蹤三人組（智慧・感情・勇氣）正式大合流，並開啟完整多人「出擊機體選單」策略樂趣！
  */
 window.SFTW = window.SFTW || {};
 
 window.SFTW.Stage5 = {
   id: 5,
-  title: "第 5 話：沃爾夫的陰謀",
-  shortTitle: "第 5 話：沃爾夫的陰謀",
-  objectiveText: "勝利條件：擊退敵軍奪回外婆家（敗北：我方全滅）",
-  allowRedhoodDefeat: true,
+  title: "第 5 話：覺醒的百獸咆哮！黃磚大道總攻防",
+  shortTitle: "第 5 話：黃磚大道・獅王之勇",
+  objectiveText: "勝利條件：保護膽小獅覺醒勇氣，擊潰黃磚大道帝國聯軍（敗北：小紅帽或膽小獅被擊墜）",
+  allowRedhoodDefeat: false,
   width: 15,
   height: 15,
-  unlockOnStart: ["brickpig", "cinderella", "sleepingbeauty"],
+  maxDeploy: 6,
+  forcedUnits: ["redhood", "scarecrow", "tinman", "lion"],
+  unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion"],
+  allySpawnSlots: [
+    { x: 2, y: 12 }, { x: 4, y: 11 }, { x: 3, y: 11 }, { x: 3, y: 12 }, { x: 1, y: 12 }, { x: 2, y: 13 }
+  ],
   map: [
-    ["F","F","F","P","P","P","P","P","R","R","P","P","P","F","F"],
-    ["F","F","P","P","F","P","P","B","R","P","P","R","R","H","F"],
-    ["F","P","P","P","P","P","F","P","R","P","X","R","B","P","F"],
-    ["P","P","F","P","P","P","P","P","R","R","R","R","P","P","P"],
-    ["P","P","P","P","X","P","P","R","R","P","P","P","F","P","P"],
-    ["P","F","P","P","P","P","R","R","P","P","B","P","P","P","P"],
-    ["P","P","P","F","P","R","R","P","P","P","P","P","F","P","P"],
-    ["P","P","P","P","R","R","P","P","X","P","P","R","R","P","P"],
-    ["P","F","P","P","R","P","P","B","P","P","P","R","P","P","F"],
-    ["P","P","P","R","R","P","P","P","P","F","P","R","P","P","F"],
-    ["P","P","R","R","P","P","F","P","P","P","P","P","P","F","F"],
-    ["P","P","R","P","P","P","P","P","P","B","P","P","P","F","F"],
-    ["F","P","R","P","F","P","P","P","P","P","P","P","F","F","F"],
-    ["F","P","P","P","P","P","F","P","P","P","P","F","F","F","F"],
-    ["F","F","P","P","P","P","P","F","P","P","F","F","F","F","F"]
+    ["F","F","P","P","P","P","R","R","R","P","P","P","F","F","F"],
+    ["F","P","P","B","P","P","R","P","R","P","B","P","P","F","F"],
+    ["P","P","P","P","P","R","R","P","R","R","P","P","P","P","F"],
+    ["P","B","P","P","R","R","P","B","P","R","R","P","P","B","P"],
+    ["P","P","P","R","R","P","P","P","P","P","R","R","P","P","P"],
+    ["P","F","R","R","P","P","X","P","X","P","P","R","R","F","P"],
+    ["P","P","R","P","P","B","P","R","P","B","P","P","R","P","P"],
+    ["P","P","R","P","P","P","R","R","R","P","P","P","R","P","P"],
+    ["P","P","R","R","P","P","R","P","R","P","P","R","R","P","P"],
+    ["P","F","P","R","R","R","R","P","R","R","R","R","P","F","P"],
+    ["P","P","P","P","P","P","R","P","R","P","P","P","P","P","P"],
+    ["P","P","R","R","R","R","R","P","R","R","P","B","P","F","F"],
+    ["F","P","R","P","P","P","P","P","P","P","P","P","F","F","F"],
+    ["F","P","P","P","F","P","P","P","P","F","P","F","F","F","F"],
+    ["F","F","P","P","P","P","F","P","P","P","F","F","F","F","F"]
   ],
 
-  // 開場刻意不配置大野狼！由邪惡繼母與聯軍前哨迎戰，大野狼於第 2 回合敵方階段以伏兵劇情殺進場！
   initialUnits: [
-    { id: "u5_redhood",        templateId: "redhood",        x: 2,  y: 11, overrides: { forceTemplateKey: "redhood" } },
-    { id: "u5_pinocchio",      templateId: "pinocchio",      x: 1,  y: 12 },
-    { id: "u5_brickpig",       templateId: "brickpig",       x: 3,  y: 11 },
-    { id: "u5_cinderella",     templateId: "cinderella",     x: 3,  y: 12 },
-    { id: "u5_sleepingbeauty", templateId: "sleepingbeauty", x: 1,  y: 11 },
-    { id: "u5_strawpig",       templateId: "strawpig",       x: 2,  y: 13, requireUnlocked: "strawpig" },
-    // 聯軍手下（大野狼先遣工程兵＋邪惡繼母發條親衛）
-    { id: "u5_wolf_1",  templateId: "wolf_demolisher", x: 7,  y: 10, customName: "野狼突擊砲兵 A", overrides: { level: 5 } },
-    { id: "u5_wolf_2",  templateId: "wolf_demolisher", x: 7,  y: 6,  customName: "野狼突擊砲兵 B", overrides: { level: 5 } },
-    { id: "u5_clock_1", templateId: "clock_knight",    x: 10, y: 5,  customName: "繼母發條親衛 A", overrides: { level: 5 } },
-    { id: "u5_clock_2", templateId: "clock_knight",    x: 11, y: 8,  customName: "繼母發條親衛 B", overrides: { level: 5 } },
-    // 大 BOSS：邪惡繼母・特蕾梅（Lv.7）
+    { id: "u5_redhood",   templateId: "redhood",   x: 2, y: 12 },
+    { id: "u5_lion",      templateId: "lion",      x: 4, y: 11 },
+    { id: "u5_tinman",    templateId: "tinman",    x: 3, y: 11 },
+    { id: "u5_scarecrow", templateId: "scarecrow", x: 3, y: 12 },
+    { id: "u5_pinocchio", templateId: "pinocchio", x: 1, y: 12 },
+    { id: "u5_brickpig",  templateId: "brickpig",  x: 2, y: 13 },
+    // 敵軍 8 台（含小王黑魔女＋大王大野狼，氣勢十足的奧茲篇大高潮！）
+    { id: "u5_w1", templateId: "wolf_grunt",      x: 5,  y: 8,  customName: "黃磚伏擊狼兵 A", overrides: { level: 5, maxHp: 3800 } },
+    { id: "u5_w2", templateId: "wolf_demolisher", x: 9,  y: 8,  customName: "黃磚重砲狼 B", overrides: { level: 5, maxHp: 4300 } },
+    { id: "u5_c1", templateId: "clock_knight",    x: 6,  y: 6,  customName: "帝國先鋒發條兵 A", overrides: { level: 5, maxHp: 4000 } },
+    { id: "u5_c2", templateId: "clock_knight",    x: 8,  y: 6,  customName: "帝國先鋒發條兵 B", overrides: { level: 5, maxHp: 4000 } },
+    { id: "u5_p1", templateId: "pillow_golem",    x: 4,  y: 4,  customName: "鐵壁阻擊枕頭兵 A", overrides: { level: 5, maxHp: 4800 } },
+    { id: "u5_p2", templateId: "pillow_golem",    x: 10, y: 4,  customName: "鐵壁阻擊枕頭兵 B", overrides: { level: 5, maxHp: 4800 } },
     {
-      id: "u5_mainboss_step",
-      templateId: "stepmother_boss",
-      x: 12,
+      id: "u5_subboss_witch",
+      templateId: "witch_subboss",
+      x: 5,
       y: 2,
-      customName: "邪惡繼母・特蕾梅（全力型）",
+      customName: "黑魔女・梅菲絲（奧茲包圍副官）",
+      overrides: {
+        isBoss: true,
+        bossTier: "sub",
+        level: 5,
+        maxHp: 8600,
+        armor: 132,
+        bounty: 7200,
+        role: "第 5 話小王・奧茲聯軍副指揮"
+      }
+    },
+    {
+      id: "u5_mainboss_wolf",
+      templateId: "wolf_boss_s2",
+      x: 9,
+      y: 2,
+      customName: "大野狼・沃爾夫（黃磚總攻型）",
       overrides: {
         isBoss: true,
         bossTier: "main",
-        level: 7,
-        maxHp: 2550,
-        armor: 132,
-        bounty: 8200,
-        role: "第 5 話大 BOSS・外婆家包圍指揮官"
+        level: 6,
+        maxHp: 10600,
+        armor: 144,
+        bounty: 8800,
+        role: "第 5 話大王・黃磚大道指揮官"
       }
     }
   ],
 
-  // 第 2 回合敵方階段開始：大野狼以伏兵增援現身偷襲 → 劇情殺大破紅帽一號機！
-  scriptedEvents: [
-    {
-      id: "s5_event_wolf_ambush",
-      label: "💥 伏兵突襲：大野狼增援登場大破一號機",
-      trigger: "enemyPhaseStart",
-      turn: 2,
-      action: "ambushAndScriptedDefeat",
-      targetUnitId: "u5_redhood",
-      setRedhoodInjured: true,
-      spawnUnits: [
-        {
-          id: "u5_subboss_wolf",
-          templateId: "wolf_boss_s2",
-          x: 8,
-          y: 7,
-          customName: "大野狼・沃爾夫（黑核型）",
-          overrides: {
-            isBoss: true,
-            bossTier: "sub",
-            level: 6,
-            maxHp: 2200,
-            armor: 120,
-            bounty: 5500,
-            retreatHpRatio: 0.5, // HP 低於 50% 即觸發半血撤退逃回總部！
-            role: "第 5 話小 BOSS・伏兵黑核機（HP 50% 以下撤退）"
-          }
-        }
-      ],
-      dialogueBefore: [
-        {
-          scene: "📍 森林死角突然傳出黑核引擎轟鳴！",
-          speaker: "邪惡繼母・特蕾梅",
-          faction: "enemy",
-          side: "right",
-          sprite: "stepmother_boss",
-          text: "呵呵呵，終於把那台紅斗篷引進包圍圈中心了呢。沃爾夫，該輪到你登場收網了！"
-        },
-        {
-          speaker: "大野狼・沃爾夫",
-          faction: "enemy",
-          side: "right",
-          sprite: "wolf_boss",
-          text: "桀桀桀！久等啦小紅帽！我一直躲在樹林死角等你露出破綻——收下帝國高層賜予我的禁斷武裝『黑核狼牙破甲砲』吧！！"
-        },
-        {
-          speaker: "豬三弟・布里克",
-          faction: "player",
-          side: "left",
-          sprite: "brickpig",
-          text: "糟了！是從側翼死角偷襲的黑紫色光束！小紅帽快退到我磚屋王盾牌後面——！"
-        },
-        {
-          speaker: "小紅帽",
-          faction: "player",
-          side: "left",
-          sprite: "redhood",
-          text: "來不及閃開了……！！紅帽一號機，裝甲出力全開——！"
-        },
-        {
-          speaker: "旁白",
-          faction: "neutral",
-          side: "none",
-          text: "（轟隆隆隆——！！漆黑高能光束瞬間貫穿紅斗篷塗層，紅帽一號機 RED-01 反應爐劇烈爆炸、機體徹底大破！）"
-        }
-      ],
-      dialogueAfter: [
-        {
-          speaker: "小紅帽",
-          faction: "player",
-          side: "left",
-          sprite: "redhood",
-          text: "嗚啊……咳咳……一號機徹底動不了了……手臂也扭傷了……對不起大家……"
-        },
-        {
-          speaker: "灰姑娘・辛德瑞拉",
-          faction: "player",
-          side: "left",
-          sprite: "cinderella",
-          text: "小紅帽別逞強！我立刻用救援艙把你送回後方包紮，這裡交給我們！"
-        },
-        {
-          speaker: "大野狼・沃爾夫",
-          faction: "enemy",
-          side: "right",
-          sprite: "wolf_boss",
-          text: "嘖，黑核模組開一砲就過熱冒煙了……算了，反正最礙眼的紅帽一號機已經報廢！剩下的傢伙通通一起收拾掉！"
-        },
-        {
-          speaker: "豬三弟・布里克",
-          faction: "player",
-          side: "left",
-          sprite: "brickpig",
-          text: "可惡的卑鄙野狼，居然躲在暗處玩偷襲！！各位，接下來由我磚屋王死守前排，我們一起把大野狼揍扁替小紅帽報仇！"
-        },
-        {
-          speaker: "系統提示",
-          faction: "neutral",
-          side: "none",
-          text: "【劇情事件】大野狼伏兵登場並大破紅帽一號機（不計修理費）！請操作剩餘夥伴為小紅帽報仇！（提示：大野狼 HP 低於 50% 將會撤退）"
-        }
-      ]
-    }
-  ],
-
-  // 第 4 回合敵方階段開始：黑魔女派夢魘枕頭兵包抄（當回合立刻行動）
+  // 第 2 回合敵方階段即增援 3 台，避免清太快跳過增援！
   reinforcements: [
     {
-      id: "s5_reinf_enemy_t3",
+      id: "s5_oz_reinf_t2",
       trigger: "enemyPhaseStart",
-      turn: 4,
+      turn: 2,
       faction: "enemy",
       units: [
-        { id: "u5_reinf_p1", templateId: "pillow_golem", x: 6, y: 0, customName: "黑魔女支援枕頭兵 A", overrides: { level: 5 } },
-        { id: "u5_reinf_p2", templateId: "pillow_golem", x: 8, y: 0, customName: "黑魔女支援枕頭兵 B", overrides: { level: 5 } }
+        { id: "u5_r1", templateId: "wolf_demolisher", x: 0,  y: 5, customName: "側翼包抄砲狼 A", overrides: { level: 5, maxHp: 4300 } },
+        { id: "u5_r2", templateId: "clock_knight",    x: 14, y: 5, customName: "側翼包抄發條兵 B", overrides: { level: 5, maxHp: 4000 } },
+        { id: "u5_r3", templateId: "wolf_grunt",      x: 7,  y: 0, customName: "北門衝鋒狼兵 C", overrides: { level: 5, maxHp: 3800 } }
       ],
       dialogue: [
         {
@@ -188,351 +104,177 @@ window.SFTW.Stage5 = {
           faction: "enemy",
           side: "right",
           sprite: "witch_subboss",
-          text: "（無線電通訊）特蕾梅、沃爾夫，我已經把那位老奶奶安全押送去帝國總部了！這兩台枕頭兵留給你們拖住這群小鬼，主力部隊馬上就到！"
+          text: "東西兩翼伏兵全數現身！我看那隻只會發抖的膽小獅子現在要逃去哪裡！"
         },
         {
-          speaker: "皮諾丘",
+          speaker: "膽小獅・里昂",
           faction: "player",
           side: "left",
-          sprite: "pinocchio",
-          text: "糟糕，北邊樹林又衝出敵軍增援了！趁帝國大部隊合圍前，大家快把眼前這些傢伙解決掉！"
+          sprite: "lion",
+          text: "（握緊雙拳，黃金獅鬃猛然燃起金色光焰！）……夠了！！稻草人找回了智慧、錫鐵人找回了心，我絕不能再躲在朋友身後發抖！聽見百獸之王覺醒的咆哮了嗎——！！"
+        },
+        {
+          speaker: "稻草人・史凱爾",
+          faction: "player",
+          side: "left",
+          sprite: "scarecrow",
+          text: "太棒了里昂！真正的勇氣根本不是徽章，而是為了守護夥伴站出來的那一刻！"
         }
       ]
     }
   ],
 
-  // 大野狼血量低於 50% 觸發的半血撤退對話！
-  unitRetreatDialogues: {
-    u5_subboss_wolf: [
-      {
-        speaker: "大野狼・沃爾夫",
-        faction: "enemy",
-        side: "right",
-        sprite: "wolf_boss",
-        text: "咕唔……這群傢伙為了替紅帽報仇，火力怎麼突然這麼猛？！黑核模組還在過熱冷卻，再硬拚機甲又要修到破產了……"
-      },
-      {
-        speaker: "大野狼・沃爾夫",
-        faction: "enemy",
-        side: "right",
-        sprite: "wolf_boss",
-        text: "反正一號機已經被我打爆，目的達成了！特蕾梅，剩下交給你殿後，我先撤回帝國總部領功啦！桀桀桀！"
-      },
-      {
-        speaker: "豬三弟・布里克",
-        faction: "player",
-        side: "left",
-        sprite: "brickpig",
-        text: "可惡，被那傢伙趁亂溜走了！大家別鬆懈，把邪惡繼母跟剩下的敵軍全清光！"
-      }
-    ]
-  },
-
-  // 單位直接被擊墜當下觸發的對話（若玩家高火力一擊直接秒殺大野狼也會播專屬驚訝對話！）
   unitDefeatDialogues: {
-    u5_subboss_wolf: [
+    u5_subboss_witch: [
       {
-        speaker: "大野狼・沃爾夫",
+        speaker: "黑魔女・梅菲絲",
         faction: "enemy",
         side: "right",
-        sprite: "wolf_boss",
-        text: "什、什麼？！還沒來得及撤退就被你們一鼓作氣打爆了？！這群傢伙替小紅帽報仇的氣勢也太嚇人了吧——逃生艙彈射！！"
-      },
-      {
-        speaker: "旁白",
-        faction: "neutral",
-        side: "none",
-        text: "（大野狼狼狽彈射逃生艙，一路冒煙逃回帝國總部！）"
+        sprite: "witch_subboss",
+        text: "什麼？！那隻膽小獅一覺醒勇氣，火力怎麼變得這麼可怕？！先撤退重整陣線！"
       }
     ],
-    u5_mainboss_step: [
+    u5_mainboss_wolf: [
       {
-        speaker: "邪惡繼母・特蕾梅",
+        speaker: "大野狼・沃爾夫",
         faction: "enemy",
         side: "right",
-        sprite: "stepmother_boss",
-        text: "哼，別以為贏了這一小仗就能高興！看看你們四周的雷達吧，黑魔女的帝國主力大軍已經把整座黑森林團團包圍了！"
+        sprite: "wolf_boss",
+        text: "嗚啊啊！這群奧茲三人組加小紅帽根本是怪物小隊吧！快撤回總部請邪惡繼母跟帝國高層支援——對了，總部剛剛怎麼傳來一股超濃的紅豆湯香味？"
       },
       {
         speaker: "旁白",
         faction: "neutral",
         side: "none",
-        text: "（魔鏡催債號拉開煙幕，緊急撤退回黑童話帝國深處！）"
+        text: "（大野狼一臉困惑地拉起煙幕撤離黃磚大道！）"
       }
     ]
   },
 
   battleDialogues: [
     {
-      id: "s5_brick_vs_wolf_revenge",
-      label: "豬三弟 vs 伏兵大野狼（替小紅帽報仇！）",
-      unitA: "brickpig",
+      id: "s5_lion_vs_wolf",
+      label: "膽小獅 vs 大野狼（百獸之王覺醒！）",
+      unitA: "lion",
       unitB: "wolf_boss_s2",
       dialogue: [
-        {
-          speaker: "豬三弟・布里克",
-          faction: "player",
-          side: "left",
-          sprite: "brickpig",
-          text: "大野狼！敢從死角偷襲小紅帽，這筆帳今天由我這台鋼筋水泥魔神親自向你討回來！"
-        },
         {
           speaker: "大野狼・沃爾夫",
           faction: "enemy",
           side: "right",
           sprite: "wolf_boss",
-          text: "嘖！怎麼每次都是這台硬梆梆的磚屋王衝在最前面啊！別想擋住我的黑核機！"
+          text: "哈哈哈，森林裡居然連獅子都怕我這隻大野狼！快乖乖把機甲鑰匙交出來！"
+        },
+        {
+          speaker: "膽小獅・里昂",
+          faction: "player",
+          side: "left",
+          sprite: "lion",
+          text: "以前是我太怯懦了……但為了保護這群相信我的夥伴，今天我就讓你知道誰才是真正的百獸之王！烈焰獅爪，上啊！！"
         }
       ]
     },
     {
-      id: "s5_pinocchio_vs_wolf_revenge",
-      label: "皮諾丘 vs 伏兵大野狼",
-      unitA: "pinocchio",
-      unitB: "wolf_boss_s2",
+      id: "s5_oz_trio_vs_witch",
+      label: "錫鐵人 vs 黑魔女",
+      unitA: "tinman",
+      unitB: "witch_subboss",
       dialogue: [
         {
-          speaker: "皮諾丘",
+          speaker: "錫鐵人・汀曼",
           faction: "player",
           side: "left",
-          sprite: "pinocchio",
-          text: "大野狼，剛才那招偷襲我發誓我一點都沒生氣——才怪！！這次我鼻子沒變長，我是真的氣到要戳穿你的駕駛艙！"
+          sprite: "tinman",
+          text: "黑魔女，你拆散我們奧茲三人組的這筆帳，今天用我的紅心巨斧一次算清楚！"
         },
         {
-          speaker: "大野狼・沃爾夫",
+          speaker: "黑魔女・梅菲絲",
           faction: "enemy",
           side: "right",
-          sprite: "wolf_boss",
-          text: "連木偶都氣到說真話了嗎？！少拿你那根電磁長鼻往我臉上戳！"
-        }
-      ]
-    },
-    {
-      id: "s5_cindy_vs_stepmother_rematch",
-      label: "灰姑娘 vs 邪惡繼母（宿敵再戰）",
-      unitA: "cinderella",
-      unitB: "stepmother_boss",
-      dialogue: [
-        {
-          speaker: "邪惡繼母・特蕾梅",
-          faction: "enemy",
-          side: "right",
-          sprite: "stepmother_boss",
-          text: "辛德瑞拉，竟敢帶著外人回來壞我好事？今天連這座地下格納庫我也一併查封！"
-        },
-        {
-          speaker: "灰姑娘・辛德瑞拉",
-          faction: "player",
-          side: "left",
-          sprite: "cinderella",
-          text: "現在我已經有夥伴跟滿滿電力了！繼母，休想再欺負小紅帽跟外婆！"
-        }
-      ]
-    },
-    {
-      id: "s5_sleep_vs_pillow",
-      label: "睡美人 vs 夢魘枕頭兵",
-      unitA: "sleepingbeauty",
-      unitB: "pillow_golem",
-      dialogue: [
-        {
-          speaker: "睡美人・奧蘿拉",
-          faction: "player",
-          side: "left",
-          sprite: "sleepingbeauty",
-          text: "黑魔女竟然連我城堡裡的枕頭守衛都派來欺負小紅帽的外婆，全部給我通通回去重洗枕頭套！"
-        },
-        {
-          speaker: "黑魔女支援枕頭兵 A",
-          faction: "enemy",
-          side: "right",
-          sprite: "pillow_golem",
-          text: "嗚啊……公主清醒過來的氣勢好可怕……但我們領的是黑魔女的加班費啊……"
+          sprite: "witch_subboss",
+          text: "哼，區區一塊會走路的鐵板也敢對我大呼小叫！"
         }
       ]
     }
   ],
 
-  // 第 5 話開場劇情（大野狼尚未露面，埋下伏兵陰謀！）
   prologueDialogue: [
     {
-      scene: "📍 黑森林・外婆家門口（十萬火急折返！）",
+      scene: "📍 翡翠城外・黃磚大道中央廣場（奧茲遠征線 III）",
       clearPortraits: true,
+      speaker: "膽小獅・里昂",
+      faction: "player",
+      side: "left",
+      sprite: "lion",
+      text: "嗚嗚……稻草人、錫鐵人，對不起……我的勇氣徽章被大野狼搶走了，腳一直發抖完全踩不下油門……"
+    },
+    {
+      speaker: "錫鐵人・汀曼",
+      faction: "player",
+      side: "left",
+      sprite: "tinman",
+      text: "里昂，抬起頭來！就算沒有什麼徽章，你還是一個人撐到我們趕來救援了！這難道不是勇氣嗎？"
+    },
+    {
+      speaker: "大野狼・沃爾夫",
+      faction: "enemy",
+      side: "right",
+      sprite: "wolf_boss",
+      text: "哼哼，這次我跟黑魔女聯手佈下黃磚大道包圍陣，連同紅帽一行人一起收拾掉！"
+    },
+    {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "外婆！我們回來了——可惡，院子裡全都是繼母的發條騎士跟野狼工程兵！"
-    },
-    {
-      speaker: "邪惡繼母・特蕾梅",
-      faction: "enemy",
-      side: "right",
-      sprite: "stepmother_boss",
-      text: "哎呀呀，比預料中還早趕回來呢。不過很可惜，你們外婆剛剛已經被黑魔女小姐『禮貌地』請去黑童話帝國總部作客囉！"
-    },
-    {
-      speaker: "小紅帽",
-      faction: "player",
-      side: "left",
-      sprite: "redhood",
-      text: "可惡，邪惡繼母你把外婆藏去哪了？！奇怪……明明到處都是野狼砲兵，大野狼怎麼不見人影？"
-    },
-    {
-      speaker: "邪惡繼母・特蕾梅",
-      faction: "enemy",
-      side: "right",
-      sprite: "stepmother_boss",
-      text: "呵呵，誰知道呢？說不定他正在某個你看不見的地方，準備一份大驚喜給你喔……全軍列陣，給我攔住他們！"
-    },
-    {
-      speaker: "豬三弟・布里克",
-      faction: "player",
-      side: "left",
-      sprite: "brickpig",
-      text: "好卑鄙，打不過就綁架長輩！小紅帽別慌，最前面由我磚屋王來扛著！所有砲火衝我這副鋼筋裝甲來，大家跟我一起突破進去！"
-    },
-    {
-      speaker: "睡美人・奧蘿拉",
-      faction: "player",
-      side: "left",
-      sprite: "sleepingbeauty",
-      text: "黑魔女竟然又跑去當主謀了……剛好把新仇舊恨一次算清，雙聯裝鬧鐘砲預備！"
+      text: "里昂先生別怕，我們所有人都在你身邊！一起把黃磚大道上的壞蛋通通打飛！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "第 5 話《沃爾夫的陰謀》開戰！突破繼母的聯軍防線，小心四周森林的異常動靜！"
+      text: "綠野仙蹤最終章開戰！本關【稻草人・錫鐵人・膽小獅】共同強制出擊，全力擊破雙 BOSS！"
     }
   ],
 
-  // 第 5 話過關反轉演出：先找到外婆紙條 → 棋盤四周真實圍出一整圈帝國增援大軍 → 再播放被包圍撤退與二號機揭曉對話！
-  victoryCutscene: {
-    beforeEncircle: [
-      {
-        scene: "📍 外婆家小木屋（暫時擊退先遣聯軍後）",
-        clearPortraits: true,
-        speaker: "皮諾丘",
-        faction: "player",
-        side: "left",
-        sprite: "pinocchio",
-        text: "呼……總算把眼前這批敵軍清光了！欸大家快看，外婆家餐桌上壓著一張急忙寫下的便條紙！"
-      }
-    ],
-    // 順時針繞著 15×15 棋盤最外圍一整圈出現的 24 台帝國包圍大軍（真實渲染在盤面上！）
-    encircleUnits: [
-      // 上緣（北側封鎖線，黑魔女坐鎮中央）
-      { id: "u5_enc_01", templateId: "witch_subboss",   x: 7,  y: 0,  customName: "黑魔女・梅菲絲（主力指揮）", overrides: { isBoss: true, bossTier: "main", level: 7 } },
-      { id: "u5_enc_02", templateId: "pillow_golem",    x: 9,  y: 0,  customName: "帝國包圍枕頭兵" },
-      { id: "u5_enc_03", templateId: "clock_knight",    x: 11, y: 0,  customName: "帝國親衛發條兵" },
-      { id: "u5_enc_04", templateId: "wolf_demolisher", x: 13, y: 0,  customName: "帝國重裝砲擊狼" },
-      { id: "u5_enc_05", templateId: "wolf_grunt",      x: 14, y: 0,  customName: "帝國量產狼部隊" },
-      // 右緣（東側封鎖線）
-      { id: "u5_enc_06", templateId: "clock_knight",    x: 14, y: 2,  customName: "帝國親衛發條兵" },
-      { id: "u5_enc_07", templateId: "pillow_golem",    x: 14, y: 5,  customName: "帝國包圍枕頭兵" },
-      { id: "u5_enc_08", templateId: "wolf_demolisher", x: 14, y: 8,  customName: "帝國重裝砲擊狼" },
-      { id: "u5_enc_09", templateId: "wolf_grunt",      x: 14, y: 11, customName: "帝國量產狼部隊" },
-      { id: "u5_enc_10", templateId: "clock_knight",    x: 14, y: 14, customName: "帝國親衛發條兵" },
-      // 下緣（南側封鎖線）
-      { id: "u5_enc_11", templateId: "pillow_golem",    x: 12, y: 14, customName: "帝國包圍枕頭兵" },
-      { id: "u5_enc_12", templateId: "wolf_demolisher", x: 10, y: 14, customName: "帝國重裝砲擊狼" },
-      { id: "u5_enc_13", templateId: "wolf_grunt",      x: 8,  y: 14, customName: "帝國量產狼部隊" },
-      { id: "u5_enc_14", templateId: "clock_knight",    x: 6,  y: 14, customName: "帝國親衛發條兵" },
-      { id: "u5_enc_15", templateId: "pillow_golem",    x: 4,  y: 14, customName: "帝國包圍枕頭兵" },
-      { id: "u5_enc_16", templateId: "wolf_demolisher", x: 2,  y: 14, customName: "帝國重裝砲擊狼" },
-      { id: "u5_enc_17", templateId: "wolf_grunt",      x: 0,  y: 14, customName: "帝國量產狼部隊" },
-      // 左緣（西側封鎖線，徹底合圍！）
-      { id: "u5_enc_18", templateId: "clock_knight",    x: 0,  y: 11, customName: "帝國親衛發條兵" },
-      { id: "u5_enc_19", templateId: "pillow_golem",    x: 0,  y: 8,  customName: "帝國包圍枕頭兵" },
-      { id: "u5_enc_20", templateId: "wolf_demolisher", x: 0,  y: 5,  customName: "帝國重裝砲擊狼" },
-      { id: "u5_enc_21", templateId: "wolf_grunt",      x: 0,  y: 2,  customName: "帝國量產狼部隊" },
-      { id: "u5_enc_22", templateId: "clock_knight",    x: 0,  y: 0,  customName: "帝國親衛發條兵" },
-      { id: "u5_enc_23", templateId: "wolf_demolisher", x: 2,  y: 0,  customName: "帝國重裝砲擊狼" },
-      { id: "u5_enc_24", templateId: "pillow_golem",    x: 5,  y: 0,  customName: "帝國包圍枕頭兵" }
-    ]
-  },
-
-  // 帝國大軍包圍完成後接續播放的對話（此時後方棋盤四周已密密麻麻圍滿敵軍！）
   victoryDialogue: [
     {
-      scene: "🚨 緊急警報！黑童話帝國主力大軍合圍外婆家！",
+      scene: "📍 黃磚大道（綠野仙蹤三人組完全覺醒！）",
       clearPortraits: true,
-      speaker: "旁白",
-      faction: "neutral",
-      side: "none",
-      text: "（嗶——嗶——嗶——！！四周雷達瞬間被密密麻麻的紅點填滿，黑童話帝國主力大軍從黑森林四面八方湧出，將整個外婆家團團包圍！）"
-    },
-    {
-      speaker: "黑魔女・梅菲絲",
-      faction: "enemy",
-      side: "right",
-      sprite: "witch_subboss",
-      text: "（高空廣播）呵呵呵，以為打退先遣隊就贏了嗎？外婆已經在我們手裡，帝國主力大軍已經把四周團團圍死——今天就是格林義勇隊的末日！"
-    },
-    {
-      speaker: "灰姑娘・辛德瑞拉",
+      speaker: "膽小獅・里昂",
       faction: "player",
       side: "left",
-      sprite: "cinderella",
-      text: "糟了！敵人數量是我們的十倍以上，而且小紅帽還受著傷、一號機也徹底報廢了……硬拚下去我們會全軍覆沒！"
+      sprite: "lion",
+      text: "哈哈哈！我終於明白了——智慧、感情、勇氣其實一直都在我們心裡！現在我再也不怕黑童話帝國的任何敵人了！"
     },
     {
-      speaker: "小紅帽",
+      speaker: "稻草人・史凱爾",
       faction: "player",
       side: "left",
-      sprite: "redhood",
-      text: "（忍著手臂劇痛，冷靜下令）……可惡，這是我們第一次徹底吃鱉！大家別硬撐，收好外婆的紙條，立刻從地下格納庫的緊急逃生隧道全員撤退！"
+      sprite: "scarecrow",
+      text: "根據我剛計算完的情報，黑童話帝國正在全大陸擴張。小紅帽，我們奧茲三人組決定正式加入格林童話義勇隊，跟你一起解放整個童話大陸！"
     },
     {
-      scene: "📍 地下緊急撤退隧道（驚險脫離包圍網後）",
-      clearPortraits: true,
+      speaker: "皮諾丘",
+      faction: "player",
+      side: "left",
+      sprite: "pinocchio",
+      text: "哇喔，我們現在足足有六台機甲了耶！以後出擊前可以依照關卡特性挑選要派誰上場囉！對了，剛剛皇宮鐘樓廣場傳來緊急求救訊號——"
+    },
+    {
       speaker: "豬三弟・布里克",
       faction: "player",
       side: "left",
       sprite: "brickpig",
-      text: "呼、呼……總算甩開帝國主力了，但外婆家跟地下格納庫都暫時淪陷了啊……小紅帽，你的傷還好嗎？"
-    },
-    {
-      speaker: "小紅帽",
-      faction: "player",
-      side: "left",
-      sprite: "redhood",
-      text: "只是皮外傷跟扭傷，休息幾天就能開機甲……但紅帽一號機已經徹底燒毀，連反應爐都碎了……咦？外婆紙條的背面好像還寫了字！"
-    },
-    {
-      speaker: "旁白",
-      faction: "neutral",
-      side: "none",
-      text: "（紙條背面寫著：『乖孫女，外婆被帶去總部教反派熬紅豆湯了，別太擔心。外婆早料到一號機撐不住黑核兵器，早就把最新開發完成的【紅帽二號機 RED-02】藏在西邊廢棄磨坊底下的祕密工坊！快帶夥伴去把二號機開出來，順便來接外婆回家～』）"
-    },
-    {
-      speaker: "睡美人・奧蘿拉",
-      faction: "player",
-      side: "left",
-      sprite: "sleepingbeauty",
-      text: "外婆也太深謀遠慮了吧！居然偷偷把後繼機都開發好了！"
-    },
-    {
-      speaker: "小紅帽",
-      faction: "player",
-      side: "left",
-      sprite: "redhood",
-      text: "外婆……謝謝你！雖然一號機大破了，但我還可以駕駛格納庫備用的【紅帽緊急指揮艇】跟大家一起行動！它裝甲薄又沒什麼火力，但速度跟閃避都超快，接下來突圍去取二號機就拜託大家掩護我了！"
+      text: "求救訊息寫著『灰姑娘的南瓜機午夜就要斷電，邪惡繼母帶著奇怪的【豬大哥】來查封』！什麼？！我大哥怎麼跑去幫繼母打工了？！快回格納庫整備，立刻趕去皇宮鐘樓！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 5 CLEAR！【紅帽一號機 RED-01】已大破，小紅帽暫時改搭高機動脆皮的【紅帽緊急指揮艇 RED-CMD】（原有改造完整保留，待換乘二號機時 100% 繼承）！整備後進入第 6 話！"
+      text: "STAGE 5 CLEAR！【膽小獅（勇氣獅王機）】加入！綠野仙蹤三人組集結完成，後續關卡可自由於出擊前編組挑選機體！"
     }
   ]
 };
 
-window.SFTW.Stages = {
-  1: window.SFTW.Stage1,
-  2: window.SFTW.Stage2,
-  3: window.SFTW.Stage3,
-  4: window.SFTW.Stage4,
-  5: window.SFTW.Stage5
-};
+window.SFTW.Stages[5] = window.SFTW.Stage5;

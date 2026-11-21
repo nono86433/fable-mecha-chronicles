@@ -18,6 +18,7 @@ window.SFTW.Stage1 = {
   title: "第 1 話：森林裡的紅衣死神，外賣絕不遲到！",
   shortTitle: "第 1 話：森林裡的紅衣死神",
   objectiveText: "勝利條件：全滅敵軍（敗北：小紅帽被擊墜）",
+  skipSortiePicker: true,
   width: 15,
   height: 15,
   // 15 × 15 大型戰術棋盤
@@ -87,7 +88,7 @@ window.SFTW.Stage1 = {
         {
           speaker: "系統提示",
           side: "none",
-          text: "我方增援【皮諾丘／誠實木偶號】加入戰線！試試他的精神力『加速』與『必中』吧！"
+          text: "我方增援【皮諾丘／誠實木偶號】加入戰線！除了【加速】【必中】外，移動到受傷隊友相鄰 1 格還能使用【🔧 修理隊友】回血喔！"
         }
       ]
     }
