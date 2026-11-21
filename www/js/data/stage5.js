@@ -10,7 +10,7 @@ window.SFTW.Stage5 = {
   id: 5,
   title: "第 5 話：覺醒的百獸咆哮！黃磚大道總攻防",
   shortTitle: "第 5 話：黃磚大道・獅王之勇",
-  objectiveText: "勝利條件：保護膽小獅覺醒勇氣，擊潰黃磚大道帝國聯軍（敗北：小紅帽或膽小獅被擊墜）",
+  objectiveText: "勝利條件：先擊破中場副指揮【黑魔女】奪回勇氣胸章，再擊潰覺醒總攻的大野狼與敵軍（敗北：小紅帽或膽小獅被擊墜）",
   allowRedhoodDefeat: false,
   width: 15,
   height: 15,
@@ -41,39 +41,63 @@ window.SFTW.Stage5 = {
 
   initialUnits: [
     { id: "u5_redhood",   templateId: "redhood",   x: 2, y: 12 },
-    { id: "u5_lion",      templateId: "lion",      x: 4, y: 11 },
+    {
+      id: "u5_lion",
+      templateId: "lion",
+      x: 4,
+      y: 11,
+      overrides: {
+        initialDebuff: {
+          id: "coward_no_badge",
+          icon: "😨",
+          label: "失去勇氣（全能力 -50%）",
+          multiplier: 0.5,
+          desc: "勇氣胸章落入中場副指揮【黑魔女】手中！HP、裝甲、命中、運動性、武裝威力與六維全數減半（紅字顯示）——擊破副指揮奪回胸章即可恢復並回滿 HP！"
+        }
+      }
+    },
     { id: "u5_tinman",    templateId: "tinman",    x: 3, y: 11 },
     { id: "u5_scarecrow", templateId: "scarecrow", x: 3, y: 12 },
     { id: "u5_pinocchio", templateId: "pinocchio", x: 1, y: 12 },
     { id: "u5_brickpig",  templateId: "brickpig",  x: 2, y: 13 },
-    // 敵軍 8 台（含小王黑魔女＋大王大野狼，氣勢十足的奧茲篇大高潮！）
+    // 前線與中場先鋒敵軍（護衛中場副指揮黑魔女）
     { id: "u5_w1", templateId: "wolf_grunt",      x: 5,  y: 8,  customName: "黃磚伏擊狼兵 A", overrides: { level: 5, maxHp: 3800 } },
     { id: "u5_w2", templateId: "wolf_demolisher", x: 9,  y: 8,  customName: "黃磚重砲狼 B", overrides: { level: 5, maxHp: 4300 } },
-    { id: "u5_c1", templateId: "clock_knight",    x: 6,  y: 6,  customName: "帝國先鋒發條兵 A", overrides: { level: 5, maxHp: 4000 } },
-    { id: "u5_c2", templateId: "clock_knight",    x: 8,  y: 6,  customName: "帝國先鋒發條兵 B", overrides: { level: 5, maxHp: 4000 } },
+    { id: "u5_c1", templateId: "clock_knight",    x: 5,  y: 6,  customName: "副官護衛發條兵 A", overrides: { level: 5, maxHp: 4000 } },
+    { id: "u5_c2", templateId: "clock_knight",    x: 9,  y: 6,  customName: "副官護衛發條兵 B", overrides: { level: 5, maxHp: 4000 } },
     { id: "u5_p1", templateId: "pillow_golem",    x: 4,  y: 4,  customName: "鐵壁阻擊枕頭兵 A", overrides: { level: 5, maxHp: 4800 } },
     { id: "u5_p2", templateId: "pillow_golem",    x: 10, y: 4,  customName: "鐵壁阻擊枕頭兵 B", overrides: { level: 5, maxHp: 4800 } },
+    // 副指揮（黑魔女・梅菲絲）：持有【勇氣胸章】，配置於地圖中段 (7, 6) 方便玩家優先集火突破！
     {
       id: "u5_subboss_witch",
       templateId: "witch_subboss",
-      x: 5,
-      y: 2,
-      customName: "黑魔女・梅菲絲（奧茲包圍副官）",
+      x: 7,
+      y: 6,
+      customName: "黑魔女・梅菲絲（持有勇氣胸章）",
       overrides: {
         isBoss: true,
         bossTier: "sub",
         level: 5,
-        maxHp: 8600,
-        armor: 132,
+        maxHp: 8200,
+        armor: 130,
         bounty: 7200,
-        role: "第 5 話小王・奧茲聯軍副指揮"
+        role: "第 5 話副指揮・持有膽小獅的【勇氣胸章】"
       }
+    },
+    // 大 BOSS 大野狼 ＋ 身邊 2 隻狼形親衛機：在副指揮黑魔女被擊破前原地待命（holdPosition: true），增援後一起出動！
+    {
+      id: "u5_guard_wolf1",
+      templateId: "wolf_demolisher",
+      x: 6,
+      y: 1,
+      customName: "沃爾夫親衛砲狼 A",
+      overrides: { level: 5, maxHp: 4500, holdPosition: true, role: "大野狼親衛隊（副官擊破前待命）" }
     },
     {
       id: "u5_mainboss_wolf",
       templateId: "wolf_boss_s2",
-      x: 9,
-      y: 2,
+      x: 7,
+      y: 1,
       customName: "大野狼・沃爾夫（黃磚總攻型）",
       overrides: {
         isBoss: true,
@@ -82,18 +106,30 @@ window.SFTW.Stage5 = {
         maxHp: 10600,
         armor: 144,
         bounty: 8800,
-        role: "第 5 話大王・黃磚大道指揮官"
+        holdPosition: true,
+        role: "第 5 話大王・後方坐鎮指揮官（副官擊破後出擊）"
       }
+    },
+    {
+      id: "u5_guard_wolf2",
+      templateId: "wolf_grunt",
+      x: 8,
+      y: 1,
+      customName: "沃爾夫親衛突擊狼 B",
+      overrides: { level: 5, maxHp: 4000, holdPosition: true, role: "大野狼親衛隊（副官擊破前待命）" }
     }
   ],
 
-  // 第 2 回合敵方階段即增援 3 台，避免清太快跳過增援！
+  // 擊破副指揮黑魔女瞬間：歸還勇氣胸章→獅子解除紅字減半 DEBUFF 並直接回滿 HP！同時敵軍增援登場＋大野狼與 2 隻親衛狼解除待命全面總攻！
   reinforcements: [
     {
-      id: "s5_oz_reinf_t2",
-      trigger: "enemyPhaseStart",
-      turn: 2,
+      id: "s5_witch_defeated_awakening",
+      trigger: "onUnitDefeated",
+      targetUnitId: "u5_subboss_witch",
       faction: "enemy",
+      clearDebuffTemplateId: "lion",
+      fullHealOnClearDebuff: true,
+      releaseAllHoldEnemies: true,
       units: [
         { id: "u5_r1", templateId: "wolf_demolisher", x: 0,  y: 5, customName: "側翼包抄砲狼 A", overrides: { level: 5, maxHp: 4300 } },
         { id: "u5_r2", templateId: "clock_knight",    x: 14, y: 5, customName: "側翼包抄發條兵 B", overrides: { level: 5, maxHp: 4000 } },
@@ -101,25 +137,25 @@ window.SFTW.Stage5 = {
       ],
       dialogue: [
         {
-          speaker: "黑魔女・梅菲絲",
-          faction: "enemy",
-          side: "right",
-          sprite: "witch_subboss",
-          text: "東西兩翼伏兵全數現身！我看那隻只會發抖的膽小獅子現在要逃去哪裡！"
-        },
-        {
           speaker: "膽小獅・里昂",
           faction: "player",
           side: "left",
           sprite: "lion",
-          text: "（握緊雙拳，黃金獅鬃猛然燃起金色光焰！）……夠了！！稻草人找回了智慧、錫鐵人找回了心，我絕不能再躲在朋友身後發抖！聽見百獸之王覺醒的咆哮了嗎——！！"
+          text: "（胸口勇氣胸章迸發耀眼金光，受損裝甲與出力瞬間完全恢復！）力量全都回來了！！這股炙熱的感覺……我再也不會發抖了！！"
+        },
+        {
+          speaker: "大野狼・沃爾夫",
+          faction: "enemy",
+          side: "right",
+          sprite: "wolf_boss",
+          text: "切，梅菲絲居然這麼快就失手把胸章掉回去了！沒辦法——兩翼伏兵立刻現身，親衛狼隊跟我親自上陣，把這群傢伙連同覺醒的獅子一起碾碎！"
         },
         {
           speaker: "稻草人・史凱爾",
           faction: "player",
           side: "left",
           sprite: "scarecrow",
-          text: "太棒了里昂！真正的勇氣根本不是徽章，而是為了守護夥伴站出來的那一刻！"
+          text: "警報！敵方兩翼增援出現，後方待命的大野狼跟兩台親衛狼也一起壓過來了！里昂，現在輪到恢復全力的百獸之王大顯身手了！"
         }
       ]
     }
@@ -132,7 +168,27 @@ window.SFTW.Stage5 = {
         faction: "enemy",
         side: "right",
         sprite: "witch_subboss",
-        text: "什麼？！那隻膽小獅一覺醒勇氣，火力怎麼變得這麼可怕？！先撤退重整陣線！"
+        text: "什麼？！這群傢伙竟然直接衝進中場把我打爆了……可惡，懷裡搶來的『勇氣胸章』被震飛出去了！"
+      },
+      {
+        speaker: "旁白",
+        faction: "neutral",
+        side: "none",
+        text: "（閃耀金光的【勇氣胸章】從黑魔女機艙彈飛而出，劃過弧線精準嵌入膽小獅機甲的胸口！）"
+      },
+      {
+        speaker: "膽小獅・里昂",
+        faction: "player",
+        side: "left",
+        sprite: "lion",
+        text: "黑魔女，謝謝你讓我明白了——剛才就算失去胸章、能力只剩一半，我依然站出來保護小紅帽和朋友們！現在拿回勇氣胸章，我會連同你的份一起打飛帝國軍！"
+      },
+      {
+        speaker: "黑魔女・梅菲絲",
+        faction: "enemy",
+        side: "right",
+        sprite: "witch_subboss",
+        text: "哼……少得意忘形了！我一倒下，大野狼跟增援部隊就會立刻傾巢而出，我看你們撐不撐得住！（化作翠綠閃光撤離）"
       }
     ],
     u5_mainboss_wolf: [
@@ -207,34 +263,34 @@ window.SFTW.Stage5 = {
       faction: "player",
       side: "left",
       sprite: "lion",
-      text: "嗚嗚……稻草人、錫鐵人，對不起……我的勇氣徽章被大野狼搶走了，腳一直發抖完全踩不下油門……"
+      text: "嗚嗚……稻草人、錫鐵人，對不起……我的【勇氣胸章】被副指揮黑魔女搶走了，現在嚇到腳軟、機體出力跟能力全部只剩一半……"
     },
     {
-      speaker: "錫鐵人・汀曼",
-      faction: "player",
-      side: "left",
-      sprite: "tinman",
-      text: "里昂，抬起頭來！就算沒有什麼徽章，你還是一個人撐到我們趕來救援了！這難道不是勇氣嗎？"
-    },
-    {
-      speaker: "大野狼・沃爾夫",
+      speaker: "黑魔女・梅菲絲",
       faction: "enemy",
       side: "right",
-      sprite: "wolf_boss",
-      text: "哼哼，這次我跟黑魔女聯手佈下黃磚大道包圍陣，連同紅帽一行人一起收拾掉！"
+      sprite: "witch_subboss",
+      text: "呵呵呵，大野狼指揮官就在後方帶著親衛狼隊坐鎮！這枚『勇氣胸章』就在我身上，有本事就衝進中場來搶啊！"
+    },
+    {
+      speaker: "稻草人・史凱爾",
+      faction: "player",
+      side: "left",
+      sprite: "scarecrow",
+      text: "分析完畢！大野狼跟身邊兩台親衛狼在後方按兵不動，顯然打算先看黑魔女解決我們——小紅帽，我們趁現在集中火力先擊破中場的黑魔女，幫里昂奪回勇氣胸章！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "里昂先生別怕，我們所有人都在你身邊！一起把黃磚大道上的壞蛋通通打飛！"
+      text: "好！里昂先生先注意安全、別硬衝太前，大家掩護他一口氣突破中場，把勇氣胸章從黑魔女手上搶回來！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "綠野仙蹤最終章開戰！本關【稻草人・錫鐵人・膽小獅】共同強制出擊，全力擊破雙 BOSS！"
+      text: "綠野仙蹤最終章開戰！【膽小獅】開場因失去勇氣胸章處於紅字減半 DEBUFF（HP／裝甲／命中／運動性／傷害／六維皆 50%）；優先擊破中場副指揮【黑魔女】即可歸還胸章、解除 DEBUFF 並回滿 HP！"
     }
   ],
 

@@ -687,10 +687,14 @@ window.SFTW.Game = {
         this.state.highlights.threat = attackOnly;
 
         const effMove = Grid.getEffectiveMove(unit);
+        const holdHint = unit.holdPosition
+          ? `<div style="font-size:11px;color:#fde68a;margin-top:3px;">⏸ <strong>後方待命中</strong>：副指揮被擊破前不會主動移動</div>`
+          : "";
         extraLegend = `
           <div class="enemy-range-legend">
             <div><strong style="color:#fde047;">🦶 敵機移動力：${effMove} 格</strong>（橘黃斜紋為可移動範圍）</div>
             <div style="font-size:11px;color:#fda4af;">🟥 紅色虛線格：移動後武器射程可及區域</div>
+            ${holdHint}
           </div>
         `;
       }
@@ -1056,7 +1060,7 @@ window.SFTW.Game = {
       const wIcon = window.SFTW.getWeaponIcon(w);
       const typeLabel = window.SFTW.getWeaponTypeLabel(w);
       const chips = [
-        { text: `威力 ${w.power}`, cls: "gold" },
+        { text: unit.statDebuff ? `威力 ${w.power} (▼-50%)` : `威力 ${w.power}`, cls: unit.statDebuff ? "debuff" : "gold" },
         { text: `命中 +${w.hitBonus || 0}%` },
         { text: `爆擊 +${w.critBonus || 0}%` },
         { text: inRange ? `射程 ${w.minRange}-${w.maxRange}` : `射程 ${w.minRange}-${w.maxRange}（範圍外）`, cls: inRange ? "" : "warn" }
@@ -1846,6 +1850,33 @@ window.SFTW.Game = {
         }
       }
 
+      // 若此事件負責解除特定友機的劇情 DEBUFF（例如第 5 話奪回勇氣胸章，獅子解除怯懦並直接回滿 HP！）
+      if (reinf.clearDebuffTemplateId && window.SFTW.clearStatDebuff) {
+        const debuffedUnit = this.state.units.find(
+          u => u.templateId === reinf.clearDebuffTemplateId && u.faction === "player" && u.hp > 0
+        );
+        if (debuffedUnit) {
+          window.SFTW.clearStatDebuff(debuffedUnit, reinf.fullHealOnClearDebuff !== false);
+          debuffedUnit.justSpawned = true;
+          window.SFTW.AudioAdapter.playLevelUp();
+          R.addLog(`✨ 勇氣覺醒！【${debuffedUnit.pilotName}（${debuffedUnit.mechName}）】解除減半狀態，全能力恢復 100% 且 HP 全滿（${debuffedUnit.hp}/${debuffedUnit.maxHp}）！`, true);
+        }
+      }
+
+      // 若此事件負責解除後方待命敵軍的守備鎖定（例如大野狼＋身邊 2 隻狼親衛在副官倒下後全軍出擊！）
+      if (reinf.releaseAllHoldEnemies) {
+        let releasedCount = 0;
+        for (const u of this.state.units) {
+          if (u.faction === "enemy" && u.hp > 0 && u.holdPosition) {
+            u.holdPosition = false;
+            releasedCount++;
+          }
+        }
+        if (releasedCount > 0) {
+          R.addLog(`🚨 後方待命的大野狼與狼形親衛隊（共 ${releasedCount} 機）解除待命，全面展開總攻！！`, true);
+        }
+      }
+
       const uList = reinf.units ? reinf.units : (reinf.unit ? [reinf.unit] : []);
       let lastSpawned = transformedUnit;
       for (const uDef of uList) {
@@ -1937,7 +1968,17 @@ window.SFTW.Game = {
     ally.level = res.newLevel;
     ally.exp = res.currentExp;
     ally.maxSp = res.maxSp;
-    ally.pilotStats = { ...res.stats };
+    if (ally.statDebuff) {
+      const mult = ally.statDebuff.multiplier || 0.5;
+      const halved = {};
+      for (const k of Object.keys(res.stats)) {
+        halved[k] = Math.max(1, Math.round(res.stats[k] * mult));
+      }
+      ally.pilotStats = halved;
+      if (ally._preDebuffStats) ally._preDebuffStats.pilotStats = { ...res.stats };
+    } else {
+      ally.pilotStats = { ...res.stats };
+    }
 
     R.addLog(`⭐ ${ally.pilotName} 獲得 ${expGained} EXP！`, res.leveledUp);
     if (res.leveledUp) {

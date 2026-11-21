@@ -3888,3 +3888,57 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==================== DEBUFF 紅字數值與守備待命樣式 ==================== */
+.debuff-val {
+  color: #fb7185 !important;
+  text-shadow: 0 0 8px rgba(244, 63, 94, 0.45);
+}
+
+.debuff-item {
+  border-color: rgba(244, 63, 94, 0.55) !important;
+  background: rgba(136, 19, 55, 0.22) !important;
+}
+
+.pilot-stat-bar-fill.debuff-bar {
+  background: linear-gradient(90deg, #be123c, #fb7185) !important;
+}
+
+.buff-pill.debuff {
+  background: rgba(225, 29, 72, 0.28);
+  border-color: #fb7185;
+  color: #fecdd3;
+}
+
+.buff-pill.hold {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: #fbbf24;
+  color: #fde68a;
+}
+
+.cmd-chip.debuff {
+  background: rgba(225, 29, 72, 0.26);
+  border-color: #fb7185;
+  color: #fecdd3;
+}
+
+.debuff-status-banner {
+  margin-top: 8px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(190, 18, 60, 0.28), rgba(15, 23, 42, 0.85));
+  border: 1.5px solid #fb7185;
+  color: #fecdd3;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.hold-status-banner {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid #fbbf24;
+  color: #fde68a;
+  font-size: 12px;
+}

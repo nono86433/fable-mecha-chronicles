@@ -950,7 +950,91 @@ window.SFTW.getActiveTemplate = function getActiveTemplate(templateId, forceTemp
 };
 
 /**
- * 依模板建立戰場上的機體實例（自動套用 10 改、全改 BONUS、角色定位與輔助修理能力）
+ * 套用「全能力減半 DEBUFF」（例如第 5 話膽小獅失去勇氣胸章：HP／裝甲／命中／運動性／武裝威力／六維全數 -50%）
+ */
+window.SFTW.applyStatDebuff = function applyStatDebuff(unit, config = {}) {
+  if (!unit) return unit;
+  const mult = typeof config.multiplier === "number" ? config.multiplier : 0.5;
+  if (!unit._preDebuffStats) {
+    unit._preDebuffStats = {
+      maxHp: unit.maxHp,
+      armor: unit.armor,
+      mechAccuracy: unit.mechAccuracy,
+      mobility: unit.mobility,
+      weaponsPower: unit.weapons.map(w => w.power),
+      pilotStats: { ...unit.pilotStats }
+    };
+  }
+  const base = unit._preDebuffStats;
+  unit.maxHp = Math.max(100, Math.round(base.maxHp * mult));
+  unit.hp = Math.min(unit.hp, unit.maxHp);
+  if (config.initHpAtDebuffedMax !== false) {
+    unit.hp = unit.maxHp;
+  }
+  unit.armor = Math.max(1, Math.round(base.armor * mult));
+  unit.mechAccuracy = Math.max(1, Math.round(base.mechAccuracy * mult));
+  unit.mobility = Math.max(1, Math.round(base.mobility * mult));
+  unit.weapons.forEach((w, idx) => {
+    const bp = base.weaponsPower[idx] !== undefined ? base.weaponsPower[idx] : w.power;
+    w.power = Math.max(50, Math.round(bp * mult));
+  });
+  for (const k of Object.keys(base.pilotStats)) {
+    unit.pilotStats[k] = Math.max(1, Math.round(base.pilotStats[k] * mult));
+  }
+  unit.statDebuff = {
+    id: config.id || "coward",
+    icon: config.icon || "😨",
+    label: config.label || "失去勇氣（全能力 -50%）",
+    desc: config.desc || "全機體性能、武裝威力與駕駛員六維數值減半！",
+    multiplier: mult
+  };
+  return unit;
+};
+
+/**
+ * 解除「全能力減半 DEBUFF」並可選擇直接將 HP 回滿（同時完整保留期間升級獲得的六維成長！）
+ */
+window.SFTW.clearStatDebuff = function clearStatDebuff(unit, fullHeal = true) {
+  if (!unit) return unit;
+  const useCampaign = unit.faction === "player" && window.SFTW.Campaign;
+  if (useCampaign) {
+    const eff = window.SFTW.Campaign.getEffectiveStats(unit.templateId);
+    const tpl = window.SFTW.getActiveTemplate(unit.templateId);
+    if (eff && tpl) {
+      unit.maxHp = eff.maxHp;
+      unit.armor = eff.armor;
+      unit.mechAccuracy = eff.mechAccuracy;
+      unit.mobility = eff.mobility;
+      unit.pilotStats = { ...eff.pilotStats };
+      const wBonus = eff.weaponBonus || 0;
+      unit.weapons.forEach((w, idx) => {
+        const baseW = tpl.weapons[idx];
+        w.power = (baseW ? baseW.power : (w.basePower || w.power)) + wBonus;
+      });
+    }
+  } else if (unit._preDebuffStats) {
+    const base = unit._preDebuffStats;
+    unit.maxHp = base.maxHp;
+    unit.armor = base.armor;
+    unit.mechAccuracy = base.mechAccuracy;
+    unit.mobility = base.mobility;
+    unit.pilotStats = { ...base.pilotStats };
+    unit.weapons.forEach((w, idx) => {
+      if (base.weaponsPower[idx] !== undefined) w.power = base.weaponsPower[idx];
+    });
+  }
+  unit.statDebuff = null;
+  unit._preDebuffStats = null;
+  if (fullHeal) {
+    unit.hp = unit.maxHp;
+  } else {
+    unit.hp = Math.min(unit.hp, unit.maxHp);
+  }
+  return unit;
+};
+
+/**
+ * 依模板建立戰場上的機體實例（自動套用 10 改、全改 BONUS、角色定位、輔助修理、守備待命與初始 DEBUFF）
  */
 window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templateId, x, y, customName, overrides = {}) {
   const tpl = window.SFTW.getActiveTemplate(templateId, overrides.forceTemplateKey || null);
@@ -981,7 +1065,7 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
   const finalIsBoss = overrides.isBoss !== undefined ? !!overrides.isBoss : (!!tpl.isBoss || !!finalBossTier);
   const finalShortTag = overrides.shortTag || (finalBossTier === "main" ? "王" : finalBossTier === "sub" ? "副" : tpl.shortTag);
 
-  return {
+  const inst = {
     id: instanceId,
     templateId: tpl.templateId,
     codexId: tpl.codexId || tpl.templateId,
@@ -991,6 +1075,7 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     faction: finalFaction,
     isBoss: finalIsBoss,
     bossTier: finalBossTier,
+    holdPosition: !!overrides.holdPosition,
     level: overrides.level || eff.level,
     exp: eff.exp,
     mechName: overrides.mechName || tpl.mechName,
@@ -1027,6 +1112,12 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     defeatQuote: overrides.defeatQuote || tpl.defeatQuote,
     hasMoved: false,
     hasActed: false,
-    buffs: {}
+    buffs: {},
+    statDebuff: null
   };
+
+  if (overrides.initialDebuff) {
+    window.SFTW.applyStatDebuff(inst, overrides.initialDebuff);
+  }
+  return inst;
 };

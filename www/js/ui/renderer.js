@@ -547,6 +547,8 @@ window.SFTW.Renderer = {
 
           const hpPct = Math.max(0, Math.round((unit.hp / unit.maxHp) * 100));
           const buffIcons = [];
+          if (unit.statDebuff) buffIcons.push(unit.statDebuff.icon || "😨");
+          if (unit.holdPosition) buffIcons.push("⏸");
           if (unit.buffs.hotblood) buffIcons.push("🔥");
           if (unit.buffs.surehit) buffIcons.push("🎯");
           if (unit.buffs.accel) buffIcons.push("⚡");
@@ -583,18 +585,25 @@ window.SFTW.Renderer = {
       const moveVal = window.SFTW.Grid.getEffectiveMove(unit);
       this.els.summaryPilotName.textContent = `駕駛：${unit.pilotName} Lv.${unit.level || 1} ｜ 🦶 移動力 ${moveVal} 格`;
 
-      const buffs = [];
-      if (unit.buffs.hotblood) buffs.push("🔥 熱血");
-      if (unit.buffs.surehit) buffs.push("🎯 必中");
-      if (unit.buffs.accel) buffs.push("⚡ 加速");
-      if (unit.buffs.ironwall) buffs.push("🛡️ 鐵壁");
-      if (unit.buffs.flash) buffs.push("💨 閃身");
-      this.els.summaryBuffs.innerHTML = buffs.map(b => `<span class="buff-pill">${b}</span>`).join("");
+      const pillHtmls = [];
+      if (unit.statDebuff) {
+        pillHtmls.push(`<span class="buff-pill debuff">${unit.statDebuff.icon || "😨"} ${unit.statDebuff.label}</span>`);
+      }
+      if (unit.holdPosition) {
+        pillHtmls.push(`<span class="buff-pill hold">⏸ 後方待命（副指揮未擊破）</span>`);
+      }
+      if (unit.buffs.hotblood) pillHtmls.push(`<span class="buff-pill">🔥 熱血</span>`);
+      if (unit.buffs.surehit) pillHtmls.push(`<span class="buff-pill">🎯 必中</span>`);
+      if (unit.buffs.accel) pillHtmls.push(`<span class="buff-pill">⚡ 加速</span>`);
+      if (unit.buffs.ironwall) pillHtmls.push(`<span class="buff-pill">🛡️ 鐵壁</span>`);
+      if (unit.buffs.flash) pillHtmls.push(`<span class="buff-pill">💨 閃身</span>`);
+      this.els.summaryBuffs.innerHTML = pillHtmls.join("");
 
       const hpPct = Math.round((unit.hp / unit.maxHp) * 100);
       this.els.summaryHpBar.style.width = `${hpPct}%`;
-      this.els.summaryHpBar.classList.toggle("low", hpPct <= 35);
-      this.els.summaryHpVal.textContent = `${unit.hp}/${unit.maxHp}`;
+      this.els.summaryHpBar.classList.toggle("low", hpPct <= 35 || !!unit.statDebuff);
+      this.els.summaryHpVal.textContent = unit.statDebuff ? `${unit.hp}/${unit.maxHp} ▼` : `${unit.hp}/${unit.maxHp}`;
+      this.els.summaryHpVal.style.color = unit.statDebuff ? "#fb7185" : "";
 
       if (unit.maxSp > 0) {
         this.els.summarySpRow.classList.remove("hidden");
@@ -838,21 +847,23 @@ window.SFTW.Renderer = {
     });
   },
 
-  buildPilotSixStatsHtml(pilotStats) {
+  buildPilotSixStatsHtml(pilotStats, isDebuffed = false) {
     const maxStat = window.SFTW.MAX_PILOT_STAT || 400;
     return `
       <div class="pilot-stats-grid">
         ${window.SFTW.PilotStatMeta.map(m => {
           const val = (pilotStats && pilotStats[m.key]) || 0;
           const pct = Math.min(100, Math.round((val / maxStat) * 100));
+          const valCls = isDebuffed ? "pilot-stat-val debuff-val" : "pilot-stat-val";
+          const barCls = isDebuffed ? "pilot-stat-bar-fill debuff-bar" : "pilot-stat-bar-fill";
           return `
-            <div class="pilot-stat-item" title="${m.desc}">
+            <div class="pilot-stat-item ${isDebuffed ? "debuff-item" : ""}" title="${m.desc}">
               <div class="pilot-stat-top">
                 <span class="pilot-stat-name">${m.label}</span>
-                <span class="pilot-stat-val">${val} <span class="pilot-stat-max">/ ${maxStat}</span></span>
+                <span class="${valCls}">${val}${isDebuffed ? " ▼" : ""} <span class="pilot-stat-max">/ ${maxStat}</span></span>
               </div>
               <div class="pilot-stat-bar">
-                <div class="pilot-stat-bar-fill" style="width:${pct}%"></div>
+                <div class="${barCls}" style="width:${pct}%"></div>
               </div>
             </div>
           `;
@@ -954,16 +965,26 @@ window.SFTW.Renderer = {
         `
         : "";
 
+      const isDebuffed = !!unit.statDebuff;
+      const debuffBannerHtml = isDebuffed
+        ? `<div class="debuff-status-banner"><strong>${unit.statDebuff.icon || "😨"} DEBUFF：${unit.statDebuff.label}</strong><div>${unit.statDebuff.desc}</div></div>`
+        : (unit.holdPosition
+          ? `<div class="hold-status-banner">⏸ <strong>後方待命守備中</strong>：在擊破副指揮（黑魔女）前不會主動移動。</div>`
+          : "");
+
       const weaponsHtml = unit.weapons.map(w => {
         const icon = window.SFTW.getWeaponIcon(w);
         const typeLabel = window.SFTW.getWeaponTypeLabel(w);
         const scaleAttr = w.type === "ranged" ? "射擊" : "格鬥";
-        const bonusTxt = wBonus > 0 && unit.faction === "player" ? ` <span style="color:#4ade80;">(+${wBonus})</span>` : "";
+        const bonusTxt = !isDebuffed && wBonus > 0 && unit.faction === "player" ? ` <span style="color:#4ade80;">(+${wBonus})</span>` : "";
+        const powerHtml = isDebuffed
+          ? `<span class="debuff-val">威力 ${w.power} (▼-50%)</span>`
+          : `<span>威力 ${w.power}${bonusTxt}</span>`;
         return `
-          <div class="weapon-item">
+          <div class="weapon-item ${isDebuffed ? "debuff-item" : ""}">
             <div class="weapon-item-head">
               <span>${icon} ${w.name} <span style="font-size:11px;color:#93c5fd;">[${typeLabel}/${scaleAttr}]</span></span>
-              <span>威力 ${w.power}${bonusTxt}</span>
+              ${powerHtml}
             </div>
             <div class="weapon-item-sub">射程：${w.minRange}–${w.maxRange} 格 ｜ 命中補正：+${w.hitBonus || 0}% ｜ 爆擊補正：+${w.critBonus || 0}%</div>
           </div>
@@ -976,6 +997,7 @@ window.SFTW.Renderer = {
         : `${(unit.bounty || 0).toLocaleString()} G`;
 
       const mechImg = window.SFTW.getMechImagePath(unit.spriteId);
+      const debuffValCls = isDebuffed ? "stat-box-val debuff-val" : "stat-box-val";
       this.els.inspectBody.innerHTML = `
         <div class="inspect-mech-hero" id="inspect-mech-zoom-trigger" title="點擊放大檢視機體立繪">
           <img src="${mechImg}" alt="${unit.mechName}" />
@@ -985,14 +1007,15 @@ window.SFTW.Renderer = {
           <div style="font-size:18px;font-weight:900;color:#fde047;">${unit.mechName}</div>
           <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">${unit.role}</div>
           <div style="font-size:12px;color:#93c5fd;margin-top:3px;">目前地形：${terrain.icon || ""} ${terrain.name}（防禦+${terrain.defBonus}% / 迴避+${terrain.evaBonus}%）</div>
+          ${debuffBannerHtml}
           ${upgradeTagsHtml}
         </div>
-        <div class="inspect-section-title">🤖 機體性能</div>
+        <div class="inspect-section-title">🤖 機體性能${isDebuffed ? " <span class=\"debuff-val\" style=\"font-size:12px;\">（DEBUFF 紅字減半中）</span>" : ""}</div>
         <div class="stat-grid">
-          <div class="stat-box"><div class="stat-box-label">HP</div><div class="stat-box-val">${unit.hp}/${unit.maxHp}</div></div>
-          <div class="stat-box"><div class="stat-box-label">裝甲值</div><div class="stat-box-val">${unit.armor}</div></div>
-          <div class="stat-box"><div class="stat-box-label">機體命中</div><div class="stat-box-val">${unit.mechAccuracy}</div></div>
-          <div class="stat-box"><div class="stat-box-label">運動性</div><div class="stat-box-val" style="color:#7dd3fc;">${unit.mobility}</div></div>
+          <div class="stat-box ${isDebuffed ? "debuff-item" : ""}"><div class="stat-box-label">HP</div><div class="${debuffValCls}">${unit.hp}/${unit.maxHp}${isDebuffed ? " ▼" : ""}</div></div>
+          <div class="stat-box ${isDebuffed ? "debuff-item" : ""}"><div class="stat-box-label">裝甲值</div><div class="${debuffValCls}">${unit.armor}${isDebuffed ? " ▼" : ""}</div></div>
+          <div class="stat-box ${isDebuffed ? "debuff-item" : ""}"><div class="stat-box-label">機體命中</div><div class="${debuffValCls}">${unit.mechAccuracy}${isDebuffed ? " ▼" : ""}</div></div>
+          <div class="stat-box ${isDebuffed ? "debuff-item" : ""}"><div class="stat-box-label">運動性</div><div class="${debuffValCls}" style="${isDebuffed ? "" : "color:#7dd3fc;"}">${unit.mobility}${isDebuffed ? " ▼" : ""}</div></div>
           <div class="stat-box"><div class="stat-box-label">移動力</div><div class="stat-box-val">${window.SFTW.Grid.getEffectiveMove(unit)} 格</div></div>
           <div class="stat-box"><div class="stat-box-label">${moneyStatLabel}</div><div class="stat-box-val" style="font-size:13px;color:#4ade80;">${moneyStatVal}</div></div>
         </div>
@@ -1047,8 +1070,8 @@ window.SFTW.Renderer = {
         </div>
       </div>
       ${expBoxHtml}
-      <div class="inspect-section-title">🧑‍✈️ 駕駛員六維屬性（上限 400）</div>
-      ${this.buildPilotSixStatsHtml(unit.pilotStats)}
+      <div class="inspect-section-title">🧑‍✈️ 駕駛員六維屬性（上限 400）${unit.statDebuff ? " <span class=\"debuff-val\" style=\"font-size:12px;\">（😨 怯懦 -50%）</span>" : ""}</div>
+      ${this.buildPilotSixStatsHtml(unit.pilotStats, !!unit.statDebuff)}
       <div class="inspect-section-title">✨ 精神力（共 6 格欄位，未覺醒以「？」顯示）</div>
       ${this.buildSpiritSlotsHtml(unit.spirits, unit.faction === "enemy")}
     `;

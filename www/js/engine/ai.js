@@ -8,6 +8,11 @@ window.SFTW.AI = {
    * 決定單台敵機的移動目標與攻擊計畫
    */
   decideAction(stage, units, enemy) {
+    // 若此敵機處於劇情「後方待命守備」狀態（例如第 5 話副指揮擊破前的大野狼與親衛狼），本回合原地待命不動
+    if (enemy.holdPosition) {
+      return { moveTo: { x: enemy.x, y: enemy.y }, target: null, weapon: null };
+    }
+
     const Grid = window.SFTW.Grid;
     const allies = units.filter(u => u.hp > 0 && u.faction === "player");
     if (allies.length === 0) {
