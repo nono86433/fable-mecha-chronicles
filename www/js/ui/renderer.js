@@ -1879,6 +1879,8 @@ window.SFTW.Renderer = {
 
   /**
    * 共用圖鑑渲染器（供「整備室圖鑑分頁」與「設定與圖鑑視窗」共同使用）
+   * - 支援「全部 / 我方陣營 / 敵方勢力」分頁篩選
+   * - 明確拆開「🛡️ 我方陣營」與「⚔️ 敵方勢力」分區標題，絕不混雜
    */
   renderCodexInto(container, codexSubTab = "mechs", onSelectSubTab = null) {
     const Campaign = window.SFTW.Campaign;
@@ -1886,12 +1888,22 @@ window.SFTW.Renderer = {
     const codexIds = window.SFTW.CodexIds || [];
     const prog = Campaign.getCodexProgress();
     const isMechSub = codexSubTab !== "pilots";
+    if (!this._codexFactionFilter) this._codexFactionFilter = "all";
+    const factionFilter = this._codexFactionFilter;
 
-    const cardsHtml = codexIds.map((cid, idx) => {
-      const tpl = Templates[cid];
-      const discovered = Campaign.isDiscovered(cid);
-      const noStr = `#${String(idx + 1).padStart(2, "0")}`;
+    const indexedEntries = codexIds.map((cid, idx) => ({
+      cid,
+      noStr: `#${String(idx + 1).padStart(2, "0")}`,
+      tpl: Templates[cid],
+      discovered: Campaign.isDiscovered(cid)
+    }));
 
+    const allyEntries = indexedEntries.filter(e => !e.tpl || e.tpl.faction !== "enemy");
+    const enemyEntries = indexedEntries.filter(e => e.tpl && e.tpl.faction === "enemy");
+    const allyFound = allyEntries.filter(e => e.discovered).length;
+    const enemyFound = enemyEntries.filter(e => e.discovered).length;
+
+    const renderCard = ({ cid, noStr, tpl, discovered }) => {
       if (!discovered || !tpl) {
         return `
           <div class="codex-card unknown">
@@ -1969,7 +1981,27 @@ window.SFTW.Renderer = {
           </div>
         </div>
       `;
-    }).join("");
+    };
+
+    const sectionsHtml = [];
+    if (factionFilter === "all" || factionFilter === "ally") {
+      sectionsHtml.push(`
+        <div class="codex-section-header ally">
+          <span>🛡️ 我方陣營 — 格林童話義勇隊＆奧茲遠征小隊</span>
+          <span class="codex-section-count">已收錄 ${allyFound} / ${allyEntries.length}</span>
+        </div>
+        <div class="codex-grid">${allyEntries.map(renderCard).join("")}</div>
+      `);
+    }
+    if (factionFilter === "all" || factionFilter === "enemy") {
+      sectionsHtml.push(`
+        <div class="codex-section-header enemy">
+          <span>⚔️ 敵方勢力 — 黑童話帝國軍團＆各話 BOSS</span>
+          <span class="codex-section-count">已收錄 ${enemyFound} / ${enemyEntries.length}</span>
+        </div>
+        <div class="codex-grid">${enemyEntries.map(renderCard).join("")}</div>
+      `);
+    }
 
     container.innerHTML = `
       <div class="codex-header">
@@ -1987,7 +2019,12 @@ window.SFTW.Renderer = {
           </div>
         </div>
       </div>
-      <div class="codex-grid">${cardsHtml}</div>
+      <div class="codex-faction-tabs">
+        <button type="button" class="codex-faction-tab-btn ${factionFilter === "all" ? "active" : ""}" data-cfaction="all">🌐 全部（${prog.found}/${prog.total}）</button>
+        <button type="button" class="codex-faction-tab-btn ally ${factionFilter === "ally" ? "active" : ""}" data-cfaction="ally">🛡️ 我方陣營（${allyFound}/${allyEntries.length}）</button>
+        <button type="button" class="codex-faction-tab-btn enemy ${factionFilter === "enemy" ? "active" : ""}" data-cfaction="enemy">⚔️ 敵方勢力（${enemyFound}/${enemyEntries.length}）</button>
+      </div>
+      ${sectionsHtml.join("")}
     `;
 
     if (onSelectSubTab) {
@@ -1995,6 +2032,13 @@ window.SFTW.Renderer = {
         btn.addEventListener("click", () => onSelectSubTab(btn.dataset.csub));
       });
     }
+    container.querySelectorAll(".codex-faction-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        window.SFTW.AudioAdapter.playClick();
+        this._codexFactionFilter = btn.dataset.cfaction || "all";
+        this.renderCodexInto(container, codexSubTab, onSelectSubTab);
+      });
+    });
     container.querySelectorAll(".zoomable-thumb").forEach(el => {
       el.addEventListener("click", () => {
         window.SFTW.AudioAdapter.playClick();

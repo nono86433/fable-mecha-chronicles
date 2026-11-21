@@ -51,6 +51,7 @@ window.SFTW.Stage6 = {
       customName: "豬大哥・斯特羅（債奴）",
       overrides: {
         faction: "enemy",
+        codexId: "strawpig_enemy",
         level: 3,
         bounty: 2400, maxHp: 3900
       }
@@ -105,7 +106,7 @@ window.SFTW.Stage6 = {
           faction: "enemy",
           side: "right",
           sprite: "stepmother_boss",
-          text: "可惡的債務人竟然當場違約反水！討債部隊，把他們兄弟倆一起查封！"
+          text: "可惡的債務人竟然當場毀約倒戈！討債部隊，把他們兄弟倆一起查封！"
         },
         {
           speaker: "系統提示",
@@ -264,7 +265,7 @@ window.SFTW.Stage6 = {
     },
     {
       id: "s3_straw_ally_vs_stepmother",
-      label: "反水後的豬大哥 vs 邪惡繼母",
+      label: "回歸我方的豬大哥 vs 邪惡繼母",
       unitA: "strawpig",
       unitB: "stepmother_boss",
       requireUnitAFaction: "player",
@@ -344,7 +345,7 @@ window.SFTW.Stage6 = {
       faction: "player",
       side: "left",
       sprite: "pinocchio",
-      text: "這利率比我的債主還狠欸！三弟，快開磚屋王靠近大哥跟他喊話，幫他把債處理掉就能勸他反水回來了！"
+      text: "這利率比我的債主還狠欸！三弟，快開磚屋王靠近大哥跟他喊話，幫他把債處理掉就能勸他回到我們這邊了！"
     },
     {
       speaker: "系統提示",

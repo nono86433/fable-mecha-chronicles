@@ -128,7 +128,7 @@ window.SFTW.Campaign = {
       if (cleared.includes(3)) { discSet.add("scarecrow"); discSet.add("witch_subboss"); }
       if (cleared.includes(4)) { discSet.add("tinman"); }
       if (cleared.includes(5)) { discSet.add("lion_coward"); discSet.add("lion"); }
-      if (cleared.includes(6)) { discSet.add("cinderella"); discSet.add("clock_knight"); discSet.add("stepmother_boss"); }
+      if (cleared.includes(6)) { discSet.add("cinderella"); discSet.add("strawpig_enemy"); discSet.add("clock_knight"); discSet.add("stepmother_boss"); }
       if (cleared.includes(7)) { discSet.add("sleepingbeauty_boss"); discSet.add("sleepingbeauty"); discSet.add("pillow_golem"); discSet.add("witch_subboss"); }
       if (saved.redhoodState === "mk2" || cleared.includes(10)) { discSet.add("redhood_mk2"); }
       if (cleared.includes(11)) { discSet.add("woodpig"); }

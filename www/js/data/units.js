@@ -36,7 +36,7 @@ window.SFTW.getRepairAmount = function getRepairAmount(unit) {
 };
 
 /**
- * 圖鑑收錄清單（共 25 筆：15 名我方機體含膽小獅雙形態＋10 名敵方雜兵與大小 BOSS 含敵方睡美人 BOSS！）
+ * 圖鑑收錄清單（共 26 筆：15 名我方機體含膽小獅雙形態＋11 名敵方雜兵與大小 BOSS 含敵對期豬大哥＆暴走睡美人！）
  */
 window.SFTW.CodexIds = [
   "redhood",
@@ -59,6 +59,7 @@ window.SFTW.CodexIds = [
   "wolf_boss",
   "clock_knight",
   "stepmother_boss",
+  "strawpig_enemy",
   "pillow_golem",
   "witch_subboss",
   "sleepingbeauty_boss",
@@ -536,7 +537,7 @@ window.SFTW.UnitTemplates = {
     pilotName: "睡美人・奧蘿拉（催眠暴走）",
     pilotBio: "第 7 話遭黑魔女以紫色荊棘催眠結界控制、同時被吵醒而爆發恐怖起床氣的敵方大 BOSS！",
     mechLore: "遭黑魔女偷偷接上高壓夢境抽電纜與暗紫荊棘魔力鎖鏈的暴走要塞形態！機首裝甲泛起暗紅警戒魔眼，雙肩砲口持續充能致命紫紅催眠光束，耐久高達 11,600。",
-    pilotLore: "敵對時期的奧蘿拉。在黑魔女催眠迷霧與百年賴床怨念雙重影響下雙瞳泛紫、冷笑著向所有企圖叫醒她的入侵者傾瀉重砲，直到鬧鐘砲被轟爆才清醒反水加入我方。",
+    pilotLore: "敵對時期的奧蘿拉。在黑魔女催眠迷霧與百年賴床怨念雙重影響下雙瞳泛紫、冷笑著向所有企圖叫醒她的入侵者傾瀉重砲，直到鬧鐘砲被轟爆才清醒歸隊加入我方。",
     shortTag: "王",
     role: "👑 第 7 話大 BOSS・強制睡眠暴走要塞",
     maxHp: 11600,
@@ -674,6 +675,40 @@ window.SFTW.UnitTemplates = {
   },
 
   // ==================== 敵方勢力（4,000 HP 基準＋小王／大王高血量！） ====================
+  strawpig_enemy: {
+    templateId: "strawpig_enemy",
+    codexId: "strawpig_enemy",
+    spriteId: "strawpig",
+    roleType: "agile",
+    faction: "enemy",
+    factionLabel: "黑童話帝國・查封打工部（債奴期）",
+    level: 3,
+    mechName: "稻草重裝改・債奴查封型",
+    pilotName: "豬大哥・斯特羅（債奴期）",
+    pilotBio: "茅草屋被大野狼吹爆後急著借錢重建，結果誤簽邪惡繼母 999% 複利高利貸而被迫站在敵陣打工還債。",
+    mechLore: "第 6 話受邪惡繼母指揮出動查封灰姑娘南瓜機的敵對狀態機體！雖被貼滿催繳封條被迫迎戰，但本質仍是高機動的碳纖稻草輕裝機。",
+    pilotLore: "敵對時期的豬大哥。滿腦子只想趕快把債還清，根本不想跟三弟動手——只要讓豬三弟靠近相鄰 1 格執行【💬 說得】幫他處理掉高利貸合約，就會立刻回歸我方陣營！",
+    shortTag: "債",
+    role: "💨 敵對債奴機（第 6 話可由豬三弟相鄰【說得】勸回！）",
+    maxHp: 3900,
+    maxSp: 0,
+    move: 5,
+    armor: 88,
+    mechAccuracy: 90,
+    mobility: 96,
+    repairCost: 0,
+    bounty: 2400,
+    pilotStats: { melee: 136, shooting: 146, evasion: 150, accuracy: 148, defense: 112, skill: 148 },
+    growth: { melee: 4, shooting: 5, evasion: 5, accuracy: 5, defense: 3, skill: 5 },
+    spirits: [],
+    spiritQuotes: {},
+    weapons: [
+      { id: "straw_whip_enemy", type: "melee", name: "超壓縮稻草鞭", minRange: 1, maxRange: 1, power: 1080, hitBonus: 16, critBonus: 20, quote: "對不起啦三弟，不打工還債繼母會扣我違約金啊！" },
+      { id: "straw_needle_enemy", type: "ranged", name: "高壓稻草穿甲針", minRange: 1, maxRange: 3, power: 1040, hitBonus: 14, critBonus: 16, quote: "沒辦法，今天這單查封業績一定要交差！" }
+    ],
+    defeatQuote: "嗚啊——機體壞了這下債更還不完了啦……！"
+  },
+
   wolf_grunt: {
     templateId: "wolf_grunt",
     codexId: "wolf_grunt",
