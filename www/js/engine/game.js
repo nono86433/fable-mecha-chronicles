@@ -735,15 +735,25 @@ window.SFTW.Game = {
     const buttons = [];
 
     if (!unit.hasMoved) {
-      buttons.push({
-        label: "🦶 移動",
-        sub: `移動力 ${Grid.getEffectiveMove(unit)} 格`,
-        cls: "move-highlight",
-        onClick: () => {
-          window.SFTW.AudioAdapter.playClick();
-          this.enterMoveMode(unit);
-        }
-      });
+      if (unit.statDebuff && unit.statDebuff.immobilize) {
+        buttons.push({
+          label: "🔒 無法移動（嚇到腿軟）",
+          sub: "奪回勇氣胸章前無法移動",
+          cls: "",
+          disabled: true,
+          onClick: () => {}
+        });
+      } else {
+        buttons.push({
+          label: "🦶 移動",
+          sub: `移動力 ${Grid.getEffectiveMove(unit)} 格`,
+          cls: "move-highlight",
+          onClick: () => {
+            window.SFTW.AudioAdapter.playClick();
+            this.enterMoveMode(unit);
+          }
+        });
+      }
     }
 
     if (usableWeapons.length > 0) {

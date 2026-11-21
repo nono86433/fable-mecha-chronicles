@@ -347,7 +347,7 @@ window.SFTW.UnitTemplates = {
     pilotLore: "以前一聽到警報聲就想找草叢躲起來，但在黃磚大道為稻草人與錫鐵人挺身而出後找回真正勇氣，成為無畏衝鋒的黃金雄獅。",
     shortTag: "獅",
     role: "⚔️ 全面型高攻王牌機（全能中上・近戰爆發極強）",
-    maxHp: 4400,
+    maxHp: 5000,
     maxSp: 72,
     move: 5,
     armor: 128,
@@ -357,11 +357,11 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 158, shooting: 132, evasion: 132, accuracy: 138, defense: 136, skill: 146 },
     growth: { melee: 6, shooting: 4, evasion: 4, accuracy: 4, defense: 4, skill: 5 },
-    spirits: ["hotblood", "guts", "accel"],
+    spirits: ["hotblood", "guts", "flash"],
     spiritQuotes: {
       hotblood: "我再也不會逃跑了！覺醒吧，百獸之王的勇氣！！",
       guts: "身為百獸之王，區區砲火怎麼可能讓我低頭！",
-      accel: "黃金獅鬃噴射全開！正面突破敵陣！"
+      flash: "百獸的直覺全開！這一擊絕對碰不到我！！"
     },
     weapons: [
       { id: "lion_flame_claw", type: "melee", name: "黃金烈焰獅爪裂斬", minRange: 1, maxRange: 1, power: 1340, hitBonus: 14, critBonus: 22, quote: "聽見我的咆哮了嗎？！勇氣烈焰獅爪——！" },
@@ -984,9 +984,10 @@ window.SFTW.applyStatDebuff = function applyStatDebuff(unit, config = {}) {
   unit.statDebuff = {
     id: config.id || "coward",
     icon: config.icon || "😨",
-    label: config.label || "失去勇氣（全能力 -50%）",
+    label: config.label || "失去勇氣（全能力減半）",
     desc: config.desc || "全機體性能、武裝威力與駕駛員六維數值減半！",
-    multiplier: mult
+    multiplier: mult,
+    immobilize: !!config.immobilize
   };
   return unit;
 };

@@ -22,6 +22,7 @@ window.SFTW.Grid = {
   },
 
   getEffectiveMove(unit) {
+    if (unit && unit.statDebuff && unit.statDebuff.immobilize) return 0;
     return unit.move + (unit.buffs.accel ? 2 : 0);
   },
 

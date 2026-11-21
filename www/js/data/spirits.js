@@ -99,7 +99,7 @@ window.SFTW.Spirits = {
 
   flash: {
     id: "flash",
-    name: "閃身",
+    name: "必閃",
     icon: "💨",
     cost: 15,
     desc: "下次受到攻擊時必定完全閃避（命中率歸 0）",
@@ -111,7 +111,7 @@ window.SFTW.Spirits = {
     apply(unit) {
       unit.sp -= this.cost;
       unit.buffs.flash = true;
-      return `${unit.pilotName} 發動【閃身】！下次遭攻擊必將完全閃避！`;
+      return `${unit.pilotName} 發動【必閃】！下次遭攻擊必將完全閃避！`;
     }
   }
 };

@@ -19,7 +19,7 @@ window.SFTW.Stage5 = {
   stageGuestUnits: ["lion"],
   unlockOnStart: ["brickpig", "scarecrow", "tinman"],
   allySpawnSlots: [
-    { x: 2, y: 12 }, { x: 4, y: 11 }, { x: 3, y: 11 }, { x: 3, y: 12 }, { x: 1, y: 12 }, { x: 2, y: 13 }
+    { x: 6, y: 10 }, { x: 7, y: 10 }, { x: 5, y: 10 }, { x: 8, y: 10 }, { x: 6, y: 11 }, { x: 7, y: 11 }
   ],
   map: [
     ["F","F","P","P","P","P","R","R","R","P","P","P","F","F","F"],
@@ -40,26 +40,28 @@ window.SFTW.Stage5 = {
   ],
 
   initialUnits: [
-    { id: "u5_redhood",   templateId: "redhood",   x: 2, y: 12 },
+    // 我方主力往前推進至中下防線 (y=10~11)，方便更快壓上擊破中場副指揮；膽小獅位於後方安全區 (3,13) 且無法移動
+    { id: "u5_redhood",   templateId: "redhood",   x: 6, y: 10 },
     {
       id: "u5_lion",
       templateId: "lion",
-      x: 4,
-      y: 11,
+      x: 3,
+      y: 13,
       overrides: {
         initialDebuff: {
           id: "coward_no_badge",
           icon: "😨",
-          label: "失去勇氣（全能力 -50%）",
+          label: "失去勇氣（無法移動・全能力 -50%）",
           multiplier: 0.5,
-          desc: "勇氣胸章落入中場副指揮【黑魔女】手中！HP、裝甲、命中、運動性、武裝威力與六維全數減半（紅字顯示）——擊破副指揮奪回胸章即可恢復並回滿 HP！"
+          immobilize: true,
+          desc: "勇氣胸章在副指揮【黑魔女】手上！奪回胸章前無法移動且全數值減半（可發動精神力【💨 必閃】【💚 毅力】自保）；擊破副指揮即可解除並回滿 HP！"
         }
       }
     },
-    { id: "u5_tinman",    templateId: "tinman",    x: 3, y: 11 },
-    { id: "u5_scarecrow", templateId: "scarecrow", x: 3, y: 12 },
-    { id: "u5_pinocchio", templateId: "pinocchio", x: 1, y: 12 },
-    { id: "u5_brickpig",  templateId: "brickpig",  x: 2, y: 13 },
+    { id: "u5_tinman",    templateId: "tinman",    x: 7, y: 10 },
+    { id: "u5_scarecrow", templateId: "scarecrow", x: 5, y: 10 },
+    { id: "u5_pinocchio", templateId: "pinocchio", x: 6, y: 11 },
+    { id: "u5_brickpig",  templateId: "brickpig",  x: 8, y: 10 },
     // 前線與中場先鋒敵軍（護衛中場副指揮黑魔女）
     { id: "u5_w1", templateId: "wolf_grunt",      x: 5,  y: 8,  customName: "黃磚伏擊狼兵 A", overrides: { level: 5, maxHp: 3800 } },
     { id: "u5_w2", templateId: "wolf_demolisher", x: 9,  y: 8,  customName: "黃磚重砲狼 B", overrides: { level: 5, maxHp: 4300 } },
@@ -141,21 +143,21 @@ window.SFTW.Stage5 = {
           faction: "player",
           side: "left",
           sprite: "lion",
-          text: "（胸口勇氣胸章迸發耀眼金光，受損裝甲與出力瞬間完全恢復！）力量全都回來了！！這股炙熱的感覺……我再也不會發抖了！！"
+          text: "渾身上下都燃起來了！！小紅帽、稻草人、錫鐵人，接下來換我衝在最前面！！"
         },
         {
           speaker: "大野狼・沃爾夫",
           faction: "enemy",
           side: "right",
           sprite: "wolf_boss",
-          text: "切，梅菲絲居然這麼快就失手把胸章掉回去了！沒辦法——兩翼伏兵立刻現身，親衛狼隊跟我親自上陣，把這群傢伙連同覺醒的獅子一起碾碎！"
+          text: "切，梅菲絲居然這麼快就失手把胸章掉回去了！沒辦法——兩翼伏兵立刻現身，親衛狼隊跟我親自上陣，把這群傢伙連同那隻獅子一起碾碎！"
         },
         {
           speaker: "稻草人・史凱爾",
           faction: "player",
           side: "left",
           sprite: "scarecrow",
-          text: "警報！敵方兩翼增援出現，後方待命的大野狼跟兩台親衛狼也一起壓過來了！里昂，現在輪到恢復全力的百獸之王大顯身手了！"
+          text: "敵方兩翼增援出現，後方待命的大野狼跟兩台親衛狼也一起壓過來了！里昂，現在就讓他們見識百獸之王真正的咆哮吧！"
         }
       ]
     }
@@ -181,7 +183,7 @@ window.SFTW.Stage5 = {
         faction: "player",
         side: "left",
         sprite: "lion",
-        text: "黑魔女，謝謝你讓我明白了——剛才就算失去胸章、能力只剩一半，我依然站出來保護小紅帽和朋友們！現在拿回勇氣胸章，我會連同你的份一起打飛帝國軍！"
+        text: "（胸口胸章迸發璀璨金光，發抖的雙手瞬間緊握操縱桿！）這股滾燙的感覺回來了……我現在又充滿了勇氣！黑童話帝國軍團，見識百獸之王真正的實力吧！！"
       },
       {
         speaker: "黑魔女・梅菲絲",
@@ -263,7 +265,7 @@ window.SFTW.Stage5 = {
       faction: "player",
       side: "left",
       sprite: "lion",
-      text: "嗚嗚……稻草人、錫鐵人，對不起……我的【勇氣胸章】被副指揮黑魔女搶走了，現在嚇到腳軟、機體出力跟能力全部只剩一半……"
+      text: "嗚嗚……稻草人、錫鐵人，對不起……我的【勇氣胸章】被副指揮黑魔女搶走了，我現在嚇到雙腳發軟，根本一步都動彈不得……"
     },
     {
       speaker: "黑魔女・梅菲絲",
@@ -277,20 +279,20 @@ window.SFTW.Stage5 = {
       faction: "player",
       side: "left",
       sprite: "scarecrow",
-      text: "分析完畢！大野狼跟身邊兩台親衛狼在後方按兵不動，顯然打算先看黑魔女解決我們——小紅帽，我們趁現在集中火力先擊破中場的黑魔女，幫里昂奪回勇氣胸章！"
+      text: "分析完畢！大野狼跟身邊兩台親衛狼在後方按兵不動，顯然打算先看黑魔女收拾我們——小紅帽，里昂現在嚇得動不了，我們趁現在集中火力先擊破中場的黑魔女，把勇氣胸章搶回來！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "好！里昂先生先注意安全、別硬衝太前，大家掩護他一口氣突破中場，把勇氣胸章從黑魔女手上搶回來！"
+      text: "好！里昂先生先在後方穩住，我們馬上衝上去幫你把勇氣胸章奪回來！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "綠野仙蹤最終章開戰！【膽小獅】開場因失去勇氣胸章處於紅字減半 DEBUFF（HP／裝甲／命中／運動性／傷害／六維皆 50%）；優先擊破中場副指揮【黑魔女】即可歸還胸章、解除 DEBUFF 並回滿 HP！"
+      text: "綠野仙蹤最終章開戰！在擊破中場副指揮【黑魔女】奪回勇氣胸章前，【膽小獅】無法移動且處於紅字減半狀態（可善用精神力【💨 必閃】【💚 毅力】自保）！"
     }
   ],
 

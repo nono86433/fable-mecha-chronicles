@@ -596,7 +596,7 @@ window.SFTW.Renderer = {
       if (unit.buffs.surehit) pillHtmls.push(`<span class="buff-pill">🎯 必中</span>`);
       if (unit.buffs.accel) pillHtmls.push(`<span class="buff-pill">⚡ 加速</span>`);
       if (unit.buffs.ironwall) pillHtmls.push(`<span class="buff-pill">🛡️ 鐵壁</span>`);
-      if (unit.buffs.flash) pillHtmls.push(`<span class="buff-pill">💨 閃身</span>`);
+      if (unit.buffs.flash) pillHtmls.push(`<span class="buff-pill">💨 必閃</span>`);
       this.els.summaryBuffs.innerHTML = pillHtmls.join("");
 
       const hpPct = Math.round((unit.hp / unit.maxHp) * 100);
@@ -1016,7 +1016,7 @@ window.SFTW.Renderer = {
           <div class="stat-box ${isDebuffed ? "debuff-item" : ""}"><div class="stat-box-label">裝甲值</div><div class="${debuffValCls}">${unit.armor}${isDebuffed ? " ▼" : ""}</div></div>
           <div class="stat-box ${isDebuffed ? "debuff-item" : ""}"><div class="stat-box-label">機體命中</div><div class="${debuffValCls}">${unit.mechAccuracy}${isDebuffed ? " ▼" : ""}</div></div>
           <div class="stat-box ${isDebuffed ? "debuff-item" : ""}"><div class="stat-box-label">運動性</div><div class="${debuffValCls}" style="${isDebuffed ? "" : "color:#7dd3fc;"}">${unit.mobility}${isDebuffed ? " ▼" : ""}</div></div>
-          <div class="stat-box"><div class="stat-box-label">移動力</div><div class="stat-box-val">${window.SFTW.Grid.getEffectiveMove(unit)} 格</div></div>
+          <div class="stat-box ${isDebuffed && unit.statDebuff.immobilize ? "debuff-item" : ""}"><div class="stat-box-label">移動力</div><div class="stat-box-val ${isDebuffed && unit.statDebuff.immobilize ? "debuff-val" : ""}">${window.SFTW.Grid.getEffectiveMove(unit)} 格${isDebuffed && unit.statDebuff.immobilize ? "（無法移動）" : ""}</div></div>
           <div class="stat-box"><div class="stat-box-label">${moneyStatLabel}</div><div class="stat-box-val" style="font-size:13px;color:#4ade80;">${moneyStatVal}</div></div>
         </div>
         <div class="inspect-section-title">搭載武裝（🗡️近戰吃格鬥 ｜ 🔫遠程吃射擊）</div>
