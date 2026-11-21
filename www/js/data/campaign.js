@@ -138,6 +138,7 @@ window.SFTW.Achievements = [
     icon: "🥣",
     name: "百年火候滿分畢業",
     desc: "通關最終第 25 話，通過外婆【紅豆湯武神・百年大鍋皇】的最終畢業考！",
+    hidden: true,
     getProgress(camp) {
       const cleared = new Set((camp.data.clearedStages || []).map(c => String(c)));
       return { cur: cleared.has("25") ? 1 : 0, max: 1, unit: "次" };
@@ -746,8 +747,11 @@ window.SFTW.Campaign = {
     return (window.SFTW.Achievements || []).map(ach => {
       const prog = ach.getProgress(this);
       const unlocked = unlockedSet.has(ach.id) || prog.cur >= prog.max;
+      const isHiddenLocked = !!(ach.hidden && !unlocked);
       return {
         ...ach,
+        hidden: !!ach.hidden,
+        isHiddenLocked,
         unlocked,
         cur: unlocked ? prog.max : prog.cur,
         max: prog.max,

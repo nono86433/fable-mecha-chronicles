@@ -2375,16 +2375,18 @@ window.SFTW.Renderer = {
       if (activeG && !isCur) activeG.setAttribute("opacity", "0.95");
 
       if (detail && st) {
-        const synopsis = this.getStageSynopsis(normId);
+        const synopsisHtml = cleared
+          ? `<div style="font-size:13px;color:#e2e8f0;margin-top:6px;line-height:1.6;">${this.getStageSynopsis(normId)}</div>`
+          : `<div style="font-size:13px;color:#94a3b8;margin-top:6px;line-height:1.6;font-style:italic;">🔒 尚未通關此話，通關打勾後即可解鎖本關劇情大綱。</div>`;
         detail.innerHTML = `
           <div style="flex:1;min-width:0;">
             <div style="font-size:16px;font-weight:900;color:#fde047;">
               ${st.title}
               <span style="font-size:12px;color:#38bdf8;margin-left:4px;">[${routeTag}]</span>
               ${isCur ? `<span style="font-size:11px;color:#0f172a;background:#facc15;padding:1px 7px;border-radius:999px;margin-left:4px;font-weight:900;">📍 目前進度</span>` : ""}
-              ${cleared ? `<span style="font-size:12px;color:#4ade80;margin-left:4px;">✓ 已通關</span>` : ""}
+              ${cleared ? `<span style="font-size:12px;color:#4ade80;margin-left:4px;">✓ 已通關</span>` : `<span style="font-size:12px;color:#94a3b8;margin-left:4px;">🔒 未通關</span>`}
             </div>
-            <div style="font-size:13px;color:#e2e8f0;margin-top:6px;line-height:1.6;">${synopsis}</div>
+            ${synopsisHtml}
           </div>
         `;
       }
@@ -2434,25 +2436,35 @@ window.SFTW.Renderer = {
 
     body.innerHTML = `
       <div class="ach-grid">
-        ${list.map((a, idx) => `
-          <div class="ach-card ${a.unlocked ? "unlocked" : ""}">
+        ${list.map((a, idx) => {
+          const masked = !!a.isHiddenLocked;
+          const displayIcon = masked ? "🔒" : a.icon;
+          const displayName = masked ? "？？？" : a.name;
+          const displayDesc = masked ? "此為隱藏成就，達成特定隱藏條件後解鎖並揭曉內容。" : a.desc;
+          const badgeText = a.unlocked ? "✓ 已達成" : (masked ? "🔒 隱藏成就" : "未解鎖");
+          const badgeClass = a.unlocked ? "done" : (masked ? "secret" : "");
+          const progPct = masked ? 0 : a.percent;
+          const progText = masked ? "？？？" : `${a.cur.toLocaleString()} / ${a.max.toLocaleString()} ${a.unit}`;
+          return `
+          <div class="ach-card ${a.unlocked ? "unlocked" : ""} ${masked ? "secret-locked" : ""}">
             <div class="ach-card-top">
-              <div class="ach-icon">${a.icon}</div>
+              <div class="ach-icon">${displayIcon}</div>
               <div class="ach-meta">
                 <div class="ach-title-row">
                   <span class="ach-no">#${String(idx + 1).padStart(2, "0")}</span>
-                  <span class="ach-name">${a.name}</span>
-                  <span class="ach-badge ${a.unlocked ? "done" : ""}">${a.unlocked ? "✓ 已達成" : "未解鎖"}</span>
+                  <span class="ach-name">${displayName}</span>
+                  <span class="ach-badge ${badgeClass}">${badgeText}</span>
                 </div>
-                <div class="ach-desc">${a.desc}</div>
+                <div class="ach-desc">${displayDesc}</div>
               </div>
             </div>
             <div class="ach-prog-row">
-              <div class="ach-prog-track"><div class="ach-prog-fill" style="width:${a.percent}%"></div></div>
-              <span class="ach-prog-val">${a.cur.toLocaleString()} / ${a.max.toLocaleString()} ${a.unit}</span>
+              <div class="ach-prog-track"><div class="ach-prog-fill" style="width:${progPct}%"></div></div>
+              <span class="ach-prog-val">${progText}</span>
             </div>
           </div>
-        `).join("")}
+        `;
+        }).join("")}
       </div>
     `;
     modal.classList.remove("hidden");
