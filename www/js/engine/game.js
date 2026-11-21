@@ -2001,8 +2001,15 @@ window.SFTW.Game = {
 
       const uList = reinf.units ? reinf.units : (reinf.unit ? [reinf.unit] : []);
       let lastSpawned = transformedUnit;
+      const deadAnchor = (ctx && ctx.unit) ? { x: ctx.unit.x, y: ctx.unit.y } : null;
       for (const uDef of uList) {
-        const pos = window.SFTW.Grid.findNearestOpenTile(this.state.stage, this.state.units, uDef.x, uDef.y);
+        const targetX = ((uDef.spawnAtDeadUnit || uDef.nearDeadUnit || reinf.spawnNearDeadUnit) && deadAnchor)
+          ? deadAnchor.x
+          : uDef.x;
+        const targetY = ((uDef.spawnAtDeadUnit || uDef.nearDeadUnit || reinf.spawnNearDeadUnit) && deadAnchor)
+          ? deadAnchor.y
+          : uDef.y;
+        const pos = window.SFTW.Grid.findNearestOpenTile(this.state.stage, this.state.units, targetX, targetY);
         const newUnit = window.SFTW.createUnitInstance(
           uDef.id,
           uDef.templateId,
@@ -2011,13 +2018,20 @@ window.SFTW.Game = {
           uDef.customName,
           uDef.overrides || {}
         );
+        newUnit.justSpawned = true;
         if (window.SFTW.Campaign) {
-          window.SFTW.Campaign.discoverUnit((uDef.overrides && uDef.overrides.forceTemplateKey) || uDef.templateId);
+          window.SFTW.Campaign.discoverUnit((uDef.overrides && (uDef.overrides.codexId || uDef.overrides.forceTemplateKey)) || uDef.templateId);
         }
         this.state.units.push(newUnit);
         lastSpawned = newUnit;
-        const tag = newUnit.faction === "player" ? "✨ 我方增援" : "⚠️ 敵軍增援";
-        R.addLog(`${tag}【${newUnit.pilotName}／${newUnit.mechName}】抵達戰場！`, true);
+        const tag = newUnit.faction === "player"
+          ? "✨ 我方增援"
+          : (uDef.spawnAtDeadUnit ? "💢 BOSS 變身暴走" : "⚠️ 敵軍增援");
+        const buffNote = newUnit.statBuff ? `【${newUnit.statBuff.label}】` : "";
+        R.addLog(`${tag}【${newUnit.pilotName}／${newUnit.mechName}】${buffNote}登場！`, true);
+      }
+      if (uList.some(u => u.spawnAtDeadUnit)) {
+        window.SFTW.AudioAdapter.playAlarm();
       }
 
       if (lastSpawned) this.state.selectedUnitId = lastSpawned.id;

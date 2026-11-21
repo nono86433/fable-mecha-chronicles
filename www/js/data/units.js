@@ -36,7 +36,7 @@ window.SFTW.getRepairAmount = function getRepairAmount(unit) {
 };
 
 /**
- * 圖鑑收錄清單（共 26 筆：15 名我方機體含膽小獅雙形態＋11 名敵方雜兵與大小 BOSS 含敵對期豬大哥＆暴走睡美人！）
+ * 圖鑑收錄清單（共 27 筆：15 名我方機體含膽小獅雙形態＋12 名敵方雜兵與大小 BOSS 含睡美人夢遊／暴走雙階段！）
  */
 window.SFTW.CodexIds = [
   "redhood",
@@ -62,6 +62,7 @@ window.SFTW.CodexIds = [
   "strawpig_enemy",
   "pillow_golem",
   "witch_subboss",
+  "sleepingbeauty_sleepwalk",
   "sleepingbeauty_boss",
   "apple_drone",
   "evilqueen"
@@ -517,12 +518,49 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "blanket_slam", type: "melee", name: "棉被泰山壓頂", minRange: 1, maxRange: 1, power: 1120, hitBonus: 10, critBonus: 10, quote: "不要吵……全部給我一起乖乖蓋被子！" },
-      { id: "alarm_cannon", type: "ranged", name: "雙聯裝貪睡鬧鐘砲", minRange: 1, maxRange: 3, power: 1260, hitBonus: 12, critBonus: 16, quote: "叮鈴鈴鈴——！讓你們體驗最恐怖的起床氣波動砲！" }
+      { id: "alarm_cannon", type: "ranged", name: "雙聯裝貪睡鬧鐘砲", minRange: 2, maxRange: 4, power: 1260, hitBonus: 12, critBonus: 16, quote: "叮鈴鈴鈴——！讓你們體驗最恐怖的起床氣波動砲！" }
     ],
     defeatQuote: "嗚嗚……我的頂級記憶床墊破洞了，先回去補眠……"
   },
 
-  // 敵方 BOSS 時期的睡美人（第 7 話強制睡眠領域大 BOSS，於圖鑑中與友方時期分開呈現！）
+  // 敵方第 1 階段：遭黑魔女催眠洗腦夢遊中的睡美人（第 7 話 Phase 1 BOSS）
+  sleepingbeauty_sleepwalk: {
+    templateId: "sleepingbeauty_sleepwalk",
+    codexId: "sleepingbeauty_sleepwalk",
+    spriteId: "sleepingbeauty_sleepwalk",
+    roleType: "tank",
+    faction: "enemy",
+    isBoss: true,
+    bossTier: "main",
+    factionLabel: "黑童話帝國・催眠洗腦期（Phase 1）",
+    level: 6,
+    mechName: "極致賴床號（夢遊巡航型）",
+    pilotName: "睡美人・奧蘿拉（洗腦夢遊）",
+    pilotBio: "第 7 話第一階段：遭到黑魔女施放催眠控制環，在深層熟睡與夢遊自動巡航狀態下阻攔入侵者。",
+    mechLore: "由黑魔女的翠綠紫霧催眠信號遙控運作的自動防禦形態。雖處於夢遊巡航模式，仍具備極厚記憶床墊裝甲與 2–4 格遠程鬧鐘主砲！",
+    pilotLore: "被黑魔女洗腦陷入百年熟睡的奧蘿拉。全程緊閉雙眼迷迷糊糊迎敵——然而一旦把這台夢遊機體打爆把她徹底吵醒，就會引爆恐怖的第二階段起床氣暴走！",
+    shortTag: "夢",
+    role: "👑 第 7 話 BOSS（Phase 1・洗腦夢遊＋2-4 格砲擊）",
+    maxHp: 7600,
+    maxSp: 0,
+    move: 4,
+    armor: 146,
+    mechAccuracy: 80,
+    mobility: 58,
+    repairCost: 0,
+    bounty: 4200,
+    pilotStats: { melee: 118, shooting: 152, evasion: 104, accuracy: 142, defense: 148, skill: 136 },
+    growth: { melee: 2, shooting: 5, evasion: 2, accuracy: 4, defense: 5, skill: 4 },
+    spirits: [],
+    spiritQuotes: {},
+    weapons: [
+      { id: "sleepwalk_blanket", type: "melee", name: "夢遊棉被自動拍擊", minRange: 1, maxRange: 1, power: 1060, hitBonus: 10, critBonus: 8, quote: "呼……唔嗯……好吵喔……自動驅離……" },
+      { id: "sleepwalk_alarm_cannon", type: "ranged", name: "夢遊催眠長程砲", minRange: 2, maxRange: 4, power: 1180, hitBonus: 12, critBonus: 12, quote: "唔……不准靠近床墊……催眠波動砲……發射……" }
+    ],
+    defeatQuote: "唔……床架……裂開了……？！"
+  },
+
+  // 敵方第 2 階段：起床氣徹底爆發的暴走睡美人（第 7 話 Phase 2 真・大 BOSS，出場套用全能力 +20% 暴走 BUFF！）
   sleepingbeauty_boss: {
     templateId: "sleepingbeauty_boss",
     codexId: "sleepingbeauty_boss",
@@ -531,32 +569,32 @@ window.SFTW.UnitTemplates = {
     faction: "enemy",
     isBoss: true,
     bossTier: "main",
-    factionLabel: "黑童話帝國・強制睡眠領域",
-    level: 6,
+    factionLabel: "強制睡眠暴走領域（Phase 2）",
+    level: 7,
     mechName: "極致賴床號（夢魘暴走要塞）",
-    pilotName: "睡美人・奧蘿拉（催眠暴走）",
-    pilotBio: "第 7 話遭黑魔女以紫色荊棘催眠結界控制、同時被吵醒而爆發恐怖起床氣的敵方大 BOSS！",
-    mechLore: "遭黑魔女偷偷接上高壓夢境抽電纜與暗紫荊棘魔力鎖鏈的暴走要塞形態！機首裝甲泛起暗紅警戒魔眼，雙肩砲口持續充能致命紫紅催眠光束，耐久高達 11,600。",
-    pilotLore: "敵對時期的奧蘿拉。在黑魔女催眠迷霧與百年賴床怨念雙重影響下雙瞳泛紫、冷笑著向所有企圖叫醒她的入侵者傾瀉重砲，直到鬧鐘砲被轟爆才清醒歸隊加入我方。",
+    pilotName: "睡美人・奧蘿拉（起床氣暴走）",
+    pilotBio: "第 7 話第二階段：被強行轟醒後掙脫黑魔女催眠、卻因百年份起床氣全面失控的恐怖暴走大 BOSS！",
+    mechLore: "起床氣能量衝破上限後變身而成的暗紫荊棘要塞形態！機首裝甲亮起暗紅魔眼，周身纏繞暴走紫電並使自身與周圍護衛全能力飆升 +20%，搭載 2–4 格毀滅級暗紫重砲！",
+    pilotLore: "雙眼泛起駭人紫紅雷光的極度暴走狀態。這時候的她毫無半點撒嬌或迷糊，只想把所有敢吵醒她睡覺的傢伙連同戰場一起炸個粉碎！",
     shortTag: "王",
-    role: "👑 第 7 話大 BOSS・強制睡眠暴走要塞",
-    maxHp: 11600,
+    role: "👑 第 7 話大 BOSS（Phase 2・起床氣暴走＋全能力 +20%）",
+    maxHp: 9600,
     maxSp: 0,
     move: 4,
-    armor: 158,
+    armor: 148,
     mechAccuracy: 84,
     mobility: 60,
     repairCost: 0,
-    bounty: 7500,
-    pilotStats: { melee: 126, shooting: 164, evasion: 108, accuracy: 150, defense: 158, skill: 146 },
+    bounty: 7800,
+    pilotStats: { melee: 126, shooting: 162, evasion: 108, accuracy: 148, defense: 154, skill: 146 },
     growth: { melee: 2, shooting: 5, evasion: 2, accuracy: 4, defense: 5, skill: 4 },
     spirits: [],
     spiritQuotes: {},
     weapons: [
-      { id: "nightmare_blanket_slam", type: "melee", name: "夢魘荊棘棉被壓頂", minRange: 1, maxRange: 1, power: 1180, hitBonus: 12, critBonus: 12, quote: "吵醒我睡覺的人……全都被紫荊棘跟棉被永遠埋起來吧！" },
-      { id: "nightmare_alarm_cannon", type: "ranged", name: "暗紫強制睡眠重砲", minRange: 1, maxRange: 3, power: 1320, hitBonus: 14, critBonus: 18, quote: "不准吵我補眠！！吃下強制睡眠領域的暗紫主砲吧！" }
+      { id: "nightmare_blanket_slam", type: "melee", name: "夢魘荊棘粉碎壓頂", minRange: 1, maxRange: 1, power: 1160, hitBonus: 12, critBonus: 14, quote: "吵醒我睡覺的傢伙，全部給我壓成肉餅！！" },
+      { id: "nightmare_alarm_cannon", type: "ranged", name: "暗紫暴走毀滅重砲", minRange: 2, maxRange: 4, power: 1280, hitBonus: 14, critBonus: 18, quote: "吵死了！！全部連同這座城堡一起灰飛煙滅吧！！" }
     ],
-    defeatQuote: "嗚哇——太吵了啦！！黑紫色的迷霧散開了……我起來了就是嘛！"
+    defeatQuote: "可惡……暴走的力氣終於耗盡了……！"
   },
 
   // 失蹤的豬二哥！第 11 話創意登場，三隻小豬兄弟正式大團圓！
@@ -767,7 +805,7 @@ window.SFTW.UnitTemplates = {
     spirits: [],
     weapons: [
       { id: "wolf_claw_2", type: "melee", name: "拆屋鐵鎚", minRange: 1, maxRange: 1, power: 880, hitBonus: 5, critBonus: 5, quote: "給我拆！通通都是違章建築！" },
-      { id: "air_mortar", type: "ranged", name: "高壓吹風迫擊砲", minRange: 2, maxRange: 3, power: 980, hitBonus: 6, critBonus: 8, quote: "呼——吹飛你的屋頂啦！" }
+      { id: "air_mortar", type: "ranged", name: "高壓吹風迫擊砲", minRange: 2, maxRange: 4, power: 980, hitBonus: 6, critBonus: 8, quote: "呼——吹飛你的屋頂啦！" }
     ],
     defeatQuote: "工地主任救命啊！這群主角不講武德啦！"
   },
@@ -835,7 +873,7 @@ window.SFTW.UnitTemplates = {
     spirits: [],
     weapons: [
       { id: "fang_blade_s2", type: "melee", name: "強化惡狼破城刃", minRange: 1, maxRange: 1, power: 1180, hitBonus: 12, critBonus: 14, quote: "這次我連建築工地跟你們一起劈成兩半！" },
-      { id: "typhoon_cannon", type: "ranged", name: "十七級颱風吹氣砲", minRange: 1, maxRange: 3, power: 1260, hitBonus: 10, critBonus: 12, quote: "十七級強風警報！給我連機甲一起吹飛吧！" }
+      { id: "typhoon_cannon", type: "ranged", name: "十七級颱風吹氣砲", minRange: 2, maxRange: 4, power: 1260, hitBonus: 10, critBonus: 12, quote: "十七級強風警報！給我連機甲一起吹飛吧！" }
     ],
     defeatQuote: "不、不可能！我的十七級颱風砲居然吹不動？！分期付款怎麼辦啊——！"
   },
@@ -901,7 +939,7 @@ window.SFTW.UnitTemplates = {
     spirits: [],
     weapons: [
       { id: "mirror_whip", type: "melee", name: "魔鏡電漿鞭擊", minRange: 1, maxRange: 1, power: 1240, hitBonus: 14, critBonus: 16, quote: "沒教養的丫頭，給我乖乖回閣樓掃地！" },
-      { id: "debt_laser", type: "ranged", name: "連本帶利魔鏡砲", minRange: 1, maxRange: 3, power: 1320, hitBonus: 12, critBonus: 16, quote: "連本帶利一起清算！魔鏡主砲，發射！" }
+      { id: "debt_laser", type: "ranged", name: "連本帶利魔鏡砲", minRange: 2, maxRange: 4, power: 1320, hitBonus: 12, critBonus: 16, quote: "連本帶利一起清算！魔鏡主砲，發射！" }
     ],
     defeatQuote: "荒唐……我的貴賓機甲竟然被一群童話屁孩打壞了……！"
   },
@@ -933,7 +971,7 @@ window.SFTW.UnitTemplates = {
     spirits: [],
     weapons: [
       { id: "pillow_bonk", type: "melee", name: "重磅羽絨枕頭砸擊", minRange: 1, maxRange: 1, power: 960, hitBonus: 8, critBonus: 6, quote: "乖……躺下來睡覺吧……！" },
-      { id: "lullaby_wave", type: "ranged", name: "催眠羽絨擴散砲", minRange: 1, maxRange: 3, power: 1040, hitBonus: 10, critBonus: 8, quote: "搖籃曲音波最大出力……哈啊……" }
+      { id: "lullaby_wave", type: "ranged", name: "催眠羽絨擴散砲", minRange: 2, maxRange: 4, power: 1040, hitBonus: 10, critBonus: 8, quote: "搖籃曲音波最大出力……哈啊……" }
     ],
     defeatQuote: "嗚啊……羽絨漫天飛了……好想繼續睡……"
   },
@@ -967,7 +1005,7 @@ window.SFTW.UnitTemplates = {
     spirits: [],
     weapons: [
       { id: "spindle_lance", type: "melee", name: "詛咒紡錘穿刺槍", minRange: 1, maxRange: 1, power: 1220, hitBonus: 12, critBonus: 18, quote: "被這根紡錘刺到，就乖乖睡上一百年吧！" },
-      { id: "thorn_beam", type: "ranged", name: "翡翠荊棘魔導砲", minRange: 1, maxRange: 3, power: 1160, hitBonus: 12, critBonus: 14, quote: "別想打擾帝國的能源計畫，全部給我退下！" }
+      { id: "thorn_beam", type: "ranged", name: "翡翠荊棘魔導砲", minRange: 2, maxRange: 4, power: 1160, hitBonus: 12, critBonus: 14, quote: "別想打擾帝國的能源計畫，全部給我退下！" }
     ],
     defeatQuote: "哼……竟然敢弄壞我的紡錘機！先撤退重整戰線！"
   },
@@ -999,7 +1037,7 @@ window.SFTW.UnitTemplates = {
     spirits: [],
     weapons: [
       { id: "apple_ram", type: "melee", name: "鐵皮毒果撞擊", minRange: 1, maxRange: 1, power: 960, hitBonus: 10, critBonus: 8, quote: "嗶嗶——強制試吃免費毒蘋果！" },
-      { id: "toxic_juice_beam", type: "ranged", name: "酸蝕果汁擴散雷射", minRange: 1, maxRange: 3, power: 1120, hitBonus: 12, critBonus: 12, quote: "滴滴答答！高濃縮過期蘋果酸雷射發射！" }
+      { id: "toxic_juice_beam", type: "ranged", name: "酸蝕果汁擴散雷射", minRange: 2, maxRange: 4, power: 1120, hitBonus: 12, critBonus: 12, quote: "滴滴答答！高濃縮過期蘋果酸雷射發射！" }
     ],
     defeatQuote: "嗶——果核過熱……蘋果派烤焦了……！"
   },
@@ -1153,7 +1191,36 @@ window.SFTW.clearStatDebuff = function clearStatDebuff(unit, fullHeal = true) {
 };
 
 /**
- * 依模板建立戰場上的機體實例（自動套用 10 改、全改 BONUS、角色定位、輔助修理、守備待命與初始 DEBUFF）
+ * 套用「全能力強化 BUFF」（例如第 7 話暴走睡美人與其身旁增援敵軍：HP／裝甲／命中／運動性／武裝威力／六維全數 +20%！）
+ */
+window.SFTW.applyStatBuff = function applyStatBuff(unit, config = {}) {
+  if (!unit) return unit;
+  const mult = typeof config.multiplier === "number" ? config.multiplier : 1.2;
+  const pct = Math.round((mult - 1) * 100);
+  unit.maxHp = Math.round(unit.maxHp * mult);
+  unit.hp = unit.maxHp;
+  unit.armor = Math.round(unit.armor * mult);
+  unit.mechAccuracy = Math.round(unit.mechAccuracy * mult);
+  unit.mobility = Math.round(unit.mobility * mult);
+  unit.weapons.forEach(w => {
+    w.power = Math.round(w.power * mult);
+  });
+  for (const k of Object.keys(unit.pilotStats)) {
+    unit.pilotStats[k] = Math.round(unit.pilotStats[k] * mult);
+  }
+  unit.statBuff = {
+    id: config.id || "rage_up",
+    icon: config.icon || "💢",
+    label: config.label || `起床氣暴走（全能力 +${pct}%）`,
+    desc: config.desc || `HP、裝甲、命中、運動性、武裝威力與駕駛員六維全數提升 +${pct}%！`,
+    multiplier: mult,
+    pct
+  };
+  return unit;
+};
+
+/**
+ * 依模板建立戰場上的機體實例（自動套用 10 改、全改 BONUS、角色定位、輔助修理、守備待命、初始 DEBUFF／BUFF）
  */
 window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templateId, x, y, customName, overrides = {}) {
   const tpl = window.SFTW.getActiveTemplate(templateId, overrides.forceTemplateKey || null);
@@ -1232,11 +1299,15 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     hasMoved: false,
     hasActed: false,
     buffs: {},
-    statDebuff: null
+    statDebuff: null,
+    statBuff: null
   };
 
   if (overrides.initialDebuff) {
     window.SFTW.applyStatDebuff(inst, overrides.initialDebuff);
+  }
+  if (overrides.initialBuff) {
+    window.SFTW.applyStatBuff(inst, overrides.initialBuff);
   }
   return inst;
 };

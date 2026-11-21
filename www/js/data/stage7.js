@@ -51,36 +51,98 @@ window.SFTW.Stage7 = {
     { id: "u4_pillow_3",   templateId: "pillow_golem",  x: 10, y: 9, customName: "夢魘枕頭兵 C", overrides: { level: 6, maxHp: 4800 } },
     // 小 BOSS：黑魔女・梅菲絲（Lv.5）
     { id: "u4_subboss",    templateId: "witch_subboss", x: 9,  y: 5, overrides: { level: 6, maxHp: 8800, armor: 134 } },
-    // 大 BOSS：睡美人・奧蘿拉（Lv.6，敵方強制睡眠暴走要塞形態，擁有專屬敵方 BOSS 立繪與圖鑑條目！）
+    // 大 BOSS（第一階段）：睡美人・奧蘿拉（被黑魔女催眠洗腦夢遊中！擊破後因極度起床氣現場暴走變身第二階段＋全體 +20% BUFF！）
     {
       id: "u4_mainboss",
-      templateId: "sleepingbeauty_boss",
+      templateId: "sleepingbeauty_sleepwalk",
       x: 12,
       y: 2,
-      customName: "睡美人・奧蘿拉（強制睡眠暴走）",
+      customName: "睡美人・奧蘿拉（洗腦夢遊中）",
       overrides: {
         faction: "enemy",
         isBoss: true,
         bossTier: "main",
         level: 6,
-        maxHp: 11600,
-        armor: 158,
-        bounty: 7500,
-        role: "第 7 話大 BOSS・強制睡眠暴走要塞"
+        maxHp: 7600,
+        armor: 146,
+        bounty: 4200,
+        role: "第 7 話大 BOSS（Phase 1・洗腦夢遊形態）"
       }
     }
   ],
 
-  // 增援：1. 擊破小 BOSS 黑魔女立即觸發（onUnitDefeated）；2. 第 4 回合敵方階段開始（enemyPhaseStart）
+  // 增援與兩階段變身：
+  // 1. 擊破 Phase 1 洗腦夢遊睡美人 → 原地暴走變身 Phase 2【夢魘暴走要塞】並於身旁召喚 2 台枕頭護衛，三機全數套用全屬性 +20% 暴走 BUFF！
+  // 2. 第 2 回合敵方階段開始：午休枕頭兵 1 台增援
   reinforcements: [
     {
-      id: "s4_reinf_on_subboss",
+      id: "s7_sleep_phase2_rage",
       trigger: "onUnitDefeated",
-      targetTemplateId: "witch_subboss",
+      targetUnitId: "u4_mainboss",
       faction: "enemy",
+      spawnNearDeadUnit: true,
       units: [
-        { id: "u4_reinf_p1", templateId: "pillow_golem", x: 13, y: 4, customName: "起床氣枕頭兵 A", overrides: { level: 6, maxHp: 4800 } },
-        { id: "u4_reinf_p2", templateId: "pillow_golem", x: 11, y: 0, customName: "起床氣枕頭兵 B", overrides: { level: 6, maxHp: 4800 } }
+        {
+          id: "u4_mainboss_rage",
+          templateId: "sleepingbeauty_boss",
+          x: 12,
+          y: 2,
+          spawnAtDeadUnit: true,
+          customName: "睡美人・奧蘿拉（起床氣暴走）",
+          overrides: {
+            faction: "enemy",
+            isBoss: true,
+            bossTier: "main",
+            level: 7,
+            bounty: 7800,
+            role: "第 7 話大 BOSS（Phase 2・起床氣暴走＋全能力 +20%）",
+            initialBuff: {
+              id: "sleep_rage_20",
+              icon: "💢",
+              label: "起床氣暴走（全能力 +20%）",
+              multiplier: 1.2,
+              desc: "百年份起床氣全面失控！HP、裝甲、命中、運動性、武裝威力與六維全數提升 +20%！"
+            }
+          }
+        },
+        {
+          id: "u4_rage_p1",
+          templateId: "pillow_golem",
+          x: 11,
+          y: 2,
+          nearDeadUnit: true,
+          customName: "暴走近衛枕頭兵 A",
+          overrides: {
+            level: 6,
+            maxHp: 4800,
+            initialBuff: {
+              id: "sleep_rage_20",
+              icon: "💢",
+              label: "起床氣共鳴（全能力 +20%）",
+              multiplier: 1.2,
+              desc: "受暴走睡美人領域共振強化！HP、裝甲、命中、運動性、武裝威力與六維全數提升 +20%！"
+            }
+          }
+        },
+        {
+          id: "u4_rage_p2",
+          templateId: "pillow_golem",
+          x: 12,
+          y: 3,
+          nearDeadUnit: true,
+          customName: "暴走近衛枕頭兵 B",
+          overrides: {
+            level: 6,
+            maxHp: 4800,
+            initialBuff: {
+              id: "sleep_rage_20",
+              icon: "💢",
+              label: "起床氣共鳴（全能力 +20%）",
+              multiplier: 1.2,
+              desc: "受暴走睡美人領域共振強化！HP、裝甲、命中、運動性、武裝威力與六維全數提升 +20%！"
+            }
+          }
+        }
       ],
       dialogue: [
         {
@@ -88,14 +150,21 @@ window.SFTW.Stage7 = {
           faction: "enemy",
           side: "right",
           sprite: "sleepingbeauty_boss",
-          text: "唔嗯……外面的爆炸聲好吵喔……黑魔女你怎麼被打飛了啦！枕頭守衛隊，快出來幫我把窗簾拉上！"
+          text: "（暗紫荊棘與高壓雷電瞬間包覆整座床架要塞！）這座城堡裡敢吵我睡覺的傢伙——一個都別想活著離開！！近衛隊全體出力解放，給我轟碎他們！！"
+        },
+        {
+          speaker: "稻草人・史凱爾",
+          faction: "player",
+          side: "left",
+          sprite: "scarecrow",
+          text: "警報！！她的機體竟然進入第二階段暴走了——連身邊突然冒出來的兩台枕頭護衛也一起遭到狂暴增幅，小心她 2–4 格的超遠暗紫重砲！"
         },
         {
           speaker: "小紅帽",
           faction: "player",
           side: "left",
           sprite: "redhood",
-          text: "不好！打倒小 BOSS 黑魔女把大 BOSS 睡美人的起床氣吵醒，她叫出枕頭兵增援了！"
+          text: "唔哇，起床氣竟然比黑魔女的催眠還恐怖十倍！！大家穩住陣型，一口氣把暴走的極致賴床號徹底打停吧！"
         }
       ]
     },
@@ -119,7 +188,7 @@ window.SFTW.Stage7 = {
     }
   ],
 
-  // 雙 BOSS 擊墜當下立即觸發對話！
+  // 雙 BOSS 與兩階段變身擊墜對話！
   unitDefeatDialogues: {
     witch_subboss: [
       {
@@ -127,7 +196,7 @@ window.SFTW.Stage7 = {
         faction: "enemy",
         side: "right",
         sprite: "witch_subboss",
-        text: "可惡……我的荊棘紡錘機居然撐不住！算了，反正奧蘿拉的極致賴床號已經啟動，這下你們自己去承受她的起床氣吧！"
+        text: "可惡……我的荊棘紡錘機居然撐不住！哼，反正奧蘿拉的催眠控制環還沒解除，要是你們硬把她轟醒，就等著承受她百年份的起床氣吧！"
       },
       {
         speaker: "旁白",
@@ -141,23 +210,67 @@ window.SFTW.Stage7 = {
         speaker: "旁白",
         faction: "neutral",
         side: "none",
-        text: "（叮鈴鈴鈴鈴——！！極致賴床號的雙門鬧鐘被震得齊聲狂響，頂級記憶床墊護盾徹底失效！）"
+        text: "（轟隆！！夢遊巡航控制環應聲碎裂，黑魔女的催眠迷霧瞬間消散——然而雙人床駕駛艙裡卻猛然爆發出令人窒息的暗紫殺氣！！）"
       },
       {
         speaker: "睡美人・奧蘿拉",
         faction: "enemy",
         side: "right",
+        sprite: "sleepingbeauty_boss",
+        text: "……吵死了。到底有完沒完……？！黑魔女那點催眠根本算什麼，你們居然敢在我睡得最沉的時候轟爆我的床架？！"
+      },
+      {
+        speaker: "睡美人・奧蘿拉",
+        faction: "enemy",
+        side: "right",
+        sprite: "sleepingbeauty_boss",
+        text: "不可原諒！！百年份的起床氣現在全部還給你們——極致賴床號，【夢魘暴走要塞】全解放！！枕頭近衛隊，立刻到我身邊集結！！"
+      }
+    ],
+    u4_mainboss_rage: [
+      {
+        speaker: "旁白",
+        faction: "neutral",
+        side: "none",
+        text: "（叮鈴鈴鈴鈴——！！暗紫荊棘暴走能量徹底耗盡崩解，雙門鬧鐘震天狂響，極致賴床號終於停止失控！）"
+      },
+      {
+        speaker: "睡美人・奧蘿拉",
+        faction: "player",
+        side: "right",
         sprite: "sleepingbeauty",
-        text: "嗚哇——太吵了啦！！我起來了、我起來了就是嘛！別再搖我的床架了！！"
+        text: "哈啊……哈啊……剛才我好像氣到徹底失控了……頭好暈，這下真的完全醒過來了……"
       }
     ]
   },
 
-  // 宿敵首次交戰對話
+  // 宿敵首次交戰對話（區分 Phase 1 洗腦夢遊 vs Phase 2 起床氣暴走！）
   battleDialogues: [
     {
-      id: "s4_red_vs_sleep",
-      label: "小紅帽 vs 睡美人・奧蘿拉（大BOSS）",
+      id: "s4_red_vs_sleepwalk",
+      label: "小紅帽 vs 睡美人（Phase 1 洗腦夢遊）",
+      unitA: "redhood",
+      unitB: "sleepingbeauty_sleepwalk",
+      dialogue: [
+        {
+          speaker: "小紅帽",
+          faction: "player",
+          side: "left",
+          sprite: "redhood",
+          text: "睡美人！都已經下午三點了，你開著強制睡眠領域讓整座小鎮都在打瞌睡，快點清醒過來啦！"
+        },
+        {
+          speaker: "睡美人・奧蘿拉",
+          faction: "enemy",
+          side: "right",
+          sprite: "sleepingbeauty_sleepwalk",
+          text: "呼……唔嗯……梅菲絲說不能讓外人靠近床墊……夢遊防禦模式……啟動……"
+        }
+      ]
+    },
+    {
+      id: "s4_red_vs_sleep_rage",
+      label: "小紅帽 vs 暴走睡美人（Phase 2 起床氣大爆發！）",
       unitA: "redhood",
       unitB: "sleepingbeauty_boss",
       dialogue: [
@@ -166,14 +279,14 @@ window.SFTW.Stage7 = {
           faction: "player",
           side: "left",
           sprite: "redhood",
-          text: "睡美人！都已經下午三點了，你開著強制睡眠領域讓整座小鎮都在打瞌睡，快點起床啦！"
+          text: "奧蘿拉小姐冷靜一點啊！我們是來幫你解除黑魔女催眠的，不是故意吵你睡覺的啦！"
         },
         {
           speaker: "睡美人・奧蘿拉",
           faction: "enemy",
           side: "right",
           sprite: "sleepingbeauty_boss",
-          text: "唔……再讓我睡五分鐘嘛……冷氣 18 度配頂級記憶床墊根本出不去，吵我的人一律吃棉被砲！"
+          text: "少廢話！！不管是黑魔女還是你們，吵醒本公主睡覺就是死罪！！給我吃下全出力暗紫暴走重砲！！"
         }
       ]
     },
@@ -188,20 +301,20 @@ window.SFTW.Stage7 = {
           faction: "player",
           side: "left",
           sprite: "cinderella",
-          text: "繼母才剛逼我午夜十二點斷電，你們又逼大家下午強制睡覺——黑童話帝國根本是作息糾察隊吧？！"
+          text: "繼母才剛逼我午夜十二點斷電，你們又洗腦別人下午強制睡覺——黑童話帝國根本是作息糾察隊吧？！"
         },
         {
           speaker: "黑魔女・梅菲絲",
           faction: "enemy",
           side: "right",
           sprite: "witch_subboss",
-          text: "哼，你懂什麼？只要全大陸都陷入深層睡眠，帝國就能白嫖源源不絕的夢境電力！乖乖被紡錘刺中吧！"
+          text: "哼，你懂什麼？只要把奧蘿拉鎖在夢遊催眠裡，整個領域就能替帝國源源不絕產出夢境電力！乖乖被紡錘刺中吧！"
         }
       ]
     },
     {
-      id: "s4_brick_vs_sleep",
-      label: "豬三弟 vs 睡美人・奧蘿拉（大BOSS）",
+      id: "s4_brick_vs_sleep_rage",
+      label: "豬三弟 vs 暴走睡美人（Phase 2）",
       unitA: "brickpig",
       unitB: "sleepingbeauty_boss",
       dialogue: [
@@ -210,20 +323,20 @@ window.SFTW.Stage7 = {
           faction: "player",
           side: "left",
           sprite: "brickpig",
-          text: "慢著！你這台雙人床要塞的床架居然用的是 H 型鋼結構？！這抗震係數簡直是建築奇蹟啊！"
+          text: "慢著！你暴走後這台雙人床要塞的 H 型鋼床架居然連紫電都扛得住？！這抗震係數簡直是建築奇蹟啊！"
         },
         {
           speaker: "睡美人・奧蘿拉",
           faction: "enemy",
           side: "right",
           sprite: "sleepingbeauty_boss",
-          text: "嘿嘿……被內行人誇獎了呢……不過就算你誇我的床架，我也絕對不會起床的喔！"
+          text: "吵死了！誰管你什麼建築結構——敢打擾我補眠，我就連你那台水泥方塊一起轟成碎石！！"
         }
       ]
     }
   ],
 
-  // 第 7 話開場劇情（接續第 3 話尾聲 → 揭曉黑魔女與睡美人雙 BOSS 登場！）
+  // 第 7 話開場劇情（揭曉黑魔女洗腦夢遊中的睡美人！）
   prologueDialogue: [
     {
       scene: "📍 北境荊棘城堡外圍｜強制睡眠領域",
@@ -231,7 +344,7 @@ window.SFTW.Stage7 = {
       speaker: "旁白",
       faction: "neutral",
       side: "none",
-      text: "小紅帽一行人追著帝國訊號來到北境城堡，空氣中竟飄滿了令人眼皮直往下掉的淡淡薰衣草霧氣……"
+      text: "小紅帽一行人追著帝國訊號來到北境城堡，空氣中竟飄滿了令人眼皮直往下掉的紫翠催眠霧氣……"
     },
     {
       speaker: "皮諾丘",
@@ -245,34 +358,34 @@ window.SFTW.Stage7 = {
       faction: "enemy",
       side: "right",
       sprite: "witch_subboss",
-      text: "呵呵呵，歡迎光臨『強制睡眠領域』！為了給黑童話帝國發電，就請你們乖乖加入奧蘿拉的百年午休行列吧！"
+      text: "呵呵呵，歡迎光臨『強制睡眠領域』！我早就對奧蘿拉施下深層洗腦催眠，讓她在夢遊中替帝國源源不絕發電——你們也一起躺下吧！"
     },
     {
       speaker: "睡美人・奧蘿拉",
       faction: "enemy",
       side: "right",
-      sprite: "sleepingbeauty_boss",
-      text: "唔嗯……梅菲絲，外面怎麼這麼吵呀……說好只要我繼續躺在頂級記憶床墊上，就不會有人來叫我起床的嘛……"
+      sprite: "sleepingbeauty_sleepwalk",
+      text: "呼……唔嗯……梅菲絲說外面的聲音好吵……自動巡航……把入侵者……通通趕走……"
     },
     {
       speaker: "灰姑娘・辛德瑞拉",
       faction: "player",
       side: "left",
       sprite: "cinderella",
-      text: "天哪，前面是小 BOSS【黑魔女】，後方那台超巨大的移動雙人床要塞就是大 BOSS【睡美人】本人嗎？！"
+      text: "天哪，後方那台雙人床要塞裡的睡美人竟然閉著眼睛在夢遊作戰？！她完全被黑魔女洗腦控制了！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "大家打起精神！先把顧門的黑魔女解決，再去把睡美人的鬧鐘砲徹底敲響、把她叫醒吧！"
+      text: "大家打起精神！先把顧門的黑魔女解決，再把睡美人機體上的洗腦控制環打破、把她叫醒吧！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "本關為雙 BOSS 戰！先突破前線【副・黑魔女（小BOSS）】與夢魘枕頭兵，再聯手迎戰後方【王・睡美人（大BOSS）】！"
+      text: "本關為雙 BOSS ＋ 兩階段變身戰！注意砲擊敵軍與睡美人皆具備【2–4 格】遠程砲擊能力，擊破夢遊形態後將引爆第二階段暴走！"
     }
   ],
 
