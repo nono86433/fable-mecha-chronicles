@@ -15,9 +15,80 @@ window.SFTW.PilotStatMeta = [
   { key: "skill",    label: "技量", desc: "高於敵方技量時提高爆擊率" }
 ];
 
-window.SFTW.TOTAL_CAMPAIGN_STAGES = 25; // 全長篇戰役共 25 話（最終決戰五連戰：第 21～25 話，最終第 25 話迎戰外婆・紅豆湯武神！）
-window.SFTW.IMPLEMENTED_MAX_STAGE = 25; // 全 25 話完整實裝！
+window.SFTW.TOTAL_CAMPAIGN_STAGES = 25; // 全長篇戰役共 25 話（含第 11～14 話 A／B 分支路線，最終第 25 話迎戰外婆・紅豆湯武神！）
+window.SFTW.IMPLEMENTED_MAX_STAGE = 25; // 全 25 話（含 A／B 分支共 29 關）完整實裝！
 window.SFTW.TEST_UNLOCK_ALL_CODEX = true; // 測試版本：圖鑑直接全開，方便隨時檢視所有敵我機體與駕駛員立繪！
+window.SFTW.ACE_KILL_THRESHOLD = 50; // 擊破數達 50 台即覺醒王牌（ACE）特殊能力！
+
+/**
+ * 各駕駛員 50 擊破 ACE 王牌特殊能力清單（預留欄位框架，後續可逐一補上專屬效果數值！）
+ */
+window.SFTW.PilotAceBonuses = {
+  redhood:        { name: "赤紅王牌（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  pinocchio:      { name: "誠實匠師（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  brickpig:       { name: "鋼筋要塞（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  scarecrow:      { name: "超智戰術（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  tinman:         { name: "鋼鐵紅心（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  lion:           { name: "百獸霸氣（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  cinderella:     { name: "午夜舞者（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  strawpig:       { name: "極速草屋（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  sleepingbeauty: { name: "深眠領域（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  woodpig:        { name: "千年木魂（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  snowwhite:      { name: "極光魔鏡（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  alice:          { name: "量子茶會（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  mermaid:        { name: "潮汐歌姬（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  hansel:         { name: "薑餅壁壘（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
+  gretel:         { name: "糖霜疾風（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" }
+};
+
+/**
+ * 關卡鍵值標準化與 A／B 分支輔助函式
+ */
+window.SFTW.normalizeStageId = function normalizeStageId(stageKey) {
+  if (stageKey === null || stageKey === undefined) return 1;
+  const s = String(stageKey).trim().toUpperCase();
+  if (/^(11|12|13|14)[AB]$/.test(s)) return s;
+  const n = Number(s);
+  if (!Number.isNaN(n) && n >= 1) {
+    if (n >= 11 && n <= 14) {
+      const route = (window.SFTW.Campaign && window.SFTW.Campaign.data && window.SFTW.Campaign.data.selectedRoute === "B") ? "B" : "A";
+      return `${n}${route}`;
+    }
+    return n;
+  }
+  return 1;
+};
+
+window.SFTW.getStageOrderNum = function getStageOrderNum(stageKey) {
+  if (typeof stageKey === "number") return stageKey;
+  const m = String(stageKey || "1").match(/^(\d+)/);
+  return m ? Number(m[1]) : 1;
+};
+
+window.SFTW.getStage = function getStage(stageKey) {
+  const norm = window.SFTW.normalizeStageId(stageKey);
+  if (window.SFTW.Stages && window.SFTW.Stages[norm]) return window.SFTW.Stages[norm];
+  if (window.SFTW.Stages && window.SFTW.Stages[stageKey]) return window.SFTW.Stages[stageKey];
+  return (window.SFTW.Stages && window.SFTW.Stages[1]) || window.SFTW.Stage1;
+};
+
+window.SFTW.getNextStageId = function getNextStageId(stageKey, routeOverride = null) {
+  const norm = window.SFTW.normalizeStageId(stageKey);
+  if (norm === 10) {
+    const r = routeOverride || (window.SFTW.Campaign && window.SFTW.Campaign.data && window.SFTW.Campaign.data.selectedRoute) || "A";
+    return r === "B" ? "11B" : "11A";
+  }
+  if (norm === "11A") return "12A";
+  if (norm === "12A") return "13A";
+  if (norm === "13A") return "14A";
+  if (norm === "14A") return 15;
+  if (norm === "11B") return "12B";
+  if (norm === "12B") return "13B";
+  if (norm === "13B") return "14B";
+  if (norm === "14B") return 15;
+  const num = window.SFTW.getStageOrderNum(norm);
+  return Math.min(window.SFTW.IMPLEMENTED_MAX_STAGE || 25, num + 1);
+};
 
 /**
  * 50 格全改造 BONUS（每台機體 5 項各滿 10 改 = 50 格完成後，6 選 1 永久鎖定不可更改！）
@@ -57,6 +128,7 @@ window.SFTW.Campaign = {
     return {
       level: tpl ? (tpl.level || 1) : 1,
       exp: 0,
+      kills: 0,
       maxSp: tpl ? tpl.maxSp : 60,
       stats: tpl && tpl.pilotStats ? { ...tpl.pilotStats } : {
         melee: 120, shooting: 120, evasion: 120, accuracy: 120, defense: 120, skill: 120
@@ -74,6 +146,7 @@ window.SFTW.Campaign = {
     }
     return {
       gold: 0,
+      selectedRoute: null, // null | "A" | "B"（第 10 話通關後選擇！）
       currentStageId: 1,
       lastStageId: 1,
       lastScene: "stage", // "stage" | "intermission"
@@ -82,11 +155,11 @@ window.SFTW.Campaign = {
       lastSavedAt: null,
       hasProgress: false,
       clearedStages: [],
-      redhoodState: "mk1", // "mk1" | "injured" (第5話大破後、第6話無法出戰) | "mk2" (第7話換乘二號機，繼承全部改造!)
+      redhoodState: "mk1", // "mk1" | "injured" | "mk2"
       roster,
       discovered: roster.slice(),
       upgrades,
-      fullBonuses: {}, // { [templateId]: bonusId } 25格全改獎勵（選定後永久鎖定）
+      fullBonuses: {}, // { [templateId]: bonusId } 50格全改獎勵（選定後永久鎖定）
       pilots
     };
   },
@@ -99,12 +172,24 @@ window.SFTW.Campaign = {
     const base = this.defaultData();
 
     if (saved && typeof saved === "object") {
-      const cleared = Array.isArray(saved.clearedStages) ? saved.clearedStages : [];
-      const maxCleared = cleared.length ? Math.max(...cleared) : 0;
-      const defaultNext = Math.min(this.IMPLEMENTED_MAX_STAGE, maxCleared + 1);
-      const curStageId = typeof saved.currentStageId === "number" ? saved.currentStageId : defaultNext;
-      const lastStageIdVal = typeof saved.lastStageId === "number" ? saved.lastStageId : curStageId;
-      const effectiveProgressStage = Math.max(curStageId, lastStageIdVal, maxCleared + 1);
+      const selectedRoute = (saved.selectedRoute === "A" || saved.selectedRoute === "B") ? saved.selectedRoute : null;
+      const cleared = Array.isArray(saved.clearedStages) ? saved.clearedStages.slice() : [];
+      const clearedNums = cleared.map(c => window.SFTW.getStageOrderNum(c));
+      const maxCleared = clearedNums.length ? Math.max(...clearedNums) : 0;
+      const defaultNext = maxCleared >= 10 && maxCleared < 14
+        ? `${maxCleared + 1}${selectedRoute || "A"}`
+        : Math.min(window.SFTW.IMPLEMENTED_MAX_STAGE || 25, maxCleared + 1);
+      const curStageId = (saved.currentStageId !== undefined && saved.currentStageId !== null)
+        ? saved.currentStageId
+        : defaultNext;
+      const lastStageIdVal = (saved.lastStageId !== undefined && saved.lastStageId !== null)
+        ? saved.lastStageId
+        : curStageId;
+      const effectiveProgressStage = Math.max(
+        window.SFTW.getStageOrderNum(curStageId),
+        window.SFTW.getStageOrderNum(lastStageIdVal),
+        maxCleared + 1
+      );
 
       // 自動修正舊版測試存檔：若某話的「現場新加入機體」尚未通關該話（且未被改造過）就被提早寫入格納庫，載入時自動移出
       const newcomerClearStage = {
@@ -114,9 +199,9 @@ window.SFTW.Campaign = {
         cinderella: 6,
         sleepingbeauty: 7,
         woodpig: 11,
-        snowwhite: 12,
+        mermaid: 11,
         alice: 13,
-        mermaid: 14,
+        snowwhite: 14,
         hansel: 16,
         gretel: 16
       };
@@ -124,7 +209,7 @@ window.SFTW.Campaign = {
       const roster = rawRoster.filter(id => {
         const reqStage = newcomerClearStage[id];
         if (!reqStage) return true;
-        if (cleared.includes(reqStage) || maxCleared >= reqStage || effectiveProgressStage > reqStage) return true;
+        if (clearedNums.includes(reqStage) || maxCleared >= reqStage || effectiveProgressStage > reqStage) return true;
         const oldUp = (saved.upgrades && saved.upgrades[id]) || {};
         const totalUp = (oldUp.hp || 0) + (oldUp.armor || 0) + (oldUp.accuracy || 0) + (oldUp.mobility || 0) + (oldUp.weapon || 0);
         return totalUp > 0;
@@ -132,23 +217,12 @@ window.SFTW.Campaign = {
 
       const discSet = new Set(Array.isArray(saved.discovered) ? saved.discovered : []);
       for (const id of roster) discSet.add(id);
-      if (cleared.includes(1)) { discSet.add("wolf_grunt"); discSet.add("wolf_boss"); }
-      if (cleared.includes(2)) { discSet.add("brickpig"); discSet.add("wolf_demolisher"); discSet.add("wolf_boss"); }
-      if (cleared.includes(3)) { discSet.add("scarecrow"); discSet.add("witch_subboss"); }
-      if (cleared.includes(4)) { discSet.add("tinman"); }
-      if (cleared.includes(5)) { discSet.add("lion_coward"); discSet.add("lion"); }
-      if (cleared.includes(6)) { discSet.add("cinderella"); discSet.add("strawpig_enemy"); discSet.add("clock_knight"); discSet.add("stepmother_boss"); }
-      if (cleared.includes(7)) { discSet.add("sleepingbeauty_sleepwalk"); discSet.add("sleepingbeauty_boss"); discSet.add("sleepingbeauty"); discSet.add("pillow_golem"); discSet.add("witch_subboss"); }
-      if (saved.redhoodState === "mk2" || cleared.includes(10)) { discSet.add("redhood_mk2"); }
-      if (cleared.includes(11)) { discSet.add("woodpig"); }
-      if (cleared.includes(12)) { discSet.add("snowwhite"); discSet.add("apple_drone"); discSet.add("evilqueen"); }
-      if (cleared.includes(13)) { discSet.add("alice"); }
 
       const inferredProgress = Boolean(
         saved.hasProgress
         || cleared.length > 0
         || (saved.gold || 0) > 0
-        || (saved.currentStageId || 1) > 1
+        || window.SFTW.getStageOrderNum(curStageId) > 1
         || roster.length > 2
         || saved.redhoodState === "injured"
         || saved.redhoodState === "mk2"
@@ -156,12 +230,13 @@ window.SFTW.Campaign = {
 
       this.data = {
         gold: typeof saved.gold === "number" ? Math.max(0, saved.gold) : 0,
+        selectedRoute,
         currentStageId: curStageId,
-        lastStageId: typeof saved.lastStageId === "number" ? saved.lastStageId : curStageId,
+        lastStageId: lastStageIdVal,
         lastScene: saved.lastScene === "intermission" ? "intermission" : "stage",
         lastSortieSelection: (saved.lastSortieSelection && typeof saved.lastSortieSelection === "object" && Array.isArray(saved.lastSortieSelection.units))
           ? {
-              stageId: Number(saved.lastSortieSelection.stageId) || curStageId,
+              stageId: saved.lastSortieSelection.stageId || curStageId,
               units: saved.lastSortieSelection.units.filter(uid => roster.includes(uid))
             }
           : null,
@@ -171,7 +246,7 @@ window.SFTW.Campaign = {
         lastSavedAt: saved.lastSavedAt || null,
         hasProgress: inferredProgress,
         clearedStages: cleared,
-        redhoodState: saved.redhoodState || (cleared.includes(10) ? "mk2" : "mk1"),
+        redhoodState: saved.redhoodState || (clearedNums.includes(10) ? "mk2" : "mk1"),
         roster,
         discovered: Array.from(discSet),
         upgrades: {},
@@ -197,6 +272,7 @@ window.SFTW.Campaign = {
           this.data.pilots[id] = {
             level: oldP.level || defP.level,
             exp: oldP.exp || 0,
+            kills: typeof oldP.kills === "number" ? Math.max(0, oldP.kills) : 0,
             maxSp: oldP.maxSp || defP.maxSp,
             stats: { ...defP.stats, ...oldP.stats }
           };
@@ -212,6 +288,17 @@ window.SFTW.Campaign = {
     return this.data;
   },
 
+  setSelectedRoute(route) {
+    if (!this.data) this.load();
+    const r = route === "B" ? "B" : "A";
+    this.data.selectedRoute = r;
+    const nextId = r === "B" ? "11B" : "11A";
+    this.data.currentStageId = nextId;
+    this.data.lastStageId = nextId;
+    this.save();
+    return nextId;
+  },
+
   hasSavedGame() {
     if (!this.data) this.load();
     return !!this.data.hasProgress;
@@ -220,8 +307,8 @@ window.SFTW.Campaign = {
   recordLastPlayed(stageId, scene = "stage") {
     if (!this.data) this.load();
     this.data.hasProgress = true;
-    if (typeof stageId === "number" && stageId >= 1) {
-      this.data.lastStageId = stageId;
+    if (stageId !== null && stageId !== undefined && stageId !== "") {
+      this.data.lastStageId = window.SFTW.normalizeStageId(stageId);
     }
     this.data.lastScene = scene === "intermission" ? "intermission" : "stage";
     this.data.lastSavedAt = Date.now();
@@ -287,7 +374,7 @@ window.SFTW.Campaign = {
   setLastSortieSelection(stageId, units) {
     if (!this.data) this.load();
     if (Array.isArray(units) && units.length > 0) {
-      this.data.lastSortieSelection = { stageId: Number(stageId) || 1, units: units.slice() };
+      this.data.lastSortieSelection = { stageId: window.SFTW.normalizeStageId(stageId), units: units.slice() };
     } else {
       this.data.lastSortieSelection = null;
     }
@@ -297,7 +384,8 @@ window.SFTW.Campaign = {
   getLastSortieUnits(stageId) {
     if (!this.data) this.load();
     const sel = this.data.lastSortieSelection;
-    if (!sel || sel.stageId !== Number(stageId) || !Array.isArray(sel.units) || sel.units.length === 0) {
+    const norm = window.SFTW.normalizeStageId(stageId);
+    if (!sel || String(sel.stageId) !== String(norm) || !Array.isArray(sel.units) || sel.units.length === 0) {
       return null;
     }
     const valid = sel.units.filter(uid => this.data.roster.includes(uid));
@@ -310,7 +398,7 @@ window.SFTW.Campaign = {
     const sid = (this.data.lastScene === "stage" && snap)
       ? snap.stageId
       : (this.data.lastStageId || this.data.currentStageId || 1);
-    const st = (window.SFTW.Stages && window.SFTW.Stages[sid]) || null;
+    const st = window.SFTW.getStage ? window.SFTW.getStage(sid) : ((window.SFTW.Stages && window.SFTW.Stages[sid]) || null);
     return {
       stageId: sid,
       stageTitle: st ? st.shortTitle : `第 ${sid} 話`,
@@ -384,11 +472,14 @@ window.SFTW.Campaign = {
   hasClearedStage(stageId) {
     if (!this.data) this.load();
     const cleared = this.data.clearedStages || [];
-    if (cleared.includes(stageId)) return true;
-    const maxCleared = cleared.length ? Math.max(...cleared) : 0;
-    if (maxCleared >= stageId) return true;
-    // 測試跳關直達後續關卡時，也視為前置武裝覺醒已解鎖
-    if ((this.data.lastStageId || 1) > stageId || (this.data.currentStageId || 1) > stageId) return true;
+    const targetStr = String(stageId);
+    if (cleared.some(c => String(c) === targetStr)) return true;
+    if (typeof stageId === "number") {
+      const nums = cleared.map(c => window.SFTW.getStageOrderNum(c));
+      const maxCleared = nums.length ? Math.max(...nums) : 0;
+      if (maxCleared >= stageId) return true;
+      if (window.SFTW.getStageOrderNum(this.data.lastStageId) > stageId || window.SFTW.getStageOrderNum(this.data.currentStageId) > stageId) return true;
+    }
     return false;
   },
 
@@ -459,12 +550,15 @@ window.SFTW.Campaign = {
 
   markStageCleared(stageId) {
     if (!this.data) this.load();
-    if (!this.data.clearedStages.includes(stageId)) {
-      this.data.clearedStages.push(stageId);
+    const norm = window.SFTW.normalizeStageId(stageId);
+    if (!this.data.clearedStages.some(c => String(c) === String(norm))) {
+      this.data.clearedStages.push(norm);
     }
-    const maxPlayable = window.SFTW.IMPLEMENTED_MAX_STAGE || 9;
-    if (stageId < maxPlayable && this.data.currentStageId <= stageId) {
-      this.data.currentStageId = stageId + 1;
+    const nextId = window.SFTW.getNextStageId(norm);
+    const curOrder = window.SFTW.getStageOrderNum(this.data.currentStageId);
+    const clearedOrder = window.SFTW.getStageOrderNum(norm);
+    if (clearedOrder < (window.SFTW.IMPLEMENTED_MAX_STAGE || 25) && curOrder <= clearedOrder) {
+      this.data.currentStageId = nextId;
     }
     this.save();
   },
@@ -525,7 +619,39 @@ window.SFTW.Campaign = {
     if (!this.data.pilots[templateId]) {
       this.data.pilots[templateId] = this.buildDefaultPilotState(templateId);
     }
+    if (typeof this.data.pilots[templateId].kills !== "number") {
+      this.data.pilots[templateId].kills = 0;
+    }
     return this.data.pilots[templateId];
+  },
+
+  getPilotAceBonus(templateId) {
+    const map = window.SFTW.PilotAceBonuses || {};
+    return map[templateId] || { name: "王牌駕駛員（能力待補充）", desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" };
+  },
+
+  isPilotAce(templateId) {
+    const p = this.getPilotProgress(templateId);
+    return (p.kills || 0) >= (window.SFTW.ACE_KILL_THRESHOLD || 50);
+  },
+
+  addPilotKill(templateId, count = 1) {
+    if (!this.data) this.load();
+    const tpl = window.SFTW.UnitTemplates[templateId];
+    if (!tpl || tpl.faction !== "player" || count <= 0) return null;
+    const p = this.getPilotProgress(templateId);
+    const threshold = window.SFTW.ACE_KILL_THRESHOLD || 50;
+    const before = p.kills || 0;
+    p.kills = before + count;
+    const justReachedAce = before < threshold && p.kills >= threshold;
+    this.save();
+    return {
+      kills: p.kills,
+      isAce: p.kills >= threshold,
+      justReachedAce,
+      remainingToAce: Math.max(0, threshold - p.kills),
+      aceBonus: this.getPilotAceBonus(templateId)
+    };
   },
 
   /**
@@ -575,6 +701,9 @@ window.SFTW.Campaign = {
       maxSp: pilot.maxSp,
       level: pilot.level,
       exp: pilot.exp,
+      kills: pilot.kills || 0,
+      isAce: (pilot.kills || 0) >= (window.SFTW.ACE_KILL_THRESHOLD || 50),
+      aceBonus: this.getPilotAceBonus(keyId),
       weaponLevel: weaponLv,
       weaponBonus: weaponLv * cfg.weaponStep,
       weaponRangeBonus,

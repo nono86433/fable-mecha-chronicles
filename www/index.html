@@ -128,8 +128,11 @@
             <span class="continue-main">▶ 繼續遊戲</span>
             <span class="continue-sub" id="continue-game-sub">尚無遊玩紀錄</span>
           </button>
+          <button type="button" class="big-btn secondary" id="btn-open-flowchart-title">🗺️ 路線分支流程圖</button>
           <button type="button" class="big-btn secondary" id="btn-open-settings-title">⚙️ 設定與圖鑑</button>
         </div>
+        <!-- 遊戲開始介面內嵌：SRW 風格全 25 話路線分支流程預覽圖（點擊可放大／跳關） -->
+        <div id="title-flowchart-preview" class="title-flowchart-preview" title="點擊展開完整路線分支流程圖"></div>
       </div>
 
       <!-- 測試階段專用：開始畫面右側浮動「測試跳關面板」 -->
@@ -149,10 +152,14 @@
           <button type="button" class="debug-jump-btn" id="btn-start-stage8">🏠 第 8 話（沃爾夫的陰謀）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage9">✈️ 第 9 話（突破！黑森林封鎖線）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage10">🔥 第 10 話（赤紅的繼承者・二號機）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage11">🪵 第 11 話（三隻小豬團圓・豬二哥）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage12">❄️ 第 12 話（白雪與七矮人的水晶礦坑）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage13">⏰ 第 13 話（奇境的量子茶會・愛麗絲）</button>
-          <button type="button" class="debug-jump-btn" id="btn-start-stage14">🧜 第 14 話（糖霜海峽・人魚公主）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage11A">🅰️ 第 11A 話（A線・豬二哥回歸）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage12A">🅰️ 第 12A 話（A線・三隻小豬完結）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage13A">🅰️ 第 13A 話（A線・白雪礦坑上篇）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage14A">🅰️ 第 14A 話（A線・白雪下篇合流）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage11B">🅱️ 第 11B 話（B線・人魚公主）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage12B">🅱️ 第 12B 話（B線・人魚＆皮諾丘）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage13B">🅱️ 第 13B 話（B線・愛麗絲茶會）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage14B">🅱️ 第 14B 話（B線・懷錶迷宮合流）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage15">☁️ 第 15 話（雲端雷暴天柱・無新角色）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage16">🍪 第 16 話（糖果屋陷阱・變形兄妹）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage17">🗝️ 第 17 話（藍鬍子武裝禁庫・新武裝）</button>
@@ -446,10 +453,14 @@
             <button type="button" class="stage-pick-btn" id="btn-pick-stage8" data-stage="8">第 8 話</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage9" data-stage="9">第 9 話</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage10" data-stage="10">第 10 話</button>
-            <button type="button" class="stage-pick-btn" id="btn-pick-stage11" data-stage="11">第 11 話</button>
-            <button type="button" class="stage-pick-btn" id="btn-pick-stage12" data-stage="12">第 12 話</button>
-            <button type="button" class="stage-pick-btn" id="btn-pick-stage13" data-stage="13">第 13 話</button>
-            <button type="button" class="stage-pick-btn" id="btn-pick-stage14" data-stage="14">第 14 話</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage11A" data-stage="11A">11A</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage12A" data-stage="12A">12A</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage13A" data-stage="13A">13A</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage14A" data-stage="14A">14A</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage11B" data-stage="11B">11B</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage12B" data-stage="12B">12B</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage13B" data-stage="13B">13B</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage14B" data-stage="14B">14B</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage15" data-stage="15">第 15 話</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage16" data-stage="16">第 16 話</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage17" data-stage="17">第 17 話</button>
@@ -501,6 +512,61 @@
 
     <!-- 存檔成功／系統浮動提示（不打斷操作） -->
     <div id="save-toast" class="save-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- 第 10 話通關後彈出：A／B 分支路線選擇視窗 -->
+    <div id="route-choice-modal" class="modal-overlay hidden">
+      <div class="modal-card route-choice-card">
+        <div class="modal-header">
+          <h2>🧭 戰略路線分歧：選擇第 11～14 話前進路線</h2>
+        </div>
+        <div class="route-choice-sub">
+          童話大陸同時傳來兩組緊急求救！請決定主力隊伍接下來四關的進軍方向（兩條路線將於第 14 話結束後盛大會師合流，所有夥伴皆會歸隊）：
+        </div>
+        <div class="route-choice-grid">
+          <button type="button" class="route-card route-a" id="btn-choose-route-a">
+            <div class="route-card-tag">🅰️ A 路線・森林＆雪山篇</div>
+            <div class="route-card-title">三隻小豬團圓完結 ＋ 白雪公主上下篇</div>
+            <ul class="route-card-list">
+              <li><strong>第 11 話 A</strong>：千年原木要塞（<strong>豬二哥</strong>加入！）</li>
+              <li><strong>第 12 話 A</strong>：三隻小豬終極清算（三兄弟強制出擊・完結欠債篇）</li>
+              <li><strong>第 13 話 A</strong>：七矮人水晶礦坑（上篇・白雪公主參戰）</li>
+              <li><strong>第 14 話 A</strong>：魔鏡女皇最終反撲（下篇・<strong>白雪公主</strong>正式入隊＆雙線合流！）</li>
+            </ul>
+            <div class="route-card-cta">選擇 A 路線出擊 ▶</div>
+          </button>
+          <button type="button" class="route-card route-b" id="btn-choose-route-b">
+            <div class="route-card-tag">🅱️ B 路線・深海＆奇境篇</div>
+            <div class="route-card-title">人魚公主雙修理篇 ＋ 愛麗絲奇境上下篇</div>
+            <ul class="route-card-list">
+              <li><strong>第 11 話 B</strong>：糖霜海峽深海護盾（<strong>人魚公主</strong>加入！）</li>
+              <li><strong>第 12 話 B</strong>：深淵迴響協奏曲（人魚公主＆皮諾丘強制出擊）</li>
+              <li><strong>第 13 話 B</strong>：奇境的量子茶會（<strong>愛麗絲</strong>加入！）</li>
+              <li><strong>第 14 話 B</strong>：失控的懷錶迷宮（愛麗絲終章＆雙線合流！）</li>
+            </ul>
+            <div class="route-card-cta">選擇 B 路線出擊 ▶</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SRW 風格全 25 話關卡路線分支流程圖檢視視窗 -->
+    <div id="flowchart-modal" class="modal-overlay hidden">
+      <div class="modal-card flowchart-modal-card">
+        <div class="modal-header">
+          <h2>🗺️ 全 25 話主線＆A／B 分支路線流程圖</h2>
+          <button type="button" class="close-btn" id="btn-close-flowchart">✕</button>
+        </div>
+        <div class="flowchart-legend">
+          <span>🟢 綠色六角：主線關卡</span>
+          <span>🟡 琥珀色六角：A 路線（三隻小豬＆白雪）</span>
+          <span>🔵 水藍色六角：B 路線（人魚＆愛麗絲）</span>
+          <span>🔴 赤紅六角：最終五連戰（10機出擊）</span>
+          <span>✓ 金勾：已通關 ｜ ⭕ 雙金環：目前進度</span>
+        </div>
+        <div id="flowchart-svg-container" class="flowchart-svg-container"></div>
+        <div id="flowchart-node-detail" class="flowchart-node-detail"></div>
+      </div>
+    </div>
   </div>
 
   <!-- 模組化腳本載入（免打包工具即可在瀏覽器直接執行，亦完全相容 Capacitor APK） -->
@@ -518,10 +584,14 @@
   <script src="js/data/stage8.js"></script>
   <script src="js/data/stage9.js"></script>
   <script src="js/data/stage10.js"></script>
-  <script src="js/data/stage11.js"></script>
-  <script src="js/data/stage12.js"></script>
-  <script src="js/data/stage13.js"></script>
-  <script src="js/data/stage14.js"></script>
+  <script src="js/data/stage11a.js"></script>
+  <script src="js/data/stage12a.js"></script>
+  <script src="js/data/stage13a.js"></script>
+  <script src="js/data/stage14a.js"></script>
+  <script src="js/data/stage11b.js"></script>
+  <script src="js/data/stage12b.js"></script>
+  <script src="js/data/stage13b.js"></script>
+  <script src="js/data/stage14b.js"></script>
   <script src="js/data/stage15.js"></script>
   <script src="js/data/stage16.js"></script>
   <script src="js/data/stage17.js"></script>

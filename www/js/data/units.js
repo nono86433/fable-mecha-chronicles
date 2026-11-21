@@ -193,7 +193,7 @@ window.SFTW.UnitTemplates = {
       { id: "crimson_twin_axe", type: "melee", name: "緋紅裂空雙熱能斧", minRange: 1, maxRange: 1, power: 1420, hitBonus: 16, critBonus: 22, quote: "二號機出力全開——吃我這記緋紅裂空雙熱能斧！" },
       { id: "ultimate_bean_cannon", type: "ranged", name: "究極紅豆高能加農砲", minRange: 1, maxRange: 3, power: 1320, hitBonus: 14, critBonus: 15, quote: "外婆祕傳高壓粒子爐解放！究極紅豆高能加農砲，發射！" },
       { id: "crimson_blaze_slash", type: "melee", name: "紅蓮爆炎斬（外婆祕傳）", minRange: 1, maxRange: 2, power: 1580, hitBonus: 15, critBonus: 28, quote: "赤紅光翼全開！見識外婆留下來的最終奧義——紅蓮爆炎斬！！" },
-      { id: "crimson_starburst", type: "melee", name: "紅蓮星爆・雙斧連斬", minRange: 1, maxRange: 2, power: 1860, hitBonus: 20, critBonus: 32, unlockStage: 17, quote: "藍鬍子禁庫武裝同步完成！紅蓮光翼極限超載——星爆雙斧連斬！！" }
+      { id: "crimson_starburst", type: "melee", name: "紅蓮星爆・雙斧連斬", minRange: 1, maxRange: 2, power: 1980, hitBonus: 22, critBonus: 35, unlockStage: 24, quote: "為迎戰外婆而覺醒的終極奧義！紅蓮光翼全開——星爆雙斧連斬！！" }
     ],
     defeatQuote: "可惡……還沒見到外婆前，我絕不能在這裡倒下……！"
   },
@@ -537,7 +537,7 @@ window.SFTW.UnitTemplates = {
     weapons: [
       { id: "blanket_slam", type: "melee", name: "棉被泰山壓頂", minRange: 1, maxRange: 1, power: 1120, hitBonus: 10, critBonus: 10, quote: "不要吵……全部給我一起乖乖蓋被子！" },
       { id: "alarm_cannon", type: "ranged", name: "雙聯裝貪睡鬧鐘砲", minRange: 2, maxRange: 4, power: 1260, hitBonus: 12, critBonus: 16, quote: "叮鈴鈴鈴——！讓你們體驗最恐怖的起床氣波動砲！" },
-      { id: "deep_dream_nova", type: "ranged", name: "深層夢境・超重力枕頭星爆", minRange: 2, maxRange: 5, power: 1760, hitBonus: 16, critBonus: 24, unlockStage: 20, quote: "晚安模式解除！全部給我沉進十億噸記憶棉星爆裡吧！！" }
+      { id: "deep_dream_nova", type: "ranged", name: "深層夢境・超重力枕頭星爆", minRange: 2, maxRange: 5, power: 1760, hitBonus: 16, critBonus: 24, unlockStage: 17, quote: "藍鬍子禁庫改裝完成！全部給我沉進十億噸記憶棉星爆裡吧！！" }
     ],
     defeatQuote: "嗚嗚……我的頂級記憶床墊破洞了，先回去補眠……"
   },
@@ -1175,7 +1175,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "caramel_warhammer", type: "melee", name: "焦糖高熱重裝戰錘", minRange: 1, maxRange: 1, power: 1520, hitBonus: 14, critBonus: 20, quote: "吃我這記十噸重的焦糖高熱戰錘——！" },
-      { id: "biscuit_mortar", type: "ranged", name: "威化堡壘雙聯重砲", minRange: 2, maxRange: 4, power: 1400, hitBonus: 12, critBonus: 14, quote: "雙肩餅乾砲塔裝填完畢，全彈轟炸！" }
+      { id: "biscuit_mortar", type: "ranged", name: "威化堡壘雙聯重砲", minRange: 2, maxRange: 4, power: 1400, hitBonus: 12, critBonus: 14, quote: "雙肩餅乾砲塔裝填完畢，全彈轟炸！" },
+      { id: "ginger_fortress_breaker", type: "melee", name: "焦糖重裝・薑餅城牆爆裂擊", minRange: 1, maxRange: 2, power: 1840, hitBonus: 18, critBonus: 26, unlockStage: 20, quote: "兄妹雙核覺醒！十萬卡路里焦糖重裝——薑餅城牆爆裂擊！！" }
     ],
     defeatQuote: "可惡……葛蕾特快拉彈射桿，哥哥撐不住啦……！"
   },
@@ -1217,7 +1218,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "mint_twin_daggers", type: "melee", name: "薄荷結晶雙刃亂舞", minRange: 1, maxRange: 1, power: 1480, hitBonus: 20, critBonus: 32, quote: "唰唰唰——薄荷雙刃把你切成方糖塊！" },
-      { id: "frosting_needle_burst", type: "ranged", name: "極速糖霜飛針連射", minRange: 1, maxRange: 3, power: 1360, hitBonus: 18, critBonus: 24, quote: "一邊高速飄移一邊射擊，這才是妹妹的風格！" }
+      { id: "frosting_needle_burst", type: "ranged", name: "極速糖霜飛針連射", minRange: 1, maxRange: 3, power: 1360, hitBonus: 18, critBonus: 24, quote: "一邊高速飄移一邊射擊，這才是妹妹的風格！" },
+      { id: "peppermint_blade_storm", type: "melee", name: "極速糖霜・千刃薄荷風暴", minRange: 1, maxRange: 2, power: 1820, hitBonus: 24, critBonus: 36, unlockStage: 20, quote: "糖霜引擎突破音速！極速千刃薄荷風暴，把你切成碎冰！！" }
     ],
     defeatQuote: "呀啊！哥哥快切換重甲回來救場啦……！"
   },
@@ -1761,8 +1763,8 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
   const finalIsBoss = overrides.isBoss !== undefined ? !!overrides.isBoss : (!!tpl.isBoss || !!finalBossTier);
   const finalShortTag = overrides.shortTag || (finalBossTier === "main" ? "王" : finalBossTier === "sub" ? "副" : tpl.shortTag);
   const activeStageId = (window.SFTW.Game && window.SFTW.Game.state && window.SFTW.Game.state.stage)
-    ? window.SFTW.Game.state.stage.id
-    : (overrides._stageId || null);
+    ? window.SFTW.getStageOrderNum(window.SFTW.Game.state.stage.id)
+    : (overrides._stageId ? window.SFTW.getStageOrderNum(overrides._stageId) : null);
   const unlockedWeapons = finalFaction === "player"
     ? window.SFTW.getUnlockedWeaponsForTemplate(tpl, activeStageId)
     : tpl.weapons;
@@ -1785,6 +1787,8 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     holdPosition: !!overrides.holdPosition,
     level: overrides.level || eff.level,
     exp: eff.exp,
+    kills: finalFaction === "player" ? (eff.kills || 0) : 0,
+    isAce: finalFaction === "player" ? !!eff.isAce : false,
     mechName: overrides.mechName || tpl.mechName,
     pilotName: customName || tpl.pilotName,
     pilotBio: tpl.pilotBio || "",

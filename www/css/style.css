@@ -4107,3 +4107,200 @@ html, body {
   max-height: 76px;
   overflow-y: auto;
 }
+
+/* 🗺️ SRW 風格路線分支流程圖 + A/B 路線選擇視窗 + 擊破數/ACE 王牌卡片 */
+.title-flowchart-preview {
+  margin-top: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-radius: 12px;
+  background: #070d16;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.title-flowchart-preview:hover {
+  border-color: #facc15;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.25);
+}
+.title-fc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 11px;
+  font-weight: 800;
+  color: #bae6fd;
+}
+.title-fc-cta {
+  color: #fde047;
+}
+.title-fc-scroll {
+  overflow-x: auto;
+  padding: 4px 6px;
+}
+.title-fc-scroll .route-flowchart-svg {
+  height: 118px;
+  width: auto;
+  display: block;
+}
+
+.flowchart-modal-card {
+  width: min(96vw, 1120px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+.flowchart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: #cbd5e1;
+  padding: 8px 14px;
+  background: rgba(15, 23, 42, 0.75);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+.flowchart-svg-container {
+  overflow-x: auto;
+  background: #070d16;
+  padding: 12px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+}
+.flowchart-svg-container .route-flowchart-svg {
+  display: block;
+  min-width: 100%;
+}
+.fc-node.interactive {
+  cursor: pointer;
+}
+.fc-node.interactive:hover polygon {
+  filter: brightness(1.35);
+}
+.flowchart-node-detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.route-choice-card {
+  width: min(94vw, 820px);
+}
+.route-choice-sub {
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.route-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.route-card {
+  text-align: left;
+  padding: 16px;
+  border-radius: 14px;
+  border: 2px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+}
+.route-card.route-a {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: linear-gradient(160deg, rgba(120, 53, 15, 0.35), rgba(15, 23, 42, 0.92));
+}
+.route-card.route-a:hover {
+  transform: translateY(-2px);
+  border-color: #fbbf24;
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.28);
+}
+.route-card.route-b {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: linear-gradient(160deg, rgba(12, 74, 110, 0.38), rgba(15, 23, 42, 0.92));
+}
+.route-card.route-b:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+  box-shadow: 0 6px 22px rgba(56, 189, 248, 0.28);
+}
+.route-card-tag {
+  font-size: 12px;
+  font-weight: 900;
+  color: #fde047;
+}
+.route-card.route-b .route-card-tag {
+  color: #7dd3fc;
+}
+.route-card-title {
+  font-size: 17px;
+  font-weight: 900;
+}
+.route-card-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #e2e8f0;
+}
+.route-card-cta {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fde047;
+  text-align: right;
+}
+
+.ace-kill-box {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.72);
+}
+.ace-kill-box.ace-active {
+  border-color: rgba(250, 204, 21, 0.75);
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.32), rgba(30, 41, 59, 0.85));
+}
+.ace-kill-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #e2e8f0;
+  margin-bottom: 5px;
+}
+.ace-kill-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.85);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.ace-kill-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #facc15);
+}
+.ace-ability-row {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+.ace-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #1e1b4b;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  vertical-align: middle;
+}

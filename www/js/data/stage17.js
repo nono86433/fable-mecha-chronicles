@@ -8,7 +8,7 @@ window.SFTW = window.SFTW || {};
 window.SFTW.Stage17 = {
   id: 17,
   maxDeploy: 7,
-  forcedUnits: ["redhood", "brickpig"],
+  forcedUnits: ["redhood", "brickpig", "sleepingbeauty"],
   stageGuestUnits: [],
   unitOverrides: { redhood: { forceTemplateKey: "redhood_mk2" } },
   allySpawnSlots: [{x:7,y:13},{x:6,y:13},{x:8,y:13},{x:5,y:12},{x:9,y:12},{x:6,y:12},{x:8,y:12}],
@@ -38,9 +38,9 @@ window.SFTW.Stage17 = {
   ],
 
   initialUnits: [
-    { id: "u17_redhood",   templateId: "redhood",   x: 7, y: 12, overrides: { forceTemplateKey: "redhood_mk2" } },
-    { id: "u17_brickpig",  templateId: "brickpig",  x: 6, y: 12 },
-    { id: "u17_hansel",    templateId: "hansel",    x: 8, y: 12 },
+    { id: "u17_redhood",        templateId: "redhood",        x: 7, y: 12, overrides: { forceTemplateKey: "redhood_mk2" } },
+    { id: "u17_brickpig",       templateId: "brickpig",       x: 6, y: 12 },
+    { id: "u17_sleepingbeauty", templateId: "sleepingbeauty", x: 8, y: 12 },
     { id: "u17_mermaid",   templateId: "mermaid",   x: 6, y: 13 },
     { id: "u17_pinocchio", templateId: "pinocchio", x: 8, y: 13 },
     { id: "u17_alice",     templateId: "alice",     x: 5, y: 12 },
@@ -154,13 +154,13 @@ window.SFTW.Stage17 = {
       faction: "player",
       side: "left",
       sprite: "brickpig",
-      text: "聽說裡面藏著一套超猛的重砲藍圖跟雙斧增幅模組——我磚屋王先頂在最前面開門啦！"
+      text: "聽說裡面藏著一套超猛的重砲藍圖跟超重力記憶棉模組——我磚屋王跟睡美人先頂在前面開門啦！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "第 17 話開戰！擊破【藍鬍子・布魯比爾德】通關後，小紅帽（二號機）與豬三弟將立刻覺醒全新強力武裝！"
+      text: "第 17 話開戰！擊破【藍鬍子・布魯比爾德】通關後，睡美人與豬三弟將立刻覺醒全新強力武裝！"
     }
   ],
 
@@ -172,14 +172,14 @@ window.SFTW.Stage17 = {
       faction: "player",
       side: "left",
       sprite: "pinocchio",
-      text: "挖到寶啦！！密室最深處藏著【紅蓮星爆增幅器】跟【超鋼筋城堡重砲組件】！我當場幫小紅帽跟三弟裝上去啦！"
+      text: "挖到寶啦！！密室最深處藏著【超重力枕頭星爆爐】跟【超鋼筋城堡重砲組件】！我當場幫睡美人跟三弟裝上去啦！"
     },
     {
-      speaker: "小紅帽",
+      speaker: "睡美人・奧蘿拉",
       faction: "player",
       side: "left",
-      sprite: "redhood",
-      text: "哇，二號機的雙斧粒子流瞬間翻倍！新招式——【紅蓮星爆・雙斧連斬】就緒！"
+      sprite: "sleepingbeauty",
+      text: "喔喔，這顆重力記憶棉核心好舒服又好暴力！新必殺【深層夢境・超重力枕頭星爆】就緒，射程高達 2–5 格喔！"
     },
     {
       speaker: "豬三弟・布里克",
@@ -192,7 +192,7 @@ window.SFTW.Stage17 = {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 17 CLEAR！新武裝永久解鎖：【紅帽二號機】習得《紅蓮星爆・雙斧連斬》、【磚屋王】習得《超鋼筋・城堡重砲》！下一站前往第 18 話《極寒魔宮》！"
+      text: "STAGE 17 CLEAR！新武裝永久解鎖：【極致賴床號】習得《深層夢境・超重力枕頭星爆》、【磚屋王】習得《超鋼筋・城堡重砲》！下一站前往第 18 話《極寒魔宮》！"
     }
   ]
 };

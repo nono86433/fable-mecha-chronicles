@@ -1092,6 +1092,28 @@ window.SFTW.Renderer = {
       `;
 
     const pilotImg = window.SFTW.getPilotImagePath(unit.spriteId);
+    const aceThreshold = window.SFTW.ACE_KILL_THRESHOLD || 50;
+    const pilotKills = unit.faction === "player"
+      ? (window.SFTW.Campaign ? (window.SFTW.Campaign.getPilotProgress(unit.templateId).kills || 0) : (unit.kills || 0))
+      : 0;
+    const isAcePilot = unit.faction === "player" && pilotKills >= aceThreshold;
+    const aceInfo = (unit.faction === "player" && window.SFTW.Campaign)
+      ? window.SFTW.Campaign.getPilotAceBonus(unit.templateId)
+      : null;
+    const killAceBoxHtml = unit.faction === "player"
+      ? `
+        <div class="ace-kill-box ${isAcePilot ? "ace-active" : ""}">
+          <div class="ace-kill-head">
+            <span>💀 累計擊破數：<strong>${pilotKills} 台</strong></span>
+            <span>${isAcePilot ? "👑 ACE 王牌覺醒！" : `距 50 擊破王牌還差 ${aceThreshold - pilotKills} 台`}</span>
+          </div>
+          <div class="ace-kill-track"><div class="ace-kill-fill" style="width:${Math.min(100, Math.round((pilotKills / aceThreshold) * 100))}%"></div></div>
+          <div class="ace-ability-row">
+            <strong>${isAcePilot ? "✨ 已啟用王牌能力：" : "🔒 50 擊破王牌能力："}</strong>${aceInfo ? `${aceInfo.name} — ${aceInfo.desc}` : "能力待補充"}
+          </div>
+        </div>
+      `
+      : "";
     this.els.inspectBody.innerHTML = `
       <div class="inspect-top">
         <div class="inspect-avatar pilot zoomable-thumb" id="inspect-pilot-zoom-trigger" title="點擊放大檢視駕駛員立繪" style="width:112px;height:112px;">
@@ -1099,7 +1121,7 @@ window.SFTW.Renderer = {
           <span class="zoom-badge-corner">🔍</span>
         </div>
         <div style="flex:1;min-width:190px;">
-          <div style="font-size:19px;font-weight:900;color:#fde047;">${unit.pilotName} <span style="font-size:14px;color:#38bdf8;">Lv.${unit.level || 1}</span></div>
+          <div style="font-size:19px;font-weight:900;color:#fde047;">${unit.pilotName} <span style="font-size:14px;color:#38bdf8;">Lv.${unit.level || 1}</span> ${isAcePilot ? `<span class="ace-pill">👑 ACE</span>` : ""}</div>
           <div style="font-size:12px;color:#93c5fd;margin-top:2px;">搭乘機體：${unit.mechName}</div>
           <div style="font-size:12px;color:#cbd5e1;margin-top:5px;line-height:1.5;">${unit.pilotBio || unit.role}</div>
           ${unit.maxSp > 0 ? `<div style="font-size:12px;color:#d8b4fe;margin-top:5px;font-weight:800;">✨ SP：${unit.sp} / ${unit.maxSp}</div>` : ""}
@@ -1107,6 +1129,7 @@ window.SFTW.Renderer = {
         </div>
       </div>
       ${expBoxHtml}
+      ${killAceBoxHtml}
       <div class="inspect-section-title">🧑‍✈️ 駕駛員六維屬性（上限 400）${unit.statDebuff ? " <span class=\"debuff-val\" style=\"font-size:12px;\">（😨 怯懦 -50%）</span>" : (unit.statBuff ? ` <span class="buff-val" style="font-size:12px;">（${unit.statBuff.icon || "💢"} 暴走 +${unit.statBuff.pct || 20}%）</span>` : "")}</div>
       ${this.buildPilotSixStatsHtml(unit.pilotStats, !!unit.statDebuff, !!unit.statBuff)}
       <div class="inspect-section-title">✨ 精神力（共 6 格欄位，未覺醒以「？」顯示）</div>
@@ -1407,21 +1430,25 @@ window.SFTW.Renderer = {
       7: "睡美人覺醒入隊——但緊急警報傳來，外婆家遭聯軍突襲！整備後火速回防第 8 話！",
       8: "紅帽一號機大破並遭遇帝國大軍包圍撤退！小紅帽改搭高速【紅帽緊急指揮艇】，整備後出擊第 9 話！",
       9: "成功護送小紅帽指揮艇突破封鎖！整備後出擊第 10 話殺進紅豆湯實驗室啟動【紅帽二號機】！",
-      10: "傳說後繼機【紅帽二號機 RED-02】覺醒大破大野狼！整備後趕赴第 11 話尋找失蹤的豬二哥！",
-      11: "三隻小豬世紀大團圓！【豬二哥・伍迪（千年原木重裝機）】入隊，整備後出擊第 12 話支援白雪公主！",
-      12: "七矮人水晶礦場守住了！【白雪公主（魔鏡白雪號）】加盟！整備後追擊壞皇后進入第 13 話！",
-      13: "奇境量子茶會解危！【愛麗絲（懷錶量子機）】正式加入！整備後進軍第 14 話糖霜海峽！",
-      14: "深海冷卻護盾擊破！【人魚公主・艾莉兒（潮汐聲納機）】正式加入（第二位修理支援王牌！）整備後前往第 15 話雲端天柱！",
+      10: "傳說後繼機【紅帽二號機 RED-02】覺醒大破大野狼！已選定接下來第 11～14 話的前進分支路線，整備後出擊！",
+      "11A": "【A 路線】三隻小豬世紀重逢！【豬二哥・伍迪（千年原木重裝機）】入隊，整備後迎戰第 12 話 A 三隻小豬債務完結篇！",
+      "12A": "【A 路線】高利貸借據化為灰燼，三隻小豬兄弟故事圓滿落幕！整備後火速馳援第 13 話 A 水晶礦坑！",
+      "13A": "【A 路線】礦坑外圍守住了！緊接著深入主礦脈迎戰第 14 話 A 白雪公主下篇與壞皇后最終對決！",
+      "14A": "【A 路線完結・雙線合流！】白雪公主正式入隊，並與 B 線夥伴【人魚公主】【愛麗絲】盛大會師！整備後進入主線第 15 話！",
+      "11B": "【B 路線】糖霜海峽外圍突破！【人魚公主・艾莉兒（潮汐聲納機）】正式加入（第二位修理王牌），整備後出擊第 12 話 B！",
+      "12B": "【B 路線】人魚公主與皮諾丘雙修理默契大爆發，徹底淨化深海護盾！整備後馳援第 13 話 B 奇境茶會！",
+      "13B": "【B 路線】奇境廣場解危！【愛麗絲（懷錶量子機）】正式加入，整備後追進第 14 話 B 懷錶迷宮！",
+      "14B": "【B 路線完結・雙線合流！】奇境時間核心奪回，並與 A 線夥伴【豬二哥】【白雪公主】盛大會師！整備後進入主線第 15 話！",
       15: "高空雷雲護盾瓦解！前方偵測到散發化學糖漿氣味的盜版工廠，整備後出擊第 16 話！",
       16: "盜版紅豆湯工廠炸毀！【糖果屋兄妹（雙核變形機：哥哥坦型 ⇄ 妹妹敏捷型）】正式加入格納庫！整備後前往第 17 話藍鬍子禁庫！",
-      17: "攻破藍鬍子武裝禁庫！小紅帽習得【紅蓮星爆・雙斧連斬】、豬三弟習得【超鋼筋・城堡重砲】！整備後出擊第 18 話！",
+      17: "攻破藍鬍子武裝禁庫！睡美人習得【深層夢境・超重力枕頭星爆】、豬三弟習得【超鋼筋・城堡重砲】！整備後出擊第 18 話！",
       18: "擊碎冰雪女王的絕對零度！白雪公主習得【極光菱鏡・七彩齊射】、灰姑娘習得【午夜星塵・高跟光束斬】！整備後出擊第 19 話！",
       19: "帝國黃金護城龍擊墜！膽小獅習得【百獸霸王・黃金咆哮砲】、皮諾丘習得【誠實極限・萬米電磁長鼻砲】！整備後迎戰第 20 話！",
-      20: "通過無頭騎士的終極試煉！愛麗絲與睡美人雙雙覺醒究極必殺——第 21～25 話最終五連戰開放【10 機大陣容出擊】！",
+      20: "通過無頭騎士的終極試煉！愛麗絲與糖果屋兄妹雙形態覺醒究極必殺——第 21～25 話最終五連戰開放【10 機大陣容出擊】！",
       21: "擊潰虎克船長的海賊艦隊，強行登陸帝國外海門！整備後直撲第 22 話皇城內門三幹部總決戰！",
       22: "邪惡繼母、壞皇后、黑魔女三幹部全面潰敗！皇城內門洞開，整備後衝進第 23 話迎戰宿敵狼皇！",
       23: "宿命的黑核狼皇倒下！大野狼竟爆出外婆把總部改建成紅豆湯廚房的驚人真相……整備後迎戰第 24 話黑暗要塞！",
-      24: "暴走的終焉黑暗要塞徹底瓦解！然而後方廚房傳來金光萬丈的紅豆香氣……整備後迎接最終第 25 話！",
+      24: "暴走的終焉黑暗要塞徹底瓦解！🔥【紅帽二號機】覺醒最終奧義《紅蓮星爆・雙斧連斬》，整備後迎接最終第 25 話挑戰外婆！",
       25: "🏆 全 25 話破關大結局！通過外婆【紅豆湯武神】的百年火候畢業考，全體反派被罰在紅豆湯總店打工抵債，童話大陸迎來最熱鬧的和平！"
     };
     this.els.resultDesc.textContent = isVictory
@@ -1491,11 +1518,11 @@ window.SFTW.Renderer = {
       tab.classList.toggle("active", tab.dataset.tab === activeTab);
     });
 
-    // 更新關卡選擇器與出擊按鈕文字
-    const targetStage = window.SFTW.Stages[selectedStageId] || window.SFTW.Stage1;
+    // 更新關卡選擇器與出擊按鈕文字（相容 A／B 分支鍵值如 11A、14B）
+    const targetStage = window.SFTW.getStage ? window.SFTW.getStage(selectedStageId) : (window.SFTW.Stages[selectedStageId] || window.SFTW.Stage1);
     this.els.btnIntermissionSortie.textContent = `🚀 出擊：第 ${targetStage.id} 話`;
     document.querySelectorAll(".stage-pick-btn").forEach(btn => {
-      btn.classList.toggle("active", Number(btn.dataset.stage) === targetStage.id);
+      btn.classList.toggle("active", String(btn.dataset.stage) === String(targetStage.id));
     });
 
     const container = this.els.intermissionContent;
@@ -1587,13 +1614,18 @@ window.SFTW.Renderer = {
       return;
     }
 
-    // 分頁 2：駕駛員一覽（六維屬性＋6格精神力預留欄位）
+    // 分頁 2：駕駛員一覽（六維屬性＋擊破數與 50 擊破 ACE 能力＋6格精神力預留欄位）
     if (activeTab === "pilots") {
       const expPerLv = window.SFTW.EXP_PER_LEVEL || 500;
+      const aceReq = window.SFTW.ACE_KILL_THRESHOLD || 50;
       const cardsHtml = roster.map(id => {
         const tpl = window.SFTW.getActiveTemplate(id);
         const eff = Campaign.getEffectiveStats(id);
         const expPct = Math.min(100, Math.round((eff.exp / expPerLv) * 100));
+        const kills = eff.kills || 0;
+        const isAce = !!eff.isAce;
+        const aceInfo = eff.aceBonus || Campaign.getPilotAceBonus(id);
+        const killPct = Math.min(100, Math.round((kills / aceReq) * 100));
         const injuredTag = (id === "redhood" && Campaign.isRedhoodInjured())
           ? `<span style="font-size:11px;color:#fb7185;font-weight:800;margin-left:6px;">🩹 負傷休養中</span>`
           : "";
@@ -1606,8 +1638,8 @@ window.SFTW.Renderer = {
                 <span class="zoom-badge-corner">🔍</span>
               </div>
               <div>
-                <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.pilotName} <span style="font-size:14px;color:#38bdf8;">Lv.${eff.level}</span>${injuredTag}</div>
-                <div style="font-size:12px;color:#93c5fd;">搭乘機體：${tpl.mechName}｜最大 SP ${eff.maxSp}</div>
+                <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.pilotName} <span style="font-size:14px;color:#38bdf8;">Lv.${eff.level}</span> ${isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}${injuredTag}</div>
+                <div style="font-size:12px;color:#93c5fd;">搭乘機體：${tpl.mechName}｜最大 SP ${eff.maxSp}｜💀 擊破 ${kills} 台</div>
                 <div style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.5;">${tpl.pilotBio}</div>
               </div>
             </div>
@@ -1617,6 +1649,14 @@ window.SFTW.Renderer = {
                 <span class="exp-nums">EXP ${eff.exp} / ${expPerLv}（升級剩餘 ${expPerLv - eff.exp}）</span>
               </div>
               <div class="exp-track"><div class="exp-fill" style="width:${expPct}%"></div></div>
+            </div>
+            <div class="ace-kill-box ${isAce ? "ace-active" : ""}" style="margin-bottom:4px;">
+              <div class="ace-kill-head">
+                <span>💀 擊破數統計：<strong>${kills} / ${aceReq}</strong></span>
+                <span>${isAce ? "👑 王牌能力已覺醒！" : `還差 ${aceReq - kills} 台解鎖王牌`}</span>
+              </div>
+              <div class="ace-kill-track"><div class="ace-kill-fill" style="width:${killPct}%"></div></div>
+              <div class="ace-ability-row"><strong>${isAce ? "✨ ACE 能力：" : "🔒 50 擊破能力："}</strong>${aceInfo.name}（${aceInfo.desc}）</div>
             </div>
             <div class="inspect-section-title" style="margin:2px 0 0;">駕駛員六維屬性（上限 400）</div>
             ${this.buildPilotSixStatsHtml(eff.pilotStats)}
@@ -2100,5 +2140,191 @@ window.SFTW.Renderer = {
         this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
       });
     });
+  },
+
+  /**
+   * 第 10 話結束後彈出「A／B 分支路線選擇視窗」，回傳 Promise<"A"|"B">
+   */
+  promptRouteChoice() {
+    return new Promise((resolve) => {
+      const modal = document.getElementById("route-choice-modal");
+      const btnA = document.getElementById("btn-choose-route-a");
+      const btnB = document.getElementById("btn-choose-route-b");
+      if (!modal || !btnA || !btnB) {
+        resolve("A");
+        return;
+      }
+      const finish = (route) => {
+        window.SFTW.AudioAdapter.playLevelUp();
+        modal.classList.add("hidden");
+        btnA.onclick = null;
+        btnB.onclick = null;
+        resolve(route);
+      };
+      btnA.onclick = () => finish("A");
+      btnB.onclick = () => finish("B");
+      modal.classList.remove("hidden");
+    });
+  },
+
+  /**
+   * 建構 SRW 經典六角格戰術網格路線分支流程圖（第 1～10 話 → A/B 分支第 11～14 話 → 合流第 15～25 話！）
+   */
+  buildRouteFlowchartSvg(interactive = true) {
+    const Camp = window.SFTW.Campaign;
+    const cleared = (Camp && Camp.data && Array.isArray(Camp.data.clearedStages))
+      ? new Set(Camp.data.clearedStages.map(c => String(c)))
+      : new Set();
+    const currentId = String((Camp && Camp.data && (Camp.data.currentStageId || Camp.data.lastStageId)) || 1);
+
+    const colX = (col) => 44 + col * 66;
+    const yMid = 128;
+    const yTop = 58;
+    const yBot = 198;
+    const totalW = colX(24) + 56;
+    const totalH = 256;
+
+    const hexPts = (cx, cy, r = 22) => {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 180) * (60 * i);
+        pts.push(`${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`);
+      }
+      return pts.join(" ");
+    };
+
+    const nodes = [];
+    for (let i = 1; i <= 10; i++) {
+      nodes.push({ id: String(i), label: `${i}`, sub: "MAIN", x: colX(i - 1), y: yMid, route: "M" });
+    }
+    for (let i = 11; i <= 14; i++) {
+      nodes.push({ id: `${i}A`, label: `${i}A`, sub: "A線", x: colX(i - 1), y: yTop, route: "A" });
+      nodes.push({ id: `${i}B`, label: `${i}B`, sub: "B線", x: colX(i - 1), y: yBot, route: "B" });
+    }
+    for (let i = 15; i <= 25; i++) {
+      nodes.push({ id: String(i), label: `${i}`, sub: i >= 21 ? (i === 25 ? "FINAL" : "決戰") : "MAIN", x: colX(i - 1), y: yMid, route: i >= 21 ? "F" : "M" });
+    }
+
+    const lines = [];
+    // 主線 1→10
+    lines.push(`<line x1="${colX(0)}" y1="${yMid}" x2="${colX(9)}" y2="${yMid}" stroke="#e2e8f0" stroke-width="3" />`);
+    // 分叉括號 10 → 11A / 11B
+    const splitX = colX(9) + 33;
+    lines.push(`<path d="M ${colX(9)} ${yMid} L ${splitX} ${yMid} M ${splitX} ${yTop} L ${splitX} ${yBot} M ${splitX} ${yTop} L ${colX(10)} ${yTop} M ${splitX} ${yBot} L ${colX(10)} ${yBot}" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="square" />`);
+    // A 線 11A→14A 與 B 線 11B→14B
+    lines.push(`<line x1="${colX(10)}" y1="${yTop}" x2="${colX(13)}" y2="${yTop}" stroke="#fbbf24" stroke-width="3" />`);
+    lines.push(`<line x1="${colX(10)}" y1="${yBot}" x2="${colX(13)}" y2="${yBot}" stroke="#38bdf8" stroke-width="3" />`);
+    // 合流括號 14A / 14B → 15
+    const mergeX = colX(13) + 33;
+    lines.push(`<path d="M ${colX(13)} ${yTop} L ${mergeX} ${yTop} M ${colX(13)} ${yBot} L ${mergeX} ${yBot} M ${mergeX} ${yTop} L ${mergeX} ${yBot} M ${mergeX} ${yMid} L ${colX(14)} ${yMid}" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="square" />`);
+    // 主線 15→25
+    lines.push(`<line x1="${colX(14)}" y1="${yMid}" x2="${colX(24)}" y2="${yMid}" stroke="#e2e8f0" stroke-width="3" />`);
+
+    const nodeSvgs = nodes.map(n => {
+      const isCleared = cleared.has(n.id);
+      const isCurrent = currentId === n.id;
+      const fill = n.route === "A"
+        ? (isCleared ? "#14532d" : "#292014")
+        : n.route === "B"
+          ? (isCleared ? "#0c4a6e" : "#102238")
+          : n.route === "F"
+            ? (isCleared ? "#7f1d1d" : "#2b121b")
+            : (isCleared ? "#14532d" : "#10231b");
+      const stroke = isCurrent
+        ? "#facc15"
+        : (n.route === "A" ? "#f59e0b" : n.route === "B" ? "#38bdf8" : n.route === "F" ? "#fb7185" : "#22c55e");
+      const ring = isCurrent
+        ? `<circle cx="${n.x}" cy="${n.y}" r="31" fill="none" stroke="#facc15" stroke-width="2" opacity="0.85" /><circle cx="${n.x}" cy="${n.y}" r="37" fill="none" stroke="#fde047" stroke-width="1" stroke-dasharray="4 3" opacity="0.55" />`
+        : "";
+      const checkMark = isCleared
+        ? `<text x="${n.x}" y="${n.y - 10}" text-anchor="middle" font-size="11" font-weight="900" fill="#facc15">✓</text>`
+        : "";
+      const stObj = window.SFTW.getStage ? window.SFTW.getStage(n.id) : null;
+      const titleTip = stObj ? stObj.title : `第 ${n.id} 話`;
+      return `
+        <g class="fc-node ${interactive ? "interactive" : ""} ${isCurrent ? "current" : ""}" data-stage-id="${n.id}">
+          <title>${titleTip}</title>
+          ${ring}
+          <polygon points="${hexPts(n.x, n.y, 22)}" fill="${fill}" stroke="${stroke}" stroke-width="${isCurrent ? 3 : 2}" />
+          <polygon points="${hexPts(n.x, n.y, 17)}" fill="none" stroke="${stroke}" stroke-width="0.9" opacity="0.45" />
+          ${checkMark}
+          <text x="${n.x}" y="${n.y + 3}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#f8fafc">${n.label}</text>
+          <text x="${n.x}" y="${n.y + 14}" text-anchor="middle" font-size="7.5" font-weight="800" fill="${stroke}">${n.sub}</text>
+        </g>
+      `;
+    }).join("");
+
+    return `
+      <svg class="route-flowchart-svg" viewBox="0 0 ${totalW} ${totalH}" width="${totalW}" height="${totalH}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="srw-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(56,189,248,0.11)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="${totalW}" height="${totalH}" fill="#070d16" />
+        <rect width="${totalW}" height="${totalH}" fill="url(#srw-grid)" />
+        <text x="${colX(10) - 8}" y="22" font-size="12" font-weight="900" fill="#fbbf24">🅰️ A路線：三隻小豬完結＆白雪公主上下篇（11A～14A）</text>
+        <text x="${colX(10) - 8}" y="242" font-size="12" font-weight="900" fill="#38bdf8">🅱️ B路線：人魚公主＆愛麗絲奇境篇（11B～14B）</text>
+        <text x="${colX(20) - 10}" y="82" font-size="12" font-weight="900" fill="#fb7185">🔥 最終章五連戰（10機出擊｜21～25話）</text>
+        <text x="${colX(14) - 8}" y="82" font-size="11" font-weight="800" fill="#4ade80">🤝 第14話合流</text>
+        ${lines.join("")}
+        ${nodeSvgs}
+      </svg>
+    `;
+  },
+
+  renderTitleFlowchartPreview() {
+    const el = document.getElementById("title-flowchart-preview");
+    if (!el) return;
+    el.innerHTML = `
+      <div class="title-fc-head">
+        <span>🗺️ 全 25 話關卡路線分支流程圖（第 10 話後分歧 A／B 線・第 14 話合流）</span>
+        <span class="title-fc-cta">🔍 點擊放大檢視／跳關</span>
+      </div>
+      <div class="title-fc-scroll">${this.buildRouteFlowchartSvg(false)}</div>
+    `;
+  },
+
+  openFlowchartModal(onJumpStage = null) {
+    const modal = document.getElementById("flowchart-modal");
+    const canvas = document.getElementById("flowchart-svg-container");
+    const detail = document.getElementById("flowchart-node-detail");
+    if (!modal || !canvas) return;
+    canvas.innerHTML = this.buildRouteFlowchartSvg(true);
+
+    const selectNode = (sid) => {
+      const st = window.SFTW.getStage ? window.SFTW.getStage(sid) : null;
+      const cleared = window.SFTW.Campaign && window.SFTW.Campaign.data && (window.SFTW.Campaign.data.clearedStages || []).some(c => String(c) === String(sid));
+      const routeTag = st && st.route === "A" ? "🅰️ A 路線" : (st && st.route === "B" ? "🅱️ B 路線" : "🌐 主線");
+      if (detail && st) {
+        detail.innerHTML = `
+          <div>
+            <div style="font-size:15px;font-weight:900;color:#fde047;">${st.title} <span style="font-size:12px;color:#38bdf8;">[${routeTag}]</span> ${cleared ? `<span style="font-size:12px;color:#4ade80;">✓ 已通關</span>` : ""}</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:3px;">${st.objectiveText}（最大出擊：${st.maxDeploy || 1} 機）</div>
+          </div>
+          <button type="button" class="big-btn primary" id="btn-fc-jump-now" style="padding:8px 14px;font-size:13px;">🚀 跳至此關測試</button>
+        `;
+        const jBtn = document.getElementById("btn-fc-jump-now");
+        if (jBtn && onJumpStage) {
+          jBtn.addEventListener("click", () => onJumpStage(st.id));
+        }
+      }
+    };
+
+    canvas.querySelectorAll(".fc-node").forEach(g => {
+      g.addEventListener("click", () => {
+        window.SFTW.AudioAdapter.playClick();
+        selectNode(g.dataset.stageId);
+      });
+    });
+
+    const curId = (window.SFTW.Campaign && window.SFTW.Campaign.data && (window.SFTW.Campaign.data.currentStageId || 1)) || 1;
+    selectNode(curId);
+    modal.classList.remove("hidden");
+  },
+
+  closeFlowchartModal() {
+    const modal = document.getElementById("flowchart-modal");
+    if (modal) modal.classList.add("hidden");
   }
 };

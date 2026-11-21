@@ -9,7 +9,7 @@ window.SFTW = window.SFTW || {};
 window.SFTW.Stage20 = {
   id: 20,
   maxDeploy: 8,
-  forcedUnits: ["redhood", "alice", "sleepingbeauty"],
+  forcedUnits: ["redhood", "alice", "hansel"],
   stageGuestUnits: [],
   unitOverrides: { redhood: { forceTemplateKey: "redhood_mk2" } },
   allySpawnSlots: [{x:7,y:13},{x:6,y:13},{x:8,y:13},{x:5,y:13},{x:9,y:13},{x:6,y:12},{x:8,y:12},{x:7,y:12}],
@@ -186,7 +186,7 @@ window.SFTW.Stage20 = {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "⚠️ 終盤高難度開啟：第 20 話起敵軍全面進入終盤強化規格！擊敗【無頭騎士】通關後，愛麗絲與睡美人將覺醒究極必殺，並解鎖最終五連戰【10 機出擊】！"
+      text: "⚠️ 終盤高難度開啟：第 20 話起敵軍全面進入終盤強化規格！擊敗【無頭騎士】通關後，愛麗絲與糖果屋兄妹將覺醒究極必殺，並解鎖最終五連戰【10 機出擊】！"
     }
   ],
 
@@ -201,24 +201,31 @@ window.SFTW.Stage20 = {
       text: "剛剛跟無頭騎士高速交鋒的時候，我的懷錶齒輪突然突破極限——新必殺技【量子時停・懷錶終焉斬】覺醒完成！"
     },
     {
-      speaker: "睡美人・奧蘿拉",
+      speaker: "哥哥・漢賽爾",
       faction: "player",
       side: "left",
-      sprite: "sleepingbeauty",
-      text: "呼啊……我也把床墊重力爐調到最大了，新招式【深層夢境・超重力枕頭星爆】準備完畢！這下總算可以一口氣打完回家睡覺了！"
+      sprite: "hansel",
+      text: "我們兄妹的雙核反應爐也同步突破上限了！重裝形態新必殺【焦糖重裝・薑餅城牆爆裂擊】啟動！"
+    },
+    {
+      speaker: "妹妹・葛蕾特",
+      faction: "player",
+      side: "left",
+      sprite: "gretel",
+      text: "我的高速糖霜形態也學會【極速糖霜・千刃薄荷風暴】啦！最終五連戰就看我們兄妹大顯身手吧！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "全體夥伴的覺醒武裝都齊全了！前面就是黑童話帝國最後五道關卡——外海門、皇城內門、王座廳、黑暗要塞，還有外婆所在的最終核心！接下來全軍開啟【10 機大出擊】，一口氣殺進去！！"
+      text: "大家的新武裝都越來越猛了！前面就是黑童話帝國最後五道關卡——外海門、皇城內門、王座廳、黑暗要塞，還有外婆所在的最終核心！接下來全軍開啟【10 機大出擊】，一口氣殺進去！！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 20 CLEAR！愛麗絲與睡美人覺醒究極武裝！自第 21 話起進入【最終章五連戰（第 21～25 話）】，每關開放自選 10 台精銳同時出擊！"
+      text: "STAGE 20 CLEAR！愛麗絲與糖果屋兄妹雙形態覺醒究極武裝！自第 21 話起進入【最終章五連戰（第 21～25 話）】，每關開放自選 10 台精銳同時出擊！"
     }
   ]
 };

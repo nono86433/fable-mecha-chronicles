@@ -159,8 +159,9 @@ window.SFTW.Game = {
       });
     });
 
-    // 測試跳關浮動視窗內的所有跳關／整備捷徑（第 2～25 話）
-    for (let sid = 2; sid <= 25; sid++) {
+    // 測試跳關浮動視窗內的所有跳關／整備捷徑（含 11A–14A 與 11B–14B 分支！）
+    const jumpStageKeys = [2,3,4,5,6,7,8,9,10,"11A","12A","13A","14A","11B","12B","13B","14B",15,16,17,18,19,20,21,22,23,24,25];
+    for (const sid of jumpStageKeys) {
       const jumpBtn = document.getElementById(`btn-start-stage${sid}`);
       if (jumpBtn) {
         jumpBtn.addEventListener("click", () => {
@@ -170,6 +171,32 @@ window.SFTW.Game = {
         });
       }
     }
+
+    // 標題畫面「🗺️ 路線分支流程圖」按鈕＆預覽橫幅點擊開啟
+    const openFlowchart = () => {
+      A.unlock(); A.playClick();
+      R.openFlowchartModal((targetStageId) => {
+        A.playClick();
+        R.closeFlowchartModal();
+        R.els.titleOverlay.classList.add("hidden");
+        R.els.intermissionOverlay.classList.add("hidden");
+        this.launchStage(targetStageId, false);
+      });
+    };
+    const btnOpenFlowchartTitle = document.getElementById("btn-open-flowchart-title");
+    if (btnOpenFlowchartTitle) btnOpenFlowchartTitle.addEventListener("click", openFlowchart);
+    const titleFlowchartBanner = document.getElementById("title-flowchart-preview");
+    if (titleFlowchartBanner) titleFlowchartBanner.addEventListener("click", openFlowchart);
+    const btnCloseFlowchart = document.getElementById("btn-close-flowchart");
+    if (btnCloseFlowchart) {
+      btnCloseFlowchart.addEventListener("click", () => {
+        A.playClick();
+        R.closeFlowchartModal();
+      });
+    }
+
+    // 渲染標題畫面內嵌的 SRW 風格關卡路線分支預覽圖！
+    R.renderTitleFlowchartPreview();
 
     const closeFullBonusBtn = document.getElementById("btn-close-full-bonus");
     if (closeFullBonusBtn) {
@@ -266,7 +293,7 @@ window.SFTW.Game = {
     document.querySelectorAll(".stage-pick-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         A.playClick();
-        this.intermissionState.selectedStageId = Number(btn.dataset.stage) || 1;
+        this.intermissionState.selectedStageId = window.SFTW.normalizeStageId(btn.dataset.stage || 1);
         this.renderIntermissionView();
       });
     });
@@ -352,7 +379,7 @@ window.SFTW.Game = {
    * - 上限人數絕不超過目前可用格納庫機體數
    */
   openSortiePicker(stageId, skipPrologue = false) {
-    const stage = (window.SFTW.Stages && window.SFTW.Stages[stageId]) || window.SFTW.Stage1;
+    const stage = window.SFTW.getStage(stageId);
     const R = window.SFTW.Renderer;
 
     const guestSet = new Set(stage.stageGuestUnits || []);
@@ -407,7 +434,7 @@ window.SFTW.Game = {
 
   refreshSortieModal() {
     if (!this.sortieState) return;
-    const stage = (window.SFTW.Stages && window.SFTW.Stages[this.sortieState.stageId]) || window.SFTW.Stage1;
+    const stage = window.SFTW.getStage(this.sortieState.stageId);
     window.SFTW.Renderer.renderSortieModal(
       stage,
       this.sortieState.rosterIds,
@@ -419,7 +446,7 @@ window.SFTW.Game = {
 
   toggleSortieUnit(uid) {
     if (!this.sortieState) return;
-    const stage = (window.SFTW.Stages && window.SFTW.Stages[this.sortieState.stageId]) || window.SFTW.Stage1;
+    const stage = window.SFTW.getStage(this.sortieState.stageId);
     const forced = new Set(stage.forcedUnits || []);
     const maxDeploy = this.sortieState.effectiveMaxDeploy || Math.min(stage.maxDeploy || 6, this.sortieState.rosterIds.length);
     const sel = this.sortieState.selectedSet;
@@ -438,7 +465,7 @@ window.SFTW.Game = {
   },
 
   launchStage(stageId, skipPrologue, selectedRosterIds = null) {
-    const stage = (window.SFTW.Stages && window.SFTW.Stages[stageId]) || window.SFTW.Stage1;
+    const stage = window.SFTW.getStage(stageId);
     const guestSet = new Set(stage.stageGuestUnits || []);
     // 僅登錄前置既有機體與格納庫強制角色；本關新加入機體維持在過關後才入庫
     if (Array.isArray(stage.unlockOnStart)) {
@@ -475,7 +502,7 @@ window.SFTW.Game = {
    * 從戰場存檔快照直接還原至存檔當下的精準戰場狀態（免重看序章、原位還原血量／SP／已行動與事件進度！）
    */
   resumeBattleFromSnapshot(snap) {
-    const stage = (window.SFTW.Stages && window.SFTW.Stages[snap.stageId]) || window.SFTW.Stage1;
+    const stage = window.SFTW.getStage(snap.stageId);
     const R = window.SFTW.Renderer;
     const units = JSON.parse(JSON.stringify(snap.units || [])).map(u => {
       u.justSpawned = false;
@@ -2228,6 +2255,20 @@ window.SFTW.Game = {
       ally.pilotStats = { ...res.stats };
     }
 
+    // 🏆 擊破數統計與 50 擊破 ACE 特殊能力覺醒檢測！
+    if (enemyKilled) {
+      const killRes = window.SFTW.Campaign.addPilotKill(ally.templateId, 1);
+      if (killRes) {
+        ally.kills = killRes.kills;
+        ally.isAce = killRes.isAce;
+        R.addLog(`💀 【${ally.pilotName}】擊破數 +1（累計 ${killRes.kills} 台）！`, killRes.justReachedAce);
+        if (killRes.justReachedAce) {
+          window.SFTW.AudioAdapter.playLevelUp();
+          R.addLog(`👑 ACE 王牌覺醒！【${ally.pilotName}】達成 ${window.SFTW.ACE_KILL_THRESHOLD || 50} 擊破，解鎖王牌特殊能力【${killRes.aceBonus.name}】！`, true);
+        }
+      }
+    }
+
     R.addLog(`⭐ ${ally.pilotName} 獲得 ${expGained} EXP！`, res.leveledUp);
     if (res.leveledUp) {
       const gainStr = window.SFTW.PilotStatMeta
@@ -2428,45 +2469,60 @@ window.SFTW.Game = {
         await R.playDialogue(this.state.stage.victoryDialogue);
       }
       const settlement = this.buildSettlement(true);
-      window.SFTW.Campaign.markStageCleared(this.state.stage.id);
-      if (this.state.stage.id === 2) {
+      const stId = this.state.stage.id;
+      window.SFTW.Campaign.markStageCleared(stId);
+      if (stId === 2) {
         window.SFTW.Campaign.unlockUnit("brickpig");
-      } else if (this.state.stage.id === 3) {
+      } else if (stId === 3) {
         window.SFTW.Campaign.unlockUnit("scarecrow");
-      } else if (this.state.stage.id === 4) {
+      } else if (stId === 4) {
         window.SFTW.Campaign.unlockUnit("tinman");
-      } else if (this.state.stage.id === 5) {
+      } else if (stId === 5) {
         window.SFTW.Campaign.unlockUnit("lion");
-      } else if (this.state.stage.id === 6) {
+      } else if (stId === 6) {
         window.SFTW.Campaign.unlockUnit("cinderella");
-      } else if (this.state.stage.id === 7) {
+      } else if (stId === 7) {
         window.SFTW.Campaign.unlockUnit("sleepingbeauty");
-      } else if (this.state.stage.id === 8 && !window.SFTW.Campaign.isRedhoodMk2()) {
+      } else if (stId === 8 && !window.SFTW.Campaign.isRedhoodMk2()) {
         window.SFTW.Campaign.setRedhoodState("injured");
-      } else if (this.state.stage.id === 10) {
+      } else if (stId === 10) {
         window.SFTW.Campaign.setRedhoodState("mk2");
-      } else if (this.state.stage.id === 11) {
+        // 第 10 話結束：彈出 A／B 分支路線選擇視窗！
+        const chosenRoute = await R.promptRouteChoice();
+        window.SFTW.Campaign.setSelectedRoute(chosenRoute);
+        R.addLog(`🧭 已選擇【${chosenRoute === "B" ? "B 路線：深海＆奇境篇（人魚公主＆愛麗絲）" : "A 路線：森林＆雪山篇（三隻小豬完結＆白雪上下篇）"}】！`, true);
+      } else if (stId === "11A") {
         window.SFTW.Campaign.unlockUnit("woodpig");
-      } else if (this.state.stage.id === 12) {
+      } else if (stId === "14A") {
+        // A 線第 14 話完結：白雪公主正式入隊＋與 B 線人魚公主＆愛麗絲合流！
         window.SFTW.Campaign.unlockUnit("snowwhite");
-      } else if (this.state.stage.id === 13) {
-        window.SFTW.Campaign.unlockUnit("alice");
-      } else if (this.state.stage.id === 14) {
         window.SFTW.Campaign.unlockUnit("mermaid");
-      } else if (this.state.stage.id === 16) {
+        window.SFTW.Campaign.unlockUnit("alice");
+      } else if (stId === "11B") {
+        window.SFTW.Campaign.unlockUnit("mermaid");
+      } else if (stId === "13B") {
+        window.SFTW.Campaign.unlockUnit("alice");
+      } else if (stId === "14B") {
+        // B 線第 14 話完結：與 A 線豬二哥＆白雪公主合流！
+        window.SFTW.Campaign.unlockUnit("woodpig");
+        window.SFTW.Campaign.unlockUnit("snowwhite");
+      } else if (stId === 16) {
         window.SFTW.Campaign.unlockUnit("hansel");
-      } else if (this.state.stage.id === 17) {
-        R.addLog("🔥 新武裝覺醒！【紅帽二號機】習得《紅蓮星爆・雙斧連斬》、【磚屋王】習得《超鋼筋・城堡重砲》！", true);
-      } else if (this.state.stage.id === 18) {
+      } else if (stId === 17) {
+        R.addLog("🔥 新武裝覺醒！【極致賴床號】習得《深層夢境・超重力枕頭星爆》、【磚屋王】習得《超鋼筋・城堡重砲》！", true);
+      } else if (stId === 18) {
         R.addLog("❄️ 新武裝覺醒！【魔鏡白雪號】習得《極光菱鏡・七彩齊射》、【南瓜變形機】習得《午夜星塵・高跟光束斬》！", true);
-      } else if (this.state.stage.id === 19) {
+      } else if (stId === 19) {
         R.addLog("🦁 新武裝覺醒！【勇氣獅王機】習得《百獸霸王・黃金咆哮砲》、【誠實木偶號】習得《誠實極限・萬米電磁長鼻砲》！", true);
-      } else if (this.state.stage.id === 20) {
-        R.addLog("⏰ 新武裝覺醒！【懷錶量子機】習得《量子時停・懷錶終焉斬》、【極致賴床號】習得《深層夢境・超重力枕頭星爆》！最終五連戰正式開放 10 機出擊！", true);
+      } else if (stId === 20) {
+        R.addLog("⏰ 新武裝覺醒！【懷錶量子機】習得《量子時停・懷錶終焉斬》、【糖果屋兄妹雙形態】覺醒終極必殺！最終五連戰正式開放 10 機出擊！", true);
+      } else if (stId === 24) {
+        R.addLog("🔥 最終奧義覺醒！【紅帽二號機 RED-02】習得《紅蓮星爆・雙斧連斬》，準備迎戰最終第 25 話外婆！", true);
       }
       window.SFTW.Campaign.clearBattleSnapshot();
-      window.SFTW.Campaign.recordLastPlayed(window.SFTW.Campaign.data.currentStageId || this.state.stage.id, "intermission");
+      window.SFTW.Campaign.recordLastPlayed(window.SFTW.Campaign.data.currentStageId || stId, "intermission");
       R.updateContinueButton();
+      R.renderTitleFlowchartPreview();
       R.showSaveToast(`💾 過關進度已自動存檔！`);
       R.showResultModal(true, this.state, settlement);
       return true;
