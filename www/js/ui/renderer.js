@@ -543,7 +543,7 @@ window.SFTW.Renderer = {
 
           const token = document.createElement("div");
           const spawnCls = unit.justSpawned ? "spawn-flash" : "";
-          token.className = `unit-token ${allyCls}-frame ${bossFrameCls} ${spawnCls} ${unit.hasActed && unit.faction === "player" ? "acted" : ""}`;
+          token.className = `unit-token ${allyCls}-frame ${bossFrameCls} ${spawnCls} ${unit.hasActed ? "acted" : ""}`;
 
           const hpPct = Math.max(0, Math.round((unit.hp / unit.maxHp) * 100));
           const buffIcons = [];

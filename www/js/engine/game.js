@@ -1401,6 +1401,14 @@ window.SFTW.Game = {
     // 敵軍增援標準時機：在【敵方階段開始】進場！
     await this.checkReinforcements("enemyPhaseStart", { turn: this.state.turn });
 
+    // 敵方階段開始時先重置敵軍行動狀態，待每台敵機行動完畢後標記 hasActed=true 並呈現待機變暗特效
+    for (const u of this.state.units) {
+      if (u.faction === "enemy" && u.hp > 0) {
+        u.hasMoved = false;
+        u.hasActed = false;
+      }
+    }
+
     // 動態追蹤已行動敵機：凡是在敵方階段中（含開頭或途中因擊破小BOSS）增援出來的敵人，本回合皆可立刻行動！
     const actedEnemyIds = new Set();
     while (!this.state.ended) {
@@ -1418,6 +1426,7 @@ window.SFTW.Game = {
       if (plan.moveTo.x !== enemy.x || plan.moveTo.y !== enemy.y) {
         enemy.x = plan.moveTo.x;
         enemy.y = plan.moveTo.y;
+        enemy.hasMoved = true;
         window.SFTW.AudioAdapter.playMove();
         window.SFTW.Renderer.addLog(`${enemy.pilotName} 推進至 (${enemy.x + 1}, ${enemy.y + 1})。`);
         this.refreshUI();
@@ -1430,6 +1439,15 @@ window.SFTW.Game = {
         if (this.state.ended) return;
         this.state.busy = true;
         await this.sleep(240);
+      }
+
+      // 本台敵機行動結束：套用與我方待機相同的變暗效果，清楚辨識哪些敵人已動過！
+      if (enemy.hp > 0) {
+        enemy.hasMoved = true;
+        enemy.hasActed = true;
+        this.state.selectedUnitId = null;
+        this.refreshUI();
+        await this.sleep(160);
       }
     }
 
@@ -1595,14 +1613,16 @@ window.SFTW.Game = {
     this.state.phase = "player";
     this.state.selectedUnitId = null;
 
-    // 重置我方機體行動與回合型精神力（熱血保留至下次攻擊；鐵壁維持至下一我方回合開始）
+    // 重置敵我雙方行動狀態，並清除我方回合型精神力（熱血保留至下次攻擊；鐵壁維持至下一我方回合開始）
     for (const u of this.state.units) {
-      if (u.faction === "player" && u.hp > 0) {
+      if (u.hp > 0) {
         u.hasMoved = false;
         u.hasActed = false;
-        u.buffs.surehit = false;
-        u.buffs.accel = false;
-        u.buffs.ironwall = false;
+        if (u.faction === "player") {
+          u.buffs.surehit = false;
+          u.buffs.accel = false;
+          u.buffs.ironwall = false;
+        }
       }
     }
 
