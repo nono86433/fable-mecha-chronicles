@@ -76,6 +76,7 @@ window.SFTW.Campaign = {
       currentStageId: 1,
       lastStageId: 1,
       lastScene: "stage", // "stage" | "intermission"
+      lastSortieSelection: null, // { stageId, units: [...] } 記住玩家該關自選的出擊機體
       hasProgress: false,
       clearedStages: [],
       redhoodState: "mk1", // "mk1" | "injured" (第5話大破後、第6話無法出戰) | "mk2" (第7話換乘二號機，繼承全部改造!)
@@ -99,6 +100,8 @@ window.SFTW.Campaign = {
       const maxCleared = cleared.length ? Math.max(...cleared) : 0;
       const defaultNext = Math.min(this.IMPLEMENTED_MAX_STAGE, maxCleared + 1);
       const curStageId = typeof saved.currentStageId === "number" ? saved.currentStageId : defaultNext;
+      const lastStageIdVal = typeof saved.lastStageId === "number" ? saved.lastStageId : curStageId;
+      const effectiveProgressStage = Math.max(curStageId, lastStageIdVal, maxCleared + 1);
 
       // 自動修正舊版測試存檔：若某話的「現場新加入機體」尚未通關該話（且未被改造過）就被提早寫入格納庫，載入時自動移出
       const newcomerClearStage = {
@@ -115,7 +118,7 @@ window.SFTW.Campaign = {
       const roster = rawRoster.filter(id => {
         const reqStage = newcomerClearStage[id];
         if (!reqStage) return true;
-        if (cleared.includes(reqStage) || maxCleared >= reqStage || curStageId > reqStage) return true;
+        if (cleared.includes(reqStage) || maxCleared >= reqStage || effectiveProgressStage > reqStage) return true;
         const oldUp = (saved.upgrades && saved.upgrades[id]) || {};
         const totalUp = (oldUp.hp || 0) + (oldUp.armor || 0) + (oldUp.accuracy || 0) + (oldUp.mobility || 0) + (oldUp.weapon || 0);
         return totalUp > 0;
@@ -150,6 +153,12 @@ window.SFTW.Campaign = {
         currentStageId: curStageId,
         lastStageId: typeof saved.lastStageId === "number" ? saved.lastStageId : curStageId,
         lastScene: saved.lastScene === "intermission" ? "intermission" : "stage",
+        lastSortieSelection: (saved.lastSortieSelection && typeof saved.lastSortieSelection === "object" && Array.isArray(saved.lastSortieSelection.units))
+          ? {
+              stageId: Number(saved.lastSortieSelection.stageId) || curStageId,
+              units: saved.lastSortieSelection.units.filter(uid => roster.includes(uid))
+            }
+          : null,
         hasProgress: inferredProgress,
         clearedStages: cleared,
         redhoodState: saved.redhoodState || (cleared.includes(10) ? "mk2" : "mk1"),
@@ -203,6 +212,26 @@ window.SFTW.Campaign = {
     }
     this.data.lastScene = scene === "intermission" ? "intermission" : "stage";
     this.save();
+  },
+
+  setLastSortieSelection(stageId, units) {
+    if (!this.data) this.load();
+    if (Array.isArray(units) && units.length > 0) {
+      this.data.lastSortieSelection = { stageId: Number(stageId) || 1, units: units.slice() };
+    } else {
+      this.data.lastSortieSelection = null;
+    }
+    this.save();
+  },
+
+  getLastSortieUnits(stageId) {
+    if (!this.data) this.load();
+    const sel = this.data.lastSortieSelection;
+    if (!sel || sel.stageId !== Number(stageId) || !Array.isArray(sel.units) || sel.units.length === 0) {
+      return null;
+    }
+    const valid = sel.units.filter(uid => this.data.roster.includes(uid));
+    return valid.length > 0 ? valid : null;
   },
 
   getContinueSummary() {

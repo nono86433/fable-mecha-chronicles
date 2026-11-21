@@ -59,7 +59,9 @@ window.SFTW.Game = {
       if (info.scene === "intermission") {
         this.openIntermission("mechs");
       } else {
-        this.launchStage(info.stageId || 1, false);
+        const sid = info.stageId || 1;
+        const savedUnits = window.SFTW.Campaign.getLastSortieUnits(sid);
+        this.launchStage(sid, false, savedUnits);
       }
     });
 
@@ -193,11 +195,17 @@ window.SFTW.Game = {
     document.getElementById("btn-restart").addEventListener("click", () => {
       A.playClick();
       R.els.resultModal.classList.add("hidden");
-      const curId = this.state ? this.state.stage.id : 1;
-      const prevPick = (this.lastSortieSelection && this.lastSortieSelection.stageId === curId)
-        ? this.lastSortieSelection.selectedRosterIds
-        : null;
-      this.launchStage(curId, true, prevPick);
+      R.closeInspectModal();
+      R.closeForecastModal();
+      if (R.els.combatOverlay) R.els.combatOverlay.classList.add("hidden");
+      if (R.els.dialogueOverlay) R.els.dialogueOverlay.classList.add("hidden");
+      const curId = this.state ? this.state.stage.id : (window.SFTW.Campaign.data.currentStageId || 1);
+      if (this.state) {
+        this.state.ended = true;
+        this.state.busy = false;
+      }
+      this.intermissionState.selectedStageId = curId;
+      this.openIntermission("mechs");
     });
 
     document.getElementById("btn-result-intermission").addEventListener("click", () => {
@@ -401,6 +409,11 @@ window.SFTW.Game = {
     this.lastSortieSelection = selectedRosterIds
       ? { stageId: stage.id, selectedRosterIds: selectedRosterIds.slice() }
       : null;
+    if (Array.isArray(selectedRosterIds) && selectedRosterIds.length > 0) {
+      window.SFTW.Campaign.setLastSortieSelection(stage.id, selectedRosterIds);
+    } else if (stage.skipSortiePicker) {
+      window.SFTW.Campaign.setLastSortieSelection(stage.id, null);
+    }
 
     window.SFTW.Campaign.recordLastPlayed(stage.id, "stage");
     window.SFTW.Renderer.updateContinueButton();
