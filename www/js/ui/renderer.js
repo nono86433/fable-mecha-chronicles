@@ -2168,20 +2168,60 @@ window.SFTW.Renderer = {
   },
 
   /**
+   * 各話大綱清單（供路線分支流程圖點選關卡時顯示，呈現劇情概要而不顯示勝敗條件）
+   */
+  getStageSynopsis(stageId) {
+    const map = {
+      "1": "外送少女小紅帽駕駛祖傳紅帽一號機送紅豆湯途中，遭大野狼軍團攔截搶湯，並與前來助陣的修理技師皮諾丘初次並肩作戰。",
+      "2": "大野狼率領拆屋砲擊部隊強拆三隻小豬工地！小紅帽一行人緊急馳援，與鋼筋水泥魔神「豬三弟・布里克」合力守住磚屋。",
+      "3": "進入奧茲農場篇！黑魔女奪走稻草人的智慧大腦晶片，眾人擊潰黑魔女先遣隊奪回晶片，稻草人正式加入聯軍。",
+      "4": "轉戰翡翠鍛造廠，幫助生鏽動彈不得的錫鐵人奪回感情紅心爐，奧茲三人組再添強悍重裝前鋒。",
+      "5": "黃磚大道總攻防！膽小獅因勇氣胸章被奪而怯懦受困，眾人打倒黑魔女奪回胸章、喚醒獅王真正實力，奧茲三人組全員合流！",
+      "6": "皇宮西側大道爆發午夜斷電危機！眾人馳援灰姑娘對抗邪惡繼母催債軍團，並趁機說得遭高利貸逼債的豬大哥重返我方。",
+      "7": "黑魔女偷接睡美人床墊電表並將她洗腦夢遊！擊醒睡美人後竟引爆可怕起床氣進入二階段暴走，安撫後睡美人正式入隊。",
+      "8": "外婆家遭黑童話聯軍突襲！大野狼伏兵重創紅帽一號機，眾人遭遇帝國主力包圍緊急撤退，並從外婆紅豆罐底的紙條得知紅豆湯實驗室線索。",
+      "9": "小紅帽改搭高機動脆皮的緊急指揮艇，在夥伴掩護下殺出黑魔女峽谷封鎖線；反派同時意外查到紅豆湯實驗室位置，以為那裡只藏著紅豆湯秘方。",
+      "10": "黑魔女圍住紅豆湯實驗室想搶秘方，小紅帽駕指揮艇衝進實驗室推開 2 號壓力鍋啟動【紅帽二號機】逆轉大破大野狼！戰後進入 A／B 路線分歧。",
+      "11A": "【A 路線】深入紅檜深山尋獲失蹤已久的木工大師【豬二哥・伍迪】，三隻小豬兄弟重逢並聯手擊退帝國伐木軍團。",
+      "12A": "【A 路線】三隻小豬全員出擊！直搗帝國催債金庫擊潰邪惡繼母與大野狼，當場燒毀大哥的高利貸借據，三兄弟團圓故事圓滿完結。",
+      "13A": "【A 路線】火速馳援北方七矮人水晶礦坑，與【白雪公主】聯手抵禦壞皇后的毒蘋果無人機大軍，揭開白雪篇上篇序幕。",
+      "14A": "【A 路線完結・合流】殺入水晶主礦脈徹底擊退壞皇后與黑魔女，白雪公主正式入隊，並與完成海峽與奇境任務的 B 線夥伴盛大會師！",
+      "11B": "【B 路線】趕赴東南糖霜海峽解救拒簽嗓音賣身契的【人魚公主・艾莉兒】，粉碎深海海巫外圍封鎖線，隊伍迎來第二位修理王牌。",
+      "12B": "【B 路線】深入海底海溝！人魚公主與皮諾丘組成「雙修理黃金搭檔」，聯手擊潰深海海巫與邪惡繼母，徹底淨化糖霜海峽。",
+      "13B": "【B 路線】追蹤壞皇后前往西境奇境茶會廣場，掩護超高機動王牌【愛麗絲】擊退搶奪時間核心的敵軍，愛麗絲正式加盟！",
+      "14B": "【B 路線完結・合流】追進失控的懷錶迷宮奪回奇境時間核心，保住三點鐘下午茶，並與完成森林雪山任務的 A 線夥伴盛大會師！",
+      "15": "雙線合流後全軍重回主線！登上高空雷雲天柱迎戰戰力大幅強化的帝國精銳與遭洗腦的雲端巨人，戰後發現前方盜版糖果工廠的線索。",
+      "16": "大野狼夥同糖果女巫山寨外婆紅豆湯！眾人殺入糖果屋工廠解救【糖果屋兄妹】，雙核變形機（哥哥坦型 ⇄ 妹妹敏捷型）驚豔登場。",
+      "17": "武裝覺醒試煉第一戰！攻破軍閥【藍鬍子】的黑金武裝禁庫，奪回傳說武裝藍圖，睡美人與豬三弟雙雙覺醒全新強大武裝！",
+      "18": "武裝覺醒試煉第二戰！踏入北境冰封魔宮挑戰高機動【冰雪女王】，以羈絆熱血融穿絕對零度，白雪公主與灰姑娘覺醒極光新武裝！",
+      "19": "武裝覺醒試煉第三戰！迎戰帝國國庫守門巨獸【帝國黃金護城龍】，奪取黃金共鳴核心，膽小獅與皮諾丘覺醒傳說新必殺！",
+      "20": "決戰前夜最終試煉！面對終盤全面強化的冥火騎士團與【無頭騎士・杜拉漢】，愛麗絲與糖果屋兄妹覺醒究極必殺，開啟 10 機最終五連戰！",
+      "21": "【最終章 I】10 機大陣容出擊！於帝國外海門迎戰【虎克船長・鐵鉤】與 16 機海賊艦隊，強行搶灘登陸黑童話帝國本島。",
+      "22": "【最終章 II】殺入皇城內門！邪惡繼母、壞皇后、黑魔女三大女幹部聯手死守，全員宿敵恩怨在此一次徹底總清算！",
+      "23": "【最終章 III】帝國王座廳宿命終局戰！與【大野狼・沃爾夫（2 階段黑核狼皇）】堂堂正正決出勝負，揭曉外婆把總部改成紅豆湯廚房的爆笑真相！",
+      "24": "【最終章 IV】被奪走廚房的幕後主腦【暗影格林 AI・終焉黑暗要塞】徹底暴走！10 機聯軍浴血激戰，小紅帽在戰後覺醒最終奧義迎向終戰！",
+      "25": "【最終話】外婆駕駛金紅傳說機甲【紅豆湯武神・百年大鍋皇（2 階段）】獻上百年火候最終畢業考！通過考驗迎接全 25 話爆笑熱血大結局！"
+    };
+    const norm = String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(stageId) : stageId);
+    return map[norm] || "推進童話大陸戰役，揭開黑童話帝國與外婆紅豆湯的終極秘密！";
+  },
+
+  /**
    * 建構 SRW 經典六角格戰術網格路線分支流程圖（第 1～10 話 → A/B 分支第 11～14 話 → 合流第 15～25 話！）
    */
   buildRouteFlowchartSvg(interactive = true) {
     const Camp = window.SFTW.Campaign;
     const cleared = (Camp && Camp.data && Array.isArray(Camp.data.clearedStages))
-      ? new Set(Camp.data.clearedStages.map(c => String(c)))
+      ? new Set(Camp.data.clearedStages.map(c => String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(c) : c)))
       : new Set();
-    const currentId = String((Camp && Camp.data && (Camp.data.currentStageId || Camp.data.lastStageId)) || 1);
+    const rawCurrent = (Camp && Camp.data && (Camp.data.lastStageId || Camp.data.currentStageId)) || 1;
+    const currentId = String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(rawCurrent) : rawCurrent);
 
-    const colX = (col) => 44 + col * 66;
+    const colX = (col) => 48 + col * 68;
     const yMid = 128;
     const yTop = 58;
     const yBot = 198;
-    const totalW = colX(24) + 56;
+    const totalW = colX(24) + 58;
     const totalH = 256;
 
     const hexPts = (cx, cy, r = 22) => {
@@ -2206,18 +2246,13 @@ window.SFTW.Renderer = {
     }
 
     const lines = [];
-    // 主線 1→10
     lines.push(`<line x1="${colX(0)}" y1="${yMid}" x2="${colX(9)}" y2="${yMid}" stroke="#e2e8f0" stroke-width="3" />`);
-    // 分叉括號 10 → 11A / 11B
-    const splitX = colX(9) + 33;
+    const splitX = colX(9) + 34;
     lines.push(`<path d="M ${colX(9)} ${yMid} L ${splitX} ${yMid} M ${splitX} ${yTop} L ${splitX} ${yBot} M ${splitX} ${yTop} L ${colX(10)} ${yTop} M ${splitX} ${yBot} L ${colX(10)} ${yBot}" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="square" />`);
-    // A 線 11A→14A 與 B 線 11B→14B
     lines.push(`<line x1="${colX(10)}" y1="${yTop}" x2="${colX(13)}" y2="${yTop}" stroke="#fbbf24" stroke-width="3" />`);
     lines.push(`<line x1="${colX(10)}" y1="${yBot}" x2="${colX(13)}" y2="${yBot}" stroke="#38bdf8" stroke-width="3" />`);
-    // 合流括號 14A / 14B → 15
-    const mergeX = colX(13) + 33;
+    const mergeX = colX(13) + 34;
     lines.push(`<path d="M ${colX(13)} ${yTop} L ${mergeX} ${yTop} M ${colX(13)} ${yBot} L ${mergeX} ${yBot} M ${mergeX} ${yTop} L ${mergeX} ${yBot} M ${mergeX} ${yMid} L ${colX(14)} ${yMid}" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="square" />`);
-    // 主線 15→25
     lines.push(`<line x1="${colX(14)}" y1="${yMid}" x2="${colX(24)}" y2="${yMid}" stroke="#e2e8f0" stroke-width="3" />`);
 
     const nodeSvgs = nodes.map(n => {
@@ -2231,10 +2266,15 @@ window.SFTW.Renderer = {
             ? (isCleared ? "#7f1d1d" : "#2b121b")
             : (isCleared ? "#14532d" : "#10231b");
       const stroke = isCurrent
-        ? "#facc15"
+        ? "#fde047"
         : (n.route === "A" ? "#f59e0b" : n.route === "B" ? "#38bdf8" : n.route === "F" ? "#fb7185" : "#22c55e");
       const ring = isCurrent
-        ? `<circle cx="${n.x}" cy="${n.y}" r="31" fill="none" stroke="#facc15" stroke-width="2" opacity="0.85" /><circle cx="${n.x}" cy="${n.y}" r="37" fill="none" stroke="#fde047" stroke-width="1" stroke-dasharray="4 3" opacity="0.55" />`
+        ? `
+          <circle cx="${n.x}" cy="${n.y}" r="36" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-width="1.8" stroke-dasharray="5 3" class="fc-radar-outer" />
+          <circle cx="${n.x}" cy="${n.y}" r="29" fill="none" stroke="#fde047" stroke-width="2.6" class="fc-radar-inner" />
+          <rect x="${n.x - 16}" y="${n.y - 36}" width="32" height="12" rx="6" fill="#facc15" />
+          <text x="${n.x}" y="${n.y - 27}" text-anchor="middle" font-size="8" font-weight="900" fill="#0f172a">NOW</text>
+        `
         : "";
       const checkMark = isCleared
         ? `<text x="${n.x}" y="${n.y - 10}" text-anchor="middle" font-size="11" font-weight="900" fill="#facc15">✓</text>`
@@ -2242,9 +2282,10 @@ window.SFTW.Renderer = {
       const stObj = window.SFTW.getStage ? window.SFTW.getStage(n.id) : null;
       const titleTip = stObj ? stObj.title : `第 ${n.id} 話`;
       return `
-        <g class="fc-node ${interactive ? "interactive" : ""} ${isCurrent ? "current" : ""}" data-stage-id="${n.id}">
+        <g class="fc-node ${interactive ? "interactive" : ""} ${isCurrent ? "current" : ""}" data-stage-id="${n.id}" data-x="${n.x}">
           <title>${titleTip}</title>
           ${ring}
+          <circle cx="${n.x}" cy="${n.y}" r="26" fill="none" stroke="#38bdf8" stroke-width="2.2" class="fc-select-ring" opacity="0" />
           <polygon points="${hexPts(n.x, n.y, 22)}" fill="${fill}" stroke="${stroke}" stroke-width="${isCurrent ? 3 : 2}" />
           <polygon points="${hexPts(n.x, n.y, 17)}" fill="none" stroke="${stroke}" stroke-width="0.9" opacity="0.45" />
           ${checkMark}
@@ -2263,14 +2304,27 @@ window.SFTW.Renderer = {
         </defs>
         <rect width="${totalW}" height="${totalH}" fill="#070d16" />
         <rect width="${totalW}" height="${totalH}" fill="url(#srw-grid)" />
-        <text x="${colX(10) - 8}" y="22" font-size="12" font-weight="900" fill="#fbbf24">🅰️ A路線：三隻小豬完結＆白雪公主上下篇（11A～14A）</text>
-        <text x="${colX(10) - 8}" y="242" font-size="12" font-weight="900" fill="#38bdf8">🅱️ B路線：人魚公主＆愛麗絲奇境篇（11B～14B）</text>
-        <text x="${colX(20) - 10}" y="82" font-size="12" font-weight="900" fill="#fb7185">🔥 最終章五連戰（10機出擊｜21～25話）</text>
-        <text x="${colX(14) - 8}" y="82" font-size="11" font-weight="800" fill="#4ade80">🤝 第14話合流</text>
+        <text x="${colX(10) - 8}" y="20" font-size="12" font-weight="900" fill="#fbbf24">🅰️ A路線：三隻小豬完結＆白雪公主上下篇（11A～14A）</text>
+        <text x="${colX(10) - 8}" y="244" font-size="12" font-weight="900" fill="#38bdf8">🅱️ B路線：人魚公主＆愛麗絲奇境篇（11B～14B）</text>
+        <text x="${colX(20) - 10}" y="80" font-size="12" font-weight="900" fill="#fb7185">🔥 最終章五連戰（10機出擊｜21～25話）</text>
+        <text x="${colX(14) - 8}" y="80" font-size="11" font-weight="800" fill="#4ade80">🤝 第14話合流</text>
         ${lines.join("")}
         ${nodeSvgs}
       </svg>
     `;
+  },
+
+  scrollFlowchartToCurrent(scrollContainer) {
+    if (!scrollContainer) return;
+    const curNode = scrollContainer.querySelector(".fc-node.current");
+    if (!curNode) return;
+    const nx = Number(curNode.dataset.x) || 0;
+    const svg = scrollContainer.querySelector("svg");
+    if (!svg) return;
+    const viewW = svg.viewBox && svg.viewBox.baseVal ? svg.viewBox.baseVal.width : svg.clientWidth;
+    const scale = viewW > 0 ? (svg.getBoundingClientRect().width / viewW) : 1;
+    const targetScroll = Math.max(0, Math.round(nx * scale - scrollContainer.clientWidth * 0.5));
+    scrollContainer.scrollLeft = targetScroll;
   },
 
   renderTitleFlowchartPreview() {
@@ -2283,26 +2337,55 @@ window.SFTW.Renderer = {
       </div>
       <div class="title-fc-scroll">${this.buildRouteFlowchartSvg(false)}</div>
     `;
+    const sc = el.querySelector(".title-fc-scroll");
+    requestAnimationFrame(() => this.scrollFlowchartToCurrent(sc));
   },
 
   openFlowchartModal(onJumpStage = null) {
     const modal = document.getElementById("flowchart-modal");
     const canvas = document.getElementById("flowchart-svg-container");
     const detail = document.getElementById("flowchart-node-detail");
+    const infoBtn = document.getElementById("btn-flowchart-info");
+    const popover = document.getElementById("flowchart-legend-popover");
     if (!modal || !canvas) return;
+    if (popover) popover.classList.add("hidden");
+    if (infoBtn && popover) {
+      infoBtn.onclick = (e) => {
+        e.stopPropagation();
+        window.SFTW.AudioAdapter.playClick();
+        popover.classList.toggle("hidden");
+      };
+    }
+
     canvas.innerHTML = this.buildRouteFlowchartSvg(true);
 
+    const rawCur = (window.SFTW.Campaign && window.SFTW.Campaign.data && (window.SFTW.Campaign.data.lastStageId || window.SFTW.Campaign.data.currentStageId)) || 1;
+    const curId = String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(rawCur) : rawCur);
+
     const selectNode = (sid) => {
-      const st = window.SFTW.getStage ? window.SFTW.getStage(sid) : null;
-      const cleared = window.SFTW.Campaign && window.SFTW.Campaign.data && (window.SFTW.Campaign.data.clearedStages || []).some(c => String(c) === String(sid));
+      const normId = String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(sid) : sid);
+      const st = window.SFTW.getStage ? window.SFTW.getStage(normId) : null;
+      const cleared = window.SFTW.Campaign && window.SFTW.Campaign.data && (window.SFTW.Campaign.data.clearedStages || []).some(c => String(window.SFTW.normalizeStageId(c)) === normId);
+      const isCur = normId === curId;
       const routeTag = st && st.route === "A" ? "🅰️ A 路線" : (st && st.route === "B" ? "🅱️ B 路線" : "🌐 主線");
+
+      canvas.querySelectorAll(".fc-node .fc-select-ring").forEach(r => r.setAttribute("opacity", "0"));
+      const activeG = canvas.querySelector(`.fc-node[data-stage-id="${normId}"] .fc-select-ring`);
+      if (activeG && !isCur) activeG.setAttribute("opacity", "0.95");
+
       if (detail && st) {
+        const synopsis = this.getStageSynopsis(normId);
         detail.innerHTML = `
-          <div>
-            <div style="font-size:15px;font-weight:900;color:#fde047;">${st.title} <span style="font-size:12px;color:#38bdf8;">[${routeTag}]</span> ${cleared ? `<span style="font-size:12px;color:#4ade80;">✓ 已通關</span>` : ""}</div>
-            <div style="font-size:12px;color:#cbd5e1;margin-top:3px;">${st.objectiveText}（最大出擊：${st.maxDeploy || 1} 機）</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:16px;font-weight:900;color:#fde047;">
+              ${st.title}
+              <span style="font-size:12px;color:#38bdf8;margin-left:4px;">[${routeTag}]</span>
+              ${isCur ? `<span style="font-size:11px;color:#0f172a;background:#facc15;padding:1px 7px;border-radius:999px;margin-left:4px;font-weight:900;">📍 目前進度</span>` : ""}
+              ${cleared ? `<span style="font-size:12px;color:#4ade80;margin-left:4px;">✓ 已通關</span>` : ""}
+            </div>
+            <div style="font-size:12.5px;color:#e2e8f0;margin-top:5px;line-height:1.55;">${synopsis}</div>
           </div>
-          <button type="button" class="big-btn primary" id="btn-fc-jump-now" style="padding:8px 14px;font-size:13px;">🚀 跳至此關測試</button>
+          <button type="button" class="big-btn primary" id="btn-fc-jump-now" style="padding:10px 16px;font-size:13px;white-space:nowrap;">🚀 跳至此關測試</button>
         `;
         const jBtn = document.getElementById("btn-fc-jump-now");
         if (jBtn && onJumpStage) {
@@ -2313,18 +2396,21 @@ window.SFTW.Renderer = {
 
     canvas.querySelectorAll(".fc-node").forEach(g => {
       g.addEventListener("click", () => {
+        if (popover) popover.classList.add("hidden");
         window.SFTW.AudioAdapter.playClick();
         selectNode(g.dataset.stageId);
       });
     });
 
-    const curId = (window.SFTW.Campaign && window.SFTW.Campaign.data && (window.SFTW.Campaign.data.currentStageId || 1)) || 1;
     selectNode(curId);
     modal.classList.remove("hidden");
+    requestAnimationFrame(() => this.scrollFlowchartToCurrent(canvas));
   },
 
   closeFlowchartModal() {
     const modal = document.getElementById("flowchart-modal");
+    const popover = document.getElementById("flowchart-legend-popover");
+    if (popover) popover.classList.add("hidden");
     if (modal) modal.classList.add("hidden");
   }
 };

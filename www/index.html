@@ -552,16 +552,22 @@
     <!-- SRW 風格全 25 話關卡路線分支流程圖檢視視窗 -->
     <div id="flowchart-modal" class="modal-overlay hidden">
       <div class="modal-card flowchart-modal-card">
-        <div class="modal-header">
+        <div class="modal-header flowchart-modal-header">
           <h2>🗺️ 全 25 話主線＆A／B 分支路線流程圖</h2>
-          <button type="button" class="close-btn" id="btn-close-flowchart">✕</button>
-        </div>
-        <div class="flowchart-legend">
-          <span>🟢 綠色六角：主線關卡</span>
-          <span>🟡 琥珀色六角：A 路線（三隻小豬＆白雪）</span>
-          <span>🔵 水藍色六角：B 路線（人魚＆愛麗絲）</span>
-          <span>🔴 赤紅六角：最終五連戰（10機出擊）</span>
-          <span>✓ 金勾：已通關 ｜ ⭕ 雙金環：目前進度</span>
+          <div class="flowchart-header-actions">
+            <button type="button" class="flowchart-info-btn" id="btn-flowchart-info" title="查看流程圖圖例說明" aria-label="流程圖圖例說明">i</button>
+            <button type="button" class="close-btn" id="btn-close-flowchart">✕</button>
+          </div>
+          <!-- 點擊「i」才展開的浮動圖例說明面板（不佔主流程圖空間） -->
+          <div id="flowchart-legend-popover" class="flowchart-legend-popover hidden">
+            <div class="flowchart-legend-title">📖 路線圖圖例說明</div>
+            <div>🟢 <strong>綠色六角</strong>：主線關卡（第 1～10、15～20 話）</div>
+            <div>🟡 <strong>琥珀色六角</strong>：A 路線（11A～14A｜三隻小豬＆白雪）</div>
+            <div>🔵 <strong>水藍色六角</strong>：B 路線（11B～14B｜人魚＆愛麗絲）</div>
+            <div>🔴 <strong>赤紅六角</strong>：最終章五連戰（21～25 話｜10 機出擊）</div>
+            <div>✓ <strong>金色打勾</strong>：已通關關卡</div>
+            <div>⭕ <strong>雙金環（NOW）</strong>：目前所在關卡進度</div>
+          </div>
         </div>
         <div id="flowchart-svg-container" class="flowchart-svg-container"></div>
         <div id="flowchart-node-detail" class="flowchart-node-detail"></div>
