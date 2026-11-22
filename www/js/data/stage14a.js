@@ -10,7 +10,7 @@ window.SFTW.Stage14A = {
   id: "14A",
   stageNum: 14,
   route: "A",
-  maxDeploy: 6,
+  maxDeploy: 5,
   forcedUnits: ["redhood"],
   stageGuestUnits: ["snowwhite"],
   unitOverrides: { redhood: { forceTemplateKey: "redhood_mk2" } },
@@ -189,52 +189,59 @@ window.SFTW.Stage14A = {
       text: "呼……核心晶石全部平安保住，七矮人們也恢復正常開採了！從今天起，我【白雪公主・史諾】與魔鏡白雪號正式加入格林聯軍，跟大家並肩作戰到底！"
     },
     {
-      speaker: "人魚公主・艾莉兒",
+      speaker: "稻草人・史凱爾",
       faction: "player",
       side: "right",
-      sprite: "mermaid",
-      text: "小紅帽！豬大哥、二哥、三弟！我們從東南糖霜海峽與奇境茶會趕回來跟你們會師啦！"
-    },
-    {
-      speaker: "愛麗絲・汪德蘭",
-      faction: "player",
-      side: "right",
-      sprite: "alice",
-      text: "嗨嗨！這四戰你們走北邊森林雪山路線還順利嗎？我看三隻小豬看起來神清氣爽，連白雪公主都一起過來了呢！"
+      sprite: "scarecrow",
+      text: "小紅帽、大家！我們奧茲三人組從東南邊趕回來會師啦——還順手帶了兩位超強的新夥伴喔！"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "超精彩的喔！我們先在紅檜深山找到失蹤的豬二哥、陪三隻小豬燒毀了那張黑心高利貸借據，接著又跟白雪公主在水晶礦坑打跑了壞皇后！你們在南邊海峽跟奇境那邊呢？"
+      text: "稻草人、錫鐵人、里昂！你們都平安無事太好了！欸——你們身後這兩位氣質超特別的新夥伴是誰呀？南邊那邊後來發生什麼事了？"
+    },
+    {
+      speaker: "膽小獅・里昂",
+      faction: "player",
+      side: "right",
+      sprite: "lion",
+      text: "哈哈，聽我慢慢說！我們分兵殺去東南糖霜海峽時，正巧撞見『深海海巫』拿著嗓音賣身契逼人魚公主簽約，我們三兄弟二話不說直接幫她把海底護盾跟海巫艦隊砸個稀巴爛！"
     },
     {
       speaker: "人魚公主・艾莉兒",
       faction: "player",
       side: "right",
       sprite: "mermaid",
-      text: "我們這支分隊也沒閒著喔！多虧先遣聯絡官帶路，我們擊潰了逼我簽『嗓音賣身契』的深海海巫、拆掉海底護盾！皮諾丘，聽說你也是隊上的王牌修理師，之後就由我們組成雙人修理搭檔吧！"
+      text: "初次見面，我是【人魚公主・艾莉兒】！多虧奧茲三人組仗義相助才解開海峽封鎖。皮諾丘，聽說你也是隊上的王牌修理師，今後就由我們組成雙人修理搭檔吧！"
+    },
+    {
+      speaker: "錫鐵人・汀曼",
+      faction: "player",
+      side: "right",
+      sprite: "tinman",
+      text: "之後我們又追蹤壞皇后的餘黨衝進西境奇境茶會，跟這位機動力快到雷達抓不到的【愛麗絲】聯手，從懷錶迷宮裡搶回了時間核心！"
     },
     {
       speaker: "愛麗絲・汪德蘭",
       faction: "player",
       side: "right",
       sprite: "alice",
-      text: "還有還有，我們接著衝進奇境奪回量子懷錶時間核心，總算保住了我的三點鐘下午茶！現在我們【海峽奇境分隊】也正式全員合流啦！"
+      text: "嗨嗨！我是【愛麗絲・汪德蘭】，總算保住了我的三點鐘下午茶！對了小紅帽，我看豬三弟旁邊多了位拿大斧頭的二哥，還有白雪公主也在，你們北邊這四戰一定也超精采吧？"
     },
     {
       speaker: "小紅帽",
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "豬二哥、白雪公主、人魚公主、愛麗絲——兩條路線的夥伴全部集結完畢！下一站全軍合一，直衝高空【雷雲巨人天柱】，朝黑童話帝國核心全面進軍！！"
+      text: "對啊！我們在紅檜深山找回失蹤的豬二哥、陪三隻小豬把高利貸借據燒成灰，又幫白雪守住了七矮人水晶礦坑！兩支分隊全員會師——下一站全軍合一，直衝高空【雷雲巨人天柱】！！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 14A CLEAR！A／B 雙路線正式合流！【白雪公主】正式入隊，B 線會師夥伴【人魚公主】【愛麗絲】亦同步登錄格納庫！整備後進入主線第 15 話！"
+      text: "STAGE 14A CLEAR！A／B 雙路線正式合流！奧茲三人組歸隊，【白雪公主】正式入隊，B 線新夥伴【人魚公主】【愛麗絲】同步登錄格納庫！整備後進入主線第 15 話！"
     }
   ]
 };

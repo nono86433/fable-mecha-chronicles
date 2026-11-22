@@ -14,7 +14,7 @@ window.SFTW.Stage11A = {
   allowRedhoodDefeat: false,
   width: 15,
   height: 15,
-  maxDeploy: 6,
+  maxDeploy: 5,
   forcedUnits: ["redhood", "brickpig"],
   stageGuestUnits: ["woodpig"],
   unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion", "cinderella", "strawpig", "sleepingbeauty"],

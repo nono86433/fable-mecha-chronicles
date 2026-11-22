@@ -26,6 +26,18 @@ window.SFTW.ALL_PLAYABLE_STAGE_KEYS = [
 ];
 
 /**
+ * 第 11～14 話 A／B 分兵作戰隊員配置：
+ * - core：固定跟隨玩家選擇路線（小紅帽、皮諾丘、睡美人）
+ * - A：A 路線同行成員（走 B 線時前往 A 線出勤）
+ * - B：B 路線同行成員（走 A 線時前往 B 線出勤）
+ */
+window.SFTW.ROUTE_SPLIT_CONFIG = {
+  core: ["redhood", "pinocchio", "sleepingbeauty"],
+  A: ["brickpig", "strawpig", "cinderella"],
+  B: ["scarecrow", "tinman", "lion"]
+};
+
+/**
  * 10 項成就任務定義（含即時進度計算與永久保存解鎖！）
  */
 window.SFTW.Achievements = [
@@ -730,6 +742,30 @@ window.SFTW.Campaign = {
   getUpgradeKey(templateId) {
     const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[templateId];
     return (tpl && tpl.syncUpgradeKey) ? tpl.syncUpgradeKey : templateId;
+  },
+
+  /**
+   * 取得指定關卡「正在另一條路線出勤、暫時不在本隊」的機體集合（僅適用於第 11～14 話分兵期間！）
+   */
+  getAwayRouteUnits(stageId) {
+    const s = String(stageId || "").trim().toUpperCase();
+    const cfg = window.SFTW.ROUTE_SPLIT_CONFIG;
+    if (!cfg) return new Set();
+    if (/^(11|12|13|14)A$/.test(s)) return new Set(cfg.B);
+    if (/^(11|12|13|14)B$/.test(s)) return new Set(cfg.A);
+    return new Set();
+  },
+
+  getUnitAwayInfo(unitId, stageId) {
+    const s = String(stageId || "").trim().toUpperCase();
+    const awaySet = this.getAwayRouteUnits(s);
+    if (!awaySet.has(unitId)) return { away: false, otherRoute: null, label: "" };
+    const otherRoute = s.endsWith("A") ? "B" : "A";
+    return {
+      away: true,
+      otherRoute,
+      label: `🛫 ${otherRoute} 路線出勤中（第 14 話合流歸隊）`
+    };
   },
 
   /**

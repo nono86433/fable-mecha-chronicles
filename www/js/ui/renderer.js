@@ -1530,7 +1530,7 @@ window.SFTW.Renderer = {
 
     const container = this.els.intermissionContent;
 
-    // 分頁 1：機體一覽（使用 getActiveTemplate 支援換乘二號機顯示＋負傷大破狀態提示）
+    // 分頁 1：機體一覽（使用 getActiveTemplate 支援換乘二號機顯示＋負傷大破／分兵出勤狀態提示）
     if (activeTab === "mechs") {
       const cardsHtml = roster.map(id => {
         const tpl = window.SFTW.getActiveTemplate(id);
@@ -1538,13 +1538,17 @@ window.SFTW.Renderer = {
         const up = eff.upgrades;
         const wBonus = eff.weaponBonus || 0;
         const isInjuredRed = id === "redhood" && Campaign.isRedhoodInjured();
-        const statusBadge = isInjuredRed
+        const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(id, targetStage.id) : { away: false, label: "" };
+        const awayBadge = awayInfo.away
+          ? `<div class="away-route-badge">${awayInfo.label}</div>`
+          : "";
+        const statusBadge = awayBadge + (isInjuredRed
           ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#38bdf8;">✈️ 暫時改搭緊急指揮艇 RED-CMD</div>`
           : (id === "redhood" && Campaign.isRedhoodMk2()
               ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#4ade80;">🔥 後繼機 RED-02 換乘完成</div>`
               : (tpl.transformPair
                   ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#f59e0b;">🔄 雙核變形機（戰場可切換形態・兄妹改造 100% 同步・出擊由哥哥代表）</div>`
-                  : ""));
+                  : "")));
         const fullBonusObj = eff.fullBonusId ? window.SFTW.getFullBonusInfo(eff.fullBonusId) : null;
         const fullBonusBadge = fullBonusObj
           ? `<div class="full-bonus-badge">🏆 50格全改 BONUS：${fullBonusObj.icon} ${fullBonusObj.label}</div>`
@@ -1572,7 +1576,7 @@ window.SFTW.Renderer = {
         const maxLv = UpCfg.maxLevel || 10;
         const roleTag = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(tpl.roleType) : "";
         return `
-          <div class="roster-card" style="${isInjuredRed ? "border-color:#e11d48;opacity:0.86;" : ""}">
+          <div class="roster-card ${awayInfo.away ? "away-route" : ""}" style="${isInjuredRed ? "border-color:#e11d48;opacity:0.86;" : ""}">
             <div class="roster-card-head">
               <div class="roster-thumb zoomable-thumb" data-zoom-title="${tpl.mechName}" data-zoom-src="${window.SFTW.getMechImagePath(tpl.spriteId)}" title="點擊放大機體立繪">
                 ${window.SFTW.getSpriteSvg(tpl.spriteId)}
@@ -1629,12 +1633,13 @@ window.SFTW.Renderer = {
         const isAce = !!eff.isAce;
         const aceInfo = eff.aceBonus || Campaign.getPilotAceBonus(id);
         const killPct = Math.min(100, Math.round((kills / aceReq) * 100));
+        const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(id, targetStage.id) : { away: false, label: "" };
         const injuredTag = (id === "redhood" && Campaign.isRedhoodInjured())
           ? `<span style="font-size:11px;color:#fb7185;font-weight:800;margin-left:6px;">🩹 負傷休養中</span>`
-          : "";
+          : (awayInfo.away ? `<span class="away-route-pill">🛫 ${awayInfo.otherRoute}線出勤中</span>` : "");
 
         return `
-          <div class="roster-card">
+          <div class="roster-card ${awayInfo.away ? "away-route" : ""}">
             <div class="roster-card-head">
               <div class="roster-thumb pilot zoomable-thumb" data-zoom-title="${tpl.pilotName}" data-zoom-src="${window.SFTW.getPilotImagePath(tpl.spriteId)}" title="點擊放大駕駛員立繪">
                 ${window.SFTW.getPilotSvg(tpl.spriteId)}
@@ -1685,8 +1690,10 @@ window.SFTW.Renderer = {
       return;
     }
 
-    // 分頁 3：機體改造＋武器改造（最多 5 改，自動同步至二號機並完整繼承！）
-    const activeId = roster.includes(selectedMechId) ? selectedMechId : roster[0];
+    // 分頁 3：機體改造＋武器改造（最多 10 改，分兵期間另一路線出勤隊友暫鎖定不可改造）
+    const awaySet = Campaign.getAwayRouteUnits ? Campaign.getAwayRouteUnits(targetStage.id) : new Set();
+    const activeRoster = roster.filter(id => !awaySet.has(id));
+    const activeId = activeRoster.includes(selectedMechId) ? selectedMechId : (activeRoster[0] || roster[0]);
     const tpl = window.SFTW.getActiveTemplate(activeId);
     const eff = Campaign.getEffectiveStats(activeId);
     const up = eff.upgrades;
@@ -1697,13 +1704,14 @@ window.SFTW.Renderer = {
       const uUp = Campaign.getUnitUpgrades(id);
       const totalLv = uUp.hp + uUp.armor + uUp.accuracy + uUp.mobility + (uUp.weapon || 0);
       const inj = (id === "redhood" && Campaign.isRedhoodInjured()) ? "（指揮艇狀態）" : "";
+      const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(id, targetStage.id) : { away: false, otherRoute: null };
       const rBadge = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(t.roleType) : "";
       return `
-        <button type="button" class="upgrade-unit-btn ${id === activeId ? "active" : ""}" data-uid="${id}">
+        <button type="button" class="upgrade-unit-btn ${id === activeId ? "active" : ""} ${awayInfo.away ? "away-route" : ""}" data-uid="${id}" ${awayInfo.away ? "disabled" : ""}>
           <div class="upgrade-unit-thumb">${window.SFTW.getSpriteSvg(t.spriteId)}</div>
           <div>
             <div style="font-weight:900;font-size:13px;">${t.mechName}</div>
-            <div style="font-size:11px;color:#93c5fd;">${t.pilotName}${inj}｜${rBadge}｜${totalLv}/${maxSlots}</div>
+            <div style="font-size:11px;color:${awayInfo.away ? "#94a3b8" : "#93c5fd"};">${awayInfo.away ? `🛫 ${awayInfo.otherRoute}線出勤中（第14話歸隊）` : `${t.pilotName}${inj}｜${rBadge}｜${totalLv}/${maxSlots}`}</div>
           </div>
         </button>
       `;

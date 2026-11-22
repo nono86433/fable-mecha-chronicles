@@ -409,9 +409,11 @@ window.SFTW.Game = {
       }
     }
 
-    // 排除本關現場參戰的新加入機體，以及雙核變形機副形態（如妹妹 gretel，由哥哥 hansel 代表出擊！）
+    // 排除本關現場參戰的新加入機體、另一條分支出勤中隊友，以及雙核變形機副形態（如妹妹 gretel，由哥哥 hansel 代表出擊！）
+    const awaySet = window.SFTW.Campaign.getAwayRouteUnits ? window.SFTW.Campaign.getAwayRouteUnits(stage.id) : new Set();
     const rawRoster = (window.SFTW.Campaign.data.roster || []).filter(uid => {
       if (guestSet.has(uid)) return false;
+      if (awaySet.has(uid)) return false;
       const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[uid];
       if (tpl && tpl.hideInSortie) return false;
       return true;

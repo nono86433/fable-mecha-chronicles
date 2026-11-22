@@ -8,7 +8,7 @@ window.SFTW.Stage13A = {
   id: "13A",
   stageNum: 13,
   route: "A",
-  maxDeploy: 6,
+  maxDeploy: 5,
   forcedUnits: ["redhood"],
   stageGuestUnits: ["snowwhite"],
   unitOverrides: { redhood: { forceTemplateKey: "redhood_mk2" } },
