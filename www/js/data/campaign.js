@@ -328,29 +328,39 @@ window.SFTW.Campaign = {
         maxCleared + 1
       );
 
-      // 自動修正舊版測試存檔：若某話的「現場新加入機體」尚未通關該話（且未被改造過）就被提早寫入格納庫，載入時自動移出
-      const newcomerClearStage = {
-        scarecrow: 3,
-        tinman: 4,
-        lion: 5,
-        cinderella: 6,
-        sleepingbeauty: 7,
-        woodpig: 11,
-        mermaid: 11,
-        alice: 13,
-        snowwhite: 14,
-        hansel: 16,
-        gretel: 16
+      // 自動修正並嚴格把關：任何「現場新加入／劇情入隊機體」在尚未通關其入隊關卡前，絕不允許提前出現在格納庫！
+      const routeForFilter = selectedRoute || (String(lastStageIdVal).toUpperCase().endsWith("B") ? "B" : "A");
+      const isUnitAllowedAtProgress = (id) => {
+        if (id === "redhood" || id === "pinocchio") return true;
+        const clearedStrSet = new Set(cleared.map(c => String(c).toUpperCase()));
+        if (id === "brickpig") return clearedNums.includes(2) || maxCleared >= 2 || effectiveProgressStage > 2;
+        if (id === "scarecrow") return clearedNums.includes(3) || maxCleared >= 3 || effectiveProgressStage > 3;
+        if (id === "tinman") return clearedNums.includes(4) || maxCleared >= 4 || effectiveProgressStage > 4;
+        if (id === "lion") return clearedNums.includes(5) || maxCleared >= 5 || effectiveProgressStage > 5;
+        if (id === "cinderella" || id === "strawpig") return clearedNums.includes(6) || maxCleared >= 6 || effectiveProgressStage > 6;
+        if (id === "sleepingbeauty") return clearedNums.includes(7) || maxCleared >= 7 || effectiveProgressStage > 7;
+        if (id === "woodpig") {
+          if (clearedStrSet.has("11A") || clearedStrSet.has("14B") || maxCleared >= 14 || effectiveProgressStage >= 15) return true;
+          return routeForFilter === "A" && effectiveProgressStage > 11;
+        }
+        if (id === "mermaid") {
+          if (clearedStrSet.has("11B") || clearedStrSet.has("14A") || maxCleared >= 14 || effectiveProgressStage >= 15) return true;
+          return routeForFilter === "B" && effectiveProgressStage > 11;
+        }
+        if (id === "alice") {
+          if (clearedStrSet.has("13B") || clearedStrSet.has("14A") || maxCleared >= 14 || effectiveProgressStage >= 15) return true;
+          return routeForFilter === "B" && effectiveProgressStage > 13;
+        }
+        if (id === "snowwhite") {
+          return clearedStrSet.has("14A") || clearedStrSet.has("14B") || maxCleared >= 14 || effectiveProgressStage >= 15;
+        }
+        if (id === "hansel" || id === "gretel") {
+          return clearedNums.includes(16) || maxCleared >= 16 || effectiveProgressStage > 16;
+        }
+        return true;
       };
       const rawRoster = Array.isArray(saved.roster) && saved.roster.length ? saved.roster.slice() : base.roster;
-      const roster = rawRoster.filter(id => {
-        const reqStage = newcomerClearStage[id];
-        if (!reqStage) return true;
-        if (clearedNums.includes(reqStage) || maxCleared >= reqStage || effectiveProgressStage > reqStage) return true;
-        const oldUp = (saved.upgrades && saved.upgrades[id]) || {};
-        const totalUp = (oldUp.hp || 0) + (oldUp.armor || 0) + (oldUp.accuracy || 0) + (oldUp.mobility || 0) + (oldUp.weapon || 0);
-        return totalUp > 0;
-      });
+      const roster = rawRoster.filter(isUnitAllowedAtProgress);
 
       const discSet = new Set(Array.isArray(saved.discovered) ? saved.discovered : []);
       for (const id of roster) discSet.add(id);
@@ -711,6 +721,67 @@ window.SFTW.Campaign = {
   getUpgradeKey(templateId) {
     const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[templateId];
     return (tpl && tpl.syncUpgradeKey) ? tpl.syncUpgradeKey : templateId;
+  },
+
+  /**
+   * 嚴格檢查格納庫名單：確保任何尚未通關對應入隊話數的新機體絕不會提前出現在格納庫（含路線分歧把關！）
+   */
+  sanitizeRoster(targetStageId = null) {
+    if (!this.data) this.load();
+    const cleared = Array.isArray(this.data.clearedStages) ? this.data.clearedStages : [];
+    const clearedNums = cleared.map(c => window.SFTW.getStageOrderNum(c));
+    const clearedStrSet = new Set(cleared.map(c => String(c).toUpperCase()));
+    const maxCleared = clearedNums.length ? Math.max(...clearedNums) : 0;
+    const refStage = targetStageId !== null && targetStageId !== undefined
+      ? targetStageId
+      : (this.data.lastStageId || this.data.currentStageId || 1);
+    const effectiveStage = Math.max(
+      window.SFTW.getStageOrderNum(refStage),
+      maxCleared + 1
+    );
+    const route = this.data.selectedRoute || (String(refStage).toUpperCase().endsWith("B") ? "B" : "A");
+
+    const isAllowed = (id) => {
+      if (id === "redhood" || id === "pinocchio") return true;
+      if (id === "brickpig") return clearedNums.includes(2) || maxCleared >= 2 || effectiveStage > 2;
+      if (id === "scarecrow") return clearedNums.includes(3) || maxCleared >= 3 || effectiveStage > 3;
+      if (id === "tinman") return clearedNums.includes(4) || maxCleared >= 4 || effectiveStage > 4;
+      if (id === "lion") return clearedNums.includes(5) || maxCleared >= 5 || effectiveStage > 5;
+      if (id === "cinderella") return clearedNums.includes(6) || maxCleared >= 6 || effectiveStage > 6;
+      if (id === "strawpig") {
+        // 第 6 話內若已於戰場當場說得，或已過第 6 話皆允許保留
+        return clearedNums.includes(6) || maxCleared >= 6 || effectiveStage > 6
+          || !!(this.data.achStats && this.data.achStats.persuadedStrawpig && effectiveStage >= 6);
+      }
+      if (id === "sleepingbeauty") return clearedNums.includes(7) || maxCleared >= 7 || effectiveStage > 7;
+      if (id === "woodpig") {
+        if (clearedStrSet.has("11A") || clearedStrSet.has("14B") || maxCleared >= 14 || effectiveStage >= 15) return true;
+        return route === "A" && effectiveStage > 11;
+      }
+      if (id === "mermaid") {
+        if (clearedStrSet.has("11B") || clearedStrSet.has("14A") || maxCleared >= 14 || effectiveStage >= 15) return true;
+        return route === "B" && effectiveStage > 11;
+      }
+      if (id === "alice") {
+        if (clearedStrSet.has("13B") || clearedStrSet.has("14A") || maxCleared >= 14 || effectiveStage >= 15) return true;
+        return route === "B" && effectiveStage > 13;
+      }
+      if (id === "snowwhite") {
+        return clearedStrSet.has("14A") || clearedStrSet.has("14B") || maxCleared >= 14 || effectiveStage >= 15;
+      }
+      if (id === "hansel" || id === "gretel") {
+        return clearedNums.includes(16) || maxCleared >= 16 || effectiveStage > 16;
+      }
+      return true;
+    };
+
+    const beforeLen = (this.data.roster || []).length;
+    this.data.roster = (this.data.roster || ["redhood", "pinocchio"]).filter(isAllowed);
+    if (this.data.roster.length === 0) this.data.roster = ["redhood", "pinocchio"];
+    if (this.data.roster.length !== beforeLen) {
+      this.save();
+    }
+    return this.data.roster;
   },
 
   unlockUnit(templateId) {

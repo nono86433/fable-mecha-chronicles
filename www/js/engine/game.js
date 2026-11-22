@@ -218,6 +218,9 @@ window.SFTW.Game = {
 
     document.getElementById("btn-start-skip").addEventListener("click", () => {
       A.unlock(); A.playClick();
+      window.SFTW.Campaign.resetNewGame();
+      this.intermissionState.selectedStageId = 1;
+      R.updateContinueButton();
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(1, true);
     });
@@ -2356,9 +2359,13 @@ window.SFTW.Game = {
 
   openIntermission(defaultTab = "mechs", showAutoSaveToast = true) {
     this.intermissionState.tab = defaultTab;
-    // 進入格納室時清除戰場中途快照並自動存檔格納室進度！
+    const nextStId = this.intermissionState.selectedStageId || 1;
+    // 進入格納室時嚴格把關名單（杜絕任何未入隊機體提早出現！）並清除戰場快照
+    if (window.SFTW.Campaign.sanitizeRoster) {
+      window.SFTW.Campaign.sanitizeRoster(nextStId);
+    }
     window.SFTW.Campaign.clearBattleSnapshot();
-    window.SFTW.Campaign.recordLastPlayed(this.intermissionState.selectedStageId || 1, "intermission");
+    window.SFTW.Campaign.recordLastPlayed(nextStId, "intermission");
     window.SFTW.Renderer.updateContinueButton();
     window.SFTW.AudioAdapter.playIntermissionOpen();
     window.SFTW.AudioAdapter.playBgm("intermission");
@@ -2556,6 +2563,7 @@ window.SFTW.Game = {
         window.SFTW.Campaign.unlockUnit("lion");
       } else if (stId === 6) {
         window.SFTW.Campaign.unlockUnit("cinderella");
+        window.SFTW.Campaign.unlockUnit("strawpig");
       } else if (stId === 7) {
         window.SFTW.Campaign.unlockUnit("sleepingbeauty");
       } else if (stId === 8 && !window.SFTW.Campaign.isRedhoodMk2()) {
