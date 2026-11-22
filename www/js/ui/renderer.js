@@ -1417,17 +1417,19 @@ window.SFTW.Renderer = {
     });
   },
 
-  showResultModal(isVictory, state, settlement) {
+  showResultModal(isVictory, state, settlement, failOverride = null) {
     const stId = state.stage.id;
     this.els.resultBadge.textContent = isVictory ? `STAGE ${stId} CLEAR` : "GAME OVER";
-    this.els.resultTitle.textContent = isVictory ? `🎉 第 ${stId} 話過關！` : "💥 任務失敗……";
+    this.els.resultTitle.textContent = isVictory
+      ? `🎉 第 ${stId} 話過關！`
+      : ((failOverride && failOverride.title) || "💥 任務失敗……");
     const stageResultDescs = {
       1: "紅豆湯保溫送達！皮諾丘正式入隊，進入整備階段改造機體後出擊第 2 話！",
       2: "三隻小豬工地守住了！豬三弟入隊，整備後趕赴第 3 話展開綠野仙蹤篇！",
       3: "智慧大腦晶片奪回！【稻草人（智腦稻草機）】正式入隊，整備後前往第 4 話幫錫鐵人找回心！",
       4: "感情紅心爐奪回！【錫鐵人（重裝鋼心機）】正式入隊，整備後前往第 5 話喚醒膽小獅的勇氣！",
       5: "奧茲三人組大合流！【膽小獅（勇氣獅王機）】入隊，整備後可自由編組出擊第 6 話支援灰姑娘！",
-      6: "午夜斷電危機解除！【灰姑娘】正式入隊！整備後編組出擊第 7 話《強制睡眠領域》！",
+      6: "午夜斷電危機解除！【灰姑娘】與成功勸回的【豬大哥】正式入隊！整備後編組出擊第 7 話《強制睡眠領域》！",
       7: "睡美人覺醒入隊——但緊急警報傳來，外婆家遭聯軍突襲！整備後火速回防第 8 話！",
       8: "紅帽一號機大破並遭遇帝國大軍包圍撤退！小紅帽改搭高速【紅帽緊急指揮艇】，整備後出擊第 9 話！",
       9: "成功護送小紅帽指揮艇突破封鎖！整備後出擊第 10 話殺進紅豆湯實驗室啟動【紅帽二號機】！",
@@ -1454,7 +1456,7 @@ window.SFTW.Renderer = {
     };
     this.els.resultDesc.textContent = isVictory
       ? (stageResultDescs[stId] || `第 ${stId} 話過關！進入整備階段強化戰力吧！`)
-      : "任務失敗……已賺取的資金與經驗值皆已保留，前往整備區改造強化後再戰吧！";
+      : ((failOverride && failOverride.desc) || "任務失敗……已賺取的資金與經驗值皆已保留，前往整備區改造強化後再戰吧！");
 
     const aliveAllies = state.units.filter(u => u.faction === "player" && u.hp > 0).length;
     const earned = settlement ? settlement.goldEarned : 0;

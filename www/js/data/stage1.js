@@ -114,7 +114,7 @@ window.SFTW.Stage1 = {
           faction: "player",
           side: "left",
           sprite: "redhood",
-          text: "大野狼，照原本童話劇本你不是應該假扮外婆躺床上嗎？怎麼直接開機甲來搶外賣啊！"
+          text: "大野狼，照你以前的慣用伎倆不是應該假扮外婆躲在床上嗎？怎麼直接開機甲來搶外賣啊！"
         },
         {
           speaker: "大野狼・沃爾夫",
@@ -200,7 +200,7 @@ window.SFTW.Stage1 = {
       faction: "enemy",
       side: "right",
       sprite: "wolf_grunt",
-      text: "老大，這年頭不照童話劇本直接吃小紅帽了嗎？"
+      text: "老大，這年頭不照老規矩直接去堵小紅帽了嗎？"
     },
     {
       speaker: "大野狼・沃爾夫",
@@ -295,7 +295,7 @@ window.SFTW.Stage1 = {
       faction: "player",
       side: "left",
       sprite: "pinocchio",
-      text: "事不宜遲！我們先利用剛賺到的獎金在格納庫**改造強化機體與武器**，整備完立刻出發去支援豬三弟！"
+      text: "事不宜遲！我們先利用剛賺到的獎金在格納庫好好強化機體與武裝，整備完立刻出發去支援豬三弟！"
     },
     {
       speaker: "系統提示",

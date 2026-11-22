@@ -272,7 +272,7 @@ window.SFTW.Stage22 = {
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "前面那扇巨大的狼首黑鐵門就是【帝國王座廳】了……我感應到一股從第 1 話開始就超熟悉的壓迫感。"
+      text: "前面那扇巨大的狼首黑鐵門就是【帝國王座廳】了……我感應到一股從最初那座森林開始就超熟悉的壓迫感。"
     },
     {
       speaker: "皮諾丘",

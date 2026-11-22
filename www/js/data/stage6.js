@@ -15,7 +15,12 @@ window.SFTW.Stage6 = {
   allySpawnSlots: [{x:2,y:12},{x:3,y:11},{x:4,y:10},{x:1,y:13},{x:2,y:11},{x:3,y:12}],
   title: "第 6 話：午夜十二點斷電危機！說得欠債的豬大哥！",
   shortTitle: "第 6 話：午夜斷電與說得豬大哥",
-  objectiveText: "勝利條件：全滅敵軍（提示：讓豬三弟靠近豬大哥執行【說得】！）",
+  objectiveText: "勝利條件：說得豬大哥並全滅其餘敵軍（敗北：小紅帽被擊墜、我方全滅，或誤將敵對豬大哥擊墜）",
+  forbidDefeatEnemyIds: ["u3_strawpig"],
+  forbidDefeatMessage: {
+    title: "💥 作戰失敗：誤擊豬大哥・斯特羅！",
+    desc: "敵對狀態的豬大哥遭到擊墜導致說得作戰失敗，請重新挑戰並讓【豬三弟・布里克】靠近執行【💬 說得】！"
+  },
   width: 15,
   height: 15,
   unlockOnStart: ["brickpig", "scarecrow", "tinman", "lion"],
@@ -142,7 +147,7 @@ window.SFTW.Stage6 = {
           faction: "player",
           side: "left",
           sprite: "cinderella",
-          text: "糟了，繼母的發條騎士團趁敵方回合增援了！大家快幫我撐住，我只要不斷電就能用【閃身】避開攻擊！"
+          text: "糟了，繼母的發條騎士團從側面包抄增援了！大家快幫我撐住，只要電量還夠，我就能靠高速推進閃開他們的攻擊！"
         }
       ]
     },
@@ -190,14 +195,14 @@ window.SFTW.Stage6 = {
         faction: "enemy",
         side: "right",
         sprite: "strawpig",
-        text: "痛痛痛！三弟你這鋼筋鐵拳也太狠了吧，竟然連親大哥都照打不誤！我先開逃生艙回家躲債了——！"
+        text: "痛痛痛！！機甲要炸了啦——！三弟你怎麼真的狠心把親大哥打爆了，這下債沒還成我還要多賠一台機甲啊——！！"
       },
       {
         speaker: "豬三弟・布里克",
         faction: "player",
         side: "left",
         sprite: "brickpig",
-        text: "啊……不小心力道沒收住把大哥打飛了，希望打完這場還能找得到他……"
+        text: "糟了！！沒控制好力道真的把大哥打爆了！不行，這仗不能就這樣算了，我們必須重整作戰把大哥平安救回來！！"
       }
     ]
   },
@@ -341,17 +346,17 @@ window.SFTW.Stage6 = {
       text: "三弟救命啊！！她說只要不把你們打跑，明天利息就要再翻倍啦！！"
     },
     {
-      speaker: "皮諾丘",
+      speaker: "豬三弟・布里克",
       faction: "player",
       side: "left",
-      sprite: "pinocchio",
-      text: "這利率比我的債主還狠欸！三弟，快開磚屋王靠近大哥跟他喊話，幫他把債處理掉就能勸他回到我們這邊了！"
+      sprite: "brickpig",
+      text: "大家千萬手下留情，絕對不能把大哥的機甲打爆！他只是被高利貸逼急了——掩護我靠近他，我來親自把大哥喊醒！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "【💬 說得】提示：讓【豬三弟・布里克】移動至【豬大哥】相鄰 1 格內，即可出現【💬 說得】指令讓他轉為我方友軍！"
+      text: "【💬 說得任務】讓【豬三弟・布里克】移動至【豬大哥】相鄰 1 格內執行【💬 說得】讓他歸隊！⚠️ 注意：不可在說得前擊墜豬大哥，否則作戰失敗！"
     }
   ],
 
@@ -413,7 +418,7 @@ window.SFTW.Stage6 = {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "STAGE 6 CLEAR！【灰姑娘／南瓜變形機】正式加入整備格納庫（若成功說得豬大哥，豬大哥亦已永久加入）！整備後即可出擊第 7 話！"
+      text: "STAGE 6 CLEAR！【灰姑娘／南瓜變形機】與成功勸回的【豬大哥／稻草重裝改】正式加入整備格納庫！整備後即可出擊第 7 話！"
     }
   ]
 };

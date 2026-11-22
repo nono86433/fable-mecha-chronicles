@@ -1467,7 +1467,20 @@ window.SFTW.Game = {
       }).join("");
 
       // 永遠固定【左側＝敵方、右側＝我方】，不因先攻方交換左右！
+      const forbidWarn = this.isForbiddenDefeatEnemy(defender);
+      const lethalRisk = forbidWarn && (myCalc.damage >= defender.hp || myCalc.critDamage >= defender.hp);
+      const dangerBannerHtml = forbidWarn
+        ? `
+          <div class="forecast-danger-banner ${lethalRisk ? "critical" : ""}">
+            ${lethalRisk
+              ? `🚨【嚴重防呆警告】此擊（含爆擊可能）會直接擊墜【${defender.pilotName}】導致作戰失敗！請立刻按取消，改讓【豬三弟・布里克】移動至相鄰 1 格執行【💬 說得】！`
+              : `⚠️【不可擊墜目標】若擊墜【${defender.pilotName}】將立刻作戰失敗！請改讓【豬三弟・布里克】移動至相鄰 1 格執行【💬 說得】勸降！`}
+          </div>
+        `
+        : "";
+
       const html = `
+        ${dangerBannerHtml}
         <div class="forecast-grid">
           ${R.buildForecastUnitCard(defender, "敵方防禦", myCalc.damage, enemyAttackHtml)}
           <div class="forecast-vs">VS</div>
@@ -1730,6 +1743,11 @@ window.SFTW.Game = {
     await this.startNextPlayerTurn();
   },
 
+  isForbiddenDefeatEnemy(unit) {
+    const ids = this.state && this.state.stage && this.state.stage.forbidDefeatEnemyIds;
+    return !!(unit && unit.faction === "enemy" && Array.isArray(ids) && ids.includes(unit.id));
+  },
+
   askPlayerDefenseChoice(enemy, ally, enemyWeapon) {
     return new Promise(resolve => {
       const Combat = window.SFTW.Combat;
@@ -1739,7 +1757,9 @@ window.SFTW.Game = {
       const dist = Grid.distance(ally.x, ally.y, enemy.x, enemy.y);
       const validCounterWeapons = ally.weapons.filter(w => dist >= w.minRange && dist <= w.maxRange);
       let selectedCounterWeapon = Grid.getBestCounterWeapon(ally, enemy);
-      let selectedMode = selectedCounterWeapon ? "counter" : "guard";
+      const forbidEnemy = this.isForbiddenDefeatEnemy(enemy);
+      // 防呆機制：面對不可擊墜的說得對象（如第 6 話敵對豬大哥），自動預設【🛡️ 防禦】避免反擊誤殺！
+      let selectedMode = forbidEnemy ? "guard" : (selectedCounterWeapon ? "counter" : "guard");
 
       const baseEnemyCalc = Combat.calculateAttack(this.state.stage, enemy, ally, enemyWeapon, "counter");
 
@@ -1825,7 +1845,14 @@ window.SFTW.Game = {
           `;
         }
 
+        const defenseWarnHtml = forbidEnemy
+          ? (selectedMode === "counter"
+              ? `<div class="forecast-danger-banner critical">🚨【防誤殺警告】反擊可能會擊墜【${enemy.pilotName}】導致作戰失敗！強烈建議切換回【🛡️ 防禦】或【💨 迴避】，待我方階段由豬三弟執行【💬 說得】！</div>`
+              : `<div class="forecast-safe-banner">🛡️【防呆保護已啟動】對象為不可擊墜的【${enemy.pilotName}】，已自動預設為【防禦】避免反擊誤殺！</div>`)
+          : "";
+
         const html = `
+          ${defenseWarnHtml}
           <div class="forecast-grid">
             ${R.buildForecastUnitCard(enemy, "敵軍來襲", allyCounterCalc ? allyCounterCalc.damage : 0, enemyInfoHtml)}
             <div class="forecast-vs">VS</div>
@@ -2408,8 +2435,27 @@ window.SFTW.Game = {
     const aliveEnemies = this.state.units.filter(u => u.faction === "enemy" && u.hp > 0);
 
     // 敗北條件判定：
+    // - 誤擊墜本關規定「不可擊墜（須說得）」的敵軍目標（如第 6 話敵對狀態豬大哥）
     // - 全滅一定敗北
     // - 若非允許紅帽退場的關卡（第 8 話），且小紅帽或本關強制出擊主線角色被擊墜則敗北
+    const forbidIds = this.state.stage.forbidDefeatEnemyIds || [];
+    const forbiddenEnemyDead = forbidIds.length > 0 && this.state.units.some(
+      u => forbidIds.includes(u.id) && u.faction === "enemy" && u.hp <= 0
+    );
+    if (forbiddenEnemyDead) {
+      this.state.ended = true;
+      this.state.busy = true;
+      window.SFTW.AudioAdapter.playDefeat();
+      const failMsg = this.state.stage.forbidDefeatMessage || {
+        title: "💥 作戰失敗：誤擊說得目標！",
+        desc: "不可擊墜的關鍵敵方目標遭到擊墜，請重新挑戰並執行【💬 說得】！"
+      };
+      R.addLog(`任務失敗：${failMsg.title}`, true);
+      const settlement = this.buildSettlement(false);
+      R.showResultModal(false, this.state, settlement, failMsg);
+      return true;
+    }
+
     const redhoodRequiredAndDead = !this.state.stage.allowRedhoodDefeat && hero && hero.hp <= 0;
     if (aliveAllies.length === 0 || redhoodRequiredAndDead || requiredHeroDead) {
       this.state.ended = true;

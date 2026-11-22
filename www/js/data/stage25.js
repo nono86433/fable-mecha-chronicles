@@ -132,7 +132,7 @@ window.SFTW.Stage25 = {
           faction: "player",
           side: "left",
           sprite: "snowwhite",
-          text: "大家，把所有夥伴的羈絆與力量全部匯聚到小紅帽身上吧——我們的 HP 與精神力全都湧上來了！"
+          text: "大家，把所有夥伴的羈絆與力量全部匯聚到小紅帽身上吧——我們全身的能源與鬥志全都湧上來了！"
         },
         {
           speaker: "小紅帽",
@@ -271,7 +271,7 @@ window.SFTW.Stage25 = {
       faction: "player",
       side: "left",
       sprite: "grandma_boss",
-      text: "恭喜通關畢業考啦，乖孫女！這本《百年紅豆湯極密配方》加上童話大陸的和平，外婆就放心交給你跟夥伴們守護囉！"
+      text: "恭喜滿分通過畢業考啦，乖孫女！這本《百年紅豆湯極密配方》加上童話大陸的和平，外婆就放心交給你跟夥伴們守護囉！"
     },
     {
       speaker: "小紅帽",
@@ -306,13 +306,13 @@ window.SFTW.Stage25 = {
       faction: "player",
       side: "left",
       sprite: "redhood",
-      text: "感謝一路並肩作戰的每一位夥伴——也感謝螢幕前的指揮官陪我們打完這場熱血又爆笑的 25 話童話機甲大冒險！大家乾碗吧！！"
+      text: "感謝一路並肩作戰的每一位夥伴——也謝謝這段從森林一路打到帝國核心、熱血又爆笑的奇蹟旅程！大家一起乾碗吧！！"
     },
     {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "🏆 CONGRATULATIONS!! 《童話機兵戰記》全 25 話破關達成！歡迎隨時返回整備室挑戰 50 格全改、瀏覽全 40 筆敵我圖鑑，或重溫任意關卡！"
+      text: "🏆 CONGRATULATIONS!! 《童話機兵戰記》全 25 話破關達成！歡迎重開新輪次挑戰另一條 A／B 分支路線、蒐集全 29 關與 10 項成就，並瀏覽全 40 筆敵我圖鑑！"
     }
   ]
 };

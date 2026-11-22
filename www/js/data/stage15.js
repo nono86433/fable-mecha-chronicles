@@ -87,7 +87,7 @@ window.SFTW.Stage15 = {
           faction: "enemy",
           side: "right",
           sprite: "witch_subboss",
-          text: "哼，別以為改滿機甲就能輕鬆突破高空防線！帝國強化型精銳機已經全面換裝，從左右兩翼給我壓制下去！"
+          text: "哼，別以為強化了幾台破銅爛鐵就能輕鬆突破高空防線！帝國精銳部隊已經全面換裝新裝甲，從左右兩翼給我壓制下去！"
         },
         {
           speaker: "小紅帽",

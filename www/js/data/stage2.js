@@ -60,7 +60,7 @@ window.SFTW.Stage2 = {
           faction: "enemy",
           side: "right",
           sprite: "wolf_grunt",
-          text: "老大！聽說今天拆違建加班費雙倍，我們趁敵軍回合從北邊工地衝進來支援啦！"
+          text: "老大！聽說今天拆違建加班費雙倍，我們趁亂從北邊工地衝進來支援啦！"
         },
         {
           speaker: "豬三弟・布里克",

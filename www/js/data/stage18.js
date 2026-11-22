@@ -90,7 +90,7 @@ window.SFTW.Stage18 = {
           faction: "player",
           side: "left",
           sprite: "snowwhite",
-          text: "她的極光冰晶迴避率很高！記得開【必中】鎖定，別被她高機動風箏了！"
+          text: "她的極光冰晶機動性極高，普通瞄準很難抓到！大家務必鎖定好她的軌跡，別被她拉開距離戲耍了！"
         }
       ]
     }
@@ -195,14 +195,14 @@ window.SFTW.Stage18 = {
       faction: "player",
       side: "left",
       sprite: "snowwhite",
-      text: "成功了！極光稜鏡與魔鏡白雪號完美同調——射程高達 2–5 格的【極光菱鏡・七彩齊射】正式啟用！"
+      text: "成功了！極光稜鏡與魔鏡白雪號完美同調——能貫穿整片戰場的超遠距【極光菱鏡・七彩齊射】正式啟用！"
     },
     {
       speaker: "灰姑娘・辛德瑞拉",
       faction: "player",
       side: "left",
       sprite: "cinderella",
-      text: "我的南瓜變形機也吸收了極光結晶，學會了高爆擊必殺技【午夜星塵・高跟光束斬】！這下絕對能照亮帝國的黑暗！"
+      text: "我的南瓜變形機也吸收了極光結晶，學會了一擊必殺的全新奧義【午夜星塵・高跟光束斬】！這下絕對能照亮帝國的黑暗！"
     },
     {
       speaker: "小紅帽",
