@@ -1759,22 +1759,17 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
   const finalBossTier = overrides.bossTier !== undefined ? overrides.bossTier : (tpl.bossTier || null);
   const finalIsBoss = overrides.isBoss !== undefined ? !!overrides.isBoss : (!!tpl.isBoss || !!finalBossTier);
 
-  // 敵機依「實際登場等級高於基礎模板的等級差」自動套用六維成長與小怪火力補強，避免後期高階小怪只有低等數值過於脆弱！
+  // 敵機數值縮放：若關卡已指定 pilotStatMult / weaponPowerMult 則直接套用（避免雙重疊乘導致秒殺）；未指定時僅對高等差補上溫和成長
   const extraEnemyLevels = finalFaction === "enemy" ? Math.max(0, (eff.level || 1) - (tpl.level || 1)) : 0;
-  const baseEnemyWMult = (finalFaction === "enemy" && typeof overrides.weaponPowerMult === "number") ? overrides.weaponPowerMult : 1;
-  const gruntLevelWBonus = (finalFaction === "enemy" && !finalIsBoss && extraEnemyLevels > 0)
-    ? Math.min(0.28, extraEnemyLevels * 0.015)
-    : 0;
-  const enemyWMult = baseEnemyWMult + gruntLevelWBonus;
-
+  const enemyWMult = (finalFaction === "enemy" && typeof overrides.weaponPowerMult === "number") ? overrides.weaponPowerMult : 1;
   const enemyStatMult = (finalFaction === "enemy" && typeof overrides.pilotStatMult === "number") ? overrides.pilotStatMult : 1;
   const scaledPilotStats = { ...eff.pilotStats };
   if (finalFaction === "enemy") {
-    const statGrowthPerLv = finalIsBoss ? 1.8 : 3.2;
-    const statCap = finalIsBoss ? 390 : 360;
     for (const k of Object.keys(scaledPilotStats)) {
-      const grown = scaledPilotStats[k] + extraEnemyLevels * statGrowthPerLv;
-      scaledPilotStats[k] = Math.min(statCap, Math.round(grown * enemyStatMult));
+      const baseVal = enemyStatMult !== 1
+        ? Math.round(scaledPilotStats[k] * enemyStatMult)
+        : Math.round(scaledPilotStats[k] + extraEnemyLevels * (finalIsBoss ? 1.0 : 1.5));
+      scaledPilotStats[k] = Math.min(finalIsBoss ? 320 : 250, baseVal);
     }
   }
 
@@ -1861,5 +1856,49 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
   if (overrides.initialBuff) {
     window.SFTW.applyStatBuff(inst, overrides.initialBuff);
   }
+
+  // 後期關卡（第 15～25 話）敵軍火力／爆擊技量／閃避平衡校準：
+  // 確保面對 Lv.22～25 改滿主力時具壓迫感，但絕不會出現小怪或 BOSS 連開鐵壁都一擊秒殺、或 95% 必爆／打不到的失衡狀況！
+  if (finalFaction === "enemy" && activeStageId && activeStageId >= 15) {
+    const st = Math.min(25, activeStageId);
+    const hasBuff = !!inst.statBuff;
+    const isFinalP2 = st === 25 && finalIsBoss && hasBuff;
+
+    // 1. 技量與迴避上限校準（控制敵方爆擊率約 12%～35%，我方打最終 BOSS 命中率維持 65%～85%）
+    const maxSkill = isFinalP2 ? 250 : (finalIsBoss ? Math.min(240, 195 + (st - 15) * 4.5) : Math.min(205, 160 + (st - 15) * 4.5));
+    const maxEva   = isFinalP2 ? 235 : (finalIsBoss ? Math.min(230, 185 + (st - 15) * 4.5) : Math.min(205, 165 + (st - 15) * 4));
+    const maxMob   = isFinalP2 ? 132 : (finalIsBoss ? Math.min(128, 108 + (st - 15) * 2)   : Math.min(126, 106 + (st - 15) * 2));
+    inst.pilotStats.skill = Math.min(inst.pilotStats.skill, Math.round(maxSkill));
+    inst.pilotStats.evasion = Math.min(inst.pilotStats.evasion, Math.round(maxEva));
+    inst.mobility = Math.min(inst.mobility, Math.round(maxMob));
+
+    // 2. 依關卡與定位設定合理的「原始攻擊力上限」（扣除改滿防禦 ~400 後即為實際傷害）
+    let maxRawAttack;
+    if (isFinalP2) {
+      maxRawAttack = 5050; // 外婆 Phase 2：打改滿主角約 4,550～4,700（吃一發極痛但不秒殺！）
+    } else if (finalIsBoss) {
+      // 第 15 話 ~2,850 → 第 20 話 ~3,450 → 第 24 話 ~4,050 → 第 25 話外婆 P1 ~3,950
+      maxRawAttack = st === 25 ? 3950 : Math.round(2850 + (st - 15) * 130);
+    } else {
+      // 小怪：第 15 話 ~1,900 → 第 20 話 ~2,350 → 第 25 話 ~2,700（帶紅豆湯 BUFF 雜兵上限 ~2,900）
+      maxRawAttack = Math.round(1900 + (st - 15) * 80) + (hasBuff ? 200 : 0);
+    }
+
+    // 找出該敵機目前最高原始攻擊力，若超過上限則等比例校準全武裝威力
+    let curPeakRaw = 0;
+    for (const w of inst.weapons) {
+      const offStat = w.type === "ranged" ? inst.pilotStats.shooting : inst.pilotStats.melee;
+      const raw = w.power * (offStat / 100);
+      if (raw > curPeakRaw) curPeakRaw = raw;
+    }
+    if (curPeakRaw > maxRawAttack && curPeakRaw > 0) {
+      const ratio = maxRawAttack / curPeakRaw;
+      for (const w of inst.weapons) {
+        w.power = Math.max(100, Math.round(w.power * ratio));
+        w.basePower = w.power;
+      }
+    }
+  }
+
   return inst;
 };
