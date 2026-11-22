@@ -120,10 +120,30 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
-.objective-text {
+.objective-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 10px;
+  margin-right: 6px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  line-height: 1.32;
+}
+
+.objective-line {
   font-size: 12px;
-  color: var(--text-muted);
-  margin-right: 4px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.objective-line.objective-win {
+  color: #4ade80;
+}
+
+.objective-line.objective-lose {
+  color: #fb7185;
 }
 
 .hud-btn {
@@ -3644,8 +3664,9 @@ html, body {
     display: none;
   }
 
-  .objective-text {
-    display: none;
+  .objective-box {
+    width: 100%;
+    margin-right: 0;
   }
 }
 

@@ -16,6 +16,8 @@ window.SFTW.Renderer = {
       hudPhase: document.getElementById("hud-phase"),
       hudGold: document.getElementById("hud-gold"),
       hudObjective: document.getElementById("hud-objective"),
+      hudObjectiveWin: document.getElementById("hud-objective-win"),
+      hudObjectiveLose: document.getElementById("hud-objective-lose"),
       btnEndTurn: document.getElementById("btn-end-turn"),
       btnSound: document.getElementById("btn-sound"),
       board: document.getElementById("grid-board"),
@@ -482,10 +484,68 @@ window.SFTW.Renderer = {
     this.els.rivalHintBody.innerHTML = rows.join("");
   },
 
+  formatStageObjectives(stage) {
+    const raw = (stage && stage.objectiveText) ? String(stage.objectiveText) : "全滅敵軍";
+    // 清理勝利條件文字（移除前綴與括號內敗北說明）
+    let winText = raw
+      .replace(/^勝利條件[:：]\s*/, "")
+      .replace(/[（(][^）)]*敗北[:：][^）)]*[）)]/g, "")
+      .replace(/[（(]敗北[:：][^）)]*[）)]/g, "")
+      .trim();
+    if (!winText) winText = "全滅敵軍";
+
+    // 依 game.js checkWinLoss 實際規則組合精準的失敗條件，避免玩家誤判！
+    const shortNameMap = {
+      redhood: "小紅帽",
+      pinocchio: "皮諾丘",
+      brickpig: "豬三弟",
+      strawpig: "豬大哥",
+      woodpig: "豬二哥",
+      scarecrow: "稻草人",
+      tinman: "錫鐵人",
+      lion: "膽小獅",
+      cinderella: "灰姑娘",
+      sleepingbeauty: "睡美人",
+      snowwhite: "白雪公主",
+      mermaid: "人魚公主",
+      alice: "愛麗絲",
+      hansel: "糖果屋兄妹",
+      gretel: "糖果屋兄妹"
+    };
+    const protectedIds = [];
+    if (!stage.allowRedhoodDefeat) protectedIds.push("redhood");
+    for (const uid of [].concat(stage.forcedUnits || [], stage.stageGuestUnits || [])) {
+      if (uid === "redhood" && stage.allowRedhoodDefeat) continue;
+      if (!protectedIds.includes(uid)) protectedIds.push(uid);
+    }
+    const protectedNames = [];
+    for (const uid of protectedIds) {
+      const n = shortNameMap[uid] || uid;
+      if (!protectedNames.includes(n)) protectedNames.push(n);
+    }
+
+    let loseText = "我方全滅";
+    if (protectedNames.length === 1) {
+      loseText = `${protectedNames[0]}被擊墜或我方全滅`;
+    } else if (protectedNames.length >= 2) {
+      loseText = `${protectedNames.join("、")}任一被擊墜或我方全滅`;
+    }
+    if (Array.isArray(stage.forbidDefeatEnemyIds) && stage.forbidDefeatEnemyIds.length > 0) {
+      loseText += "，或誤將敵對豬大哥擊墜";
+    }
+    return { winText, loseText };
+  },
+
   renderHud(state) {
     this.els.hudStageName.textContent = state.stage.shortTitle;
     this.els.hudTurn.textContent = `TURN ${state.turn}`;
-    this.els.hudObjective.textContent = state.stage.objectiveText;
+    const objParts = this.formatStageObjectives(state.stage);
+    if (this.els.hudObjectiveWin && this.els.hudObjectiveLose) {
+      this.els.hudObjectiveWin.textContent = `🏆 勝利條件：${objParts.winText}`;
+      this.els.hudObjectiveLose.textContent = `💀 失敗條件：${objParts.loseText}`;
+    } else if (this.els.hudObjective) {
+      this.els.hudObjective.textContent = state.stage.objectiveText;
+    }
     this.els.hudPhase.textContent = state.phase === "player" ? "我方階段" : "敵方階段";
     this.els.hudPhase.className = `phase-badge ${state.phase}`;
     this.els.btnEndTurn.disabled = state.phase !== "player" || state.busy;
