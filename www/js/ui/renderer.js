@@ -2212,9 +2212,11 @@ window.SFTW.Renderer = {
    */
   buildRouteFlowchartSvg(interactive = true) {
     const Camp = window.SFTW.Campaign;
-    const cleared = (Camp && Camp.data && Array.isArray(Camp.data.clearedStages))
-      ? new Set(Camp.data.clearedStages.map(c => String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(c) : c)))
-      : new Set();
+    const cleared = (Camp && Camp.getEverClearedSet)
+      ? Camp.getEverClearedSet()
+      : ((Camp && Camp.data && Array.isArray(Camp.data.clearedStages))
+        ? new Set(Camp.data.clearedStages.map(c => String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(c) : c)))
+        : new Set());
     const rawCurrent = (Camp && Camp.data && (Camp.data.lastStageId || Camp.data.currentStageId)) || 1;
     const currentId = String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(rawCurrent) : rawCurrent);
 
@@ -2366,7 +2368,9 @@ window.SFTW.Renderer = {
     const selectNode = (sid) => {
       const normId = String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(sid) : sid);
       const st = window.SFTW.getStage ? window.SFTW.getStage(normId) : null;
-      const cleared = window.SFTW.Campaign && window.SFTW.Campaign.data && (window.SFTW.Campaign.data.clearedStages || []).some(c => String(window.SFTW.normalizeStageId(c)) === normId);
+      const cleared = !!(window.SFTW.Campaign && window.SFTW.Campaign.hasEverClearedStage
+        ? window.SFTW.Campaign.hasEverClearedStage(normId)
+        : (window.SFTW.Campaign && window.SFTW.Campaign.data && (window.SFTW.Campaign.data.clearedStages || []).some(c => String(window.SFTW.normalizeStageId(c)) === normId)));
       const isCur = normId === curId;
       const routeTag = st && st.route === "A" ? "🅰️ A 路線" : (st && st.route === "B" ? "🅱️ B 路線" : "🌐 主線");
 

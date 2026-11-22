@@ -36,7 +36,7 @@ window.SFTW.Achievements = [
     desc: "完成第一台我方機體的 50 格全改造上限。",
     getProgress(camp) {
       const req = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
-      let best = 0;
+      let best = (camp.data.achStats && camp.data.achStats.maxUpgradeSlots) || 0;
       for (const id of (camp.data.roster || [])) {
         best = Math.max(best, camp.getTotalUpgradeCount(id));
       }
@@ -50,7 +50,7 @@ window.SFTW.Achievements = [
     desc: "第一位我方駕駛員累計擊破數達 50 台，覺醒 ACE 王牌資格。",
     getProgress(camp) {
       const req = window.SFTW.ACE_KILL_THRESHOLD || 50;
-      let best = 0;
+      let best = (camp.data.achStats && camp.data.achStats.maxPilotKills) || 0;
       for (const p of Object.values(camp.data.pilots || {})) {
         best = Math.max(best, p.kills || 0);
       }
@@ -64,7 +64,7 @@ window.SFTW.Achievements = [
     desc: "全部 29 關卡全破（包含第 11～14 話 A 路線與 B 路線雙分支！）。",
     getProgress(camp) {
       const all = window.SFTW.ALL_PLAYABLE_STAGE_KEYS;
-      const cleared = new Set((camp.data.clearedStages || []).map(c => String(window.SFTW.normalizeStageId(c))));
+      const cleared = camp.getEverClearedSet ? camp.getEverClearedSet() : new Set((camp.data.clearedStages || []).map(c => String(window.SFTW.normalizeStageId(c))));
       const count = all.filter(k => cleared.has(k)).length;
       return { cur: count, max: all.length, unit: "關" };
     }
@@ -140,7 +140,7 @@ window.SFTW.Achievements = [
     desc: "通關最終第 25 話，通過外婆【紅豆湯武神・百年大鍋皇】的最終畢業考！",
     hidden: true,
     getProgress(camp) {
-      const cleared = new Set((camp.data.clearedStages || []).map(c => String(c)));
+      const cleared = camp.getEverClearedSet ? camp.getEverClearedSet() : new Set((camp.data.clearedStages || []).map(c => String(c)));
       return { cur: cleared.has("25") ? 1 : 0, max: 1, unit: "次" };
     }
   }
@@ -281,6 +281,7 @@ window.SFTW.Campaign = {
       lastSavedAt: null,
       hasProgress: false,
       clearedStages: [],
+      everClearedStages: [], // 全輪次累計通關紀錄（重新開新遊戲亦永久保留，除非刪除存檔！）
       redhoodState: "mk1", // "mk1" | "injured" | "mk2"
       roster,
       discovered: roster.slice(),
@@ -291,6 +292,8 @@ window.SFTW.Campaign = {
       achStats: {
         totalGoldEarned: 0,
         maxSingleDamage: 0,
+        maxUpgradeSlots: 0,
+        maxPilotKills: 0,
         totalRepairs: 0,
         totalTransforms: 0,
         persuadedStrawpig: false
@@ -380,6 +383,16 @@ window.SFTW.Campaign = {
         lastSavedAt: saved.lastSavedAt || null,
         hasProgress: inferredProgress,
         clearedStages: cleared,
+        everClearedStages: Array.from(new Set([
+          ...(Array.isArray(saved.everClearedStages) ? saved.everClearedStages : []),
+          ...cleared
+        ].map(c => {
+          const s = String(c).trim().toUpperCase();
+          if (/^(11|12|13|14)[AB]$/.test(s)) return s;
+          const n = Number(s);
+          if (!Number.isNaN(n) && n >= 11 && n <= 14) return `${n}${selectedRoute || "A"}`;
+          return Number.isNaN(n) ? s : n;
+        }))),
         redhoodState: saved.redhoodState || (clearedNums.includes(10) ? "mk2" : "mk1"),
         roster,
         discovered: Array.from(discSet),
@@ -392,6 +405,8 @@ window.SFTW.Campaign = {
             ? Math.max(saved.achStats.totalGoldEarned, typeof saved.gold === "number" ? saved.gold : 0)
             : (typeof saved.gold === "number" ? saved.gold : 0),
           maxSingleDamage: (saved.achStats && typeof saved.achStats.maxSingleDamage === "number") ? saved.achStats.maxSingleDamage : 0,
+          maxUpgradeSlots: (saved.achStats && typeof saved.achStats.maxUpgradeSlots === "number") ? saved.achStats.maxUpgradeSlots : 0,
+          maxPilotKills: (saved.achStats && typeof saved.achStats.maxPilotKills === "number") ? saved.achStats.maxPilotKills : 0,
           totalRepairs: (saved.achStats && typeof saved.achStats.totalRepairs === "number") ? saved.achStats.totalRepairs : 0,
           totalTransforms: (saved.achStats && typeof saved.achStats.totalTransforms === "number") ? saved.achStats.totalTransforms : 0,
           persuadedStrawpig: !!(saved.achStats && saved.achStats.persuadedStrawpig)
@@ -423,6 +438,15 @@ window.SFTW.Campaign = {
         } else {
           this.data.pilots[id] = defP;
         }
+      }
+      // 同步舊存檔目前已有的最高改造格數與最高駕駛員擊破數至歷史紀錄
+      for (const id of this.data.roster) {
+        const slots = this.getTotalUpgradeCount(id);
+        if (slots > this.data.achStats.maxUpgradeSlots) this.data.achStats.maxUpgradeSlots = slots;
+      }
+      for (const p of Object.values(this.data.pilots)) {
+        const k = (p && p.kills) || 0;
+        if (k > this.data.achStats.maxPilotKills) this.data.achStats.maxPilotKills = k;
       }
     } else {
       this.data = base;
@@ -558,18 +582,48 @@ window.SFTW.Campaign = {
   },
 
   /**
-   * 開始新遊戲：重置關卡進度、資金、隊伍、改造與駕駛員等級（保留圖鑑與成就收集紀錄）
+   * 開始新遊戲：重置本輪關卡進度、資金、隊伍、改造與駕駛員等級
+   * （永久保留：圖鑑、全輪次通關歷史 everClearedStages、成就解鎖與各項成就最高紀錄 achStats，除非整個存檔被刪除！）
    */
   resetNewGame() {
     const prevDiscovered = (this.data && Array.isArray(this.data.discovered)) ? this.data.discovered.slice() : [];
     const prevAchievements = (this.data && Array.isArray(this.data.achievements)) ? this.data.achievements.slice() : [];
-    const prevAchStats = (this.data && this.data.achStats) ? { ...this.data.achStats } : null;
+    const prevEverCleared = this.data ? Array.from(this.getEverClearedSet()) : [];
+
+    // 重置前先將本輪最高改造格數與最高駕駛員擊破數寫入歷史最高紀錄
+    let bestSlots = (this.data && this.data.achStats && this.data.achStats.maxUpgradeSlots) || 0;
+    let bestKills = (this.data && this.data.achStats && this.data.achStats.maxPilotKills) || 0;
+    if (this.data) {
+      for (const id of (this.data.roster || [])) {
+        bestSlots = Math.max(bestSlots, this.getTotalUpgradeCount(id));
+      }
+      for (const p of Object.values(this.data.pilots || {})) {
+        bestKills = Math.max(bestKills, (p && p.kills) || 0);
+      }
+    }
+    const prevAchStats = (this.data && this.data.achStats)
+      ? {
+          ...this.data.achStats,
+          maxUpgradeSlots: bestSlots,
+          maxPilotKills: bestKills
+        }
+      : {
+          totalGoldEarned: 0,
+          maxSingleDamage: 0,
+          maxUpgradeSlots: bestSlots,
+          maxPilotKills: bestKills,
+          totalRepairs: 0,
+          totalTransforms: 0,
+          persuadedStrawpig: false
+        };
+
     const fresh = this.defaultData();
     const discSet = new Set(fresh.discovered);
     for (const cid of prevDiscovered) discSet.add(cid);
     fresh.discovered = Array.from(discSet);
+    fresh.everClearedStages = prevEverCleared;
     fresh.achievements = prevAchievements;
-    if (prevAchStats) fresh.achStats = prevAchStats;
+    fresh.achStats = prevAchStats;
     fresh.hasProgress = true;
     fresh.lastStageId = 1;
     fresh.lastScene = "stage";
@@ -631,6 +685,29 @@ window.SFTW.Campaign = {
     return false;
   },
 
+  /**
+   * 取得「跨輪次所有曾經通關過的關卡」集合（用於流程圖打勾、大綱解鎖與全 29 關成就）
+   */
+  getEverClearedSet() {
+    if (!this.data) this.load();
+    const set = new Set();
+    const addList = (arr) => {
+      if (!Array.isArray(arr)) return;
+      for (const c of arr) {
+        set.add(String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(c) : c));
+      }
+    };
+    addList(this.data.everClearedStages);
+    addList(this.data.clearedStages);
+    return set;
+  },
+
+  hasEverClearedStage(stageId) {
+    if (!this.data) this.load();
+    const norm = String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(stageId) : stageId);
+    return this.getEverClearedSet().has(norm);
+  },
+
   getUpgradeKey(templateId) {
     const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[templateId];
     return (tpl && tpl.syncUpgradeKey) ? tpl.syncUpgradeKey : templateId;
@@ -683,9 +760,12 @@ window.SFTW.Campaign = {
   ensureAchStats() {
     if (!this.data) this.load();
     if (!Array.isArray(this.data.achievements)) this.data.achievements = [];
+    if (!Array.isArray(this.data.everClearedStages)) this.data.everClearedStages = [];
     if (!this.data.achStats) {
-      this.data.achStats = { totalGoldEarned: this.data.gold || 0, maxSingleDamage: 0, totalRepairs: 0, totalTransforms: 0, persuadedStrawpig: false };
+      this.data.achStats = { totalGoldEarned: this.data.gold || 0, maxSingleDamage: 0, maxUpgradeSlots: 0, maxPilotKills: 0, totalRepairs: 0, totalTransforms: 0, persuadedStrawpig: false };
     }
+    if (typeof this.data.achStats.maxUpgradeSlots !== "number") this.data.achStats.maxUpgradeSlots = 0;
+    if (typeof this.data.achStats.maxPilotKills !== "number") this.data.achStats.maxPilotKills = 0;
     return this.data.achStats;
   },
 
@@ -789,6 +869,10 @@ window.SFTW.Campaign = {
     if (!this.data.clearedStages.some(c => String(c) === String(norm))) {
       this.data.clearedStages.push(norm);
     }
+    if (!Array.isArray(this.data.everClearedStages)) this.data.everClearedStages = [];
+    if (!this.data.everClearedStages.some(c => String(c) === String(norm))) {
+      this.data.everClearedStages.push(norm);
+    }
     const nextId = window.SFTW.getNextStageId(norm);
     const curOrder = window.SFTW.getStageOrderNum(this.data.currentStageId);
     const clearedOrder = window.SFTW.getStageOrderNum(norm);
@@ -879,6 +963,10 @@ window.SFTW.Campaign = {
     const threshold = window.SFTW.ACE_KILL_THRESHOLD || 50;
     const before = p.kills || 0;
     p.kills = before + count;
+    const achSt = this.ensureAchStats();
+    if (p.kills > (achSt.maxPilotKills || 0)) {
+      achSt.maxPilotKills = p.kills;
+    }
     const justReachedAce = before < threshold && p.kills >= threshold;
     this.checkAchievements(true);
     this.save();
@@ -1014,9 +1102,13 @@ window.SFTW.Campaign = {
 
     this.data.gold -= cost;
     up[statKey] = lv + 1;
+    const totalNow = this.getTotalUpgradeCount(templateId);
+    const achSt = this.ensureAchStats();
+    if (totalNow > (achSt.maxUpgradeSlots || 0)) {
+      achSt.maxUpgradeSlots = totalNow;
+    }
     this.checkAchievements(true);
     this.save();
-    const totalNow = this.getTotalUpgradeCount(templateId);
     const maxSlots = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
     const justCompletedFull = totalNow >= maxSlots && !this.getFullUpgradeBonus(templateId);
     return {
