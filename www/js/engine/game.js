@@ -1298,12 +1298,12 @@ window.SFTW.Game = {
     }
 
     R.addLog(`💬 說得成功！【${target.pilotName}（${target.mechName}）】轉為我方友軍！`, true);
-    this.state.busy = false;
     this.refreshUI();
 
     const finished = await this.checkWinLoss();
     if (finished) return;
 
+    this.state.busy = false;
     this.finishUnitTurn(speaker);
   },
 

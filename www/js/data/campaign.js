@@ -449,6 +449,15 @@ window.SFTW.Campaign = {
           this.data.pilots[id] = defP;
         }
       }
+      // 雙核變形機（糖果屋兄妹）擊破數共用統一（取兩者較高值同步）
+      for (const id of Object.keys(this.data.pilots)) {
+        const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[id];
+        if (tpl && tpl.transformPair && this.data.pilots[tpl.transformPair]) {
+          const shared = Math.max(this.data.pilots[id].kills || 0, this.data.pilots[tpl.transformPair].kills || 0);
+          this.data.pilots[id].kills = shared;
+          this.data.pilots[tpl.transformPair].kills = shared;
+        }
+      }
       // 同步舊存檔目前已有的最高改造格數與最高駕駛員擊破數至歷史紀錄
       for (const id of this.data.roster) {
         const slots = this.getTotalUpgradeCount(id);
@@ -1031,22 +1040,29 @@ window.SFTW.Campaign = {
     const tpl = window.SFTW.UnitTemplates[templateId];
     if (!tpl || tpl.faction !== "player" || count <= 0) return null;
     const p = this.getPilotProgress(templateId);
+    const pairId = (tpl.transformPair && window.SFTW.UnitTemplates[tpl.transformPair]) ? tpl.transformPair : null;
+    const pairPilot = pairId ? this.getPilotProgress(pairId) : null;
     const threshold = window.SFTW.ACE_KILL_THRESHOLD || 50;
-    const before = p.kills || 0;
-    p.kills = before + count;
-    const achSt = this.ensureAchStats();
-    if (p.kills > (achSt.maxPilotKills || 0)) {
-      achSt.maxPilotKills = p.kills;
+    const before = Math.max(p.kills || 0, pairPilot ? (pairPilot.kills || 0) : 0);
+    const nextKills = before + count;
+    p.kills = nextKills;
+    if (pairPilot) {
+      pairPilot.kills = nextKills;
     }
-    const justReachedAce = before < threshold && p.kills >= threshold;
+    const achSt = this.ensureAchStats();
+    if (nextKills > (achSt.maxPilotKills || 0)) {
+      achSt.maxPilotKills = nextKills;
+    }
+    const justReachedAce = before < threshold && nextKills >= threshold;
     this.checkAchievements(true);
     this.save();
     return {
-      kills: p.kills,
-      isAce: p.kills >= threshold,
+      kills: nextKills,
+      isAce: nextKills >= threshold,
       justReachedAce,
-      remainingToAce: Math.max(0, threshold - p.kills),
-      aceBonus: this.getPilotAceBonus(templateId)
+      remainingToAce: Math.max(0, threshold - nextKills),
+      aceBonus: this.getPilotAceBonus(templateId),
+      sharedWithPair: !!pairPilot
     };
   },
 
