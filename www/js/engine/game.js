@@ -474,6 +474,12 @@ window.SFTW.Game = {
     this.refreshSortieModal();
   },
 
+  getBattleBgmTrack(stageObj = null) {
+    const st = stageObj || (this.state && this.state.stage);
+    const num = st && window.SFTW.getStageOrderNum ? window.SFTW.getStageOrderNum(st.id) : 1;
+    return num >= 21 ? "boss" : "battle";
+  },
+
   launchStage(stageId, skipPrologue, selectedRosterIds = null) {
     const stage = window.SFTW.getStage(stageId);
     const guestSet = new Set(stage.stageGuestUnits || []);
@@ -498,7 +504,7 @@ window.SFTW.Game = {
     }
 
     window.SFTW.Campaign.recordLastPlayed(stage.id, "stage");
-    window.SFTW.AudioAdapter.playBgm("battle");
+    window.SFTW.AudioAdapter.playBgm(this.getBattleBgmTrack(stage));
     window.SFTW.Renderer.syncAudioUI();
     this.prepareStage(stage, selectedRosterIds);
     // 選完角色出戰時自動儲存一筆開戰快照！
@@ -542,7 +548,7 @@ window.SFTW.Game = {
       ended: false
     };
 
-    window.SFTW.AudioAdapter.playBgm("battle");
+    window.SFTW.AudioAdapter.playBgm(this.getBattleBgmTrack(stage));
     R.syncAudioUI();
     R.clearLog();
     R.renderScriptViewer(stage, async (lines) => {
@@ -597,7 +603,7 @@ window.SFTW.Game = {
         if (window.SFTW.Campaign) {
           window.SFTW.Campaign.discoverUnit((u.overrides && u.overrides.forceTemplateKey) || u.templateId);
         }
-        return window.SFTW.createUnitInstance(u.id, u.templateId, u.x, u.y, u.customName, u.overrides || {});
+        return window.SFTW.createUnitInstance(u.id, u.templateId, u.x, u.y, u.customName, { ...(u.overrides || {}), _stageId: stage.id });
       });
 
       const playerUnits = [];
@@ -610,7 +616,7 @@ window.SFTW.Game = {
       for (const uid of deployIds) {
         const def = stagePlayerDefs.get(uid);
         if (def) {
-          const ov = { ...((stage.unitOverrides && stage.unitOverrides[uid]) || {}), ...(def.overrides || {}) };
+          const ov = { ...((stage.unitOverrides && stage.unitOverrides[uid]) || {}), ...(def.overrides || {}), _stageId: stage.id };
           if (window.SFTW.Campaign) {
             window.SFTW.Campaign.discoverUnit(ov.codexId || ov.forceTemplateKey || def.templateId);
           }
@@ -635,7 +641,7 @@ window.SFTW.Game = {
           const anchor = playerUnits[0] || { x: 2, y: Math.floor((stage.rows || 15) / 2) };
           chosenPos = Grid.findNearestOpenTile(stage, occupiedSoFar(), anchor.x, anchor.y);
         }
-        const ov = (stage.unitOverrides && stage.unitOverrides[uid]) ? { ...stage.unitOverrides[uid] } : {};
+        const ov = (stage.unitOverrides && stage.unitOverrides[uid]) ? { ...stage.unitOverrides[uid], _stageId: stage.id } : { _stageId: stage.id };
         const customId = ov.id || `u${stage.id}_pick_${uid}`;
         if (ov.id) delete ov.id;
         if (window.SFTW.Campaign) {
@@ -652,7 +658,7 @@ window.SFTW.Game = {
           if (window.SFTW.Campaign) {
             window.SFTW.Campaign.discoverUnit((u.overrides && (u.overrides.codexId || u.overrides.forceTemplateKey)) || u.templateId);
           }
-          return window.SFTW.createUnitInstance(u.id, u.templateId, u.x, u.y, u.customName, u.overrides || {});
+          return window.SFTW.createUnitInstance(u.id, u.templateId, u.x, u.y, u.customName, { ...(u.overrides || {}), _stageId: stage.id });
         });
     }
 
@@ -1897,7 +1903,7 @@ window.SFTW.Game = {
 
     this.refreshUI();
     await R.showPhaseBanner(this.state.turn, "player");
-    window.SFTW.AudioAdapter.playBgm("battle");
+    window.SFTW.AudioAdapter.playBgm(this.getBattleBgmTrack());
     R.syncAudioUI();
 
     // 檢查「我方階段開始」特殊事件與增援（例如第 1 話皮諾丘、第 7 話紅帽二號機 RED-02 覺醒增援！）
@@ -2485,8 +2491,10 @@ window.SFTW.Game = {
         }
         await R.playDialogue(this.state.stage.victoryDialogue);
         window.SFTW.AudioAdapter.playVictory();
+        window.SFTW.AudioAdapter.playBgm("victory");
       } else {
         window.SFTW.AudioAdapter.playVictory();
+        window.SFTW.AudioAdapter.playBgm("victory");
         await R.playDialogue(this.state.stage.victoryDialogue);
       }
       const settlement = this.buildSettlement(true);

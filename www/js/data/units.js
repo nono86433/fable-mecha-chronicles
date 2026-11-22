@@ -1748,23 +1748,50 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
         upgrades: { hp: 0, armor: 0, accuracy: 0, mobility: 0, weapon: 0 }
       };
 
+  const activeStageId = (overrides._stageId !== undefined && overrides._stageId !== null)
+    ? window.SFTW.getStageOrderNum(overrides._stageId)
+    : ((window.SFTW.Game && window.SFTW.Game.state && window.SFTW.Game.state.stage)
+      ? window.SFTW.getStageOrderNum(window.SFTW.Game.state.stage.id)
+      : null);
+
   const wBonus = eff.weaponBonus || 0;
   const rangeBonus = eff.weaponRangeBonus || 0;
-  const enemyWMult = (finalFaction === "enemy" && typeof overrides.weaponPowerMult === "number") ? overrides.weaponPowerMult : 1;
+  const finalBossTier = overrides.bossTier !== undefined ? overrides.bossTier : (tpl.bossTier || null);
+  const finalIsBoss = overrides.isBoss !== undefined ? !!overrides.isBoss : (!!tpl.isBoss || !!finalBossTier);
+
+  // 敵機依「實際登場等級高於基礎模板的等級差」自動套用六維成長與小怪火力補強，避免後期高階小怪只有低等數值過於脆弱！
+  const extraEnemyLevels = finalFaction === "enemy" ? Math.max(0, (eff.level || 1) - (tpl.level || 1)) : 0;
+  const baseEnemyWMult = (finalFaction === "enemy" && typeof overrides.weaponPowerMult === "number") ? overrides.weaponPowerMult : 1;
+  const gruntLevelWBonus = (finalFaction === "enemy" && !finalIsBoss && extraEnemyLevels > 0)
+    ? Math.min(0.28, extraEnemyLevels * 0.015)
+    : 0;
+  const enemyWMult = baseEnemyWMult + gruntLevelWBonus;
+
   const enemyStatMult = (finalFaction === "enemy" && typeof overrides.pilotStatMult === "number") ? overrides.pilotStatMult : 1;
   const scaledPilotStats = { ...eff.pilotStats };
-  if (enemyStatMult !== 1) {
+  if (finalFaction === "enemy") {
+    const statGrowthPerLv = finalIsBoss ? 1.8 : 3.2;
+    const statCap = finalIsBoss ? 390 : 360;
     for (const k of Object.keys(scaledPilotStats)) {
-      scaledPilotStats[k] = Math.round(scaledPilotStats[k] * enemyStatMult);
+      const grown = scaledPilotStats[k] + extraEnemyLevels * statGrowthPerLv;
+      scaledPilotStats[k] = Math.min(statCap, Math.round(grown * enemyStatMult));
     }
   }
 
-  const finalBossTier = overrides.bossTier !== undefined ? overrides.bossTier : (tpl.bossTier || null);
-  const finalIsBoss = overrides.isBoss !== undefined ? !!overrides.isBoss : (!!tpl.isBoss || !!finalBossTier);
+  // 依關卡進度動態調漲敵軍擊破資金（確保最終第 25 話 10 機大出擊前可改滿約 6～7 台主力機體！）
+  const rawBounty = overrides.bounty !== undefined ? overrides.bounty : (tpl.bounty || 0);
+  let finalBounty = rawBounty;
+  if (finalFaction === "enemy" && rawBounty > 0) {
+    const stageRef = activeStageId || eff.level || 1;
+    let goldMult = 1.25;
+    if (stageRef >= 21) goldMult = 2.25;
+    else if (stageRef >= 15) goldMult = 1.95;
+    else if (stageRef >= 11) goldMult = 1.65;
+    else if (stageRef >= 7) goldMult = 1.45;
+    finalBounty = Math.round((rawBounty * goldMult) / 100) * 100;
+  }
+
   const finalShortTag = overrides.shortTag || (finalBossTier === "main" ? "王" : finalBossTier === "sub" ? "副" : tpl.shortTag);
-  const activeStageId = (window.SFTW.Game && window.SFTW.Game.state && window.SFTW.Game.state.stage)
-    ? window.SFTW.getStageOrderNum(window.SFTW.Game.state.stage.id)
-    : (overrides._stageId ? window.SFTW.getStageOrderNum(overrides._stageId) : null);
   const unlockedWeapons = finalFaction === "player"
     ? window.SFTW.getUnlockedWeaponsForTemplate(tpl, activeStageId)
     : tpl.weapons;
@@ -1808,7 +1835,7 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     fullBonusCrit: eff.critBonusPct || 0,
     pilotStats: scaledPilotStats,
     repairCost: tpl.repairCost || 0,
-    bounty: overrides.bounty !== undefined ? overrides.bounty : (tpl.bounty || 0),
+    bounty: finalBounty,
     retreatHpRatio: overrides.retreatHpRatio || 0,
     upgrades: eff.upgrades,
     spirits: finalFaction === "player" ? tpl.spirits.slice() : [],
