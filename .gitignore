@@ -1,0 +1,19 @@
+# Node / Capacitor / Android build artifacts
+node_modules/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+.vscode/
+.idea/
