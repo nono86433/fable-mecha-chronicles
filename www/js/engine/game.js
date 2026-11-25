@@ -31,6 +31,18 @@ window.SFTW.Game = {
       document.removeEventListener("pointerdown", unlockOnce);
     };
     document.addEventListener("pointerdown", unlockOnce);
+
+    // 累計遊玩時間追蹤（每 10 秒累計、頁面可見時計時，每 30 秒自動寫入存檔供「60 分鐘成就」使用）
+    if (!this._playtimeTimer) {
+      let ticks = 0;
+      this._playtimeTimer = setInterval(() => {
+        if (document.visibilityState === "hidden") return;
+        ticks += 1;
+        if (window.SFTW.Campaign && window.SFTW.Campaign.addPlaySeconds) {
+          window.SFTW.Campaign.addPlaySeconds(10, ticks % 3 === 0);
+        }
+      }, 10000);
+    }
   },
 
   bindGlobalButtons() {
@@ -606,7 +618,7 @@ window.SFTW.Game = {
       // 先建立全部敵軍單位（確保尋找備用空位時不會與敵機重疊）
       const enemyUnits = enemyDefs.map(u => {
         if (window.SFTW.Campaign) {
-          window.SFTW.Campaign.discoverUnit((u.overrides && u.overrides.forceTemplateKey) || u.templateId);
+          window.SFTW.Campaign.discoverUnit((u.overrides && (u.overrides.codexId || u.overrides.forceTemplateKey)) || u.templateId);
         }
         return window.SFTW.createUnitInstance(u.id, u.templateId, u.x, u.y, u.customName, { ...(u.overrides || {}), _stageId: stage.id });
       });
@@ -1560,6 +1572,9 @@ window.SFTW.Game = {
       }
     } else {
       R.addLog(`${attacker.pilotName} 的【${weapon.name}】被 ${defender.pilotName} 閃開了！`);
+      if (defender.faction === "player" && window.SFTW.Campaign && window.SFTW.Campaign.recordEvadeAction) {
+        window.SFTW.Campaign.recordEvadeAction();
+      }
     }
 
     let defenderRetreated = false;
@@ -1596,6 +1611,9 @@ window.SFTW.Game = {
           }
         } else {
           R.addLog(`${defender.pilotName} 的反擊落空了！`);
+          if (attacker.faction === "player" && window.SFTW.Campaign && window.SFTW.Campaign.recordEvadeAction) {
+            window.SFTW.Campaign.recordEvadeAction();
+          }
         }
 
         if (strike2.destroyed) {
@@ -1978,6 +1996,9 @@ window.SFTW.Game = {
       }
 
       this.state.triggeredBattleDialogues.add(bid);
+      if (window.SFTW.Campaign && window.SFTW.Campaign.recordBattleDialogue) {
+        window.SFTW.Campaign.recordBattleDialogue(this.state.stage.id, bid);
+      }
       await window.SFTW.Renderer.playDialogue(bd.dialogue);
       return;
     }
@@ -2554,7 +2575,7 @@ window.SFTW.Game = {
       }
       const settlement = this.buildSettlement(true);
       const stId = this.state.stage.id;
-      window.SFTW.Campaign.markStageCleared(stId);
+      window.SFTW.Campaign.markStageCleared(stId, this.state.turn);
       if (stId === 2) {
         window.SFTW.Campaign.unlockUnit("brickpig");
       } else if (stId === 3) {

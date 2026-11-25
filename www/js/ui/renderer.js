@@ -2487,7 +2487,7 @@ window.SFTW.Renderer = {
   },
 
   /**
-   * 渲染「🏆 成就系統」彈窗（10 項成就任務＋即時進度條＋達成率統計）
+   * 渲染「🏆 成就系統」彈窗（14 項成就任務＋即時進度條＋達成率統計）
    */
   openAchievementsModal() {
     const modal = document.getElementById("achievements-modal");
@@ -2518,7 +2518,7 @@ window.SFTW.Renderer = {
           const badgeText = a.unlocked ? "✓ 已達成" : (masked ? "🔒 隱藏成就" : "未解鎖");
           const badgeClass = a.unlocked ? "done" : (masked ? "secret" : "");
           const progPct = masked ? 0 : a.percent;
-          const progText = masked ? "？？？" : `${a.cur.toLocaleString()} / ${a.max.toLocaleString()} ${a.unit}`;
+          const progText = masked ? "？？？" : (a.progText || `${a.cur.toLocaleString()} / ${a.max.toLocaleString()} ${a.unit}`);
           return `
           <div class="ach-card ${a.unlocked ? "unlocked" : ""} ${masked ? "secret-locked" : ""}">
             <div class="ach-card-top">
