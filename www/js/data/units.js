@@ -433,7 +433,7 @@ window.SFTW.UnitTemplates = {
     roleType: "agile",
     faction: "player",
     factionLabel: "格林童話義勇隊",
-    level: 5,
+    level: 6,
     mechName: "南瓜變形機 PUMPKIN-MK2",
     pilotName: "灰姑娘・辛德瑞拉",
     pilotBio: "神仙教母秘密贊助的超高機動光學機甲駕駛員，在午夜十二點斷電前是最致命的戰場舞者！",
@@ -442,7 +442,7 @@ window.SFTW.UnitTemplates = {
     shortTag: "灰",
     role: "💨 敏捷型高速閃避機（低血低防・超高運動性與命中）",
     maxHp: 3300,
-    maxSp: 75,
+    maxSp: 78,
     move: 5,
     armor: 86,
     mechAccuracy: 92,
@@ -472,7 +472,7 @@ window.SFTW.UnitTemplates = {
     roleType: "agile",
     faction: "player",
     factionLabel: "格林童話義勇隊（三隻小豬大哥）",
-    level: 5,
+    level: 6,
     mechName: "稻草重裝改 STRAW-MK2",
     pilotName: "豬大哥・斯特羅",
     pilotBio: "草屋被吹爆後誤簽帝國黑心合約的豬大哥，被三弟說得救回後成為輕量高速游擊手。",
@@ -481,7 +481,7 @@ window.SFTW.UnitTemplates = {
     shortTag: "兄",
     role: "💨 敏捷型游擊先鋒（低血低防・高移動高運動性）",
     maxHp: 3400,
-    maxSp: 68,
+    maxSp: 71,
     move: 5,
     armor: 88,
     mechAccuracy: 90,
@@ -510,7 +510,7 @@ window.SFTW.UnitTemplates = {
     roleType: "tank",
     faction: "player",
     factionLabel: "格林童話義勇隊（睡眠要塞）",
-    level: 6,
+    level: 8,
     mechName: "極致賴床號 BED-FORTRESS",
     pilotName: "睡美人・奧蘿拉",
     pilotBio: "被黑魔女偷接電表而徹底清醒的皇室公主，開著厚重移動雙人床砲擊要塞討回公道！",
@@ -519,7 +519,7 @@ window.SFTW.UnitTemplates = {
     shortTag: "睡",
     role: "🛡️ 坦型重裝砲擊要塞（高 HP 高裝甲＋遠程重砲）",
     maxHp: 5100,
-    maxSp: 75,
+    maxSp: 81,
     move: 4,
     armor: 160,
     mechAccuracy: 78,
@@ -624,7 +624,7 @@ window.SFTW.UnitTemplates = {
     roleType: "tank",
     faction: "player",
     factionLabel: "格林童話義勇隊（三隻小豬二哥）",
-    level: 8,
+    level: 12,
     mechName: "千年原木重裝機 TIMBER-REX",
     pilotName: "豬二哥・伍迪",
     pilotBio: "木屋被大野狼吹爆後失蹤多時，原來是跑去深山拜師精研抗震木構與森林機械的熱血木工大師！",
@@ -633,7 +633,7 @@ window.SFTW.UnitTemplates = {
     shortTag: "木",
     role: "🛡️ 坦型木構攻城要塞（高 HP 高裝甲・雙重攻城火力）",
     maxHp: 5200,
-    maxSp: 75,
+    maxSp: 87,
     move: 4,
     armor: 162,
     mechAccuracy: 76,
@@ -662,7 +662,7 @@ window.SFTW.UnitTemplates = {
     roleType: "balanced",
     faction: "player",
     factionLabel: "七矮人重工礦業（盟友）",
-    level: 8,
+    level: 15,
     mechName: "魔鏡白雪號 SNOW-MIRROR",
     pilotName: "白雪公主・史諾",
     pilotBio: "與七位矮人工程師經營合法水晶礦場的精明公主，以遠程高命中光束狙擊壓制全場！",
@@ -671,7 +671,7 @@ window.SFTW.UnitTemplates = {
     shortTag: "雪",
     role: "⚔️ 全面型長程狙擊機（均衡中上・2–4 格高命中光束）",
     maxHp: 4100,
-    maxSp: 78,
+    maxSp: 99,
     move: 5,
     armor: 120,
     mechAccuracy: 94,
@@ -701,7 +701,7 @@ window.SFTW.UnitTemplates = {
     roleType: "agile",
     faction: "player",
     factionLabel: "奇境量子茶會（盟友）",
-    level: 9,
+    level: 15,
     mechName: "懷錶量子機 CHRONO-RABBIT",
     pilotName: "愛麗絲・汪德蘭",
     pilotBio: "誤闖量子兔子洞後學會時間加速的元氣少女，最討厭別人害她趕不上三點鐘下午茶！",
@@ -710,7 +710,7 @@ window.SFTW.UnitTemplates = {
     shortTag: "愛",
     role: "💨 敏捷型極限閃避王牌（低血低防・全軍最高運動性與爆擊）",
     maxHp: 3400,
-    maxSp: 82,
+    maxSp: 100,
     move: 5,
     armor: 88,
     mechAccuracy: 94,
@@ -1106,7 +1106,7 @@ window.SFTW.UnitTemplates = {
     canRepair: true,
     faction: "player",
     factionLabel: "糖霜海峽防衛隊（盟友）",
-    level: 10,
+    level: 13,
     mechName: "潮汐聲納機 SIREN-WAVE",
     pilotName: "人魚公主・艾莉兒",
     pilotBio: "拒絕簽下『嗓音抵債合約』的海峽公主！同時具備高階戰場修理歌聲與遠程音波破甲砲的雙棲支援王牌！",
@@ -1115,7 +1115,7 @@ window.SFTW.UnitTemplates = {
     shortTag: "魚",
     role: "🔧 輔助修理＋遠程音波砲（隊伍第二位戰場修理王牌！）",
     maxHp: 4100,
-    maxSp: 85,
+    maxSp: 94,
     move: 5,
     armor: 112,
     mechAccuracy: 94,
@@ -1148,7 +1148,7 @@ window.SFTW.UnitTemplates = {
     hideInSortie: false,
     faction: "player",
     factionLabel: "糖果屋雙核戰隊（盟友）",
-    level: 11,
+    level: 18,
     mechName: "重裝薑餅機 GINGER-TANK（哥哥形態）",
     pilotName: "哥哥・漢賽爾",
     pilotBio: "與妹妹葛蕾特共乘同一台雙核變形機甲的可靠大哥！負責【重裝坦克形態】扛線重擊，可隨時透過【🔄 變形】切換為妹妹的敏捷形態！",
@@ -1157,7 +1157,7 @@ window.SFTW.UnitTemplates = {
     shortTag: "兄",
     role: "🛡️ 雙核變形・坦型形態（高血高防｜可隨時【🔄 變形】切換妹妹敏捷形態）",
     maxHp: 5600,
-    maxSp: 75,
+    maxSp: 96,
     move: 4,
     armor: 172,
     mechAccuracy: 90,
@@ -1191,7 +1191,7 @@ window.SFTW.UnitTemplates = {
     hideInSortie: true,
     faction: "player",
     factionLabel: "糖果屋雙核戰隊（盟友）",
-    level: 11,
+    level: 18,
     mechName: "高速糖霜機 CANDY-DASH（妹妹形態）",
     pilotName: "妹妹・葛蕾特",
     pilotBio: "與哥哥漢賽爾共乘同一台雙核變形機甲的靈巧小妹！透過【🔄 變形】卸下重甲切換成超高速敏捷型態，擁有獨立精神力池（SP）與驚人閃避爆擊！",
@@ -1200,7 +1200,7 @@ window.SFTW.UnitTemplates = {
     shortTag: "妹",
     role: "💨 雙核變形・敏捷形態（高移動高閃避｜獨立 SP｜與哥哥同步改造）",
     maxHp: 3700,
-    maxSp: 80,
+    maxSp: 101,
     move: 6,
     armor: 102,
     mechAccuracy: 98,
@@ -1857,31 +1857,52 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     window.SFTW.applyStatBuff(inst, overrides.initialBuff);
   }
 
-  // 後期關卡（第 15～25 話）敵軍火力／爆擊技量／閃避平衡校準：
-  // 確保面對 Lv.22～25 改滿主力時具壓迫感，但絕不會出現小怪或 BOSS 連開鐵壁都一擊秒殺、或 95% 必爆／打不到的失衡狀況！
+  // 全 1～25 話敵軍平滑等級曲線（對應我方滿等 Lv.30：第 25 話小怪 Lv.30、外婆 Phase 1 Lv.32、外婆 Phase 2 Lv.35！）
+  if (finalFaction === "enemy" && activeStageId && activeStageId >= 1) {
+    const st = Math.min(25, Math.max(1, activeStageId));
+    const gruntCurve = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 30];
+    const bossCurve  = [0, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 29, 30, 32];
+    const isFinalP2 = st === 25 && finalIsBoss && !!inst.statBuff;
+    if (isFinalP2) {
+      inst.level = 35;
+    } else if (finalIsBoss) {
+      inst.level = bossCurve[st];
+    } else {
+      inst.level = gruntCurve[st];
+    }
+  }
+
+  // 後期關卡（第 15～25 話）敵軍火力／爆擊技量／閃避／BOSS血量平衡校準（對應我方 Lv.24～30 滿等主力）：
+  // 確保面對 Lv.30 滿等改滿主力仍具熱血壓迫感，同時維持合理命中率且絕不出現連開鐵壁都秒殺的失衡狀況！
   if (finalFaction === "enemy" && activeStageId && activeStageId >= 15) {
     const st = Math.min(25, activeStageId);
     const hasBuff = !!inst.statBuff;
     const isFinalP2 = st === 25 && finalIsBoss && hasBuff;
 
-    // 1. 技量與迴避上限校準（控制敵方爆擊率約 12%～35%，我方打最終 BOSS 命中率維持 65%～85%）
-    const maxSkill = isFinalP2 ? 250 : (finalIsBoss ? Math.min(240, 195 + (st - 15) * 4.5) : Math.min(205, 160 + (st - 15) * 4.5));
-    const maxEva   = isFinalP2 ? 235 : (finalIsBoss ? Math.min(230, 185 + (st - 15) * 4.5) : Math.min(205, 165 + (st - 15) * 4));
-    const maxMob   = isFinalP2 ? 132 : (finalIsBoss ? Math.min(128, 108 + (st - 15) * 2)   : Math.min(126, 106 + (st - 15) * 2));
+    // 1. 技量與迴避上限校準（對應 Lv.30 滿等我方，維持對最終 BOSS 命中率 65%～85% 與合理爆擊對抗）
+    const maxSkill = isFinalP2 ? 270 : (finalIsBoss ? Math.min(260, 200 + (st - 15) * 6) : Math.min(225, 165 + (st - 15) * 6));
+    const maxEva   = isFinalP2 ? 255 : (finalIsBoss ? Math.min(248, 190 + (st - 15) * 5.8) : Math.min(225, 170 + (st - 15) * 5.5));
+    const maxMob   = isFinalP2 ? 136 : (finalIsBoss ? Math.min(132, 110 + (st - 15) * 2.2) : Math.min(130, 108 + (st - 15) * 2.2));
     inst.pilotStats.skill = Math.min(inst.pilotStats.skill, Math.round(maxSkill));
     inst.pilotStats.evasion = Math.min(inst.pilotStats.evasion, Math.round(maxEva));
     inst.mobility = Math.min(inst.mobility, Math.round(maxMob));
 
-    // 2. 依關卡與定位設定合理的「原始攻擊力上限」（扣除改滿防禦 ~400 後即為實際傷害）
+    // 2. 第 21～25 話 BOSS 血量溫和上修（+12%，最終第 25 話外婆 +15%），抵消我方 Lv.30 滿等額外輸出與爆擊成長
+    if (finalIsBoss && st >= 21) {
+      const hpScale = st === 25 ? 1.15 : 1.12;
+      const nextHp = Math.round((inst.maxHp * hpScale) / 100) * 100;
+      inst.maxHp = nextHp;
+      inst.hp = nextHp;
+    }
+
+    // 3. 依關卡與定位設定合理的「原始攻擊力上限」（微幅對應 Lv.30 防禦與血量，保持張力但不秒殺）
     let maxRawAttack;
     if (isFinalP2) {
-      maxRawAttack = 5050; // 外婆 Phase 2：打改滿主角約 4,550～4,700（吃一發極痛但不秒殺！）
+      maxRawAttack = 5350; // 外婆 Phase 2：打 Lv.30 改滿主角約 4,750～4,950（吃一發極痛但不秒殺！）
     } else if (finalIsBoss) {
-      // 第 15 話 ~2,850 → 第 20 話 ~3,450 → 第 24 話 ~4,050 → 第 25 話外婆 P1 ~3,950
-      maxRawAttack = st === 25 ? 3950 : Math.round(2850 + (st - 15) * 130);
+      maxRawAttack = st === 25 ? 4200 : Math.round(2950 + (st - 15) * 140);
     } else {
-      // 小怪：第 15 話 ~1,900 → 第 20 話 ~2,350 → 第 25 話 ~2,700（帶紅豆湯 BUFF 雜兵上限 ~2,900）
-      maxRawAttack = Math.round(1900 + (st - 15) * 80) + (hasBuff ? 200 : 0);
+      maxRawAttack = Math.round(1960 + (st - 15) * 90) + (hasBuff ? 220 : 0);
     }
 
     // 找出該敵機目前最高原始攻擊力，若超過上限則等比例校準全武裝威力

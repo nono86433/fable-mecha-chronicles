@@ -78,14 +78,24 @@ window.SFTW.Grid = {
   },
 
   /**
+   * 取得機體套用【🔭 狙擊】後該武器的有效最大射程（1 回合內武器射程 +1）
+   */
+  getEffectiveWeaponMaxRange(unit, weapon) {
+    const base = weapon ? (weapon.maxRange || 1) : 1;
+    const snipeBonus = (unit && unit.buffs && unit.buffs.snipe) ? 1 : 0;
+    return base + snipeBonus;
+  },
+
+  /**
    * 計算指定武器從 (ux, uy) 出發的射程格
    */
-  getWeaponRangeTiles(stage, ux, uy, weapon) {
+  getWeaponRangeTiles(stage, ux, uy, weapon, unit = null) {
+    const maxRange = this.getEffectiveWeaponMaxRange(unit, weapon);
     const tiles = [];
     for (let y = 0; y < stage.height; y++) {
       for (let x = 0; x < stage.width; x++) {
         const d = this.distance(ux, uy, x, y);
-        if (d >= weapon.minRange && d <= weapon.maxRange) {
+        if (d >= weapon.minRange && d <= maxRange) {
           tiles.push({ x, y });
         }
       }
@@ -97,10 +107,11 @@ window.SFTW.Grid = {
    * 取得機體在目前位置下，指定武器可命中的敵對目標清單
    */
   getTargetsForWeapon(units, attacker, weapon) {
+    const maxRange = this.getEffectiveWeaponMaxRange(attacker, weapon);
     return units.filter(target => {
       if (target.hp <= 0 || target.faction === attacker.faction) return false;
       const d = this.distance(attacker.x, attacker.y, target.x, target.y);
-      return d >= weapon.minRange && d <= weapon.maxRange;
+      return d >= weapon.minRange && d <= maxRange;
     });
   },
 
@@ -117,7 +128,7 @@ window.SFTW.Grid = {
    */
   getBestCounterWeapon(defender, attacker) {
     const d = this.distance(defender.x, defender.y, attacker.x, attacker.y);
-    const valid = defender.weapons.filter(w => d >= w.minRange && d <= w.maxRange);
+    const valid = defender.weapons.filter(w => d >= w.minRange && d <= this.getEffectiveWeaponMaxRange(defender, w));
     if (valid.length === 0) return null;
     valid.sort((a, b) => b.power - a.power);
     return valid[0];
@@ -131,7 +142,7 @@ window.SFTW.Grid = {
     const set = new Set();
     for (const mt of moveTiles) {
       for (const w of unit.weapons) {
-        const rangeTiles = this.getWeaponRangeTiles(stage, mt.x, mt.y, w);
+        const rangeTiles = this.getWeaponRangeTiles(stage, mt.x, mt.y, w, unit);
         for (const rt of rangeTiles) {
           set.add(`${rt.x},${rt.y}`);
         }

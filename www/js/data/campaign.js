@@ -4,6 +4,7 @@
 window.SFTW = window.SFTW || {};
 
 window.SFTW.MAX_PILOT_STAT = 400;
+window.SFTW.MAX_PILOT_LEVEL = 30;
 window.SFTW.EXP_PER_LEVEL = 500;
 
 window.SFTW.PilotStatMeta = [
@@ -545,9 +546,11 @@ window.SFTW.Campaign = {
         const defP = this.buildDefaultPilotState(id);
         const oldP = saved.pilots && saved.pilots[id];
         if (oldP && oldP.stats) {
+          const maxLv = window.SFTW.MAX_PILOT_LEVEL || 30;
+          const clampedLv = Math.min(maxLv, oldP.level || defP.level);
           this.data.pilots[id] = {
-            level: oldP.level || defP.level,
-            exp: oldP.exp || 0,
+            level: clampedLv,
+            exp: clampedLv >= maxLv ? 0 : (oldP.exp || 0),
             kills: typeof oldP.kills === "number" ? Math.max(0, oldP.kills) : 0,
             maxSp: oldP.maxSp || defP.maxSp,
             stats: { ...defP.stats, ...oldP.stats }
@@ -1370,7 +1373,8 @@ window.SFTW.Campaign = {
       move,
       maxSp: pilot.maxSp,
       level: pilot.level,
-      exp: pilot.exp,
+      isMaxLevel: pilot.level >= (window.SFTW.MAX_PILOT_LEVEL || 30),
+      exp: pilot.level >= (window.SFTW.MAX_PILOT_LEVEL || 30) ? 0 : pilot.exp,
       kills: pilot.kills || 0,
       isAce: (pilot.kills || 0) >= (window.SFTW.ACE_KILL_THRESHOLD || 50),
       aceBonus: this.getPilotAceBonus(keyId),
@@ -1390,24 +1394,33 @@ window.SFTW.Campaign = {
     if (!tpl || tpl.faction !== "player" || expGained <= 0) return null;
 
     const p = this.getPilotProgress(templateId);
-    const oldLevel = p.level;
-    p.exp += expGained;
+    const maxLv = window.SFTW.MAX_PILOT_LEVEL || 30;
+    const oldLevel = Math.min(maxLv, p.level || 1);
+    p.level = oldLevel;
 
     const statGains = { melee: 0, shooting: 0, evasion: 0, accuracy: 0, defense: 0, skill: 0 };
     let levelsGained = 0;
 
-    while (p.exp >= window.SFTW.EXP_PER_LEVEL) {
-      p.exp -= window.SFTW.EXP_PER_LEVEL;
-      p.level += 1;
-      p.maxSp += 3;
-      levelsGained += 1;
+    if (p.level >= maxLv) {
+      p.exp = 0;
+    } else {
+      p.exp += expGained;
+      while (p.exp >= window.SFTW.EXP_PER_LEVEL && p.level < maxLv) {
+        p.exp -= window.SFTW.EXP_PER_LEVEL;
+        p.level += 1;
+        p.maxSp += 3;
+        levelsGained += 1;
 
-      const growth = tpl.growth || { melee: 3, shooting: 3, evasion: 3, accuracy: 3, defense: 3, skill: 3 };
-      for (const key of Object.keys(statGains)) {
-        const before = p.stats[key] || 100;
-        const next = Math.min(window.SFTW.MAX_PILOT_STAT, before + (growth[key] || 2));
-        statGains[key] += (next - before);
-        p.stats[key] = next;
+        const growth = tpl.growth || { melee: 3, shooting: 3, evasion: 3, accuracy: 3, defense: 3, skill: 3 };
+        for (const key of Object.keys(statGains)) {
+          const before = p.stats[key] || 100;
+          const next = Math.min(window.SFTW.MAX_PILOT_STAT, before + (growth[key] || 2));
+          statGains[key] += (next - before);
+          p.stats[key] = next;
+        }
+      }
+      if (p.level >= maxLv) {
+        p.exp = 0;
       }
     }
 
@@ -1420,6 +1433,7 @@ window.SFTW.Campaign = {
     return {
       expGained,
       leveledUp: levelsGained > 0,
+      isMaxLevel: p.level >= maxLv,
       oldLevel,
       newLevel: p.level,
       currentExp: p.exp,

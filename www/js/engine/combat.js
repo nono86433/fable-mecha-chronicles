@@ -25,12 +25,18 @@ window.SFTW.Combat = {
     const evadeScore = defender.mobility + defP.evasion * 0.5 + defTerrain.evaBonus;
     let hitRate = 70 + (hitScore - evadeScore) * 0.65;
 
+    // 精神力【集中】：1 回合內命中率與迴避率 +30%
+    const isFocus = !!(attacker.buffs && attacker.buffs.focus);
+    const isDefFocus = !!(defender.buffs && defender.buffs.focus);
+    if (isFocus) hitRate += 30;
+    if (isDefFocus) hitRate -= 30;
+
     if (defenseMode === "evade") {
       hitRate -= 28;
     }
     if (defender.buffs && defender.buffs.flash) {
       hitRate = 0;
-    } else if (attacker.buffs.surehit) {
+    } else if (attacker.buffs && attacker.buffs.surehit) {
       hitRate = 100;
     } else {
       hitRate = Math.max(10, Math.min(100, Math.round(hitRate)));
@@ -48,9 +54,12 @@ window.SFTW.Combat = {
     const totalDefense = defender.armor * 0.8 + defP.defense * 0.65 + defTerrain.defBonus * 2;
     let damage = Math.max(50, Math.round(rawAttack - totalDefense));
 
-    // 精神力【熱血】×2
-    const isHotblood = !!attacker.buffs.hotblood;
-    if (isHotblood) {
+    // 精神力【魂】×2.2 ／ 【熱血】×2（兩者互斥）
+    const isSoul = !!(attacker.buffs && attacker.buffs.soul);
+    const isHotblood = !isSoul && !!(attacker.buffs && attacker.buffs.hotblood);
+    if (isSoul) {
+      damage = Math.round(damage * 2.2);
+    } else if (isHotblood) {
       damage = Math.round(damage * 2);
     }
 
@@ -72,7 +81,10 @@ window.SFTW.Combat = {
       skillDiff,
       offenseType: weapon.type === "ranged" ? "射擊" : "格鬥",
       isHotblood,
-      isSurehit: !!attacker.buffs.surehit,
+      isSoul,
+      isFocus,
+      isDefFocus,
+      isSurehit: !!(attacker.buffs && attacker.buffs.surehit),
       terrainName: defTerrain.name,
       terrainDefBonus: defTerrain.defBonus,
       terrainEvaBonus: defTerrain.evaBonus
@@ -97,7 +109,9 @@ window.SFTW.Combat = {
       defender.hp = Math.max(0, defender.hp - actualDamage);
     }
 
-    if (attacker.buffs.hotblood) {
+    if (attacker.buffs && attacker.buffs.soul) {
+      attacker.buffs.soul = false;
+    } else if (attacker.buffs && attacker.buffs.hotblood) {
       attacker.buffs.hotblood = false;
     }
     // 防禦方的【閃身】在遭攻擊一次後消耗

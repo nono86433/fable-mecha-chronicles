@@ -805,6 +805,21 @@ window.SFTW.Game = {
       return;
     }
 
+    // 2.5 正在選擇「指定友軍精神力（如：✨ 祝福）」目標
+    if (this.state.mode === "chooseSpiritTarget" && activeUnit && this.state.selectedSpiritId) {
+      const isValidTarget = (this.state.highlights.repair || []).some(t => t.x === x && t.y === y);
+      if (isValidTarget && clickedUnit && clickedUnit.faction === "player") {
+        this.executeTargetedSpirit(activeUnit, this.state.selectedSpiritId, clickedUnit);
+        return;
+      }
+      Audio.playClick();
+      this.state.selectedSpiritId = null;
+      this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
+      this.refreshUI();
+      this.openSpiritMenu(activeUnit);
+      return;
+    }
+
     // 3. 若有未提交的移動先還原
     if (activeUnit && activeUnit.hasMoved && !activeUnit.hasActed && this.state.moveBackup) {
       if (!clickedUnit || clickedUnit.id !== activeUnit.id) {
@@ -1339,13 +1354,15 @@ window.SFTW.Game = {
     const buttons = unit.weapons.map(w => {
       const targets = Grid.getTargetsForWeapon(this.state.units, unit, w);
       const inRange = targets.length > 0;
+      const effMaxRange = Grid.getEffectiveWeaponMaxRange(unit, w);
+      const snipeTag = effMaxRange > w.maxRange ? " (+1)" : "";
       const wIcon = window.SFTW.getWeaponIcon(w);
       const typeLabel = window.SFTW.getWeaponTypeLabel(w);
       const chips = [
         { text: unit.statDebuff ? `威力 ${w.power} (▼-50%)` : `威力 ${w.power}`, cls: unit.statDebuff ? "debuff" : "gold" },
         { text: `命中 +${w.hitBonus || 0}%` },
         { text: `爆擊 +${w.critBonus || 0}%` },
-        { text: inRange ? `射程 ${w.minRange}-${w.maxRange}` : `射程 ${w.minRange}-${w.maxRange}（範圍外）`, cls: inRange ? "" : "warn" }
+        { text: inRange ? `射程 ${w.minRange}-${effMaxRange}${snipeTag}` : `射程 ${w.minRange}-${effMaxRange}${snipeTag}（範圍外）`, cls: inRange ? "" : "warn" }
       ];
       return {
         label: `${wIcon} ${w.name}`,
@@ -1374,7 +1391,7 @@ window.SFTW.Game = {
 
   enterTargetMode(unit, weapon) {
     const Grid = window.SFTW.Grid;
-    const rangeTiles = Grid.getWeaponRangeTiles(this.state.stage, unit.x, unit.y, weapon);
+    const rangeTiles = Grid.getWeaponRangeTiles(this.state.stage, unit.x, unit.y, weapon, unit);
     const targets = Grid.getTargetsForWeapon(this.state.units, unit, weapon);
 
     this.state.mode = "chooseTarget";
@@ -1405,17 +1422,25 @@ window.SFTW.Game = {
   openSpiritMenu(unit) {
     const Spirits = window.SFTW.Spirits;
     this.state.mode = "chooseSpirit";
+    this.state.selectedSpiritId = null;
 
     const buttons = unit.spirits.map(id => {
       const sp = Spirits[id];
-      const usable = sp.canUse(unit);
+      if (!sp) return null;
+      const cost = window.SFTW.getSpiritCost ? window.SFTW.getSpiritCost(sp, unit) : sp.cost;
+      const usable = sp.canUse(unit, this.state.units);
       return {
         label: `${sp.icon} ${sp.name}`,
-        sub: `SP ${sp.cost}`,
+        sub: `SP ${cost}`,
         chips: [{ text: sp.desc }],
         cls: usable ? "spirit-highlight" : "",
         disabled: !usable,
         onClick: () => {
+          if (sp.targetType === "ally") {
+            window.SFTW.AudioAdapter.playClick();
+            this.enterSpiritTargetMode(unit, id);
+            return;
+          }
           const msg = sp.apply(unit);
           window.SFTW.AudioAdapter.playSpirit();
           window.SFTW.Renderer.addLog(msg, true);
@@ -1423,7 +1448,7 @@ window.SFTW.Game = {
           this.openUnitMenu(unit);
         }
       };
-    });
+    }).filter(Boolean);
 
     buttons.push({
       label: "↩ 返回指令",
@@ -1435,6 +1460,68 @@ window.SFTW.Game = {
     });
 
     window.SFTW.Renderer.renderCommands(`精神力指令（SP ${unit.sp}/${unit.maxSp}）`, buttons);
+  },
+
+  /**
+   * 進入「指定我方目標」精神力選擇模式（例如 ✨ 祝福）：
+   * 同時高亮棋盤上可指定的友機，並在側欄列出快選按鈕（點棋盤或點清單皆可直接施放！）
+   */
+  enterSpiritTargetMode(caster, spiritId) {
+    const sp = window.SFTW.Spirits[spiritId];
+    if (!sp) return;
+    const targets = typeof sp.getValidTargets === "function"
+      ? sp.getValidTargets(caster, this.state.units)
+      : this.state.units.filter(u => u.hp > 0 && u.faction === "player");
+
+    if (targets.length === 0) {
+      this.openSpiritMenu(caster);
+      return;
+    }
+
+    this.state.mode = "chooseSpiritTarget";
+    this.state.selectedSpiritId = spiritId;
+    this.state.highlights = {
+      move: [],
+      enemyMove: [],
+      attack: [],
+      targets: [],
+      threat: [],
+      repair: targets.map(t => ({ x: t.x, y: t.y }))
+    };
+    this.refreshUI();
+
+    const buttons = targets.map(t => ({
+      label: `${sp.icon} ${t.pilotName}${t.id === caster.id ? "（自身）" : ""}`,
+      sub: `${t.mechName}｜HP ${t.hp}/${t.maxHp}`,
+      cls: "spirit-highlight",
+      onClick: () => this.executeTargetedSpirit(caster, spiritId, t)
+    }));
+
+    buttons.push({
+      label: "↩ 返回精神力",
+      cls: "cancel-btn",
+      onClick: () => {
+        window.SFTW.AudioAdapter.playClick();
+        this.state.selectedSpiritId = null;
+        this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
+        this.refreshUI();
+        this.openSpiritMenu(caster);
+      }
+    });
+
+    window.SFTW.Renderer.renderCommands(`${sp.icon}【${sp.name}】選擇目標友機（點棋盤或清單）`, buttons);
+  },
+
+  executeTargetedSpirit(caster, spiritId, target) {
+    const sp = window.SFTW.Spirits[spiritId];
+    if (!sp || !target) return;
+    const msg = sp.apply(caster, target);
+    this.state.selectedSpiritId = null;
+    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
+    window.SFTW.AudioAdapter.playSpirit();
+    window.SFTW.Renderer.addLog(msg, true);
+    window.SFTW.Renderer.showSpiritToast(caster, sp, caster.spiritQuotes[spiritId] || msg);
+    this.openUnitMenu(caster);
   },
 
   openPlayerAttackForecast(attacker, defender, initialWeapon) {
@@ -1453,17 +1540,23 @@ window.SFTW.Game = {
         : null;
 
       const myWIcon = window.SFTW.getWeaponIcon(selectedWeapon);
+      const dmgSpiritTag = myCalc.isSoul ? " 🌟" : (myCalc.isHotblood ? " 🔥" : "");
+      const hitSpiritTag = `${myCalc.isSurehit ? " 🎯" : ""}${myCalc.isFocus ? " 👁️" : ""}`;
+      const luckHint = (attacker.buffs && attacker.buffs.luck)
+        ? `<div class="forecast-mod-tag guard" style="color:#fde047;border-color:rgba(250,204,21,0.5);">🍀 幸運生效中（擊墜資金 ×2）</div>`
+        : "";
       const allyAttackHtml = `
         <div class="forecast-weapon-name" style="color:#93c5fd;">${myWIcon} ${selectedWeapon.name}（${myCalc.offenseType}｜命中 +${selectedWeapon.hitBonus || 0}%）</div>
-        <div class="forecast-num">${myCalc.damage} 傷害${myCalc.isHotblood ? " 🔥" : ""}</div>
-        <div style="font-size:12px;">命中率：<strong>${myCalc.hitRate}%</strong>${myCalc.isSurehit ? " 🎯" : ""} ｜ 爆擊率：<strong style="color:#fde047;">${myCalc.critRate}%</strong></div>
+        <div class="forecast-num">${myCalc.damage} 傷害${dmgSpiritTag}</div>
+        <div style="font-size:12px;">命中率：<strong>${myCalc.hitRate}%</strong>${hitSpiritTag} ｜ 爆擊率：<strong style="color:#fde047;">${myCalc.critRate}%</strong></div>
+        ${luckHint}
       `;
 
       const enemyAttackHtml = counterWeapon
         ? `
           <div class="forecast-weapon-name" style="color:#fda4af;">反擊：${window.SFTW.getWeaponIcon(counterWeapon)} ${counterWeapon.name}</div>
           <div class="forecast-num">${enemyCalc.damage} 傷害</div>
-          <div style="font-size:12px;">命中率：<strong>${enemyCalc.hitRate}%</strong> ｜ 爆擊率：<strong style="color:#fde047;">${enemyCalc.critRate}%</strong></div>
+          <div style="font-size:12px;">命中率：<strong>${enemyCalc.hitRate}%</strong>${enemyCalc.isDefFocus ? " 👁️" : ""} ｜ 爆擊率：<strong style="color:#fde047;">${enemyCalc.critRate}%</strong></div>
           <div style="font-size:11px;color:#9db0d6;margin-top:3px;">所在地形：${myCalc.terrainName}</div>
         `
         : `
@@ -1473,12 +1566,13 @@ window.SFTW.Game = {
         `;
 
       const weaponButtonsHtml = attacker.weapons.map((w, idx) => {
-        const usable = dist >= w.minRange && dist <= w.maxRange;
+        const effMaxRange = Grid.getEffectiveWeaponMaxRange(attacker, w);
+        const usable = dist >= w.minRange && dist <= effMaxRange;
         const active = w.id === selectedWeapon.id;
         return `
           <button type="button" class="weapon-switch-btn ${active ? "active" : ""}" data-widx="${idx}" ${usable ? "" : "disabled"}>
             ${window.SFTW.getWeaponIcon(w)} ${w.name}
-            <span class="weapon-switch-sub">${usable ? `威力 ${w.power}｜命中 +${w.hitBonus || 0}%` : `射程 ${w.minRange}-${w.maxRange}（範圍外）`}</span>
+            <span class="weapon-switch-sub">${usable ? `威力 ${w.power}｜命中 +${w.hitBonus || 0}%` : `射程 ${w.minRange}-${effMaxRange}（範圍外）`}</span>
           </button>
         `;
       }).join("");
@@ -1580,7 +1674,7 @@ window.SFTW.Game = {
     let defenderRetreated = false;
     if (strike1.destroyed) {
       destroyedUnits.push(defender);
-      const res = this.handleUnitDestroyed(defender);
+      const res = this.handleUnitDestroyed(defender, attacker);
       if (defender.faction === "enemy") {
         enemyKilled = true;
         goldReward = res;
@@ -1618,7 +1712,7 @@ window.SFTW.Game = {
 
         if (strike2.destroyed) {
           destroyedUnits.push(attacker);
-          const res = this.handleUnitDestroyed(attacker);
+          const res = this.handleUnitDestroyed(attacker, defender);
           if (attacker.faction === "enemy") {
             enemyKilled = true;
             goldReward = res;
@@ -1778,7 +1872,7 @@ window.SFTW.Game = {
       const R = window.SFTW.Renderer;
 
       const dist = Grid.distance(ally.x, ally.y, enemy.x, enemy.y);
-      const validCounterWeapons = ally.weapons.filter(w => dist >= w.minRange && dist <= w.maxRange);
+      const validCounterWeapons = ally.weapons.filter(w => dist >= w.minRange && dist <= Grid.getEffectiveWeaponMaxRange(ally, w));
       let selectedCounterWeapon = Grid.getBestCounterWeapon(ally, enemy);
       const forbidEnemy = this.isForbiddenDefeatEnemy(enemy);
       // 防呆機制：面對不可擊墜的說得對象（如第 6 話敵對豬大哥），自動預設【🛡️ 防禦】避免反擊誤殺！
@@ -1804,7 +1898,10 @@ window.SFTW.Game = {
           enemyModHtml += `<div class="forecast-mod-tag guard">🧱 鐵壁生效中（傷害已減半）</div>`;
         }
         if (ally.buffs.flash) {
-          enemyModHtml += `<div class="forecast-mod-tag evade">💨 閃身生效中（本次必閃避 0%）</div>`;
+          enemyModHtml += `<div class="forecast-mod-tag evade">💨 必閃生效中（本次必閃避 0%）</div>`;
+        }
+        if (ally.buffs.focus) {
+          enemyModHtml += `<div class="forecast-mod-tag evade">👁️ 集中生效中（敵方命中 -30%）</div>`;
         }
 
         const enemyInfoHtml = `
@@ -1816,10 +1913,12 @@ window.SFTW.Game = {
 
         let allyInfoHtml = "";
         if (selectedMode === "counter" && selectedCounterWeapon && allyCounterCalc) {
+          const counterDmgTag = allyCounterCalc.isSoul ? " 🌟" : (allyCounterCalc.isHotblood ? " 🔥" : "");
+          const counterHitTag = `${allyCounterCalc.isSurehit ? " 🎯" : ""}${allyCounterCalc.isFocus ? " 👁️" : ""}`;
           allyInfoHtml = `
             <div class="forecast-weapon-name" style="color:#93c5fd;">反擊：${window.SFTW.getWeaponIcon(selectedCounterWeapon)} ${selectedCounterWeapon.name}（命中 +${selectedCounterWeapon.hitBonus || 0}%）</div>
-            <div class="forecast-num">${allyCounterCalc.damage} 傷害${allyCounterCalc.isHotblood ? " 🔥" : ""}</div>
-            <div style="font-size:12px;">命中率：<strong>${allyCounterCalc.hitRate}%</strong>${allyCounterCalc.isSurehit ? " 🎯" : ""} ｜ 爆擊率：<strong style="color:#fde047;">${allyCounterCalc.critRate}%</strong></div>
+            <div class="forecast-num">${allyCounterCalc.damage} 傷害${counterDmgTag}</div>
+            <div style="font-size:12px;">命中率：<strong>${allyCounterCalc.hitRate}%</strong>${counterHitTag} ｜ 爆擊率：<strong style="color:#fde047;">${allyCounterCalc.critRate}%</strong></div>
           `;
         } else if (selectedMode === "guard") {
           allyInfoHtml = `
@@ -1853,12 +1952,13 @@ window.SFTW.Game = {
         let weaponSwitchHtml = "";
         if (selectedMode === "counter" && validCounterWeapons.length > 0) {
           const btns = ally.weapons.map((w, idx) => {
-            const usable = dist >= w.minRange && dist <= w.maxRange;
+            const effMaxRange = Grid.getEffectiveWeaponMaxRange(ally, w);
+            const usable = dist >= w.minRange && dist <= effMaxRange;
             const active = selectedCounterWeapon && w.id === selectedCounterWeapon.id;
             return `
               <button type="button" class="weapon-switch-btn ${active ? "active" : ""}" data-widx="${idx}" ${usable ? "" : "disabled"}>
                 ${window.SFTW.getWeaponIcon(w)} ${w.name}
-                <span class="weapon-switch-sub">${usable ? `威力 ${w.power}｜命中 +${w.hitBonus || 0}%` : `射程 ${w.minRange}-${w.maxRange}（範圍外）`}</span>
+                <span class="weapon-switch-sub">${usable ? `威力 ${w.power}｜命中 +${w.hitBonus || 0}%` : `射程 ${w.minRange}-${effMaxRange}（範圍外）`}</span>
               </button>
             `;
           }).join("");
@@ -1947,6 +2047,8 @@ window.SFTW.Game = {
           u.buffs.surehit = false;
           u.buffs.accel = false;
           u.buffs.ironwall = false;
+          u.buffs.focus = false;
+          u.buffs.snipe = false;
         }
       }
     }
@@ -2293,15 +2395,21 @@ window.SFTW.Game = {
     return anyTriggered;
   },
 
-  handleUnitDestroyed(unit) {
+  handleUnitDestroyed(unit, killer = null) {
     const R = window.SFTW.Renderer;
     if (unit.faction === "enemy") {
       this.state.defeatedEnemies++;
-      const bounty = unit.bounty || 0;
+      const baseBounty = unit.bounty || 0;
+      const isLuck = !!(killer && killer.faction === "player" && killer.buffs && killer.buffs.luck);
+      const bounty = isLuck ? baseBounty * 2 : baseBounty;
+      if (isLuck) {
+        killer.buffs.luck = false;
+      }
       this.state.stageGoldEarned += bounty;
       const newTotalGold = window.SFTW.Campaign.addGold(bounty);
-      R.addLog(`💥 ${unit.pilotName}（${unit.mechName}）被擊墜！💰 獲得 ${bounty.toLocaleString()} G（總資金 ${newTotalGold.toLocaleString()} G）！`, true);
-      return { bounty, newTotalGold };
+      const luckTag = isLuck ? " 🍀【幸運 ×2！】" : "";
+      R.addLog(`💥 ${unit.pilotName}（${unit.mechName}）被擊墜！${luckTag}💰 獲得 ${bounty.toLocaleString()} G（總資金 ${newTotalGold.toLocaleString()} G）！`, true);
+      return { bounty, baseBounty, isLuck, newTotalGold };
     } else {
       const repairCost = unit.repairCost || 0;
       this.state.destroyedAllies.push({

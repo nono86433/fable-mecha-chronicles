@@ -4,22 +4,64 @@
 window.SFTW = window.SFTW || {};
 window.SFTW.MAX_SPIRIT_SLOTS = 6;
 
+/**
+ * 取得指定駕駛員施放某項精神力的實際 SP 消耗（例如：小紅帽【熱血】為 35 SP，其他角色一律 40 SP）
+ */
+window.SFTW.getSpiritCost = function getSpiritCost(spiritOrId, unitOrId = null) {
+  const sp = typeof spiritOrId === "string"
+    ? (window.SFTW.Spirits && window.SFTW.Spirits[spiritOrId])
+    : spiritOrId;
+  if (!sp) return 0;
+  if (typeof sp.getCost === "function") {
+    return sp.getCost(unitOrId);
+  }
+  return sp.cost || 0;
+};
+
 window.SFTW.Spirits = {
   hotblood: {
     id: "hotblood",
     name: "熱血",
     icon: "🔥",
-    cost: 25,
+    cost: 40,
+    getCost(unitOrId) {
+      const id = typeof unitOrId === "string"
+        ? unitOrId
+        : (unitOrId && (unitOrId.templateId || unitOrId.spriteId || ""));
+      return String(id).startsWith("redhood") ? 35 : 40;
+    },
     desc: "下次攻擊造成 2 倍傷害",
     type: "buff",
     buffKey: "hotblood",
     canUse(unit) {
-      return unit.sp >= this.cost && !unit.buffs.hotblood;
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      return unit.sp >= cost && !unit.buffs.hotblood && !unit.buffs.soul;
     },
     apply(unit) {
-      unit.sp -= this.cost;
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      unit.sp -= cost;
       unit.buffs.hotblood = true;
       return `${unit.pilotName} 發動【熱血】！下次攻擊傷害 2 倍！`;
+    }
+  },
+
+  soul: {
+    id: "soul",
+    name: "魂",
+    icon: "🌟",
+    cost: 50,
+    desc: "下次攻擊造成 2.2 倍傷害",
+    type: "buff",
+    buffKey: "soul",
+    canUse(unit) {
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      return unit.sp >= cost && !unit.buffs.soul && !unit.buffs.hotblood;
+    },
+    apply(unit) {
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      unit.sp -= cost;
+      unit.buffs.soul = true;
+      return `${unit.pilotName} 發動【魂】！下次攻擊傷害 2.2 倍！`;
     }
   },
 
@@ -43,11 +85,30 @@ window.SFTW.Spirits = {
     }
   },
 
+  superguts: {
+    id: "superguts",
+    name: "大根性",
+    icon: "💖",
+    cost: 35,
+    desc: "自身 HP 完全回復",
+    type: "heal",
+    canUse(unit) {
+      return unit.sp >= this.cost && unit.hp < unit.maxHp;
+    },
+    apply(unit) {
+      unit.sp -= this.cost;
+      const before = unit.hp;
+      unit.hp = unit.maxHp;
+      const gained = unit.hp - before;
+      return `${unit.pilotName} 發動【大根性】！HP 完全回復（+${gained} HP）！`;
+    }
+  },
+
   surehit: {
     id: "surehit",
     name: "必中",
     icon: "🎯",
-    cost: 15,
+    cost: 20,
     desc: "本回合攻擊命中率變成 100%",
     type: "buff",
     buffKey: "surehit",
@@ -58,6 +119,24 @@ window.SFTW.Spirits = {
       unit.sp -= this.cost;
       unit.buffs.surehit = true;
       return `${unit.pilotName} 發動【必中】！本回合攻擊絕不落空！`;
+    }
+  },
+
+  focus: {
+    id: "focus",
+    name: "集中",
+    icon: "👁️",
+    cost: 15,
+    desc: "1 回合內命中率與迴避率提升 30%",
+    type: "buff",
+    buffKey: "focus",
+    canUse(unit) {
+      return unit.sp >= this.cost && !unit.buffs.focus;
+    },
+    apply(unit) {
+      unit.sp -= this.cost;
+      unit.buffs.focus = true;
+      return `${unit.pilotName} 發動【集中】！1 回合內命中率與迴避率 +30%！`;
     }
   },
 
@@ -76,6 +155,24 @@ window.SFTW.Spirits = {
       unit.sp -= this.cost;
       unit.buffs.accel = true;
       return `${unit.pilotName} 發動【加速】！本回合移動力 +2！`;
+    }
+  },
+
+  snipe: {
+    id: "snipe",
+    name: "狙擊",
+    icon: "🔭",
+    cost: 20,
+    desc: "1 回合內武器射程增加 +1 格",
+    type: "buff",
+    buffKey: "snipe",
+    canUse(unit) {
+      return unit.sp >= this.cost && !unit.buffs.snipe;
+    },
+    apply(unit) {
+      unit.sp -= this.cost;
+      unit.buffs.snipe = true;
+      return `${unit.pilotName} 發動【狙擊】！1 回合內全武裝射程 +1 格！`;
     }
   },
 
@@ -101,7 +198,7 @@ window.SFTW.Spirits = {
     id: "flash",
     name: "必閃",
     icon: "💨",
-    cost: 15,
+    cost: 10,
     desc: "下次受到攻擊時必定完全閃避（命中率歸 0）",
     type: "buff",
     buffKey: "flash",
@@ -112,6 +209,52 @@ window.SFTW.Spirits = {
       unit.sp -= this.cost;
       unit.buffs.flash = true;
       return `${unit.pilotName} 發動【必閃】！下次遭攻擊必將完全閃避！`;
+    }
+  },
+
+  luck: {
+    id: "luck",
+    name: "幸運",
+    icon: "🍀",
+    cost: 40,
+    desc: "下次擊墜敵人時獲得的資金變為 2 倍",
+    type: "buff",
+    buffKey: "luck",
+    canUse(unit) {
+      return unit.sp >= this.cost && !unit.buffs.luck;
+    },
+    apply(unit) {
+      unit.sp -= this.cost;
+      unit.buffs.luck = true;
+      return `${unit.pilotName} 發動【幸運】！下次擊墜敵軍獲得資金 2 倍！`;
+    }
+  },
+
+  bless: {
+    id: "bless",
+    name: "祝福",
+    icon: "✨",
+    cost: 50,
+    desc: "指定我方任一單位獲得「幸運」效果（下次擊墜資金 2 倍）",
+    type: "targetAllyBuff",
+    targetType: "ally",
+    buffKey: "luck",
+    getValidTargets(caster, units) {
+      return (units || []).filter(u => u && u.hp > 0 && u.faction === "player" && !(u.buffs && u.buffs.luck));
+    },
+    canUse(unit, units) {
+      if (unit.sp < this.cost) return false;
+      if (Array.isArray(units)) {
+        return this.getValidTargets(unit, units).length > 0;
+      }
+      return true;
+    },
+    apply(caster, target) {
+      if (!target) return "";
+      caster.sp -= this.cost;
+      target.buffs = target.buffs || {};
+      target.buffs.luck = true;
+      return `${caster.pilotName} 對【${target.pilotName}】施展【祝福】！賦予「🍀 幸運（下次擊墜資金 2 倍）」效果！`;
     }
   }
 };

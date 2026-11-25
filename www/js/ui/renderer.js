@@ -628,11 +628,15 @@ window.SFTW.Renderer = {
           if (unit.statDebuff) buffIcons.push(unit.statDebuff.icon || "😨");
           if (unit.statBuff) buffIcons.push(unit.statBuff.icon || "💢");
           if (unit.holdPosition) buffIcons.push("⏸");
+          if (unit.buffs.soul) buffIcons.push("🌟");
           if (unit.buffs.hotblood) buffIcons.push("🔥");
           if (unit.buffs.surehit) buffIcons.push("🎯");
+          if (unit.buffs.focus) buffIcons.push("👁️");
           if (unit.buffs.accel) buffIcons.push("⚡");
+          if (unit.buffs.snipe) buffIcons.push("🔭");
           if (unit.buffs.ironwall) buffIcons.push("🛡️");
           if (unit.buffs.flash) buffIcons.push("💨");
+          if (unit.buffs.luck) buffIcons.push("🍀");
 
           token.innerHTML = `
             ${window.SFTW.getSpriteSvg(unit.spriteId)}
@@ -674,11 +678,15 @@ window.SFTW.Renderer = {
       if (unit.holdPosition) {
         pillHtmls.push(`<span class="buff-pill hold">⏸ 後方待命（副指揮未擊破）</span>`);
       }
+      if (unit.buffs.soul) pillHtmls.push(`<span class="buff-pill">🌟 魂 ×2.2</span>`);
       if (unit.buffs.hotblood) pillHtmls.push(`<span class="buff-pill">🔥 熱血</span>`);
       if (unit.buffs.surehit) pillHtmls.push(`<span class="buff-pill">🎯 必中</span>`);
+      if (unit.buffs.focus) pillHtmls.push(`<span class="buff-pill">👁️ 集中 +30%</span>`);
       if (unit.buffs.accel) pillHtmls.push(`<span class="buff-pill">⚡ 加速</span>`);
+      if (unit.buffs.snipe) pillHtmls.push(`<span class="buff-pill">🔭 狙擊 +1</span>`);
       if (unit.buffs.ironwall) pillHtmls.push(`<span class="buff-pill">🛡️ 鐵壁</span>`);
       if (unit.buffs.flash) pillHtmls.push(`<span class="buff-pill">💨 必閃</span>`);
+      if (unit.buffs.luck) pillHtmls.push(`<span class="buff-pill">🍀 幸運 ×2</span>`);
       this.els.summaryBuffs.innerHTML = pillHtmls.join("");
 
       const hpPct = Math.round((unit.hp / unit.maxHp) * 100);
@@ -836,9 +844,10 @@ window.SFTW.Renderer = {
       const blocks = [];
 
       if (goldReward && goldReward.bounty > 0) {
+        const luckBadge = goldReward.isLuck ? ` <span style="color:#4ade80;">🍀 幸運 ×2！</span>` : "";
         blocks.push(`
           <div class="reward-gold-card">
-            <div style="font-size:16px;font-weight:900;color:#fde047;">💰 擊墜獎金！獲得 +${goldReward.bounty.toLocaleString()} G</div>
+            <div style="font-size:16px;font-weight:900;color:#fde047;">💰 擊墜獎金！獲得 +${goldReward.bounty.toLocaleString()} G${luckBadge}</div>
             <div style="font-size:12px;color:#fef3c7;margin-top:4px;">已即時存入財產，目前持有總資金：<strong>${goldReward.newTotalGold.toLocaleString()} G</strong></div>
           </div>
         `);
@@ -856,7 +865,8 @@ window.SFTW.Renderer = {
       }
 
       if (expResult && allyUnit) {
-        const expPct = Math.min(100, Math.round((expResult.currentExp / expResult.expToNext) * 100));
+        const isMaxLv = !!expResult.isMaxLevel || expResult.newLevel >= (window.SFTW.MAX_PILOT_LEVEL || 30);
+        const expPct = isMaxLv ? 100 : Math.min(100, Math.round((expResult.currentExp / expResult.expToNext) * 100));
         const reasonTag = repairInfo
           ? `修理 Lv.${repairInfo.targetLevel} 友機支援經驗`
           : (enemyKilled ? "擊破敵機獎賞" : "戰鬥交鋒經驗");
@@ -865,14 +875,14 @@ window.SFTW.Renderer = {
             <div class="reward-exp-head">
               <div class="reward-exp-avatar">${window.SFTW.getPilotSvg(allyUnit.spriteId)}</div>
               <div style="flex:1;">
-                <div style="font-size:16px;font-weight:900;color:#f8fafc;">${allyUnit.pilotName} <span style="color:#fde047;">Lv.${expResult.newLevel}</span></div>
-                <div style="font-size:14px;font-weight:800;color:#38bdf8;margin-top:2px;">⭐ 獲得 +${expResult.expGained} EXP（${reasonTag}）</div>
+                <div style="font-size:16px;font-weight:900;color:#f8fafc;">${allyUnit.pilotName} <span style="color:#fde047;">Lv.${expResult.newLevel}${isMaxLv ? " MAX" : ""}</span></div>
+                <div style="font-size:14px;font-weight:800;color:#38bdf8;margin-top:2px;">${isMaxLv && !expResult.leveledUp ? "🏆 已達最高等級 MAX！" : `⭐ 獲得 +${expResult.expGained} EXP（${reasonTag}）`}</div>
               </div>
             </div>
             <div class="exp-box" style="margin-bottom:0;">
               <div class="exp-head">
                 <span class="exp-lv">升級進度</span>
-                <span class="exp-nums">EXP ${expResult.currentExp} / ${expResult.expToNext}（距離下次升級還差 ${expResult.expToNext - expResult.currentExp}）</span>
+                <span class="exp-nums">${isMaxLv ? "MAX（已達最高等級 Lv.30）" : `EXP ${expResult.currentExp} / ${expResult.expToNext}（距離下次升級還差 ${expResult.expToNext - expResult.currentExp}）`}</span>
               </div>
               <div class="exp-track"><div class="exp-fill" style="width:${expPct}%"></div></div>
             </div>
@@ -961,7 +971,7 @@ window.SFTW.Renderer = {
   /**
    * 固定建立 6 格精神力預留欄位（尚未開啟以「？」表示）
    */
-  buildSpiritSlotsHtml(spiritIds, isEnemy = false) {
+  buildSpiritSlotsHtml(spiritIds, isEnemy = false, unitOrId = null) {
     const maxSlots = window.SFTW.MAX_SPIRIT_SLOTS || 6;
     const Spirits = window.SFTW.Spirits;
     const ids = spiritIds || [];
@@ -975,11 +985,12 @@ window.SFTW.Renderer = {
       const id = ids[i];
       if (id && Spirits[id]) {
         const sp = Spirits[id];
+        const cost = window.SFTW.getSpiritCost ? window.SFTW.getSpiritCost(sp, unitOrId) : sp.cost;
         cards.push(`
           <div class="spirit-slot-card">
             <div class="spirit-item-head">
               <span>${sp.icon} ${sp.name}</span>
-              <span style="color:#d8b4fe;">SP ${sp.cost}</span>
+              <span style="color:#d8b4fe;">SP ${cost}</span>
             </div>
             <div class="spirit-item-sub">${sp.desc}</div>
           </div>
@@ -1133,13 +1144,15 @@ window.SFTW.Renderer = {
 
     // 駕駛員分頁：可放大駕駛員立繪＋六維屬性＋6格精神力預留欄位（敵方不顯示擊破基準 EXP）
     const expPerLv = window.SFTW.EXP_PER_LEVEL || 500;
-    const expPct = Math.min(100, Math.round(((unit.exp || 0) / expPerLv) * 100));
+    const maxPilotLv = window.SFTW.MAX_PILOT_LEVEL || 30;
+    const isMaxLv = unit.faction === "player" && (unit.level || 1) >= maxPilotLv;
+    const expPct = isMaxLv ? 100 : Math.min(100, Math.round(((unit.exp || 0) / expPerLv) * 100));
     const expBoxHtml = unit.faction === "player"
       ? `
         <div class="exp-box">
           <div class="exp-head">
-            <span class="exp-lv">⭐ 駕駛員等級：Lv.${unit.level || 1}</span>
-            <span class="exp-nums">EXP ${unit.exp || 0} / ${expPerLv}（升級剩餘 ${expPerLv - (unit.exp || 0)}）</span>
+            <span class="exp-lv">⭐ 駕駛員等級：Lv.${unit.level || 1}${isMaxLv ? " MAX" : ""}</span>
+            <span class="exp-nums">${isMaxLv ? "MAX（已達最高等級）" : `EXP ${unit.exp || 0} / ${expPerLv}（升級剩餘 ${expPerLv - (unit.exp || 0)}）`}</span>
           </div>
           <div class="exp-track"><div class="exp-fill" style="width:${expPct}%"></div></div>
         </div>
@@ -1194,7 +1207,7 @@ window.SFTW.Renderer = {
       <div class="inspect-section-title">🧑‍✈️ 駕駛員六維屬性（上限 400）${unit.statDebuff ? " <span class=\"debuff-val\" style=\"font-size:12px;\">（😨 怯懦 -50%）</span>" : (unit.statBuff ? ` <span class="buff-val" style="font-size:12px;">（${unit.statBuff.icon || "💢"} 暴走 +${unit.statBuff.pct || 20}%）</span>` : "")}</div>
       ${this.buildPilotSixStatsHtml(unit.pilotStats, !!unit.statDebuff, !!unit.statBuff)}
       <div class="inspect-section-title">✨ 精神力（共 6 格欄位，未覺醒以「？」顯示）</div>
-      ${this.buildSpiritSlotsHtml(unit.spirits, unit.faction === "enemy")}
+      ${this.buildSpiritSlotsHtml(unit.spirits, unit.faction === "enemy", unit)}
     `;
 
     const pilotZoomTrigger = document.getElementById("inspect-pilot-zoom-trigger");
@@ -1278,7 +1291,7 @@ window.SFTW.Renderer = {
   playStrikeAnimation(attacker, defender, weapon, result, defBeforeHp) {
     return new Promise(resolve => {
       this.els.combatOverlay.classList.remove("hidden");
-      const hotTag = result.isHotblood ? " 🔥熱血！" : "";
+      const hotTag = result.isSoul ? " 🌟魂！" : (result.isHotblood ? " 🔥熱血！" : "");
       const wIcon = window.SFTW.getWeaponIcon(weapon);
       this.els.combatWeaponBanner.textContent = `${wIcon} ${weapon.name}${hotTag}`;
 
@@ -1684,11 +1697,13 @@ window.SFTW.Renderer = {
     // 分頁 2：駕駛員一覽（六維屬性＋擊破數與 50 擊破 ACE 能力＋6格精神力預留欄位）
     if (activeTab === "pilots") {
       const expPerLv = window.SFTW.EXP_PER_LEVEL || 500;
+      const maxPilotLv = window.SFTW.MAX_PILOT_LEVEL || 30;
       const aceReq = window.SFTW.ACE_KILL_THRESHOLD || 50;
       const cardsHtml = roster.map(id => {
         const tpl = window.SFTW.getActiveTemplate(id);
         const eff = Campaign.getEffectiveStats(id);
-        const expPct = Math.min(100, Math.round((eff.exp / expPerLv) * 100));
+        const isMaxLv = eff.level >= maxPilotLv;
+        const expPct = isMaxLv ? 100 : Math.min(100, Math.round((eff.exp / expPerLv) * 100));
         const kills = eff.kills || 0;
         const isAce = !!eff.isAce;
         const aceInfo = eff.aceBonus || Campaign.getPilotAceBonus(id);
@@ -1706,7 +1721,7 @@ window.SFTW.Renderer = {
                 <span class="zoom-badge-corner">🔍</span>
               </div>
               <div>
-                <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.pilotName} <span style="font-size:14px;color:#38bdf8;">Lv.${eff.level}</span> ${isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}${injuredTag}</div>
+                <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.pilotName} <span style="font-size:14px;color:#38bdf8;">Lv.${eff.level}${isMaxLv ? " MAX" : ""}</span> ${isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}${injuredTag}</div>
                 <div style="font-size:12px;color:#93c5fd;">搭乘機體：${tpl.mechName}｜最大 SP ${eff.maxSp}｜💀 擊破 ${kills} 台</div>
                 <div style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.5;">${tpl.pilotBio}</div>
               </div>
@@ -1714,7 +1729,7 @@ window.SFTW.Renderer = {
             <div class="exp-box" style="margin-bottom:2px;">
               <div class="exp-head">
                 <span class="exp-lv">⭐ 經驗值</span>
-                <span class="exp-nums">EXP ${eff.exp} / ${expPerLv}（升級剩餘 ${expPerLv - eff.exp}）</span>
+                <span class="exp-nums">${isMaxLv ? "MAX（已達最高等級 Lv.30）" : `EXP ${eff.exp} / ${expPerLv}（升級剩餘 ${expPerLv - eff.exp}）`}</span>
               </div>
               <div class="exp-track"><div class="exp-fill" style="width:${expPct}%"></div></div>
             </div>
@@ -1729,7 +1744,7 @@ window.SFTW.Renderer = {
             <div class="inspect-section-title" style="margin:2px 0 0;">駕駛員六維屬性（上限 400）</div>
             ${this.buildPilotSixStatsHtml(eff.pilotStats)}
             <div class="inspect-section-title" style="margin:0;">精神力（6 格預留欄位）</div>
-            ${this.buildSpiritSlotsHtml(tpl.spirits, false)}
+            ${this.buildSpiritSlotsHtml(tpl.spirits, false, id)}
           </div>
         `;
       }).join("");
