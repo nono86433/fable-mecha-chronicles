@@ -108,10 +108,14 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 136, shooting: 128, evasion: 124, accuracy: 132, defense: 130, skill: 136 },
     growth: { melee: 5, shooting: 4, evasion: 4, accuracy: 4, defense: 4, skill: 4 },
-    spirits: ["hotblood", "guts"],
+    spirits: ["hotblood", "focus", "accel", "flash", "luck", "soul"],
     spiritQuotes: {
       hotblood: "為了這個月的零用錢跟外婆的紅豆湯，我燃起來啦——！",
-      guts: "紅豆湯還沒涼，這種程度我撐得住！"
+      focus: "鎖定目標！送外賣的準頭可是百分百不會失誤的！",
+      accel: "全速衝刺！紅豆湯涼掉前絕對準時送達！",
+      flash: "太慢啦！這點攻擊連我的紅斗篷邊都碰不到！",
+      luck: "這單獎金翻倍啦——這個月的零用錢穩了！",
+      soul: "外婆祕傳赤紅魂全開——接下我最強的一擊吧！！"
     },
     weapons: [
       { id: "heat_axe", type: "melee", name: "伐木熱能斧", minRange: 1, maxRange: 1, power: 1180, hitBonus: 12, critBonus: 15, quote: "這招是跟獵人叔叔學的——吃我一斧啦！" },
@@ -147,10 +151,14 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 136, shooting: 128, evasion: 124, accuracy: 132, defense: 130, skill: 136 },
     growth: { melee: 5, shooting: 4, evasion: 4, accuracy: 4, defense: 4, skill: 4 },
-    spirits: ["hotblood", "guts"],
+    spirits: ["hotblood", "focus", "accel", "flash", "luck", "soul"],
     spiritQuotes: {
       hotblood: "就算只是指揮艇，為了救外婆我的鬥志一樣燃起來啦——！",
-      guts: "指揮艇再薄也絕不能在拿到二號機前倒下！"
+      focus: "集中精神，指揮艇一樣能精準閃過砲火！",
+      accel: "引擎全開！一口氣衝進紅豆湯實驗室開出二號機！！",
+      flash: "休想攔我！高速閃避突破封鎖線！",
+      luck: "就算開指揮艇也不忘賺獎金！",
+      soul: "赤紅鬥魂全開，為了二號機拼了！！"
     },
     weapons: [
       { id: "cmd_signal_laser", type: "ranged", name: "緊急信號牽制雷射", minRange: 1, maxRange: 2, power: 640, hitBonus: 6, critBonus: 5, quote: "指揮艇的防衛雷射威力不大，但牽制你們夠用了！" },
@@ -184,10 +192,14 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 136, shooting: 128, evasion: 124, accuracy: 132, defense: 130, skill: 136 },
     growth: { melee: 5, shooting: 4, evasion: 4, accuracy: 4, defense: 4, skill: 4 },
-    spirits: ["hotblood", "guts"],
+    spirits: ["hotblood", "focus", "accel", "flash", "luck", "soul"],
     spiritQuotes: {
       hotblood: "一號機的份跟外婆的份，全部用二號機雙倍奉還——！",
-      guts: "這台二號機是外婆留給我的希望，絕對不會再倒下了！"
+      focus: "赤紅獵手鎖定完畢，看穿你們所有動作！",
+      accel: "紅蓮光翼加速展開——一口氣突破戰線！",
+      flash: "這點攻勢根本碰不到二號機的裝甲！",
+      luck: "這台二號機連獎金都能雙倍收割！",
+      soul: "赤紅之魂完全解放——見識外婆祕傳的極限出力吧！！"
     },
     weapons: [
       { id: "crimson_twin_axe", type: "melee", name: "緋紅裂空雙熱能斧", minRange: 1, maxRange: 1, power: 1420, hitBonus: 16, critBonus: 22, quote: "二號機出力全開——吃我這記緋紅裂空雙熱能斧！" },
@@ -224,10 +236,14 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 118, shooting: 130, evasion: 140, accuracy: 132, defense: 114, skill: 146 },
     growth: { melee: 3, shooting: 4, evasion: 5, accuracy: 4, defense: 3, skill: 5 },
-    spirits: ["accel", "surehit"],
+    spirits: ["accel", "surehit", "flash", "trust", "snipe", "bless"],
     spiritQuotes: {
       accel: "老木匠特調潤滑油！全速衝過去幫隊友修理啦！",
-      surehit: "我發誓這發絕對百發百中！（鼻子微震）"
+      surehit: "我發誓這發絕對百發百中！（鼻子微震）",
+      flash: "木偶關節大迴避——才不會被打中呢！",
+      trust: "撐住啊夥伴！傑佩托爺爺的遠距應急修補包送到！",
+      snipe: "我發誓我真的沒伸長鼻子喔！（射程又暴增一格！）",
+      bless: "把好運全分給你——這隻 BOSS 的賞金就靠你翻倍啦！"
     },
     weapons: [
       { id: "nose_pierce", type: "melee", name: "說謊伸長鼻", minRange: 1, maxRange: 2, power: 1020, hitBonus: 14, critBonus: 20, quote: "我完全沒有說謊喔——（卡擦！鼻子暴衝五公尺！）" },
@@ -262,10 +278,14 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 146, shooting: 118, evasion: 102, accuracy: 116, defense: 162, skill: 124 },
     growth: { melee: 5, shooting: 3, evasion: 2, accuracy: 3, defense: 6, skill: 3 },
-    spirits: ["ironwall", "guts"],
+    spirits: ["ironwall", "guts", "surehit", "hotblood", "accel", "superguts"],
     spiritQuotes: {
       ironwall: "雙層鋼筋防震裝甲展開！這種攻擊連牆皮都刮不掉！",
-      guts: "這點裂縫灌點水泥就補回來了，再來！"
+      guts: "這點裂縫灌點水泥就補回來了，再來！",
+      surehit: "精準放樣校準完畢，這發絕不偏離施工線！",
+      hotblood: "為了兩位哥哥和建築法規，鋼筋鐵拳全出力！",
+      accel: "工地趕工全速推進！",
+      superguts: "九級耐震結構完全重築！磚屋王滿血再戰！！"
     },
     weapons: [
       { id: "brick_knuckle", type: "melee", name: "鋼筋水泥鐵拳", minRange: 1, maxRange: 1, power: 1180, hitBonus: 10, critBonus: 14, quote: "吃我這記經過結構技師認證的鋼筋水泥鐵拳！" },
@@ -301,11 +321,14 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 114, shooting: 146, evasion: 148, accuracy: 158, defense: 108, skill: 150 },
     growth: { melee: 2, shooting: 5, evasion: 5, accuracy: 6, defense: 2, skill: 5 },
-    spirits: ["surehit", "flash", "accel"],
+    spirits: ["surehit", "flash", "accel", "focus", "snipe", "hotblood"],
     spiritQuotes: {
       surehit: "智慧晶片演算完畢！命中機率 100.00%！",
       flash: "根據風向與彈道預測，往左跨一步就能完美避開！",
-      accel: "最佳行軍路線計算完成，全速切入戰術點！"
+      accel: "最佳行軍路線計算完成，全速切入戰術點！",
+      focus: "超級戰術大腦同步啟動，命中與閃避全面提升！",
+      snipe: "超遠程彈道補償完成，射程延伸一格！",
+      hotblood: "就算是最冷靜的軍師，關鍵時刻也是會燃起來的！"
     },
     weapons: [
       { id: "straw_staff_hit", type: "melee", name: "邏輯電擊權杖", minRange: 1, maxRange: 1, power: 1040, hitBonus: 16, critBonus: 14, quote: "讓我用高壓邏輯電流幫你醒醒腦！" },
@@ -339,11 +362,14 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 152, shooting: 118, evasion: 98, accuracy: 114, defense: 166, skill: 126 },
     growth: { melee: 6, shooting: 2, evasion: 2, accuracy: 3, defense: 6, skill: 3 },
-    spirits: ["ironwall", "guts", "hotblood"],
+    spirits: ["ironwall", "guts", "surehit", "hotblood", "trust", "superguts"],
     spiritQuotes: {
       ironwall: "這副鋼鐵之軀就是為了守護夥伴的心而存在的！",
       guts: "我的心還在熾熱跳動，這點傷算不了什麼！",
-      hotblood: "感受一下這顆滾燙感情爐的全出力吧——！"
+      surehit: "紅心鎖定目標，這一擊絕不落空！",
+      hotblood: "感受一下這顆滾燙感情爐的全出力吧——！",
+      trust: "別怕，我的這顆溫柔紅心會守護你的！",
+      superguts: "只要夥伴還在身邊，這副鋼鐵之軀就能無限重燃！"
     },
     weapons: [
       { id: "tin_giant_axe", type: "melee", name: "紅心重鋼巨斧", minRange: 1, maxRange: 1, power: 1240, hitBonus: 10, critBonus: 16, quote: "上好潤滑油，帶著熾熱之心斬裂敵陣！" },
@@ -377,7 +403,7 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 79, shooting: 66, evasion: 66, accuracy: 69, defense: 68, skill: 73 },
     growth: { melee: 6, shooting: 4, evasion: 4, accuracy: 4, defense: 4, skill: 5 },
-    spirits: ["hotblood", "guts", "flash"],
+    spirits: ["flash", "guts", "focus", "hotblood", "superguts", "soul"],
     spiritQuotes: {},
     weapons: [
       { id: "lion_flame_claw", type: "melee", name: "黃金烈焰獅爪裂斬（弱化）", minRange: 1, maxRange: 1, power: 670, hitBonus: 14, critBonus: 22, quote: "嗚哇、別過來啊……！" },
@@ -411,7 +437,7 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 158, shooting: 132, evasion: 132, accuracy: 138, defense: 136, skill: 146 },
     growth: { melee: 6, shooting: 4, evasion: 4, accuracy: 4, defense: 4, skill: 5 },
-    spirits: ["hotblood", "guts", "flash"],
+    spirits: ["flash", "guts", "focus", "hotblood", "superguts", "soul"],
     spiritQuotes: {
       hotblood: "我再也不會逃跑了！覺醒吧，百獸之王的勇氣！！",
       guts: "身為百獸之王，區區砲火怎麼可能讓我低頭！",
@@ -451,7 +477,7 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 132, shooting: 148, evasion: 156, accuracy: 150, defense: 110, skill: 152 },
     growth: { melee: 4, shooting: 5, evasion: 6, accuracy: 5, defense: 2, skill: 5 },
-    spirits: ["flash", "accel", "hotblood"],
+    spirits: ["flash", "accel", "focus", "hotblood", "luck", "soul"],
     spiritQuotes: {
       flash: "像在皇家舞會上旋轉一樣——你碰不到我的裙擺喔！",
       accel: "午夜鐘聲響起前，全速衝刺！",
@@ -490,7 +516,7 @@ window.SFTW.UnitTemplates = {
     bounty: 2400,
     pilotStats: { melee: 138, shooting: 134, evasion: 150, accuracy: 144, defense: 112, skill: 140 },
     growth: { melee: 5, shooting: 4, evasion: 5, accuracy: 5, defense: 2, skill: 4 },
-    spirits: ["accel", "guts", "flash"],
+    spirits: ["accel", "flash", "guts", "focus", "luck", "hotblood"],
     spiritQuotes: {
       accel: "跑得夠快，帝國合約就追不上我！",
       guts: "這次我絕對不會讓草屋再被吹飛啦！",
@@ -528,7 +554,7 @@ window.SFTW.UnitTemplates = {
     bounty: 9500,
     pilotStats: { melee: 120, shooting: 158, evasion: 106, accuracy: 146, defense: 152, skill: 140 },
     growth: { melee: 2, shooting: 6, evasion: 2, accuracy: 5, defense: 5, skill: 4 },
-    spirits: ["surehit", "guts", "accel"],
+    spirits: ["surehit", "guts", "accel", "ironwall", "snipe", "hotblood"],
     spiritQuotes: {
       surehit: "吵醒我睡覺的人，我閉著眼睛都能打中喔……！",
       guts: "再讓我瞇五秒……好，電力回來了！",
@@ -642,7 +668,7 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 156, shooting: 142, evasion: 108, accuracy: 124, defense: 158, skill: 136 },
     growth: { melee: 5, shooting: 4, evasion: 2, accuracy: 4, defense: 6, skill: 4 },
-    spirits: ["ironwall", "guts", "hotblood"],
+    spirits: ["ironwall", "guts", "surehit", "hotblood", "focus", "superguts"],
     spiritQuotes: {
       ironwall: "百年紅檜榫卯防震結構！大野狼再吹十年也別想吹動！",
       guts: "森林的木氣正在修復裝甲，看我原地重振旗鼓！",
@@ -680,7 +706,7 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 118, shooting: 164, evasion: 134, accuracy: 166, defense: 140, skill: 154 },
     growth: { melee: 2, shooting: 6, evasion: 4, accuracy: 6, defense: 4, skill: 5 },
-    spirits: ["surehit", "ironwall", "guts"],
+    spirits: ["surehit", "ironwall", "trust", "snipe", "hotblood", "luck"],
     spiritQuotes: {
       surehit: "魔鏡雷達鎖定完畢，這一發絕對正中紅心！",
       ironwall: "七矮人特調水晶稜鏡護盾，全面展開！",
@@ -719,7 +745,7 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 160, shooting: 144, evasion: 168, accuracy: 156, defense: 116, skill: 170 },
     growth: { melee: 5, shooting: 4, evasion: 6, accuracy: 5, defense: 3, skill: 6 },
-    spirits: ["accel", "flash", "hotblood"],
+    spirits: ["accel", "flash", "focus", "hotblood", "snipe", "soul"],
     spiritQuotes: {
       accel: "糟糕要遲到了！懷錶加速齒輪全開！",
       flash: "時間跳躍零點五秒——你的攻擊打在殘影上囉！",
@@ -1124,7 +1150,7 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 130, shooting: 162, evasion: 158, accuracy: 160, defense: 132, skill: 164 },
     growth: { melee: 3, shooting: 5, evasion: 5, accuracy: 5, defense: 4, skill: 5 },
-    spirits: ["surehit", "guts", "flash", "accel"],
+    spirits: ["surehit", "flash", "trust", "focus", "snipe", "bless"],
     spiritQuotes: {
       surehit: "深海聲納鎖定完成，這道歌聲絕對直擊目標！",
       guts: "海潮會治癒一切傷痕，我還能繼續守護大家！",
@@ -1166,7 +1192,7 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 168, shooting: 142, evasion: 120, accuracy: 148, defense: 176, skill: 152 },
     growth: { melee: 5, shooting: 3, evasion: 2, accuracy: 4, defense: 6, skill: 4 },
-    spirits: ["surehit", "ironwall", "guts", "hotblood"],
+    spirits: ["ironwall", "surehit", "trust", "focus", "hotblood", "superguts"],
     spiritQuotes: {
       surehit: "別想逃！哥哥這記焦糖重錘絕對正中目標！",
       ironwall: "葛蕾特退後！九層威化堡壘盾全開，這裡由哥哥扛下來！",
@@ -1209,7 +1235,7 @@ window.SFTW.UnitTemplates = {
     bounty: 0,
     pilotStats: { melee: 164, shooting: 152, evasion: 174, accuracy: 166, defense: 118, skill: 176 },
     growth: { melee: 5, shooting: 4, evasion: 6, accuracy: 5, defense: 3, skill: 6 },
-    spirits: ["accel", "flash", "surehit", "hotblood"],
+    spirits: ["accel", "flash", "focus", "surehit", "hotblood", "soul"],
     spiritQuotes: {
       accel: "糖霜推進翼全開！看我一瞬間繞到敵人背後！",
       flash: "太慢囉～妹妹的薄荷殘影你根本抓不到！",
@@ -1833,7 +1859,12 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     bounty: finalBounty,
     retreatHpRatio: overrides.retreatHpRatio || 0,
     upgrades: eff.upgrades,
-    spirits: finalFaction === "player" ? tpl.spirits.slice() : [],
+    spirits: finalFaction === "player"
+      ? (window.SFTW.getUnlockedSpiritsForLevel
+          ? window.SFTW.getUnlockedSpiritsForLevel(tpl, overrides.level || eff.level)
+          : tpl.spirits.slice())
+      : [],
+    allSpirits: finalFaction === "player" ? tpl.spirits.slice() : [],
     spiritQuotes: tpl.spiritQuotes || {},
     weapons: unlockedWeapons.map(w => ({
       ...w,

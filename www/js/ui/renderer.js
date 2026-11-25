@@ -903,6 +903,23 @@ window.SFTW.Renderer = {
               </div>
             </div>
           `);
+
+          if (expResult.newlyUnlockedSpirits && expResult.newlyUnlockedSpirits.length > 0) {
+            for (const item of expResult.newlyUnlockedSpirits) {
+              const sp = item.spirit;
+              const cost = window.SFTW.getSpiritCost ? window.SFTW.getSpiritCost(sp, allyUnit) : sp.cost;
+              blocks.push(`
+                <div class="reward-spirit-unlock-card">
+                  <div class="reward-spirit-head">
+                    <span class="reward-spirit-badge">✨ 習得新精神力！（第 ${item.slotIndex + 1} 格解鎖）</span>
+                    <span class="reward-spirit-cost">SP ${cost}</span>
+                  </div>
+                  <div class="reward-spirit-name">${sp.icon} 【${sp.name}】</div>
+                  <div class="reward-spirit-desc">${sp.desc}</div>
+                </div>
+              `);
+            }
+          }
         }
       }
 
@@ -969,21 +986,27 @@ window.SFTW.Renderer = {
   },
 
   /**
-   * 固定建立 6 格精神力預留欄位（尚未開啟以「？」表示）
+   * 固定建立 6 格精神力預留欄位（達指定等級解鎖；未達標顯示「🔒 Lv.X 習得」）
    */
-  buildSpiritSlotsHtml(spiritIds, isEnemy = false, unitOrId = null) {
+  buildSpiritSlotsHtml(spiritIds, isEnemy = false, unitOrId = null, currentLevel = null) {
     const maxSlots = window.SFTW.MAX_SPIRIT_SLOTS || 6;
     const Spirits = window.SFTW.Spirits;
-    const ids = spiritIds || [];
+    const learnList = window.SFTW.getSpiritLearnList
+      ? window.SFTW.getSpiritLearnList(spiritIds || [])
+      : (spiritIds || []).map((id, i) => ({ id, unlockLv: 1, slotIndex: i }));
 
-    if (isEnemy && ids.length === 0) {
+    if (isEnemy && learnList.length === 0) {
       return `<div class="weapon-item-sub">敵方機體目前未搭載精神指令</div>`;
     }
 
     const cards = [];
     for (let i = 0; i < maxSlots; i++) {
-      const id = ids[i];
-      if (id && Spirits[id]) {
+      const entry = learnList[i];
+      const id = entry ? entry.id : null;
+      const unlockLv = entry ? entry.unlockLv : ((window.SFTW.SPIRIT_UNLOCK_LEVELS && window.SFTW.SPIRIT_UNLOCK_LEVELS[i]) || 1);
+      const isUnlocked = !!(id && Spirits[id] && (currentLevel === null || currentLevel >= unlockLv));
+
+      if (isUnlocked) {
         const sp = Spirits[id];
         const cost = window.SFTW.getSpiritCost ? window.SFTW.getSpiritCost(sp, unitOrId) : sp.cost;
         cards.push(`
@@ -993,6 +1016,16 @@ window.SFTW.Renderer = {
               <span style="color:#d8b4fe;">SP ${cost}</span>
             </div>
             <div class="spirit-item-sub">${sp.desc}</div>
+          </div>
+        `);
+      } else if (id && Spirits[id] && currentLevel !== null) {
+        cards.push(`
+          <div class="spirit-slot-card locked">
+            <div class="spirit-item-head">
+              <span>🔒 ？？？</span>
+              <span style="color:#fcd34d;">Lv.${unlockLv} 習得</span>
+            </div>
+            <div class="spirit-item-sub">達到 Lv.${unlockLv} 自動解鎖第 ${i + 1} 格</div>
           </div>
         `);
       } else {
@@ -1207,7 +1240,7 @@ window.SFTW.Renderer = {
       <div class="inspect-section-title">🧑‍✈️ 駕駛員六維屬性（上限 400）${unit.statDebuff ? " <span class=\"debuff-val\" style=\"font-size:12px;\">（😨 怯懦 -50%）</span>" : (unit.statBuff ? ` <span class="buff-val" style="font-size:12px;">（${unit.statBuff.icon || "💢"} 暴走 +${unit.statBuff.pct || 20}%）</span>` : "")}</div>
       ${this.buildPilotSixStatsHtml(unit.pilotStats, !!unit.statDebuff, !!unit.statBuff)}
       <div class="inspect-section-title">✨ 精神力（共 6 格欄位，未覺醒以「？」顯示）</div>
-      ${this.buildSpiritSlotsHtml(unit.spirits, unit.faction === "enemy", unit)}
+      ${this.buildSpiritSlotsHtml(unit.allSpirits || unit.spirits, unit.faction === "enemy", unit, unit.faction === "player" ? (unit.level || 1) : null)}
     `;
 
     const pilotZoomTrigger = document.getElementById("inspect-pilot-zoom-trigger");
@@ -1744,7 +1777,7 @@ window.SFTW.Renderer = {
             <div class="inspect-section-title" style="margin:2px 0 0;">駕駛員六維屬性（上限 400）</div>
             ${this.buildPilotSixStatsHtml(eff.pilotStats)}
             <div class="inspect-section-title" style="margin:0;">精神力（6 格預留欄位）</div>
-            ${this.buildSpiritSlotsHtml(tpl.spirits, false, id)}
+            ${this.buildSpiritSlotsHtml(tpl.spirits, false, id, eff.level)}
           </div>
         `;
       }).join("");

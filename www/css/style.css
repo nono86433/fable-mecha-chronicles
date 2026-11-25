@@ -3372,6 +3372,76 @@ html, body {
   padding: 10px 14px;
 }
 
+/* 升級瞬間「✨ 習得新精神力！」金色流光卡片 */
+.reward-spirit-unlock-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(126, 34, 206, 0.42), rgba(217, 119, 6, 0.30));
+  border: 1.5px solid #facc15;
+  border-radius: 11px;
+  padding: 11px 14px;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+  animation: spiritUnlockPop 0.48s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+}
+
+.reward-spirit-unlock-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  animation: spiritUnlockShimmer 1.15s ease-out 0.12s 1;
+  pointer-events: none;
+}
+
+.reward-spirit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reward-spirit-badge {
+  font-size: 12px;
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: 0.4px;
+}
+
+.reward-spirit-cost {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #e9d5ff;
+  background: rgba(59, 7, 100, 0.72);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.reward-spirit-name {
+  font-size: 17px;
+  font-weight: 900;
+  color: #ffffff;
+  margin-top: 4px;
+}
+
+.reward-spirit-desc {
+  font-size: 12.5px;
+  color: #fef3c7;
+  margin-top: 2px;
+}
+
+@keyframes spiritUnlockPop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+  65% { opacity: 1; transform: translateY(-2px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes spiritUnlockShimmer {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(260%) skewX(-20deg); }
+}
+
 .reward-modal-actions {
   display: flex;
 }

@@ -1244,11 +1244,19 @@ window.SFTW.Game = {
       healer.exp = expRes.currentExp;
       healer.maxSp = expRes.maxSp;
       healer.pilotStats = { ...expRes.stats };
+      if (window.SFTW.getUnlockedSpiritsForLevel) {
+        const hTpl = window.SFTW.getActiveTemplate ? window.SFTW.getActiveTemplate(healer.templateId) : window.SFTW.UnitTemplates[healer.templateId];
+        if (hTpl) healer.spirits = window.SFTW.getUnlockedSpiritsForLevel(hTpl, healer.level);
+      }
       R.addLog(`⭐ ${healer.pilotName} 修理 Lv.${target.level || 1} ${target.pilotName} 獲得 ${expGained} EXP！`, expRes.leveledUp);
       if (expRes.leveledUp) {
         window.SFTW.AudioAdapter.playLevelUp();
         const nextHeal = window.SFTW.getRepairAmount ? window.SFTW.getRepairAmount(healer) : rawHeal;
         R.addLog(`🎉 ${healer.pilotName} 升級！Lv.${expRes.oldLevel} → Lv.${expRes.newLevel}（修理量提升至 +${nextHeal} HP）！`, true);
+        if (expRes.newlyUnlockedSpirits && expRes.newlyUnlockedSpirits.length > 0) {
+          const spNames = expRes.newlyUnlockedSpirits.map(x => `${x.spirit.icon}【${x.spirit.name}】`).join("、");
+          R.addLog(`✨ ${healer.pilotName} 習得新精神力：${spNames}！`, true);
+        }
       }
     }
 
@@ -1319,7 +1327,10 @@ window.SFTW.Game = {
     target.hasMoved = false;
     target.hasActed = false;
     if (tpl) {
-      target.spirits = tpl.spirits.slice();
+      target.spirits = window.SFTW.getUnlockedSpiritsForLevel
+        ? window.SFTW.getUnlockedSpiritsForLevel(tpl, target.level)
+        : tpl.spirits.slice();
+      target.allSpirits = tpl.spirits.slice();
       target.spiritQuotes = tpl.spiritQuotes || {};
       target.maxSp = tpl.maxSp;
       target.sp = tpl.maxSp;
@@ -1518,7 +1529,11 @@ window.SFTW.Game = {
     const msg = sp.apply(caster, target);
     this.state.selectedSpiritId = null;
     this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
-    window.SFTW.AudioAdapter.playSpirit();
+    if (sp.type === "targetAllyHeal" && window.SFTW.AudioAdapter.playRepair) {
+      window.SFTW.AudioAdapter.playRepair();
+    } else {
+      window.SFTW.AudioAdapter.playSpirit();
+    }
     window.SFTW.Renderer.addLog(msg, true);
     window.SFTW.Renderer.showSpiritToast(caster, sp, caster.spiritQuotes[spiritId] || msg);
     this.openUnitMenu(caster);
@@ -2431,6 +2446,10 @@ window.SFTW.Game = {
     ally.level = res.newLevel;
     ally.exp = res.currentExp;
     ally.maxSp = res.maxSp;
+    if (window.SFTW.getUnlockedSpiritsForLevel) {
+      const aTpl = window.SFTW.getActiveTemplate ? window.SFTW.getActiveTemplate(ally.templateId) : window.SFTW.UnitTemplates[ally.templateId];
+      if (aTpl) ally.spirits = window.SFTW.getUnlockedSpiritsForLevel(aTpl, ally.level);
+    }
     if (ally.statDebuff) {
       const mult = ally.statDebuff.multiplier || 0.5;
       const halved = {};
@@ -2464,6 +2483,10 @@ window.SFTW.Game = {
         .map(m => `${m.label}+${res.statGains[m.key]}`)
         .join("、");
       R.addLog(`🎉 ${ally.pilotName} 升級！Lv.${res.oldLevel} → Lv.${res.newLevel}（${gainStr}）`, true);
+      if (res.newlyUnlockedSpirits && res.newlyUnlockedSpirits.length > 0) {
+        const spNames = res.newlyUnlockedSpirits.map(x => `${x.spirit.icon}【${x.spirit.name}】`).join("、");
+        R.addLog(`✨ ${ally.pilotName} 習得新精神力：${spNames}！`, true);
+      }
     }
     return res;
   },

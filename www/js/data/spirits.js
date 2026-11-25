@@ -3,6 +3,52 @@
  */
 window.SFTW = window.SFTW || {};
 window.SFTW.MAX_SPIRIT_SLOTS = 6;
+// 全員 6 格精神力預設解鎖等級：Lv.1 兩招，Lv.7 / 15 / 20 / 25 各新增一招！
+window.SFTW.SPIRIT_UNLOCK_LEVELS = [1, 1, 7, 15, 20, 25];
+
+/**
+ * 取得角色模板的完整 6 格精神力學習表：[{ id, unlockLv, slotIndex }]
+ */
+window.SFTW.getSpiritLearnList = function getSpiritLearnList(tplOrSpiritIds) {
+  const raw = Array.isArray(tplOrSpiritIds)
+    ? tplOrSpiritIds
+    : ((tplOrSpiritIds && Array.isArray(tplOrSpiritIds.spirits)) ? tplOrSpiritIds.spirits : []);
+  const levels = window.SFTW.SPIRIT_UNLOCK_LEVELS || [1, 1, 7, 15, 20, 25];
+  return raw.slice(0, window.SFTW.MAX_SPIRIT_SLOTS || 6).map((item, idx) => {
+    if (item && typeof item === "object") {
+      return { id: item.id, unlockLv: item.unlockLv || levels[idx] || 1, slotIndex: idx };
+    }
+    return { id: item, unlockLv: levels[idx] || 1, slotIndex: idx };
+  });
+};
+
+/**
+ * 依目前駕駛員等級回傳「已習得」的精神力 ID 清單
+ */
+window.SFTW.getUnlockedSpiritsForLevel = function getUnlockedSpiritsForLevel(tplOrSpiritIds, level = 1) {
+  const lv = Number(level) || 1;
+  return window.SFTW.getSpiritLearnList(tplOrSpiritIds)
+    .filter(entry => entry.id && lv >= entry.unlockLv)
+    .map(entry => entry.id);
+};
+
+/**
+ * 計算駕駛員從 oldLevel 升級至 newLevel 時，本次新習得的精神力清單
+ */
+window.SFTW.getNewlyUnlockedSpirits = function getNewlyUnlockedSpirits(tplOrSpiritIds, oldLevel, newLevel) {
+  const prev = Number(oldLevel) || 1;
+  const next = Number(newLevel) || 1;
+  if (next <= prev) return [];
+  const Spirits = window.SFTW.Spirits || {};
+  return window.SFTW.getSpiritLearnList(tplOrSpiritIds)
+    .filter(entry => entry.id && Spirits[entry.id] && entry.unlockLv > prev && entry.unlockLv <= next)
+    .map(entry => ({
+      id: entry.id,
+      unlockLv: entry.unlockLv,
+      slotIndex: entry.slotIndex,
+      spirit: Spirits[entry.id]
+    }));
+};
 
 /**
  * 取得指定駕駛員施放某項精神力的實際 SP 消耗（例如：小紅帽【熱血】為 35 SP，其他角色一律 40 SP）
@@ -255,6 +301,35 @@ window.SFTW.Spirits = {
       target.buffs = target.buffs || {};
       target.buffs.luck = true;
       return `${caster.pilotName} 對【${target.pilotName}】施展【祝福】！賦予「🍀 幸運（下次擊墜資金 2 倍）」效果！`;
+    }
+  },
+
+  trust: {
+    id: "trust",
+    name: "信賴",
+    icon: "🤝",
+    cost: 25,
+    healAmount: 2000,
+    desc: "回復指定我方單位 2,000 HP",
+    type: "targetAllyHeal",
+    targetType: "ally",
+    getValidTargets(caster, units) {
+      return (units || []).filter(u => u && u.hp > 0 && u.faction === "player" && u.hp < u.maxHp);
+    },
+    canUse(unit, units) {
+      if (unit.sp < this.cost) return false;
+      if (Array.isArray(units)) {
+        return this.getValidTargets(unit, units).length > 0;
+      }
+      return true;
+    },
+    apply(caster, target) {
+      if (!target) return "";
+      caster.sp -= this.cost;
+      const before = target.hp;
+      target.hp = Math.min(target.maxHp, target.hp + this.healAmount);
+      const gained = target.hp - before;
+      return `${caster.pilotName} 對【${target.pilotName}】施展【信賴】！回復 ${gained} HP（${target.hp}/${target.maxHp}）！`;
     }
   }
 };

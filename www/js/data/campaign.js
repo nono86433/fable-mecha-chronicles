@@ -1429,6 +1429,10 @@ window.SFTW.Campaign = {
       this.addPilotExp(tpl.transformPair, expGained, true);
     }
 
+    const newlyUnlockedSpirits = window.SFTW.getNewlyUnlockedSpirits
+      ? window.SFTW.getNewlyUnlockedSpirits(tpl, oldLevel, p.level)
+      : [];
+
     this.save();
     return {
       expGained,
@@ -1440,7 +1444,8 @@ window.SFTW.Campaign = {
       expToNext: window.SFTW.EXP_PER_LEVEL,
       maxSp: p.maxSp,
       stats: { ...p.stats },
-      statGains
+      statGains,
+      newlyUnlockedSpirits
     };
   },
 
