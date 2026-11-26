@@ -198,6 +198,11 @@ window.SFTW.Renderer = {
       });
     }
 
+    // 套用集中測試工具開關（www/js/data/testTools.js）
+    if (window.SFTW.applyTestToolsVisibility) {
+      window.SFTW.applyTestToolsVisibility();
+    }
+
     // 玩法說明彈窗背景點擊關閉
     if (this.els.howtoModal) {
       this.els.howtoModal.addEventListener("click", (e) => {
@@ -334,6 +339,13 @@ window.SFTW.Renderer = {
    * 渲染左側測試用「本關劇本檢視器」（分類呈現：開場前／增援／說得／宿敵交戰／擊墜／關卡結束後，並支援一鍵試播）
    */
   renderScriptViewer(stage, onPreviewDialogue) {
+    if (window.SFTW.isTestToolEnabled && !window.SFTW.isTestToolEnabled("stageScriptViewer")) {
+      if (this.els.scriptViewerFloat) {
+        this.els.scriptViewerFloat.classList.add("hidden");
+        this.els.scriptViewerFloat.style.display = "none";
+      }
+      return;
+    }
     if (!this.els.scriptViewerBody || !stage) return;
 
     const sections = [];
@@ -454,6 +466,13 @@ window.SFTW.Renderer = {
   },
 
   renderRivalHintFloat(state) {
+    if (window.SFTW.isTestToolEnabled && !window.SFTW.isTestToolEnabled("rivalHintFloat")) {
+      if (this.els.rivalHintFloat) {
+        this.els.rivalHintFloat.classList.add("hidden");
+        this.els.rivalHintFloat.style.display = "none";
+      }
+      return;
+    }
     if (!this.els.rivalHintBody || !state || !state.stage) return;
     const stage = state.stage;
     const bds = stage.battleDialogues || [];
@@ -1518,13 +1537,17 @@ window.SFTW.Renderer = {
         this.els.combatBlackout.classList.remove("hidden");
       }
 
-      // 階段 1: 駕駛員 Cut-in 特寫滑入（大招、爆擊、熱血/魂、或我方主力開火）
+      // 階段 1: 駕駛員 Cut-in 特寫滑入（獨立配置於機體舞台上方，絕不遮擋機體與特效！）
       const shouldCutin = attackerIsPlayer || isFinisher || result.isCrit || result.isHotblood || result.isSoul;
       if (shouldCutin && this.els.combatCutinBar) {
         this.els.combatCutinAvatar.innerHTML = window.SFTW.getPilotSvg(attacker.spriteId);
         this.els.combatCutinPilot.textContent = `${attacker.pilotName} [${weapon.name}]`;
         this.els.combatCutinCall.textContent = `「${weapon.quote || '全力一擊！'}」`;
         this.els.combatCutinBar.classList.remove("hidden");
+        // 重新觸發滑入動畫，確保連續攻擊時每次都有順暢進場
+        this.els.combatCutinBar.style.animation = "none";
+        void this.els.combatCutinBar.offsetWidth;
+        this.els.combatCutinBar.style.animation = "";
       }
 
       let timer1, timer2, timer3, timer4, timer5;
@@ -1936,6 +1959,9 @@ window.SFTW.Renderer = {
    * 渲染整備階段（Intermission）：機體一覽 / 駕駛員一覽 / 機體＋武器改造 / 📖 敵我圖鑑（含收集達成率）
    */
   renderIntermission(activeTab, selectedMechId, selectedStageId, handlers, codexSubTab = "mechs") {
+    if (window.SFTW.applyTestToolsVisibility) {
+      window.SFTW.applyTestToolsVisibility();
+    }
     const Campaign = window.SFTW.Campaign;
     const Templates = window.SFTW.UnitTemplates;
     const UpCfg = window.SFTW.UpgradeConfig;
@@ -2058,15 +2084,18 @@ window.SFTW.Renderer = {
       const expPerLv = window.SFTW.EXP_PER_LEVEL || 500;
       const maxPilotLv = window.SFTW.MAX_PILOT_LEVEL || 30;
       const aceReq = window.SFTW.ACE_KILL_THRESHOLD || 50;
-      const aceTestToolbarHtml = `
-        <div class="ace-test-toolbar">
-          <div class="ace-test-toolbar-label">🧪 擊破數與 ACE 王牌驗收工具（測試用）</div>
-          <div class="ace-test-toolbar-btns">
-            <button type="button" class="ace-test-btn gold" id="btn-test-all-ace">👑 全員設為 ${aceReq} 殺（ACE）</button>
-            <button type="button" class="ace-test-btn" id="btn-test-all-zero">🔄 全員擊破數歸零</button>
+      const showKillTools = window.SFTW.isTestToolEnabled ? window.SFTW.isTestToolEnabled("pilotKillTools") : true;
+      const aceTestToolbarHtml = showKillTools
+        ? `
+          <div class="ace-test-toolbar">
+            <div class="ace-test-toolbar-label">🧪 擊破數與 ACE 王牌驗收工具（測試用）</div>
+            <div class="ace-test-toolbar-btns">
+              <button type="button" class="ace-test-btn gold" id="btn-test-all-ace">👑 全員設為 ${aceReq} 殺（ACE）</button>
+              <button type="button" class="ace-test-btn" id="btn-test-all-zero">🔄 全員擊破數歸零</button>
+            </div>
           </div>
-        </div>
-      `;
+        `
+        : "";
       const cardsHtml = roster.map(id => {
         const tpl = window.SFTW.getActiveTemplate(id);
         const eff = Campaign.getEffectiveStats(id);
@@ -2112,6 +2141,7 @@ window.SFTW.Renderer = {
               <div class="ace-kill-track"><div class="ace-kill-fill" style="width:${killPct}%"></div></div>
               <div class="ace-ability-row"><strong>${isAce ? "✨ ACE 能力：" : "🔒 50 擊破能力："}</strong>${aceInfo.name}（${aceInfo.desc}）</div>
               ${twinShareNote}
+              ${showKillTools ? `
               <div class="pilot-kill-test-row">
                 <span class="pilot-kill-test-tag">🧪 調整擊破：</span>
                 <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="${Math.max(0, kills - 10)}">-10</button>
@@ -2120,7 +2150,7 @@ window.SFTW.Renderer = {
                 <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="0">歸零</button>
                 <input type="number" class="pilot-kill-input" min="0" max="999" value="${kills}" data-kill-input="${id}" />
                 <button type="button" class="ace-test-btn mini" data-kill-apply="${id}">套用</button>
-              </div>
+              </div>` : ""}
             </div>
             <div class="inspect-section-title" style="margin:2px 0 0;">駕駛員六維屬性（上限 400）</div>
             ${this.buildPilotSixStatsHtml(eff.pilotStats)}

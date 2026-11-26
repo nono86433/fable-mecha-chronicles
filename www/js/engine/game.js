@@ -324,6 +324,7 @@ window.SFTW.Game = {
     });
 
     document.getElementById("btn-intermission-add-gold").addEventListener("click", () => {
+      if (window.SFTW.isTestToolEnabled && !window.SFTW.isTestToolEnabled("intermissionGoldBtn")) return;
       A.playCoin();
       window.SFTW.Campaign.addGold(50000);
       this.renderIntermissionView();
@@ -2715,6 +2716,7 @@ window.SFTW.Game = {
           this.renderIntermissionView();
         },
         onSetPilotKills: (uid, kills) => {
+          if (window.SFTW.isTestToolEnabled && !window.SFTW.isTestToolEnabled("pilotKillTools")) return;
           const res = window.SFTW.Campaign.setPilotKills(uid, kills);
           if (res) {
             if (res.isAce) window.SFTW.AudioAdapter.playLevelUp();
@@ -2727,6 +2729,7 @@ window.SFTW.Game = {
           }
         },
         onSetAllPilotKills: (kills) => {
+          if (window.SFTW.isTestToolEnabled && !window.SFTW.isTestToolEnabled("pilotKillTools")) return;
           const next = window.SFTW.Campaign.setAllPilotKills(kills);
           if (next >= (window.SFTW.ACE_KILL_THRESHOLD || 50)) {
             window.SFTW.AudioAdapter.playLevelUp();

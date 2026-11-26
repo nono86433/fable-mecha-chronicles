@@ -7,5 +7,12 @@
    - 只要本專案中有**任何檔案新增、修改或刪除**，在完成修改與基本驗證後，務必自動執行 `git add`、`git commit`（寫清楚本次變更摘要）並執行 `git push origin master` 同步上傳至 GitHub 私人倉庫（`https://github.com/nono86433/fable-mecha-chronicles`）。
    - 若推送時遠端有另一台電腦（家裡／公司）的更新，先以 `git pull --rebase` 合併確認無衝突後再 `git push`。
    - 臨時測試腳本不要放進 `www/`，也不要提交 `.gitignore` 排除的打包產物。
-3. **既有約定**：
-   - 測試按鈕（如 `+50,000 G (測試)`、擊破數調整工具、劇本檢視、宿敵提示等）先保留，待最後一次正式合版時再統一隱藏。
+3. **既有約定（測試工具集中開關）**：
+   - 所有測試用工具已統一集中於 `www/js/data/testTools.js`（`window.SFTW.TestToolsConfig`），目前包含全部 6 項：
+     1. 開始畫面「測試跳關面板」（`titleDebugPanel`）
+     2. 戰場左側「本關劇本檢視」（`stageScriptViewer`）
+     3. 戰場右側「宿敵劇情提示」（`rivalHintFloat`）
+     4. 整備室「+50,000 G（測試）」（`intermissionGoldBtn`）
+     5. 整備室駕駛員「擊破數／ACE 調整工具」（`pilotKillTools`）
+     6. 敵我圖鑑測試全開（`unlockAllCodex`）
+   - 開發測試期間先保留開啟；待最後一次正式合版時，只要將 `www/js/data/testTools.js` 中的 `ENABLE_ALL` 改為 `false` 即可一鍵統一隱藏並停用全部測試工具。

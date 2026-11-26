@@ -2462,26 +2462,25 @@ html, body {
   100% { opacity: 0; }
 }
 
-/* 駕駛員 Cut-in 特寫橫幅 */
+/* 駕駛員 Cut-in 特寫橫幅（獨立配置於戰鬥舞台上方，絕不遮擋敵我機體與特效！） */
 .combat-cutin-bar {
-  position: absolute;
-  top: 48px;
-  left: 0;
-  right: 0;
-  height: 90px;
-  z-index: 25;
+  position: relative;
+  width: 100%;
+  height: 68px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  z-index: 20;
   display: flex;
   align-items: center;
   overflow: hidden;
-  box-shadow: 0 0 25px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(245, 158, 11, 0.4);
-  border-top: 2px solid var(--accent-gold);
-  border-bottom: 2px solid var(--accent-gold);
-  animation: cutinSlide 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.75), inset 0 0 14px rgba(245, 158, 11, 0.32);
+  border: 1.5px solid var(--accent-gold);
+  animation: cutinSlide 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 .combat-cutin-bg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 58, 138, 0.9) 50%, rgba(15, 23, 42, 0.95) 100%);
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 58, 138, 0.92) 50%, rgba(15, 23, 42, 0.96) 100%);
   z-index: 1;
 }
 .combat-cutin-lines {
@@ -2500,16 +2499,16 @@ html, body {
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   width: 100%;
-  padding: 0 24px;
+  padding: 0 18px;
 }
 .combat-cutin-avatar {
-  width: 72px;
-  height: 72px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   border: 2px solid #fbbf24;
-  box-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.55);
   overflow: hidden;
   background: #000;
   flex-shrink: 0;
@@ -2522,27 +2521,32 @@ html, body {
 .combat-cutin-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .combat-cutin-pilot {
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 900;
   color: #fbbf24;
-  letter-spacing: 1px;
-  text-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+  letter-spacing: 0.8px;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .combat-cutin-call {
-  font-size: 14.5px;
+  font-size: 13px;
   font-weight: 700;
   color: #fff;
   font-style: italic;
   margin-top: 2px;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 @keyframes cutinSlide {
-  0% { transform: translateY(-100%) skewX(-15deg); opacity: 0; }
-  20% { transform: translateY(0) skewX(0); opacity: 1; }
-  80% { transform: translateY(0) skewX(0); opacity: 1; }
-  100% { transform: translateY(-120%) skewX(15deg); opacity: 0; }
+  0% { transform: translateX(36px) skewX(-8deg); opacity: 0; }
+  100% { transform: translateX(0) skewX(0); opacity: 1; }
 }
 
 /* 戰鬥舞台本體 */

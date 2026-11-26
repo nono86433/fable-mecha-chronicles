@@ -18,7 +18,10 @@ window.SFTW.PilotStatMeta = [
 
 window.SFTW.TOTAL_CAMPAIGN_STAGES = 25; // 全長篇戰役共 25 話（含第 11～14 話 A／B 分支路線，最終第 25 話迎戰外婆・紅豆湯武神！）
 window.SFTW.IMPLEMENTED_MAX_STAGE = 25; // 全 25 話（含 A／B 分支共 29 關）完整實裝！
-window.SFTW.TEST_UNLOCK_ALL_CODEX = true; // 測試版本：圖鑑直接全開，方便隨時檢視所有敵我機體與駕駛員立繪！
+// 注意：測試工具集中開關（含圖鑑全開 TEST_UNLOCK_ALL_CODEX）已統一集中於 www/js/data/testTools.js 管理！
+if (typeof window.SFTW.isTestToolEnabled !== "function") {
+  window.SFTW.TEST_UNLOCK_ALL_CODEX = true;
+}
 window.SFTW.ACE_KILL_THRESHOLD = 50; // 擊破數達 50 台即覺醒王牌（ACE）特殊能力！
 window.SFTW.ALL_PLAYABLE_STAGE_KEYS = [
   "1","2","3","4","5","6","7","8","9","10",
