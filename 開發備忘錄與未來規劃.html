@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《童話機兵戰記》開發備忘錄與未來規劃儀表板</title>
+<style>
+  :root {
+    --bg-dark: #090d16;
+    --card-bg: #111827;
+    --card-border: #1e293b;
+    --gold: #f59e0b;
+    --gold-light: #fbbf24;
+    --cyan: #06b6d4;
+    --cyan-light: #38bdf8;
+    --green: #10b981;
+    --green-light: #34d399;
+    --purple: #8b5cf6;
+    --purple-light: #a78bfa;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: var(--font);
+    line-height: 1.6;
+    padding: 24px 16px;
+  }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* 頂部導航/標題區 */
+  .header {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.95));
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+  }
+  .header::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #f59e0b, #06b6d4, #10b981);
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--gold-light);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .header-sub {
+    color: var(--text-muted);
+    font-size: 14.5px;
+    max-width: 800px;
+  }
+
+  /* 快捷統計 KPI */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .kpi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: #334155;
+  }
+  .kpi-card .k-num {
+    font-size: 26px;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+  .kpi-card .k-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .kpi-card .k-tag {
+    position: absolute;
+    top: 16px; right: 16px;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  /* 快速過濾器/標籤按鈕 */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    background: rgba(17, 24, 39, 0.6);
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-right: 6px;
+  }
+  .filter-btn {
+    background: #1e293b;
+    color: var(--text-muted);
+    border: 1px solid #334155;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: #0284c7;
+    color: #fff;
+    border-color: #38bdf8;
+  }
+
+  /* 區塊標題 */
+  .section-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    margin: 32px 0 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before {
+    content: "";
+    width: 4px;
+    height: 20px;
+    background: var(--cyan);
+    border-radius: 2px;
+  }
+
+  /* 核心 10 大項目清單（網格卡片排版） */
+  .grid-10 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .item-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.2s;
+  }
+  .item-card:hover {
+    border-color: #475569;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  }
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .item-idx {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--cyan-light);
+    background: rgba(6, 182, 212, 0.15);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .status-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .status-done {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  .status-wip {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+  .status-todo {
+    background: rgba(148, 163, 184, 0.1);
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  .item-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .item-desc {
+    font-size: 13.5px;
+    color: #cbd5e1;
+    line-height: 1.6;
+    margin-bottom: 14px;
+    flex-grow: 1;
+  }
+  .item-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 12px;
+    font-size: 12.5px;
+    color: #94a3b8;
+  }
+
+  /* 長線留存 5 大設計專區 */
+  .retention-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .retention-card {
+    background: linear-gradient(180deg, #161f30 0%, #0f172a 100%);
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 22px;
+    position: relative;
+    border-left: 4px solid var(--purple);
+  }
+  .retention-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .retention-card ul {
+    margin-left: 18px;
+    font-size: 13.5px;
+    color: #cbd5e1;
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .retention-tag {
+    display: inline-block;
+    background: rgba(139, 92, 246, 0.15);
+    color: var(--purple-light);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  /* 近期待辦 Checklist */
+  .todo-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .todo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .todo-item:last-child { border-bottom: none; }
+  .todo-badge {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .todo-txt {
+    font-size: 14px;
+    color: #e2e8f0;
+    line-height: 1.5;
+  }
+
+  /* 連結與底部資訊 */
+  .footer {
+    margin-top: 40px;
+    text-align: center;
+    padding: 24px;
+    border-top: 1px solid #1e293b;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .nav-link {
+    color: var(--cyan-light);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .nav-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- 頂部 Header -->
+  <header class="header">
+    <div class="header-badge">📋 PROJECT ROADMAP & PROGRESS</div>
+    <h1>《童話機兵戰記》開發備忘錄與未來規劃</h1>
+    <p class="header-sub">
+      全面掌握核心機器人大戰系統落實現況、離線長線留存機制規劃與後續版本開發排程。
+      <br>最後校準更新：<strong>2026-11-26</strong> ｜ 關聯文件：<a href="A路線全25話實機通關報告.html" class="nav-link">A 路線全 25 話通關實機報告</a>
+    </p>
+  </header>
+
+  <!-- 快速 KPI 統計 -->
+  <div class="kpi-row">
+    <div class="kpi-card" style="border-left: 4px solid var(--green);">
+      <span class="k-label">核心系統已實裝</span>
+      <span class="k-num" style="color: var(--green-light);">4 / 10 項</span>
+      <span class="k-tag status-done">40% 完成</span>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--gold);">
+      <span class="k-label">框架就緒待擴展</span>
+      <span class="k-num" style="color: var(--gold-light);">1 項</span>
+      <span class="k-tag status-wip">ACE 專屬被動</span>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
+      <span class="k-label">後續核心待開發</span>
+      <span class="k-num" style="color: var(--cyan-light);">5 項</span>
+      <span class="k-tag status-todo">零件/氣力/PP/特能/換裝</span>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--purple);">
+      <span class="k-label">長線留存玩法構想</span>
+      <span class="k-num" style="color: var(--purple-light);">5 大機制</span>
+      <span class="k-tag" style="background:rgba(139,92,246,0.15);color:var(--purple-light);">免伺服器離線落地</span>
+    </div>
+  </div>
+
+  <!-- 狀態過濾按鈕 -->
+  <div class="filter-bar">
+    <span class="filter-label">🔍 篩選核心項目：</span>
+    <button class="filter-btn active" onclick="filterItems('all', this)">全部項目 (10)</button>
+    <button class="filter-btn" onclick="filterItems('done', this)">✅ 已實裝完成 (4)</button>
+    <button class="filter-btn" onclick="filterItems('wip', this)">🟡 框架完成待補 (1)</button>
+    <button class="filter-btn" onclick="filterItems('todo', this)">⬜ 規劃待開發 (5)</button>
+  </div>
+
+  <!-- 核心 10 大項目進度總覽 -->
+  <h2 class="section-title">一、機器人大戰核心系統（10 大項進度總覽）</h2>
+  <div class="grid-10" id="items-grid">
+
+    <!-- 1 -->
+    <div class="item-card" data-status="done">
+      <div>
+        <div class="item-head">
+          <span class="item-idx"># 01</span>
+          <span class="status-badge status-done">✅ 已實裝</span>
+        </div>
+        <div class="item-title">整備階段劇情流程圖</div>
+        <div class="item-desc">
+          顯示全 29 話完整關卡路徑（含第 11～14 話 A/B 分支路線）。未開啟關卡自動上鎖、已通關顯示金色徽章勾選、當前話次雙金環聚焦，支援標題畫面與戰前整備隨時翻閱。
+        </div>
+      </div>
+      <div class="item-footer">
+        📌 狀態：100% 完工並與存檔聯動
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="item-card" data-status="todo">
+      <div>
+        <div class="item-head">
+          <span class="item-idx"># 02</span>
+          <span class="status-badge status-todo">⬜ 待開發</span>
+        </div>
+        <div class="item-title">強化零件（晶片插槽）系統</div>
+        <div class="item-desc">
+          放在特定 BOSS 或菁英小怪身上掉落，整備階段每台機體可自由裝卸 2 格插槽。可提供 HP 上限、移動力 +1、射程 +1、致命傷保命一次等各種戰術裝備。
+        </div>
+      </div>
+      <div class="item-footer">
+        📌 規劃：與下方長線留存「零件插槽」整合落地
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="item-card" data-status="todo">
+      <div>
+        <div class="item-head">
+          <span class="item-idx"># 03</span>
+          <span class="status-badge status-todo">⬜ 待開發</span>
+        </div>
+        <div class="item-title">機體換裝 / 換乘系統</div>
+        <div class="item-desc">
+          允許駕駛員在格納室自由更換座機。目前遊戲底層已具備小紅帽劇情換乘（一號機 → 指揮艇 → 二號機）與糖果屋雙子變形架構，後續可開放整備室通用換裝 UI。
+        </div>
+      </div>
+      <div class="item-footer">
+        📌 規劃：拓展駕駛員與同系機體的配搭自由度
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="item-card" data-status="wip">
+      <div>
+        <div class="item-head">
+          <span class="item-idx"># 04</span>
+          <span class="status-badge status-wip">🟡 框架完成（待補效果）</span>
+        </div>
+        <div class="item-title">擊破數累計與 ACE 王牌機制</div>
+        <div class="item-desc">
+          已實裝每位駕駛員生涯擊破數統計、50 殺達成時立即觸發【★ ACE 王牌駕駛員】覺醒，並於資料庫預留 <code>PilotAceBonuses</code> 欄位。後續需實裝 15 人個別專屬加成（如特定角色擊破資金 +15% 等）。
+        </div>
+      </div>
+      <div class="item-footer">
+        📌 待辦：填滿 15 位駕駛員專屬戰鬥被動效果
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="item-card" data-status="todo">
+      <div>
+        <div class="item-head">
+          <span class="item-idx"># 05</span>
+          <span class="status-badge status-todo">⬜ 待開發</span>
+        </div>
+        <div class="item-title">特殊能力機制</div>
+        <div class="item-desc">
+          經典機戰被動能力：駕駛員「底力（低血量攻防迴避暴增）」、機體「每回合 HP/SP 自動回復」、防禦罩「糖霜光束護盾」、殘影「量子分身」、以及相鄰隊友的「援護攻擊／援護防禦」。
+        </div>
+      </div>
+      <div class="item-footer">
+        📌 規劃：大幅提升戰棋策略深度與站位考量
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="item-card" data-status="done">
+      <div>
+        <div class="item-head">
+          <span class="item-idx"># 06</span>
+          <span class="status-badge status-done">✅ 核心已實裝</span>
+        </div>
+        <div class="item-title">精神力系統深度擴展</div>
+        <div class="item-desc">
+          已擴充至 <strong>13 種經典精神力</strong>（熱血、魂、毅力、大根性、必中、集中、加速、狙擊、鐵壁、必閃、幸運、祝福、信賴）；小紅帽特權 35 SP 熱血；皮諾丘全圖祝福/信賴；全員 15 人 Lv.1~25 六階平滑等級解鎖與升級流光動畫。
+        </div>
+      </div>
+      <div class="item-footer">
+        📌 狀態：100% 實裝並經多輪 25 話全通關實測驗證
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="item-card" data-status="todo">
+      <div>
+        <div class="item-head">
+          <span class="item-idx"># 07</span>
+          <span class="status-badge status-todo">⬜ 待開發</span>
+        </div>
+        <div class="item-title">PP 駕駛員技能點數系統</div>
+        <div class="item-desc">
+          擊破敵軍額外獲得 PP 點數，玩家可在整備室自由配點強化駕駛員六維（格鬥、射擊、防禦、命中、迴避、技量），或學習「打帶跑」、「SP 回復」、「鬥爭心」等通用被動。
+        </div>
+      </div>
+      <div class="item-footer">
+        📌 規劃：提供金幣改造外的第二條深度養成線
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="item-card" data-status="todo">
+      <div>
+        <div class="item-head">
+          <span class="item-idx"># 08</span>
+          <span class="status-badge status-todo">⬜ 待開發</span>
+        </div>
+        <div class="item-title">氣力系統與必殺技門檻限制</div>
+        <div class="item-desc">
+          每關初始氣力 100，隨戰鬥命中、受到傷害、擊破敵軍逐步提升（上限 150）。高階大招（如小紅帽狼王斬、愛麗絲時停終焉斬）設置氣力門檻（如 120/130 解放），氣力同時直接影響機體整體攻防係數。
+        </div>
+      </div>
+      <div class="item-footer">
+        📌 規劃：營造愈戰愈勇的熱血王牌節奏
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="item-card" data-status="done">
+      <div>
+        <div class="item-head">
+          <span class="item-idx"># 09</span>
+          <span class="status-badge status-done">✅ 已實裝</span>
+        </div>
+        <div class="item-title">修理機體與後勤續航機制</div>
+        <div class="item-desc">
+          皮諾丘、人魚公主已具備相鄰 1 格【🔧 修理隊友】指令，回血量隨等級成長並獲得豐厚經驗值；搭配全圖遠程精神力【🤝 信賴（全圖友軍 +2,000 HP）】，奠定雙補師戰術體系。
+        </div>
+      </div>
+      <div class="item-footer">
+        📌 狀態：100% 完工，無卡位 bug
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="item-card" data-status="done">
+      <div>
+        <div class="item-head">
+          <span class="item-idx"># 10</span>
+          <span class="status-badge status-done">✅ 已實裝（14 項）</span>
+        </div>
+        <div class="item-title">多維成就與勳章系統</div>
+        <div class="item-desc">
+          跨輪次永久保存的 14 項成就體系：5 台滿改、5 位 ACE、29 關全圖鑑、125 回合閃電戰極限挑戰、累計 300 萬 G、一擊萬五輸出、說得豬大哥、換乘二號機、第 25 話外婆試煉通關等。
+        </div>
+      </div>
+      <div class="item-footer">
+        📌 狀態：100% 完工，整備介面可直接即時檢視
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 長線留存 5 大設計專區 -->
+  <h2 class="section-title">二、長線留存與「每日回來玩」5 大設計規劃（離線免伺服器）</h2>
+  <div class="retention-grid">
+
+    <!-- R1 -->
+    <div class="retention-card">
+      <span class="retention-tag">每日循環 ＆ 簽到</span>
+      <h3 style="margin-top:10px;">📅 1. 每日限定特訓關卡 ＋ 7 日簽到</h3>
+      <ul>
+        <li><strong>免聯網日期輪替：</strong>依系統本地日期自動輪換「外婆的每日紅豆湯特訓」主題（週一金幣爆噴、週二 3 回合極速殲滅、週三雙 BOSS 車輪戰、週四無精神力硬核、週末全明星亂鬥）。</li>
+        <li><strong>7 日簽到福利：</strong>每日首次通關領取高額改造金幣與限定晶片，連續簽到 7 天解鎖隱藏塗裝或特化武器。</li>
+      </ul>
+      <div style="font-size:12px;color:#94a3b8;">🎯 留存心理：提供每天打開遊戲 5 分鐘收菜與微成長的強烈誘因。</div>
+    </div>
+
+    <!-- R2 -->
+    <div class="retention-card" style="border-left-color: var(--gold);">
+      <span class="retention-tag" style="background:rgba(245,158,11,0.15);color:var(--gold-light);border-color:rgba(245,158,11,0.3);">周回繼承 ＆ 高難度</span>
+      <h3 style="margin-top:10px;">🔁 2. 二週目繼承（New Game+）＋ 困難模式</h3>
+      <ul>
+        <li><strong>繼承機制：</strong>通關第 25 話後主畫面新增「🔄 下一輪」，繼承全員擊破數與上一輪 20%~25% 累計資金。</li>
+        <li><strong>15 改超限改造：</strong>二週目解鎖 15 改上限（每台 75 格），提供超大後期資金消耗黑洞。</li>
+        <li><strong>二週目限定入隊：</strong>可額外加入隱藏角色（例如：外婆的「究極紅豆湯宗師機」可親自出擊）。</li>
+      </ul>
+      <div style="font-size:12px;color:#94a3b8;">🎯 留存心理：滿足機戰老玩家「滿改割草」與挑戰「惡夢 AI」的爽快感。</div>
+    </div>
+
+    <!-- R3 -->
+    <div class="retention-card" style="border-left-color: var(--cyan);">
+      <span class="retention-tag" style="background:rgba(6,182,212,0.15);color:var(--cyan-light);border-color:rgba(6,182,212,0.3);">戰術挑戰 ＆ 隱藏結局</span>
+      <h3 style="margin-top:10px;">🏅 3. 每關 SR 熟練度挑戰 ＋ 真結局 EX 話</h3>
+      <ul>
+        <li><strong>熟練度指標：</strong>每話設置額外進階條件（例如：「3 回合內清空前鋒」、「零被擊墜」、「特定宿敵單挑終結」）。</li>
+        <li><strong>解鎖真結局：</strong>集滿指定數量 SR 點數，第 25 話後開啟隱藏的第 26 話 EX「黑童話帝國終焉異次元」與真結局彩蛋。</li>
+      </ul>
+      <div style="font-size:12px;color:#94a3b8;">🎯 留存心理：從單純通關升級為「完美主義全勳章追求」。</div>
+    </div>
+
+    <!-- R4 -->
+    <div class="retention-card" style="border-left-color: #ec4899;">
+      <span class="retention-tag" style="background:rgba(236,72,153,0.15);color:#f472b6;border-color:rgba(236,72,153,0.3);">無限爬塔 ＆ 輕肉鴿</span>
+      <h3 style="margin-top:10px;">🗼 4. 外婆的試煉塔（輕度 Roguelike）</h3>
+      <ul>
+        <li><strong>無限層爬塔：</strong>通關主線後開啟，每層戰鬥結束後從 3 個隨機 Buff 選 1 個（如全隊移動 +1、擊墜回血 30%、每回合回 SP）。</li>
+        <li><strong>隨機雙 BOSS：</strong>每 5 層隨機遭遇強化型雙 BOSS，記錄個人最高層數與通關配置。</li>
+      </ul>
+      <div style="font-size:12px;color:#94a3b8;">🎯 留存心理：打破固定關卡套路，提供無限重複遊玩與構筑樂趣。</div>
+    </div>
+
+    <!-- R5 -->
+    <div class="retention-card" style="border-left-color: var(--green);">
+      <span class="retention-tag" style="background:rgba(16,185,129,0.15);color:var(--green-light);border-color:rgba(16,185,129,0.3);">自由配裝 ＆ 黑科技</span>
+      <h3 style="margin-top:10px;">🧩 5. 強化零件自由裝配體系</h3>
+      <ul>
+        <li><strong>每機 2 格晶片槽：</strong>由特定關卡 BOSS、每日特訓或爬塔掉落，整備室自由調配。</li>
+        <li><strong>黑科技配裝樂趣：</strong>可將坦克機體配上高機動推進器變成突擊刺客，或讓奶媽帶上射程晶片在遠程安全急救。</li>
+      </ul>
+      <div style="font-size:12px;color:#94a3b8;">🎯 留存心理：大幅豐富配裝維度，提升玩家每天刷不同零件的熱情。</div>
+    </div>
+
+  </div>
+
+  <!-- 近期討論之其他待辦清單 -->
+  <h2 class="section-title">三、近期開發排程與待辦清單</h2>
+  <div class="todo-box">
+    
+    <div class="todo-item">
+      <span class="todo-badge status-done">✅ 已完工</span>
+      <div class="todo-txt">
+        <strong>Lv.30 滿等上限與全 25 話難度曲線平滑化：</strong>已於 2026-11-26 實裝，敵軍 1~35 等數值與血量平衡，通關總回合精準控制在 122 回合（逼近 125 回合閃電戰成就門檻）。
+      </div>
+    </div>
+
+    <div class="todo-item">
+      <span class="todo-badge status-wip">🟡 下階段重點</span>
+      <div class="todo-txt">
+        <strong>實裝 15 位駕駛員專屬 ACE 被動能力：</strong>填滿 <code>PilotAceBonuses</code> 效果，包含擊破資金 +15%、指定精神力消耗減半、初生氣力提升等特色被動。
+      </div>
+    </div>
+
+    <div class="todo-item">
+      <span class="todo-badge status-todo">⬜ 預定排程</span>
+      <div class="todo-txt">
+        <strong>戰鬥演出升級（等級 1）：</strong>在左敵右我舞台加入駕駛員 Cut-in 特寫、8~12 種武器打擊特效模板（斬擊光弧、光束貫穿、連射火花、奧義全螢幕黑幕）、迴避殘影、防禦護盾與跳過動畫按鈕。
+      </div>
+    </div>
+
+    <div class="todo-item">
+      <span class="todo-badge status-todo">⬜ 正式合版前</span>
+      <div class="todo-txt">
+        <strong>正式合版收尾清潔：</strong>隱藏測試功能按鈕（<code>+50,000 G (測試)</code>、本關劇本檢視、宿敵劇情提示），並將 <code>TEST_UNLOCK_ALL_CODEX</code> 設為 <code>false</code>。
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 頁尾 -->
+  <footer class="footer">
+    《童話機兵戰記》專案開發團隊 ｜ 本儀表板自動與專案存檔、資料庫及實戰數據保持同步
+  </footer>
+
+</div>
+
+<script>
+function filterItems(status, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const cards = document.querySelectorAll('#items-grid .item-card');
+  cards.forEach(card => {
+    if (status === 'all') {
+      card.style.display = 'flex';
+    } else {
+      card.style.display = card.dataset.status === status ? 'flex' : 'none';
+    }
+  });
+}
+</script>
+
+</body>
+</html>
