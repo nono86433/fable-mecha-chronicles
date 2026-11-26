@@ -28,11 +28,27 @@ window.SFTW.getRoleBadge = function getRoleBadge(roleType) {
 };
 
 /**
- * 計算修理機體的單次修理回血量（1 等 500 HP，每升 1 等 +180 HP！）
+ * 計算修理機體的單次修理回血量（1 等 500 HP，每升 1 等 +180 HP；皮諾丘 ACE 再 +30%！）
  */
 window.SFTW.getRepairAmount = function getRepairAmount(unit) {
   const lv = (unit && unit.level) || 1;
-  return 500 + (lv - 1) * 180;
+  let amt = 500 + (lv - 1) * 180;
+  const ace = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(unit) : null;
+  if (ace && ace.effects && ace.effects.repairHealPct) {
+    amt = Math.round(amt * (1 + ace.effects.repairHealPct));
+  }
+  return amt;
+};
+
+/**
+ * 計算修理機體的修理有效距離（預設相鄰 1 格；皮諾丘 ACE 擴大至 1～2 格！）
+ */
+window.SFTW.getRepairRange = function getRepairRange(unit) {
+  const ace = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(unit) : null;
+  if (ace && ace.effects && ace.effects.repairRange) {
+    return ace.effects.repairRange;
+  }
+  return 1;
 };
 
 /**
@@ -1875,6 +1891,7 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     })),
     defeatQuote: overrides.defeatQuote || tpl.defeatQuote,
     hasMoved: false,
+    movedThisTurn: false,
     hasActed: false,
     buffs: {},
     statDebuff: null,

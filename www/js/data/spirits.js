@@ -51,17 +51,19 @@ window.SFTW.getNewlyUnlockedSpirits = function getNewlyUnlockedSpirits(tplOrSpir
 };
 
 /**
- * 取得指定駕駛員施放某項精神力的實際 SP 消耗（例如：小紅帽【熱血】為 35 SP，其他角色一律 40 SP）
+ * 取得指定駕駛員施放某項精神力的實際 SP 消耗（含小紅帽熱血 35 SP 與 ACE 王牌減耗！）
  */
 window.SFTW.getSpiritCost = function getSpiritCost(spiritOrId, unitOrId = null) {
   const sp = typeof spiritOrId === "string"
     ? (window.SFTW.Spirits && window.SFTW.Spirits[spiritOrId])
     : spiritOrId;
   if (!sp) return 0;
-  if (typeof sp.getCost === "function") {
-    return sp.getCost(unitOrId);
+  let cost = (typeof sp.getCost === "function") ? sp.getCost(unitOrId) : (sp.cost || 0);
+  const ace = (unitOrId && window.SFTW.getActiveAceBonus) ? window.SFTW.getActiveAceBonus(unitOrId) : null;
+  if (ace && ace.effects && ace.effects.spiritCostOverrides && typeof ace.effects.spiritCostOverrides[sp.id] === "number") {
+    cost = ace.effects.spiritCostOverrides[sp.id];
   }
-  return sp.cost || 0;
+  return cost;
 };
 
 window.SFTW.Spirits = {
@@ -231,10 +233,12 @@ window.SFTW.Spirits = {
     type: "buff",
     buffKey: "ironwall",
     canUse(unit) {
-      return unit.sp >= this.cost && !unit.buffs.ironwall;
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      return unit.sp >= cost && !unit.buffs.ironwall;
     },
     apply(unit) {
-      unit.sp -= this.cost;
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      unit.sp -= cost;
       unit.buffs.ironwall = true;
       return `${unit.pilotName} 發動【鐵壁】！鋼筋水泥裝甲啟動，受傷害減半！`;
     }
@@ -289,7 +293,8 @@ window.SFTW.Spirits = {
       return (units || []).filter(u => u && u.hp > 0 && u.faction === "player" && !(u.buffs && u.buffs.luck));
     },
     canUse(unit, units) {
-      if (unit.sp < this.cost) return false;
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      if (unit.sp < cost) return false;
       if (Array.isArray(units)) {
         return this.getValidTargets(unit, units).length > 0;
       }
@@ -297,7 +302,8 @@ window.SFTW.Spirits = {
     },
     apply(caster, target) {
       if (!target) return "";
-      caster.sp -= this.cost;
+      const cost = window.SFTW.getSpiritCost(this, caster);
+      caster.sp -= cost;
       target.buffs = target.buffs || {};
       target.buffs.luck = true;
       return `${caster.pilotName} 對【${target.pilotName}】施展【祝福】！賦予「🍀 幸運（下次擊墜資金 2 倍）」效果！`;
@@ -317,7 +323,8 @@ window.SFTW.Spirits = {
       return (units || []).filter(u => u && u.hp > 0 && u.faction === "player" && u.hp < u.maxHp);
     },
     canUse(unit, units) {
-      if (unit.sp < this.cost) return false;
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      if (unit.sp < cost) return false;
       if (Array.isArray(units)) {
         return this.getValidTargets(unit, units).length > 0;
       }
@@ -325,7 +332,8 @@ window.SFTW.Spirits = {
     },
     apply(caster, target) {
       if (!target) return "";
-      caster.sp -= this.cost;
+      const cost = window.SFTW.getSpiritCost(this, caster);
+      caster.sp -= cost;
       const before = target.hp;
       target.hp = Math.min(target.maxHp, target.hp + this.healAmount);
       const gained = target.hp - before;

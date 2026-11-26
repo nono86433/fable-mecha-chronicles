@@ -5144,3 +5144,85 @@ html, body {
   cursor: not-allowed;
   border-style: dashed;
 }
+
+/* ==================== ACE 王牌預測標籤與整備室擊破數測試工具 ==================== */
+.forecast-mod-tag.ace {
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fde047;
+}
+.ace-test-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px dashed rgba(250, 204, 21, 0.55);
+}
+.ace-test-toolbar-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fde047;
+}
+.ace-test-toolbar-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pilot-kill-test-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.35);
+}
+.pilot-kill-test-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+.ace-test-btn {
+  background: rgba(51, 65, 85, 0.92);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ace-test-btn:hover {
+  background: rgba(71, 85, 105, 0.98);
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+.ace-test-btn.gold {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.9), rgba(234, 179, 8, 0.9));
+  border-color: #fde047;
+  color: #0f172a;
+}
+.ace-test-btn.gold:hover {
+  filter: brightness(1.1);
+}
+.ace-test-btn.mini {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+.pilot-kill-input {
+  width: 54px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: rgba(15, 23, 42, 0.9);
+  color: #fde047;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}

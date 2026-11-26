@@ -13,17 +13,48 @@ window.SFTW.Combat = {
   CRIT_MULTIPLIER: 1.5,
 
   /**
-   * 計算單次攻擊預測數值
+   * 計算單次攻擊預測數值（整合 15 位駕駛員 50 殺 ACE 王牌被動效果）
+   * @param {object} opts { isCounter?: boolean }
    */
-  calculateAttack(stage, attacker, defender, weapon, defenseMode = "counter") {
+  calculateAttack(stage, attacker, defender, weapon, defenseMode = "counter", opts = {}) {
     const defTerrain = window.SFTW.Grid.getTerrain(stage, defender.x, defender.y);
     const attP = attacker.pilotStats;
     const defP = defender.pilotStats;
+    const isCounter = !!(opts && opts.isCounter);
+    const isRanged = weapon && weapon.type === "ranged";
+    const isMelee = !isRanged;
+    const isStationary = typeof attacker.movedThisTurn === "boolean"
+      ? !attacker.movedThisTurn
+      : !attacker.hasMoved;
+
+    const attAce = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(attacker) : null;
+    const defAce = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(defender) : null;
+    const attEff = attAce && attAce.effects ? attAce.effects : null;
+    const defEff = defAce && defAce.effects ? defAce.effects : null;
+    const aceTags = [];
+    const defAceTags = [];
 
     // 1. 命中率 = 基準 + (機體命中 + 駕駛命中*0.5 + 武器命中補正) - (機體運動性 + 駕駛迴避*0.5 + 地形迴避)
     const hitScore = attacker.mechAccuracy + attP.accuracy * 0.5 + (weapon.hitBonus || 0);
     const evadeScore = defender.mobility + defP.evasion * 0.5 + defTerrain.evaBonus;
     let hitRate = 70 + (hitScore - evadeScore) * 0.65;
+
+    // 攻擊方 ACE 命中加成
+    if (attEff) {
+      if (isRanged && attEff.rangedHitBonus) {
+        hitRate += attEff.rangedHitBonus;
+        aceTags.push(`👑 ${attAce.name}：遠程命中+${attEff.rangedHitBonus}%`);
+      }
+      if (isStationary && attEff.stationaryHitBonus) {
+        hitRate += attEff.stationaryHitBonus;
+        aceTags.push(`👑 ${attAce.name}：未移動命中+${attEff.stationaryHitBonus}%`);
+      }
+    }
+    // 防禦方 ACE 迴避加成
+    if (defEff && defEff.evadeBonus) {
+      hitRate -= defEff.evadeBonus;
+      defAceTags.push(`👑 ${defAce.name}：迴避+${defEff.evadeBonus}%`);
+    }
 
     // 精神力【集中】：1 回合內命中率與迴避率 +30%
     const isFocus = !!(attacker.buffs && attacker.buffs.focus);
@@ -42,17 +73,65 @@ window.SFTW.Combat = {
       hitRate = Math.max(10, Math.min(100, Math.round(hitRate)));
     }
 
-    // 2. 爆擊率 = 基礎 10% + 武器爆擊補正 + 全改造爆擊 BONUS + 技量差加權（技量高於敵方時顯著提升）
+    // 2. 爆擊率 = 基礎 10% + 武器爆擊補正 + 全改造爆擊 BONUS + 技量差加權 + ACE 爆擊加成
     const skillDiff = attP.skill - defP.skill;
     const skillBonus = skillDiff > 0 ? skillDiff * 0.6 : skillDiff * 0.25;
     const fullCritBonus = attacker.fullBonusCrit || 0;
-    const critRate = Math.max(5, Math.min(95, Math.round(10 + (weapon.critBonus || 0) + fullCritBonus + skillBonus)));
+    let aceCritBonus = 0;
+    if (attEff) {
+      if (attEff.critBonus) {
+        aceCritBonus += attEff.critBonus;
+        aceTags.push(`👑 ${attAce.name}：爆擊+${attEff.critBonus}%`);
+      }
+      if (isRanged && attEff.rangedCritBonus) {
+        aceCritBonus += attEff.rangedCritBonus;
+        aceTags.push(`👑 ${attAce.name}：遠程爆擊+${attEff.rangedCritBonus}%`);
+      }
+      if (!isCounter && attEff.initiateCritBonus) {
+        aceCritBonus += attEff.initiateCritBonus;
+        aceTags.push(`👑 ${attAce.name}：先攻爆擊+${attEff.initiateCritBonus}%`);
+      }
+    }
+    const critRate = Math.max(5, Math.min(95, Math.round(10 + (weapon.critBonus || 0) + fullCritBonus + skillBonus + aceCritBonus)));
 
     // 3. 傷害 = 武器威力 * (近戰看格鬥 / 遠程看射擊 / 100) - (機體裝甲*0.8 + 駕駛防禦*0.65 + 地形防禦*2)
-    const offenseStat = weapon.type === "ranged" ? attP.shooting : attP.melee;
+    const offenseStat = isRanged ? attP.shooting : attP.melee;
     const rawAttack = weapon.power * (offenseStat / 100);
-    const totalDefense = defender.armor * 0.8 + defP.defense * 0.65 + defTerrain.defBonus * 2;
+    const ignoreTerrainDef = !!(attEff && attEff.ignoreTerrainDef);
+    if (ignoreTerrainDef && defTerrain.defBonus > 0) {
+      aceTags.push(`👑 ${attAce.name}：無視地形防禦`);
+    }
+    const terrainDefPart = ignoreTerrainDef ? 0 : (defTerrain.defBonus * 2);
+    const totalDefense = defender.armor * 0.8 + defP.defense * 0.65 + terrainDefPart;
     let damage = Math.max(50, Math.round(rawAttack - totalDefense));
+
+    // 攻擊方 ACE 傷害加成（皆為條件式或溫和增傷）
+    let aceDmgMult = 1.0;
+    if (attEff) {
+      if (isMelee && attEff.meleeDmgPct) {
+        aceDmgMult += attEff.meleeDmgPct;
+        aceTags.push(`👑 ${attAce.name}：格鬥+${Math.round(attEff.meleeDmgPct * 100)}%`);
+      }
+      if (isRanged && attEff.rangedDmgPct) {
+        aceDmgMult += attEff.rangedDmgPct;
+        aceTags.push(`👑 ${attAce.name}：射擊+${Math.round(attEff.rangedDmgPct * 100)}%`);
+      }
+      if (!isCounter && attEff.initiateDmgPct) {
+        aceDmgMult += attEff.initiateDmgPct;
+        aceTags.push(`👑 ${attAce.name}：先攻+${Math.round(attEff.initiateDmgPct * 100)}%`);
+      }
+      if (isCounter && attEff.counterDmgPct) {
+        aceDmgMult += attEff.counterDmgPct;
+        aceTags.push(`👑 ${attAce.name}：反擊+${Math.round(attEff.counterDmgPct * 100)}%`);
+      }
+      if (isStationary && attEff.stationaryDmgPct) {
+        aceDmgMult += attEff.stationaryDmgPct;
+        aceTags.push(`👑 ${attAce.name}：未移動+${Math.round(attEff.stationaryDmgPct * 100)}%`);
+      }
+    }
+    if (aceDmgMult !== 1.0) {
+      damage = Math.max(50, Math.round(damage * aceDmgMult));
+    }
 
     // 精神力【魂】×2.2 ／ 【熱血】×2（兩者互斥）
     const isSoul = !!(attacker.buffs && attacker.buffs.soul);
@@ -70,32 +149,44 @@ window.SFTW.Combat = {
     if (defender.buffs && defender.buffs.ironwall) {
       damage = Math.round(damage * 0.5);
     }
+    // 防禦方 ACE 減傷被動（如磚屋王、漢賽爾 -10%）
+    if (defEff && defEff.damageTakenPct) {
+      damage = Math.max(50, Math.round(damage * (1 + defEff.damageTakenPct)));
+      defAceTags.push(`👑 ${defAce.name}：受傷${Math.round(defEff.damageTakenPct * 100)}%`);
+    }
 
-    const critDamage = Math.round(damage * this.CRIT_MULTIPLIER);
+    const critMult = (attEff && attEff.critMultiplier) ? attEff.critMultiplier : this.CRIT_MULTIPLIER;
+    if (attEff && attEff.critMultiplier && attEff.critMultiplier !== this.CRIT_MULTIPLIER) {
+      aceTags.push(`👑 ${attAce.name}：爆擊${attEff.critMultiplier}×`);
+    }
+    const critDamage = Math.round(damage * critMult);
 
     return {
       hitRate,
       critRate,
       damage,
       critDamage,
+      critMult,
       skillDiff,
-      offenseType: weapon.type === "ranged" ? "射擊" : "格鬥",
+      offenseType: isRanged ? "射擊" : "格鬥",
       isHotblood,
       isSoul,
       isFocus,
       isDefFocus,
       isSurehit: !!(attacker.buffs && attacker.buffs.surehit),
       terrainName: defTerrain.name,
-      terrainDefBonus: defTerrain.defBonus,
-      terrainEvaBonus: defTerrain.evaBonus
+      terrainDefBonus: ignoreTerrainDef ? 0 : defTerrain.defBonus,
+      terrainEvaBonus: defTerrain.evaBonus,
+      aceTags,
+      defAceTags
     };
   },
 
   /**
    * 實際擲骰執行一次攻擊（含爆擊判定）
    */
-  resolveStrike(stage, attacker, defender, weapon, defenseMode = "counter") {
-    const calc = this.calculateAttack(stage, attacker, defender, weapon, defenseMode);
+  resolveStrike(stage, attacker, defender, weapon, defenseMode = "counter", opts = {}) {
+    const calc = this.calculateAttack(stage, attacker, defender, weapon, defenseMode, opts);
     const hitRoll = Math.random() * 100;
     const hit = hitRoll < calc.hitRate;
 

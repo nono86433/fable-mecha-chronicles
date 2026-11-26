@@ -348,7 +348,7 @@
     <h1>《童話機兵戰記》開發備忘錄與未來規劃</h1>
     <p class="header-sub">
       全面掌握核心機器人大戰系統落實現況、離線長線留存機制規劃與後續版本開發排程。
-      <br>最後校準更新：<strong>2026-11-26</strong> ｜ 關聯文件：<a href="A路線全25話實機通關報告.html" class="nav-link">A 路線全 25 話通關實機報告</a>
+      <br>最後校準更新：<strong>2026-11-27</strong> ｜ 關聯文件：<a href="A路線全25話實機通關報告.html" class="nav-link">A 路線全 25 話通關實機報告</a>
     </p>
   </header>
 
@@ -356,13 +356,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">核心系統已實裝</span>
-      <span class="k-num" style="color: var(--green-light);">4 / 10 項</span>
-      <span class="k-tag status-done">40% 完成</span>
+      <span class="k-num" style="color: var(--green-light);">5 / 10 項</span>
+      <span class="k-tag status-done">50% 完成</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">框架就緒待擴展</span>
-      <span class="k-num" style="color: var(--gold-light);">1 項</span>
-      <span class="k-tag status-wip">ACE 專屬被動</span>
+      <span class="k-num" style="color: var(--gold-light);">0 項</span>
+      <span class="k-tag status-done">15人 ACE 已補齊</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">後續核心待開發</span>
@@ -380,8 +380,8 @@
   <div class="filter-bar">
     <span class="filter-label">🔍 篩選核心項目：</span>
     <button class="filter-btn active" onclick="filterItems('all', this)">全部項目 (10)</button>
-    <button class="filter-btn" onclick="filterItems('done', this)">✅ 已實裝完成 (4)</button>
-    <button class="filter-btn" onclick="filterItems('wip', this)">🟡 框架完成待補 (1)</button>
+    <button class="filter-btn" onclick="filterItems('done', this)">✅ 已實裝完成 (5)</button>
+    <button class="filter-btn" onclick="filterItems('wip', this)">🟡 框架完成待補 (0)</button>
     <button class="filter-btn" onclick="filterItems('todo', this)">⬜ 規劃待開發 (5)</button>
   </div>
 
@@ -441,19 +441,19 @@
     </div>
 
     <!-- 4 -->
-    <div class="item-card" data-status="wip">
+    <div class="item-card" data-status="done">
       <div>
         <div class="item-head">
           <span class="item-idx"># 04</span>
-          <span class="status-badge status-wip">🟡 框架完成（待補效果）</span>
+          <span class="status-badge status-done">✅ 已實裝完成</span>
         </div>
         <div class="item-title">擊破數累計與 ACE 王牌機制</div>
         <div class="item-desc">
-          已實裝每位駕駛員生涯擊破數統計、50 殺達成時立即觸發【★ ACE 王牌駕駛員】覺醒，並於資料庫預留 <code>PilotAceBonuses</code> 欄位。後續需實裝 15 人個別專屬加成（如特定角色擊破資金 +15% 等）。
+          已實裝全員 15 位駕駛員 50 殺專屬王牌能力（v2 平衡精調版）：包含糖果屋兄妹共用 50 殺雙人覺醒、錫鐵人出擊通關 +10,000 G 獎金、豬大哥/白雪擊破資金與幸運相加制、皮諾丘 1～2 格修理、愛麗絲首回合加速＋每回合回 SP 等，並內建整備室擊破數測試工具。
         </div>
       </div>
       <div class="item-footer">
-        📌 待辦：填滿 15 位駕駛員專屬戰鬥被動效果
+        📌 狀態：100% 完工（全員 15 人專屬效果＋戰鬥預測即時標示）
       </div>
     </div>
 
@@ -642,9 +642,9 @@
     </div>
 
     <div class="todo-item">
-      <span class="todo-badge status-wip">🟡 下階段重點</span>
+      <span class="todo-badge status-done">✅ 已完工</span>
       <div class="todo-txt">
-        <strong>實裝 15 位駕駛員專屬 ACE 被動能力：</strong>填滿 <code>PilotAceBonuses</code> 效果，包含擊破資金 +15%、指定精神力消耗減半、初生氣力提升等特色被動。
+        <strong>實裝 15 位駕駛員專屬 ACE 被動能力：</strong>已於 2026-11-27 實裝完成（v2 平衡精調版），包含糖果屋兄妹共用 50 殺雙人覺醒、錫鐵人出擊通關獎金 +10,000 G、擊破資金加成採相加制，以及整備室測試擊破數調整工具。
       </div>
     </div>
 

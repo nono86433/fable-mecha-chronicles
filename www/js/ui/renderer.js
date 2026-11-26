@@ -860,10 +860,17 @@ window.SFTW.Renderer = {
       const blocks = [];
 
       if (goldReward && goldReward.bounty > 0) {
-        const luckBadge = goldReward.isLuck ? ` <span style="color:#4ade80;">🍀 幸運 ×2！</span>` : "";
+        const badgeParts = [];
+        if (goldReward.isLuck) badgeParts.push(`<span style="color:#4ade80;">🍀 幸運 +100%</span>`);
+        if (goldReward.aceGoldBonusPct > 0) {
+          badgeParts.push(`<span style="color:#fbbf24;">👑 ${goldReward.aceGoldName || "ACE"} +${Math.round(goldReward.aceGoldBonusPct * 100)}%</span>`);
+        }
+        const bonusBadge = badgeParts.length > 0
+          ? ` <span style="font-size:13px;">（${badgeParts.join(" ＋ ")}）</span>`
+          : "";
         blocks.push(`
           <div class="reward-gold-card">
-            <div style="font-size:16px;font-weight:900;color:#fde047;">💰 擊墜獎金！獲得 +${goldReward.bounty.toLocaleString()} G${luckBadge}</div>
+            <div style="font-size:16px;font-weight:900;color:#fde047;">💰 擊墜獎金！獲得 +${goldReward.bounty.toLocaleString()} G${bonusBadge}</div>
             <div style="font-size:12px;color:#fef3c7;margin-top:4px;">已即時存入財產，目前持有總資金：<strong>${goldReward.newTotalGold.toLocaleString()} G</strong></div>
           </div>
         `);
@@ -1868,11 +1875,22 @@ window.SFTW.Renderer = {
 
     const aliveAllies = state.units.filter(u => u.faction === "player" && u.hp > 0).length;
     const earned = settlement ? settlement.goldEarned : 0;
+    const aceClearBonuses = (settlement && Array.isArray(settlement.aceClearBonuses)) ? settlement.aceClearBonuses : [];
+    const totalAceClearGold = (settlement && settlement.totalAceClearGold) || 0;
     const repairList = settlement ? settlement.destroyedAllies : [];
     const totalRepair = settlement ? settlement.totalRepairCost : 0;
     const repairCharged = settlement ? settlement.repairCharged : 0;
-    const netGold = earned - repairCharged;
+    const netGold = earned + totalAceClearGold - repairCharged;
     const currentTotalGold = settlement ? settlement.currentGold : 0;
+
+    const aceClearBonusHtml = aceClearBonuses.length > 0
+      ? aceClearBonuses.map(b => `
+          <div class="finance-row gain" style="color:#fde047;">
+            <span>👑 ${b.pilotName} 王牌【${b.aceName}】出擊通關獎金</span>
+            <strong>+${b.amount.toLocaleString()} G</strong>
+          </div>
+        `).join("")
+      : "";
 
     const repairDetailHtml = repairList.length > 0
       ? `
@@ -1893,6 +1911,7 @@ window.SFTW.Renderer = {
       <div class="finance-box">
         <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:4px;">💰 戰後資金與修理費結算</div>
         <div class="finance-row gain"><span>本關擊墜獲得金幣（已即時入帳）</span><strong>+${earned.toLocaleString()} G</strong></div>
+        ${aceClearBonusHtml}
         <div class="finance-row loss"><span>機體修理費合計（${repairList.length} 台損毀）</span><strong>${repairCharged > 0 ? `-${repairCharged.toLocaleString()} G` : `${totalRepair > 0 ? `0 G（原 ${totalRepair.toLocaleString()} G 免收）` : "0 G"}`}</strong></div>
         ${repairDetailHtml}
         <div class="finance-row ${netGold >= 0 ? "gain" : "loss"}">
@@ -2013,7 +2032,7 @@ window.SFTW.Renderer = {
             <div class="roster-mini-stats">
               <div class="stat-box"><div class="stat-box-label">HP</div><div class="stat-box-val">${eff.maxHp}</div></div>
               <div class="stat-box"><div class="stat-box-label">裝甲值</div><div class="stat-box-val">${eff.armor}</div></div>
-              <div class="stat-box"><div class="stat-box-label">移動力</div><div class="stat-box-val">${eff.move}</div></div>
+              <div class="stat-box"><div class="stat-box-label">移動力</div><div class="stat-box-val">${eff.move}${(eff.isAce && eff.aceBonus && eff.aceBonus.effects && eff.aceBonus.effects.moveBonus) ? ` <span style="font-size:11px;color:#fde047;">(+${eff.aceBonus.effects.moveBonus} ACE)</span>` : ""}</div></div>
               <div class="stat-box"><div class="stat-box-label">機體命中</div><div class="stat-box-val">${eff.mechAccuracy}</div></div>
               <div class="stat-box"><div class="stat-box-label">運動性</div><div class="stat-box-val" style="color:#7dd3fc;">${eff.mobility}</div></div>
               <div class="stat-box"><div class="stat-box-label">修理費</div><div class="stat-box-val" style="font-size:13px;color:#fda4af;">${tpl.repairCost.toLocaleString()} G</div></div>
@@ -2034,11 +2053,20 @@ window.SFTW.Renderer = {
       return;
     }
 
-    // 分頁 2：駕駛員一覽（六維屬性＋擊破數與 50 擊破 ACE 能力＋6格精神力預留欄位）
+    // 分頁 2：駕駛員一覽（六維屬性＋擊破數與 50 擊破 ACE 能力＋6格精神力預留欄位＋測試擊破數調整工具）
     if (activeTab === "pilots") {
       const expPerLv = window.SFTW.EXP_PER_LEVEL || 500;
       const maxPilotLv = window.SFTW.MAX_PILOT_LEVEL || 30;
       const aceReq = window.SFTW.ACE_KILL_THRESHOLD || 50;
+      const aceTestToolbarHtml = `
+        <div class="ace-test-toolbar">
+          <div class="ace-test-toolbar-label">🧪 擊破數與 ACE 王牌驗收工具（測試用）</div>
+          <div class="ace-test-toolbar-btns">
+            <button type="button" class="ace-test-btn gold" id="btn-test-all-ace">👑 全員設為 ${aceReq} 殺（ACE）</button>
+            <button type="button" class="ace-test-btn" id="btn-test-all-zero">🔄 全員擊破數歸零</button>
+          </div>
+        </div>
+      `;
       const cardsHtml = roster.map(id => {
         const tpl = window.SFTW.getActiveTemplate(id);
         const eff = Campaign.getEffectiveStats(id);
@@ -2052,6 +2080,9 @@ window.SFTW.Renderer = {
         const injuredTag = (id === "redhood" && Campaign.isRedhoodInjured())
           ? `<span style="font-size:11px;color:#fb7185;font-weight:800;margin-left:6px;">🩹 負傷休養中</span>`
           : (awayInfo.away ? `<span class="away-route-pill">🛫 ${awayInfo.otherRoute}線出勤中</span>` : "");
+        const twinShareNote = tpl.transformPair
+          ? `<div style="font-size:11px;color:#38bdf8;margin-top:3px;">🔄 糖果屋兄妹共用擊破數：合計達 ${aceReq} 殺即雙人同時覺醒 ACE！</div>`
+          : "";
 
         return `
           <div class="roster-card ${awayInfo.away ? "away-route" : ""}">
@@ -2080,6 +2111,16 @@ window.SFTW.Renderer = {
               </div>
               <div class="ace-kill-track"><div class="ace-kill-fill" style="width:${killPct}%"></div></div>
               <div class="ace-ability-row"><strong>${isAce ? "✨ ACE 能力：" : "🔒 50 擊破能力："}</strong>${aceInfo.name}（${aceInfo.desc}）</div>
+              ${twinShareNote}
+              <div class="pilot-kill-test-row">
+                <span class="pilot-kill-test-tag">🧪 調整擊破：</span>
+                <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="${Math.max(0, kills - 10)}">-10</button>
+                <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="${Math.min(999, kills + 10)}">+10</button>
+                <button type="button" class="ace-test-btn mini gold" data-kill-uid="${id}" data-kill-val="${aceReq}">👑 設為${aceReq}</button>
+                <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="0">歸零</button>
+                <input type="number" class="pilot-kill-input" min="0" max="999" value="${kills}" data-kill-input="${id}" />
+                <button type="button" class="ace-test-btn mini" data-kill-apply="${id}">套用</button>
+              </div>
             </div>
             <div class="inspect-section-title" style="margin:2px 0 0;">駕駛員六維屬性（上限 400）</div>
             ${this.buildPilotSixStatsHtml(eff.pilotStats)}
@@ -2089,11 +2130,35 @@ window.SFTW.Renderer = {
         `;
       }).join("");
 
-      container.innerHTML = `<div class="roster-grid">${cardsHtml}</div>`;
+      container.innerHTML = `${aceTestToolbarHtml}<div class="roster-grid">${cardsHtml}</div>`;
       container.querySelectorAll(".zoomable-thumb").forEach(el => {
         el.addEventListener("click", () => {
           window.SFTW.AudioAdapter.playClick();
           this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+        });
+      });
+      const btnAllAce = container.querySelector("#btn-test-all-ace");
+      if (btnAllAce && handlers && handlers.onSetAllPilotKills) {
+        btnAllAce.addEventListener("click", () => handlers.onSetAllPilotKills(aceReq));
+      }
+      const btnAllZero = container.querySelector("#btn-test-all-zero");
+      if (btnAllZero && handlers && handlers.onSetAllPilotKills) {
+        btnAllZero.addEventListener("click", () => handlers.onSetAllPilotKills(0));
+      }
+      container.querySelectorAll("[data-kill-uid]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (handlers && handlers.onSetPilotKills) {
+            handlers.onSetPilotKills(btn.dataset.killUid, Number(btn.dataset.killVal));
+          }
+        });
+      });
+      container.querySelectorAll("[data-kill-apply]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const uid = btn.dataset.killApply;
+          const inp = container.querySelector(`[data-kill-input="${uid}"]`);
+          if (inp && handlers && handlers.onSetPilotKills) {
+            handlers.onSetPilotKills(uid, Number(inp.value));
+          }
         });
       });
       return;

@@ -560,6 +560,11 @@ window.SFTW.Game = {
       triggeredScriptedEvents: new Set(snap.triggeredScriptedEvents || []),
       defeatedEnemies: snap.defeatedEnemies || 0,
       stageGoldEarned: snap.stageGoldEarned || 0,
+      deployedTemplateIds: new Set(
+        Array.isArray(snap.deployedTemplateIds) && snap.deployedTemplateIds.length > 0
+          ? snap.deployedTemplateIds
+          : units.filter(u => u.faction === "player").map(u => u.templateId)
+      ),
       destroyedAllies: JSON.parse(JSON.stringify(snap.destroyedAllies || [])),
       busy: false,
       ended: false
@@ -697,6 +702,7 @@ window.SFTW.Game = {
       triggeredScriptedEvents: new Set(),
       defeatedEnemies: 0,
       stageGoldEarned: 0,
+      deployedTemplateIds: new Set(units.filter(u => u.faction === "player").map(u => u.templateId)),
       destroyedAllies: [],
       busy: false,
       ended: false
@@ -723,6 +729,17 @@ window.SFTW.Game = {
 
     R.addLog(`【${this.state.stage.title}】作戰開始！`, true);
     await R.showPhaseBanner(this.state.turn, "player");
+
+    // 👑 開場 ACE 王牌效果觸發（例：愛麗絲【量子茶會】首回合自動附加【⚡ 加速】！）
+    for (const u of this.state.units) {
+      if (u.faction !== "player" || u.hp <= 0) continue;
+      const ace = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(u) : null;
+      if (ace && ace.effects && ace.effects.startWithAccel) {
+        u.buffs = u.buffs || {};
+        u.buffs.accel = true;
+        R.addLog(`👑 【${u.pilotName}】王牌能力《${ace.name}》發動！首回合自動附加【⚡ 加速（移動 +2）】！`, true);
+      }
+    }
 
     this.state.busy = false;
     const hero = this.state.units.find(u => u.faction === "player" && u.hp > 0);
@@ -960,13 +977,15 @@ window.SFTW.Game = {
       });
     }
 
-    // 🔧 輔助修理指令：當具備修理裝置（如皮諾丘）且相鄰 1 格內有受損我方機體時顯示！
+    // 🔧 輔助修理指令：當具備修理裝置（皮諾丘／人魚公主）且有效距離內有受損我方機體時顯示！
     const repairTargets = this.getAdjacentRepairTargets(unit);
     if (repairTargets.length > 0) {
       const healAmt = window.SFTW.getRepairAmount ? window.SFTW.getRepairAmount(unit) : 500;
+      const repRange = window.SFTW.getRepairRange ? window.SFTW.getRepairRange(unit) : 1;
+      const rangeNote = repRange > 1 ? `1～${repRange} 格內` : "相鄰 1 格內";
       buttons.push({
         label: `🔧 修理隊友（+${healAmt} HP）`,
-        sub: `附近有 ${repairTargets.length} 架受損友機`,
+        sub: `${rangeNote}有 ${repairTargets.length} 架受損友機`,
         cls: "repair-highlight",
         onClick: () => {
           window.SFTW.AudioAdapter.playClick();
@@ -1107,6 +1126,8 @@ window.SFTW.Game = {
     unit.fullBonusCrit = fresh.fullBonusCrit;
     unit.level = fresh.level;
     unit.exp = fresh.exp;
+    unit.kills = fresh.kills;
+    unit.isAce = fresh.isAce;
     unit.pilotStats = { ...fresh.pilotStats };
     unit.upgrades = { ...fresh.upgrades };
     unit.spirits = fresh.spirits.slice();
@@ -1155,6 +1176,7 @@ window.SFTW.Game = {
     unit.x = x;
     unit.y = y;
     unit.hasMoved = true;
+    unit.movedThisTurn = true;
     window.SFTW.AudioAdapter.playMove();
     window.SFTW.Renderer.addLog(`${unit.pilotName} 移動至 (${x + 1}, ${y + 1})。`);
 
@@ -1172,18 +1194,17 @@ window.SFTW.Game = {
   },
 
   /**
-   * 查詢輔助修理機（皮諾丘）相鄰 1 格內所有受損的我方友機
+   * 查詢輔助修理機（皮諾丘／人魚公主）有效修理距離內所有受損的我方友機（皮諾丘 ACE 擴大至 1～2 格！）
    */
   getAdjacentRepairTargets(unit) {
     if (!unit || !unit.canRepair) return [];
     const Grid = window.SFTW.Grid;
-    return this.state.units.filter(u =>
-      u.faction === "player" &&
-      u.hp > 0 &&
-      u.hp < u.maxHp &&
-      u.id !== unit.id &&
-      Grid.distance(unit.x, unit.y, u.x, u.y) === 1
-    );
+    const maxDist = window.SFTW.getRepairRange ? window.SFTW.getRepairRange(unit) : 1;
+    return this.state.units.filter(u => {
+      if (u.faction !== "player" || u.hp <= 0 || u.hp >= u.maxHp || u.id === unit.id) return false;
+      const d = Grid.distance(unit.x, unit.y, u.x, u.y);
+      return d >= 1 && d <= maxDist;
+    });
   },
 
   enterRepairMode(unit) {
@@ -1352,6 +1373,7 @@ window.SFTW.Game = {
     unit.x = this.state.moveBackup.x;
     unit.y = this.state.moveBackup.y;
     unit.hasMoved = false;
+    unit.movedThisTurn = false;
     this.state.moveBackup = null;
   },
 
@@ -1549,22 +1571,36 @@ window.SFTW.Game = {
     const counterWeapon = Grid.getBestCounterWeapon(defender, attacker);
 
     const renderPreview = () => {
-      const myCalc = Combat.calculateAttack(this.state.stage, attacker, defender, selectedWeapon, "counter");
+      const myCalc = Combat.calculateAttack(this.state.stage, attacker, defender, selectedWeapon, "counter", { isCounter: false });
       const enemyCalc = counterWeapon
-        ? Combat.calculateAttack(this.state.stage, defender, attacker, counterWeapon, "counter")
+        ? Combat.calculateAttack(this.state.stage, defender, attacker, counterWeapon, "counter", { isCounter: true })
         : null;
 
       const myWIcon = window.SFTW.getWeaponIcon(selectedWeapon);
       const dmgSpiritTag = myCalc.isSoul ? " 🌟" : (myCalc.isHotblood ? " 🔥" : "");
       const hitSpiritTag = `${myCalc.isSurehit ? " 🎯" : ""}${myCalc.isFocus ? " 👁️" : ""}`;
-      const luckHint = (attacker.buffs && attacker.buffs.luck)
-        ? `<div class="forecast-mod-tag guard" style="color:#fde047;border-color:rgba(250,204,21,0.5);">🍀 幸運生效中（擊墜資金 ×2）</div>`
+      const attAceObj = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(attacker) : null;
+      const aceGoldPct = (attAceObj && attAceObj.effects && attAceObj.effects.goldBonusPct) ? Math.round(attAceObj.effects.goldBonusPct * 100) : 0;
+      const isAttLuck = !!(attacker.buffs && attacker.buffs.luck);
+      let luckHint = "";
+      if (isAttLuck && aceGoldPct > 0) {
+        luckHint = `<div class="forecast-mod-tag guard" style="color:#fde047;border-color:rgba(250,204,21,0.5);">🍀 幸運＋👑 ${attAceObj.name}（擊墜資金 ×${(2 + aceGoldPct / 100).toFixed(2)}）</div>`;
+      } else if (isAttLuck) {
+        luckHint = `<div class="forecast-mod-tag guard" style="color:#fde047;border-color:rgba(250,204,21,0.5);">🍀 幸運生效中（擊墜資金 ×2）</div>`;
+      } else if (aceGoldPct > 0) {
+        luckHint = `<div class="forecast-mod-tag guard" style="color:#fde047;border-color:rgba(250,204,21,0.5);">👑 ${attAceObj.name}（擊墜資金 +${aceGoldPct}%）</div>`;
+      }
+      const myAceTagsHtml = (myCalc.aceTags && myCalc.aceTags.length > 0)
+        ? myCalc.aceTags.map(t => `<div class="forecast-mod-tag ace">${t}</div>`).join("")
+        : "";
+      const myDefAceTagsHtml = (enemyCalc && enemyCalc.defAceTags && enemyCalc.defAceTags.length > 0)
+        ? enemyCalc.defAceTags.map(t => `<div class="forecast-mod-tag ace">${t}</div>`).join("")
         : "";
       const allyAttackHtml = `
         <div class="forecast-weapon-name" style="color:#93c5fd;">${myWIcon} ${selectedWeapon.name}（${myCalc.offenseType}｜命中 +${selectedWeapon.hitBonus || 0}%）</div>
         <div class="forecast-num">${myCalc.damage} 傷害${dmgSpiritTag}</div>
         <div style="font-size:12px;">命中率：<strong>${myCalc.hitRate}%</strong>${hitSpiritTag} ｜ 爆擊率：<strong style="color:#fde047;">${myCalc.critRate}%</strong></div>
-        ${luckHint}
+        ${myAceTagsHtml}${myDefAceTagsHtml}${luckHint}
       `;
 
       const enemyAttackHtml = counterWeapon
@@ -1668,9 +1704,9 @@ window.SFTW.Game = {
     // 死對頭／特定角色首次交戰前觸發專屬嘴砲對話！
     await this.playBattleDialogueIfNeeded(attacker, defender);
 
-    // 第一段：攻擊方出招
+    // 第一段：攻擊方出招（先攻）
     const defBeforeHp = defender.hp;
-    const strike1 = Combat.resolveStrike(this.state.stage, attacker, defender, weapon, defenseMode);
+    const strike1 = Combat.resolveStrike(this.state.stage, attacker, defender, weapon, defenseMode, { isCounter: false });
     await R.playStrikeAnimation(attacker, defender, weapon, strike1, defBeforeHp);
 
     if (strike1.hit) {
@@ -1709,7 +1745,7 @@ window.SFTW.Game = {
       const counterWeapon = explicitCounterWeapon || Grid.getBestCounterWeapon(defender, attacker);
       if (counterWeapon) {
         const attBeforeHp = attacker.hp;
-        const strike2 = Combat.resolveStrike(this.state.stage, defender, attacker, counterWeapon, "counter");
+        const strike2 = Combat.resolveStrike(this.state.stage, defender, attacker, counterWeapon, "counter", { isCounter: true });
         await R.playStrikeAnimation(defender, attacker, counterWeapon, strike2, attBeforeHp);
 
         if (strike2.hit) {
@@ -1893,14 +1929,14 @@ window.SFTW.Game = {
       // 防呆機制：面對不可擊墜的說得對象（如第 6 話敵對豬大哥），自動預設【🛡️ 防禦】避免反擊誤殺！
       let selectedMode = forbidEnemy ? "guard" : (selectedCounterWeapon ? "counter" : "guard");
 
-      const baseEnemyCalc = Combat.calculateAttack(this.state.stage, enemy, ally, enemyWeapon, "counter");
+      const baseEnemyCalc = Combat.calculateAttack(this.state.stage, enemy, ally, enemyWeapon, "counter", { isCounter: false });
 
       this._pendingDefenseResolve = resolve;
 
       const renderPreview = () => {
-        const enemyCalc = Combat.calculateAttack(this.state.stage, enemy, ally, enemyWeapon, selectedMode);
+        const enemyCalc = Combat.calculateAttack(this.state.stage, enemy, ally, enemyWeapon, selectedMode, { isCounter: false });
         const allyCounterCalc = (selectedMode === "counter" && selectedCounterWeapon)
-          ? Combat.calculateAttack(this.state.stage, ally, enemy, selectedCounterWeapon, "counter")
+          ? Combat.calculateAttack(this.state.stage, ally, enemy, selectedCounterWeapon, "counter", { isCounter: true })
           : null;
 
         let enemyModHtml = "";
@@ -1918,6 +1954,9 @@ window.SFTW.Game = {
         if (ally.buffs.focus) {
           enemyModHtml += `<div class="forecast-mod-tag evade">👁️ 集中生效中（敵方命中 -30%）</div>`;
         }
+        if (enemyCalc.defAceTags && enemyCalc.defAceTags.length > 0) {
+          enemyModHtml += enemyCalc.defAceTags.map(t => `<div class="forecast-mod-tag ace">${t}</div>`).join("");
+        }
 
         const enemyInfoHtml = `
           <div class="forecast-weapon-name" style="color:#fda4af;">${window.SFTW.getWeaponIcon(enemyWeapon)} ${enemyWeapon.name}（${enemyCalc.offenseType}）</div>
@@ -1930,10 +1969,14 @@ window.SFTW.Game = {
         if (selectedMode === "counter" && selectedCounterWeapon && allyCounterCalc) {
           const counterDmgTag = allyCounterCalc.isSoul ? " 🌟" : (allyCounterCalc.isHotblood ? " 🔥" : "");
           const counterHitTag = `${allyCounterCalc.isSurehit ? " 🎯" : ""}${allyCounterCalc.isFocus ? " 👁️" : ""}`;
+          const counterAceHtml = (allyCounterCalc.aceTags && allyCounterCalc.aceTags.length > 0)
+            ? allyCounterCalc.aceTags.map(t => `<div class="forecast-mod-tag ace">${t}</div>`).join("")
+            : "";
           allyInfoHtml = `
             <div class="forecast-weapon-name" style="color:#93c5fd;">反擊：${window.SFTW.getWeaponIcon(selectedCounterWeapon)} ${selectedCounterWeapon.name}（命中 +${selectedCounterWeapon.hitBonus || 0}%）</div>
             <div class="forecast-num">${allyCounterCalc.damage} 傷害${counterDmgTag}</div>
             <div style="font-size:12px;">命中率：<strong>${allyCounterCalc.hitRate}%</strong>${counterHitTag} ｜ 爆擊率：<strong style="color:#fde047;">${allyCounterCalc.critRate}%</strong></div>
+            ${counterAceHtml}
           `;
         } else if (selectedMode === "guard") {
           allyInfoHtml = `
@@ -2057,6 +2100,7 @@ window.SFTW.Game = {
     for (const u of this.state.units) {
       if (u.hp > 0) {
         u.hasMoved = false;
+        u.movedThisTurn = false;
         u.hasActed = false;
         if (u.faction === "player") {
           u.buffs.surehit = false;
@@ -2064,6 +2108,42 @@ window.SFTW.Game = {
           u.buffs.ironwall = false;
           u.buffs.focus = false;
           u.buffs.snipe = false;
+        }
+      }
+    }
+
+    // 👑 我方回合開始 ACE 王牌被動觸發（愛麗絲 SP +5、人魚公主周圍 1 格友軍回復 8% HP）
+    const Grid = window.SFTW.Grid;
+    for (const u of this.state.units) {
+      if (u.faction !== "player" || u.hp <= 0) continue;
+      const ace = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(u) : null;
+      const eff = ace && ace.effects ? ace.effects : null;
+      if (!eff) continue;
+
+      if (eff.spRegenPerTurn && u.sp < u.maxSp) {
+        const beforeSp = u.sp;
+        u.sp = Math.min(u.maxSp, u.sp + eff.spRegenPerTurn);
+        const gainedSp = u.sp - beforeSp;
+        if (gainedSp > 0) {
+          R.addLog(`👑 【${u.pilotName}】王牌《${ace.name}》：SP 自動回復 +${gainedSp}（${u.sp}/${u.maxSp}）！`, false);
+        }
+      }
+
+      if (eff.auraHealRange && eff.auraHealPct) {
+        const healedNames = [];
+        for (const ally of this.state.units) {
+          if (ally.faction !== "player" || ally.hp <= 0 || ally.id === u.id || ally.hp >= ally.maxHp) continue;
+          const d = Grid.distance(u.x, u.y, ally.x, ally.y);
+          if (d >= 1 && d <= eff.auraHealRange) {
+            const healVal = Math.max(1, Math.round(ally.maxHp * eff.auraHealPct));
+            const beforeHp = ally.hp;
+            ally.hp = Math.min(ally.maxHp, ally.hp + healVal);
+            const actual = ally.hp - beforeHp;
+            if (actual > 0) healedNames.push(`${ally.pilotName} +${actual} HP`);
+          }
+        }
+        if (healedNames.length > 0) {
+          R.addLog(`👑 【${u.pilotName}】王牌《${ace.name}》治癒歌聲響起：${healedNames.join("、")}！`, true);
         }
       }
     }
@@ -2342,6 +2422,9 @@ window.SFTW.Game = {
           window.SFTW.Campaign.discoverUnit((uDef.overrides && (uDef.overrides.codexId || uDef.overrides.forceTemplateKey)) || uDef.templateId);
         }
         this.state.units.push(newUnit);
+        if (newUnit.faction === "player" && this.state.deployedTemplateIds) {
+          this.state.deployedTemplateIds.add(newUnit.templateId);
+        }
         lastSpawned = newUnit;
         const tag = newUnit.faction === "player"
           ? "✨ 我方增援"
@@ -2416,15 +2499,34 @@ window.SFTW.Game = {
       this.state.defeatedEnemies++;
       const baseBounty = unit.bounty || 0;
       const isLuck = !!(killer && killer.faction === "player" && killer.buffs && killer.buffs.luck);
-      const bounty = isLuck ? baseBounty * 2 : baseBounty;
+      const killerAce = (killer && killer.faction === "player" && window.SFTW.getActiveAceBonus)
+        ? window.SFTW.getActiveAceBonus(killer)
+        : null;
+      const aceGoldBonusPct = (killerAce && killerAce.effects && killerAce.effects.goldBonusPct)
+        ? killerAce.effects.goldBonusPct
+        : 0;
+      // 資金加成採「相加制」：基礎 1.0 + 幸運(+1.0) + ACE(+0.15 / +0.20)
+      const totalGoldMult = 1 + (isLuck ? 1 : 0) + aceGoldBonusPct;
+      const bounty = Math.round(baseBounty * totalGoldMult);
       if (isLuck) {
         killer.buffs.luck = false;
       }
       this.state.stageGoldEarned += bounty;
       const newTotalGold = window.SFTW.Campaign.addGold(bounty);
-      const luckTag = isLuck ? " 🍀【幸運 ×2！】" : "";
+      const bonusTags = [];
+      if (isLuck) bonusTags.push("🍀 幸運 +100%");
+      if (aceGoldBonusPct > 0) bonusTags.push(`👑 ${killerAce.name} +${Math.round(aceGoldBonusPct * 100)}%`);
+      const luckTag = bonusTags.length > 0 ? ` 【${bonusTags.join(" ＋ ")} ＝ ×${totalGoldMult.toFixed(2).replace(/\.00$/, "")}】` : "";
       R.addLog(`💥 ${unit.pilotName}（${unit.mechName}）被擊墜！${luckTag}💰 獲得 ${bounty.toLocaleString()} G（總資金 ${newTotalGold.toLocaleString()} G）！`, true);
-      return { bounty, baseBounty, isLuck, newTotalGold };
+      return {
+        bounty,
+        baseBounty,
+        isLuck,
+        aceGoldBonusPct,
+        aceGoldName: aceGoldBonusPct > 0 ? killerAce.name : null,
+        totalGoldMult,
+        newTotalGold
+      };
     } else {
       const repairCost = unit.repairCost || 0;
       this.state.destroyedAllies.push({
@@ -2471,7 +2573,17 @@ window.SFTW.Game = {
         R.addLog(`💀 【${ally.pilotName}】擊破數 +1（累計 ${killRes.kills} 台）！`, killRes.justReachedAce);
         if (killRes.justReachedAce) {
           window.SFTW.AudioAdapter.playLevelUp();
-          R.addLog(`👑 ACE 王牌覺醒！【${ally.pilotName}】達成 ${window.SFTW.ACE_KILL_THRESHOLD || 50} 擊破，解鎖王牌特殊能力【${killRes.aceBonus.name}】！`, true);
+          // 若覺醒附帶永久移動力加成（例：豬大哥移動 +1），立即套用至場上實例
+          if (killRes.aceBonus && killRes.aceBonus.effects && killRes.aceBonus.effects.moveBonus) {
+            ally.move = (ally.move || 4) + killRes.aceBonus.effects.moveBonus;
+          }
+          if (killRes.sharedWithPair && killRes.pairAceBonus) {
+            const pairTpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[killRes.pairId];
+            const pairName = pairTpl ? pairTpl.pilotName : "搭檔";
+            R.addLog(`👑 雙核 ACE 王牌同步覺醒！【${ally.pilotName}】＆【${pairName}】共享達成 ${window.SFTW.ACE_KILL_THRESHOLD || 50} 擊破，雙雙解鎖【${killRes.aceBonus.name}】＆【${killRes.pairAceBonus.name}】！`, true);
+          } else {
+            R.addLog(`👑 ACE 王牌覺醒！【${ally.pilotName}】達成 ${window.SFTW.ACE_KILL_THRESHOLD || 50} 擊破，解鎖王牌特殊能力【${killRes.aceBonus.name}】！`, true);
+          }
         }
       }
     }
@@ -2497,16 +2609,44 @@ window.SFTW.Game = {
     const totalRepairCost = destroyedAllies.reduce((sum, u) => sum + (u.repairCost || 0), 0);
     const repairCharged = deductRepair ? totalRepairCost : 0;
 
+    // 👑 通關專屬 ACE 獎金（例：錫鐵人【鋼鐵紅心】出擊並通關即額外獲得 +10,000 G！）
+    const aceClearBonuses = [];
+    let totalAceClearGold = 0;
+    if (deductRepair && window.SFTW.Campaign) {
+      const deployedSet = new Set(this.state.deployedTemplateIds || []);
+      for (const u of (this.state.units || [])) {
+        if (u && u.faction === "player" && u.templateId) {
+          deployedSet.add(u.templateId);
+        }
+      }
+      for (const tid of deployedSet) {
+        const ace = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(tid) : null;
+        if (ace && ace.effects && ace.effects.stageClearGoldBonus > 0) {
+          const bonusAmt = ace.effects.stageClearGoldBonus;
+          const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[tid];
+          const pilotName = tpl ? tpl.pilotName : tid;
+          window.SFTW.Campaign.addGold(bonusAmt);
+          totalAceClearGold += bonusAmt;
+          aceClearBonuses.push({ templateId: tid, pilotName, aceName: ace.name, amount: bonusAmt });
+          if (window.SFTW.Renderer && window.SFTW.Renderer.addLog) {
+            window.SFTW.Renderer.addLog(`👑 【${pilotName}】王牌《${ace.name}》出擊通關獎金：+${bonusAmt.toLocaleString()} G！`, true);
+          }
+        }
+      }
+    }
+
     if (repairCharged > 0) {
       window.SFTW.Campaign.addGold(-repairCharged);
     }
 
     return {
       goldEarned,
+      aceClearBonuses,
+      totalAceClearGold,
       destroyedAllies,
       totalRepairCost,
       repairCharged,
-      netGold: goldEarned - repairCharged,
+      netGold: goldEarned + totalAceClearGold - repairCharged,
       currentGold: window.SFTW.Campaign.getGold()
     };
   },
@@ -2572,6 +2712,28 @@ window.SFTW.Game = {
         onSelectCodexSubTab: (sub) => {
           window.SFTW.AudioAdapter.playClick();
           this.intermissionState.codexSubTab = sub;
+          this.renderIntermissionView();
+        },
+        onSetPilotKills: (uid, kills) => {
+          const res = window.SFTW.Campaign.setPilotKills(uid, kills);
+          if (res) {
+            if (res.isAce) window.SFTW.AudioAdapter.playLevelUp();
+            else window.SFTW.AudioAdapter.playClick();
+            const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[uid];
+            const name = tpl ? tpl.pilotName : uid;
+            const pairNote = res.sharedWithPair ? "（糖果屋兄妹同步）" : "";
+            window.SFTW.Renderer.showSaveToast(`🧪 【${name}】擊破數已設為 ${res.kills} 台${res.isAce ? "（👑 ACE 已覺醒！）" : ""}${pairNote}`);
+            this.renderIntermissionView();
+          }
+        },
+        onSetAllPilotKills: (kills) => {
+          const next = window.SFTW.Campaign.setAllPilotKills(kills);
+          if (next >= (window.SFTW.ACE_KILL_THRESHOLD || 50)) {
+            window.SFTW.AudioAdapter.playLevelUp();
+          } else {
+            window.SFTW.AudioAdapter.playClick();
+          }
+          window.SFTW.Renderer.showSaveToast(`🧪 全隊擊破數已統一設為 ${next} 台${next >= 50 ? "（👑 全員 ACE！）" : ""}`);
           this.renderIntermissionView();
         }
       },

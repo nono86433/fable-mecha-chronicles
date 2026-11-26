@@ -70,7 +70,9 @@ window.SFTW.Achievements = [
       const set = new Set((camp.data.achStats && Array.isArray(camp.data.achStats.acePilots)) ? camp.data.achStats.acePilots : []);
       for (const [id, p] of Object.entries(camp.data.pilots || {})) {
         if (p && (p.kills || 0) >= threshold) {
-          set.add(camp.getUpgradeKey(id));
+          set.add(id);
+          const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[id];
+          if (tpl && tpl.transformPair) set.add(tpl.transformPair);
         }
       }
       return { cur: Math.min(set.size, req), max: req, unit: "位" };
@@ -243,24 +245,111 @@ window.SFTW.Achievements = [
 ];
 
 /**
- * 各駕駛員 50 擊破 ACE 王牌特殊能力清單（預留欄位框架，後續可逐一補上專屬效果數值！）
+ * 各駕駛員 50 擊破 ACE 王牌特殊能力清單（v2 平衡精調版，全員 15 人專屬被動）
+ * - 資金加成採「相加制」：例如 +20% 搭配幸運 (+100%) = 總倍率 ×2.20
+ * - 糖果屋兄妹（hansel / gretel）共用累計擊破數，合計滿 50 殺即兩人同時覺醒 ACE！
  */
 window.SFTW.PilotAceBonuses = {
-  redhood:        { name: "赤紅王牌（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  pinocchio:      { name: "誠實匠師（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  brickpig:       { name: "鋼筋要塞（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  scarecrow:      { name: "超智戰術（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  tinman:         { name: "鋼鐵紅心（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  lion:           { name: "百獸霸氣（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  cinderella:     { name: "午夜舞者（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  strawpig:       { name: "極速草屋（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  sleepingbeauty: { name: "深眠領域（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  woodpig:        { name: "千年木魂（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  snowwhite:      { name: "極光魔鏡（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  alice:          { name: "量子茶會（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  mermaid:        { name: "潮汐歌姬（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  hansel:         { name: "薑餅壁壘（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" },
-  gretel:         { name: "糖霜疾風（能力待補充）",   desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" }
+  redhood: {
+    name: "赤紅王牌",
+    desc: "格鬥武器傷害 +8%，且精神力【熱血】SP 消耗由 35 降為 30。",
+    effects: { meleeDmgPct: 0.08, spiritCostOverrides: { hotblood: 30 } }
+  },
+  pinocchio: {
+    name: "誠實匠師",
+    desc: "【修理】距離擴大至 1～2 格，且修理回復量 +30%。",
+    effects: { repairRange: 2, repairHealPct: 0.30 }
+  },
+  brickpig: {
+    name: "鋼筋要塞",
+    desc: "所受最終傷害 -10%，且反擊時傷害 +12%。",
+    effects: { damageTakenPct: -0.10, counterDmgPct: 0.12 }
+  },
+  scarecrow: {
+    name: "超智戰術",
+    desc: "遠程武器命中率 +15%、爆擊率 +15%。",
+    effects: { rangedHitBonus: 15, rangedCritBonus: 15 }
+  },
+  tinman: {
+    name: "鋼鐵紅心",
+    desc: "只要本關出擊並通關，過關結算額外獲得 +10,000 G 獎金。",
+    effects: { stageClearGoldBonus: 10000 }
+  },
+  lion: {
+    name: "百獸霸氣",
+    desc: "主動攻擊（先攻）時傷害 +12%、爆擊率 +10%。",
+    effects: { initiateDmgPct: 0.12, initiateCritBonus: 10 }
+  },
+  cinderella: {
+    name: "午夜舞者",
+    desc: "迴避率 +8%，且反擊時傷害 +15%。",
+    effects: { evadeBonus: 8, counterDmgPct: 0.15 }
+  },
+  strawpig: {
+    name: "極速草屋",
+    desc: "機體移動力永久 +1，且擊破敵機獲得資金 +20%（與幸運相加計算）。",
+    effects: { moveBonus: 1, goldBonusPct: 0.20 }
+  },
+  sleepingbeauty: {
+    name: "深眠領域",
+    desc: "本回合未移動直接攻擊時，傷害 +15%、命中率 +12%。",
+    effects: { stationaryDmgPct: 0.15, stationaryHitBonus: 12 }
+  },
+  woodpig: {
+    name: "千年木魂",
+    desc: "近戰（格鬥）傷害 +10%，且攻擊時無視敵方地形防禦加成。",
+    effects: { meleeDmgPct: 0.10, ignoreTerrainDef: true }
+  },
+  snowwhite: {
+    name: "極光魔鏡",
+    desc: "射擊武器傷害 +10%，且擊破敵機獲得資金 +15%（與幸運相加計算）。",
+    effects: { rangedDmgPct: 0.10, goldBonusPct: 0.15 }
+  },
+  alice: {
+    name: "量子茶會",
+    desc: "出擊首回合自動附加【⚡ 加速】，且每回合我方階段開始回復 SP +5。",
+    effects: { startWithAccel: true, spRegenPerTurn: 5 }
+  },
+  mermaid: {
+    name: "潮汐歌姬",
+    desc: "【祝福】SP 消耗 50→40、【信賴】25→20；每回合開始周圍 1 格友軍回復 8% HP。",
+    effects: { spiritCostOverrides: { bless: 40, trust: 20 }, auraHealRange: 1, auraHealPct: 0.08 }
+  },
+  hansel: {
+    name: "薑餅壁壘",
+    desc: "所受最終傷害 -10%，【鐵壁】SP 消耗 20→12。（與葛蕾特共用 50 殺雙人覺醒）",
+    effects: { damageTakenPct: -0.10, spiritCostOverrides: { ironwall: 12 } }
+  },
+  gretel: {
+    name: "糖霜疾風",
+    desc: "爆擊率 +15%，且爆擊傷害倍率由 1.5× 提升至 1.6×。（與漢賽爾共用 50 殺雙人覺醒）",
+    effects: { critBonus: 15, critMultiplier: 1.6 }
+  }
+};
+
+/**
+ * 取得指定單位／駕駛員目前「已覺醒」的 ACE 王牌能力物件（未達 50 殺回傳 null）
+ */
+window.SFTW.getActiveAceBonus = function getActiveAceBonus(unitOrId) {
+  if (!unitOrId) return null;
+  let id = null;
+  let isAce = false;
+  if (typeof unitOrId === "string") {
+    id = unitOrId;
+    isAce = !!(window.SFTW.Campaign && window.SFTW.Campaign.isPilotAce(id));
+  } else {
+    if (unitOrId.faction && unitOrId.faction !== "player") return null;
+    id = unitOrId.templateId || unitOrId.spriteId || null;
+    if (typeof unitOrId.isAce === "boolean") {
+      isAce = unitOrId.isAce;
+    } else if (id && window.SFTW.Campaign) {
+      isAce = window.SFTW.Campaign.isPilotAce(id);
+    }
+  }
+  if (!id || !isAce) return null;
+  if (String(id).startsWith("redhood")) id = "redhood";
+  const bonus = window.SFTW.PilotAceBonuses && window.SFTW.PilotAceBonuses[id];
+  return bonus || null;
 };
 
 /**
@@ -581,7 +670,11 @@ window.SFTW.Campaign = {
       for (const [id, p] of Object.entries(this.data.pilots)) {
         const k = (p && p.kills) || 0;
         if (k > this.data.achStats.maxPilotKills) this.data.achStats.maxPilotKills = k;
-        if (k >= aceReq) aceSet.add(this.getUpgradeKey(id));
+        if (k >= aceReq) {
+          aceSet.add(id);
+          const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[id];
+          if (tpl && tpl.transformPair) aceSet.add(tpl.transformPair);
+        }
       }
       this.data.achStats.fullUpgradedUnits = Array.from(fullSet);
       this.data.achStats.acePilots = Array.from(aceSet);
@@ -667,6 +760,7 @@ window.SFTW.Campaign = {
       triggeredScriptedEvents: Array.from(gameState.triggeredScriptedEvents || []),
       defeatedEnemies: gameState.defeatedEnemies || 0,
       stageGoldEarned: gameState.stageGoldEarned || 0,
+      deployedTemplateIds: Array.from(gameState.deployedTemplateIds || []),
       destroyedAllies: JSON.parse(JSON.stringify(gameState.destroyedAllies || [])),
       reason,
       savedAt: Date.now()
@@ -766,7 +860,11 @@ window.SFTW.Campaign = {
       for (const [id, p] of Object.entries(this.data.pilots || {})) {
         const k = (p && p.kills) || 0;
         bestKills = Math.max(bestKills, k);
-        if (k >= aceReq) aceSet.add(this.getUpgradeKey(id));
+        if (k >= aceReq) {
+          aceSet.add(id);
+          const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[id];
+          if (tpl && tpl.transformPair) aceSet.add(tpl.transformPair);
+        }
       }
     }
     const prevAchStats = (this.data && this.data.achStats)
@@ -1277,24 +1375,37 @@ window.SFTW.Campaign = {
     if (typeof this.data.pilots[templateId].kills !== "number") {
       this.data.pilots[templateId].kills = 0;
     }
+    // 雙核變形機（糖果屋兄妹 hansel ⇄ gretel）：自動同步共享擊破數！
+    if (tpl.transformPair && window.SFTW.UnitTemplates[tpl.transformPair]) {
+      const pairId = tpl.transformPair;
+      if (!this.data.pilots[pairId]) {
+        this.data.pilots[pairId] = this.buildDefaultPilotState(pairId);
+      }
+      const shared = Math.max(this.data.pilots[templateId].kills || 0, this.data.pilots[pairId].kills || 0);
+      this.data.pilots[templateId].kills = shared;
+      this.data.pilots[pairId].kills = shared;
+    }
     return this.data.pilots[templateId];
   },
 
   getPilotAceBonus(templateId) {
+    const key = String(templateId || "").startsWith("redhood") ? "redhood" : templateId;
     const map = window.SFTW.PilotAceBonuses || {};
-    return map[templateId] || { name: "王牌駕駛員（能力待補充）", desc: "累計擊破 50 台敵機覺醒！專屬王牌特殊能力預留欄位。" };
+    return map[key] || { name: "王牌駕駛員", desc: "累計擊破 50 台敵機覺醒！", effects: {} };
   },
 
   isPilotAce(templateId) {
-    const p = this.getPilotProgress(templateId);
+    const key = String(templateId || "").startsWith("redhood") ? "redhood" : templateId;
+    const p = this.getPilotProgress(key);
     return (p.kills || 0) >= (window.SFTW.ACE_KILL_THRESHOLD || 50);
   },
 
   addPilotKill(templateId, count = 1) {
     if (!this.data) this.load();
-    const tpl = window.SFTW.UnitTemplates[templateId];
+    const key = String(templateId || "").startsWith("redhood") ? "redhood" : templateId;
+    const tpl = window.SFTW.UnitTemplates[key];
     if (!tpl || tpl.faction !== "player" || count <= 0) return null;
-    const p = this.getPilotProgress(templateId);
+    const p = this.getPilotProgress(key);
     const pairId = (tpl.transformPair && window.SFTW.UnitTemplates[tpl.transformPair]) ? tpl.transformPair : null;
     const pairPilot = pairId ? this.getPilotProgress(pairId) : null;
     const threshold = window.SFTW.ACE_KILL_THRESHOLD || 50;
@@ -1309,10 +1420,8 @@ window.SFTW.Campaign = {
       achSt.maxPilotKills = nextKills;
     }
     if (nextKills >= threshold) {
-      const pilotKey = this.getUpgradeKey(templateId);
-      if (!achSt.acePilots.includes(pilotKey)) {
-        achSt.acePilots.push(pilotKey);
-      }
+      if (!achSt.acePilots.includes(key)) achSt.acePilots.push(key);
+      if (pairId && !achSt.acePilots.includes(pairId)) achSt.acePilots.push(pairId);
     }
     const justReachedAce = before < threshold && nextKills >= threshold;
     this.checkAchievements(true);
@@ -1322,9 +1431,57 @@ window.SFTW.Campaign = {
       isAce: nextKills >= threshold,
       justReachedAce,
       remainingToAce: Math.max(0, threshold - nextKills),
-      aceBonus: this.getPilotAceBonus(templateId),
+      aceBonus: this.getPilotAceBonus(key),
+      pairAceBonus: pairId ? this.getPilotAceBonus(pairId) : null,
+      pairId,
       sharedWithPair: !!pairPilot
     };
+  },
+
+  /**
+   * 測試工具專用：直接設定指定駕駛員的擊破數（支援糖果屋兄妹同步，方便驗收 ACE 王牌能力！）
+   */
+  setPilotKills(templateId, targetKills) {
+    if (!this.data) this.load();
+    const key = String(templateId || "").startsWith("redhood") ? "redhood" : templateId;
+    const tpl = window.SFTW.UnitTemplates[key];
+    if (!tpl || tpl.faction !== "player") return null;
+    const nextKills = Math.max(0, Math.min(999, Math.floor(Number(targetKills) || 0)));
+    const p = this.getPilotProgress(key);
+    const pairId = (tpl.transformPair && window.SFTW.UnitTemplates[tpl.transformPair]) ? tpl.transformPair : null;
+    const pairPilot = pairId ? this.getPilotProgress(pairId) : null;
+    p.kills = nextKills;
+    if (pairPilot) pairPilot.kills = nextKills;
+
+    const threshold = window.SFTW.ACE_KILL_THRESHOLD || 50;
+    const achSt = this.ensureAchStats();
+    if (nextKills > (achSt.maxPilotKills || 0)) {
+      achSt.maxPilotKills = nextKills;
+    }
+    if (nextKills >= threshold) {
+      if (!achSt.acePilots.includes(key)) achSt.acePilots.push(key);
+      if (pairId && !achSt.acePilots.includes(pairId)) achSt.acePilots.push(pairId);
+    }
+    this.checkAchievements(false);
+    this.save();
+    return {
+      kills: nextKills,
+      isAce: nextKills >= threshold,
+      aceBonus: this.getPilotAceBonus(key),
+      sharedWithPair: !!pairPilot
+    };
+  },
+
+  /**
+   * 測試工具專用：一鍵批次設定格納庫所有駕駛員的擊破數
+   */
+  setAllPilotKills(targetKills) {
+    if (!this.data) this.load();
+    const nextKills = Math.max(0, Math.min(999, Math.floor(Number(targetKills) || 0)));
+    for (const id of (this.data.roster || [])) {
+      this.setPilotKills(id, nextKills);
+    }
+    return nextKills;
   },
 
   /**
@@ -1365,6 +1522,13 @@ window.SFTW.Campaign = {
     else if (fullBonusId === "range_plus_1") weaponRangeBonus = 1;
     else if (fullBonusId === "crit_plus_10pct") critBonusPct = 10;
 
+    const isAceNow = isPlayer && (pilot.kills || 0) >= (window.SFTW.ACE_KILL_THRESHOLD || 50);
+    const aceBonusObj = this.getPilotAceBonus(keyId);
+    // ACE 永久屬性加成（例：豬大哥移動力 +1）
+    if (isAceNow && aceBonusObj && aceBonusObj.effects && aceBonusObj.effects.moveBonus) {
+      move += aceBonusObj.effects.moveBonus;
+    }
+
     return {
       maxHp,
       armor,
@@ -1376,8 +1540,8 @@ window.SFTW.Campaign = {
       isMaxLevel: pilot.level >= (window.SFTW.MAX_PILOT_LEVEL || 30),
       exp: pilot.level >= (window.SFTW.MAX_PILOT_LEVEL || 30) ? 0 : pilot.exp,
       kills: pilot.kills || 0,
-      isAce: (pilot.kills || 0) >= (window.SFTW.ACE_KILL_THRESHOLD || 50),
-      aceBonus: this.getPilotAceBonus(keyId),
+      isAce: isAceNow,
+      aceBonus: aceBonusObj,
       weaponLevel: weaponLv,
       weaponBonus: weaponLv * cfg.weaponStep,
       weaponRangeBonus,
