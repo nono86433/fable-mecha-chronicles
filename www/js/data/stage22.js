@@ -67,7 +67,7 @@ window.SFTW.Stage22 = {
       x: 2,
       y: 1,
       customName: "邪惡繼母・特蕾梅（最終清算型）",
-      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 31900, armor: 240, mobility: 104, bounty: 29700, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
+      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 31900, armor: 240, mobility: 104, bounty: 22000, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
     },
     {
       id: "u22_boss_queen",
@@ -75,7 +75,7 @@ window.SFTW.Stage22 = {
       x: 7,
       y: 1,
       customName: "壞皇后・米勒（真・魔鏡女皇）",
-      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 36900, armor: 250, mobility: 110, bounty: 37800, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
+      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 36900, armor: 250, mobility: 110, bounty: 28000, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
     },
     {
       id: "u22_boss_witch",
@@ -83,7 +83,7 @@ window.SFTW.Stage22 = {
       x: 12,
       y: 1,
       customName: "黑魔女・梅菲絲（終焉荊棘型）",
-      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 33100, armor: 242, mobility: 112, bounty: 32400, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
+      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 33100, armor: 242, mobility: 112, bounty: 24000, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
     }
   ],
 

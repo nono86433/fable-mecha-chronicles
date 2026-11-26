@@ -2724,9 +2724,6 @@ window.SFTW.Game = {
         window.SFTW.Campaign.setRedhoodState("injured");
       } else if (stId === 10) {
         window.SFTW.Campaign.setRedhoodState("mk2");
-        // 第 10 話突破獎勵：格林聯邦格納庫補給贊助 100,000 G！
-        window.SFTW.Campaign.addGold(100000);
-        R.addLog("💰 作戰資助！格林反抗軍秘密工坊撥發【100,000 G】後繼機維護整備金！", true);
         // 第 10 話結束：彈出 A／B 分支路線選擇視窗！
         const chosenRoute = await R.promptRouteChoice();
         window.SFTW.Campaign.setSelectedRoute(chosenRoute);
@@ -2738,9 +2735,6 @@ window.SFTW.Game = {
         window.SFTW.Campaign.unlockUnit("snowwhite");
         window.SFTW.Campaign.unlockUnit("mermaid");
         window.SFTW.Campaign.unlockUnit("alice");
-        // 路線大會師獎勵：150,000 G！
-        window.SFTW.Campaign.addGold(150000);
-        R.addLog("💰 路線合流獎勵！白雪水晶礦坑與奇境物資匯整，獲得【150,000 G】重大資助！", true);
       } else if (stId === "11B") {
         window.SFTW.Campaign.unlockUnit("mermaid");
       } else if (stId === "13B") {
@@ -2749,8 +2743,6 @@ window.SFTW.Game = {
         // B 線第 14 話完結：與 A 線豬二哥＆白雪公主合流！
         window.SFTW.Campaign.unlockUnit("woodpig");
         window.SFTW.Campaign.unlockUnit("snowwhite");
-        window.SFTW.Campaign.addGold(150000);
-        R.addLog("💰 路線合流獎勵！奇境聲納物資匯整，獲得【150,000 G】重大資助！", true);
       } else if (stId === 16) {
         window.SFTW.Campaign.unlockUnit("hansel");
       } else if (stId === 17) {
@@ -2760,8 +2752,6 @@ window.SFTW.Game = {
       } else if (stId === 19) {
         R.addLog("🦁 新武裝覺醒！【勇氣獅王機】習得《百獸霸王・黃金咆哮砲》、【誠實木偶號】習得《誠實極限・萬米電磁長鼻砲》！", true);
       } else if (stId === 20) {
-        window.SFTW.Campaign.addGold(200000);
-        R.addLog("💰 皇城突破物資！繳獲帝國前哨軍費儲備【200,000 G】！最終五連戰全面升級！", true);
         R.addLog("⏰ 新武裝覺醒！【懷錶量子機】習得《量子時停・懷錶終焉斬》、【糖果屋兄妹雙形態】覺醒終極必殺！最終五連戰正式開放 10 機出擊！", true);
       } else if (stId === 24) {
         R.addLog("🔥 最終奧義覺醒！【紅帽二號機 RED-02】習得《紅蓮星爆・雙斧連斬》，準備迎戰最終第 25 話外婆！", true);

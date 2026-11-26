@@ -69,7 +69,7 @@ window.SFTW.Stage24 = {
       x: 7,
       y: 1,
       customName: "暗影格林 AI（終焉黑暗要塞）",
-      overrides: { isBoss: true, bossTier: "main", level: 21, maxHp: 60000, armor: 284, mobility: 106, bounty: 74300, weaponPowerMult: 1.24, pilotStatMult: 1.24 }
+      overrides: { isBoss: true, bossTier: "main", level: 21, maxHp: 60000, armor: 284, mobility: 106, bounty: 55000, weaponPowerMult: 1.24, pilotStatMult: 1.24 }
     }
   ],
 

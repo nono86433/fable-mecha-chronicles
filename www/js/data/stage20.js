@@ -64,7 +64,7 @@ window.SFTW.Stage20 = {
       x: 7,
       y: 1,
       customName: "無頭騎士・杜拉漢",
-      overrides: { isBoss: true, bossTier: "main", level: 17, maxHp: 43100, armor: 246, mobility: 116, bounty: 47300, weaponPowerMult: 1.18, pilotStatMult: 1.18 }
+      overrides: { isBoss: true, bossTier: "main", level: 17, maxHp: 43100, armor: 246, mobility: 116, bounty: 35000, weaponPowerMult: 1.18, pilotStatMult: 1.18 }
     }
   ],
 

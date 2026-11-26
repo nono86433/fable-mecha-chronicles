@@ -61,7 +61,7 @@ window.SFTW.Stage18 = {
       x: 7,
       y: 0,
       customName: "冰雪女王・弗蘿絲特",
-      overrides: { isBoss: true, bossTier: "main", level: 15, maxHp: 35000, armor: 222, mobility: 108, bounty: 35800, weaponPowerMult: 1.16, pilotStatMult: 1.16 }
+      overrides: { isBoss: true, bossTier: "main", level: 15, maxHp: 35000, armor: 222, mobility: 108, bounty: 26500, weaponPowerMult: 1.16, pilotStatMult: 1.16 }
     }
   ],
 

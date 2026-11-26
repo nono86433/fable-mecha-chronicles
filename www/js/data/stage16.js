@@ -63,7 +63,7 @@ window.SFTW.Stage16 = {
       x: 7,
       y: 1,
       customName: "糖果女巫・焦糖魔女",
-      overrides: { isBoss: true, bossTier: "main", level: 13, maxHp: 30000, armor: 220, bounty: 29000, weaponPowerMult: 1.12, pilotStatMult: 1.12 }
+      overrides: { isBoss: true, bossTier: "main", level: 13, maxHp: 30000, armor: 220, bounty: 21500, weaponPowerMult: 1.12, pilotStatMult: 1.12 }
     }
   ],
 
@@ -74,7 +74,7 @@ window.SFTW.Stage16 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u16_sub_wolf", templateId: "wolf_boss_s2", x: 13, y: 3, customName: "大野狼・沃爾夫（盜版試產督導）", overrides: { isBoss: true, bossTier: "sub", level: 13, maxHp: 22300, armor: 204, mobility: 98, bounty: 18200, weaponPowerMult: 1.28, pilotStatMult: 1.28 } },
+        { id: "u16_sub_wolf", templateId: "wolf_boss_s2", x: 13, y: 3, customName: "大野狼・沃爾夫（盜版試產督導）", overrides: { isBoss: true, bossTier: "sub", level: 13, maxHp: 22300, armor: 204, mobility: 98, bounty: 13500, weaponPowerMult: 1.28, pilotStatMult: 1.28 } },
         { id: "u16_r1", templateId: "wolf_demolisher", x: 13, y: 4, customName: "野狼護衛砲兵 A", overrides: { level: 13, maxHp: 8500, armor: 182, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
         { id: "u16_r2", templateId: "clock_knight",    x: 1,  y: 3, customName: "工廠支援騎士 B", overrides: { level: 13, maxHp: 8500, armor: 180, weaponPowerMult: 1.28, pilotStatMult: 1.26 } }
       ],

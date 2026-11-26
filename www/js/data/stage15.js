@@ -58,7 +58,7 @@ window.SFTW.Stage15 = {
       x: 4,
       y: 2,
       customName: "黑魔女・梅菲絲（洗腦操控）",
-      overrides: { isBoss: true, bossTier: "sub", level: 12, maxHp: 19400, armor: 194, mobility: 96, bounty: 14900, weaponPowerMult: 1.24, pilotStatMult: 1.24 }
+      overrides: { isBoss: true, bossTier: "sub", level: 12, maxHp: 19400, armor: 194, mobility: 96, bounty: 11000, weaponPowerMult: 1.24, pilotStatMult: 1.24 }
     },
     {
       id: "u15_boss_giant",
@@ -66,7 +66,7 @@ window.SFTW.Stage15 = {
       x: 9,
       y: 2,
       customName: "雲端巨人・泰坦（洗腦態）",
-      overrides: { isBoss: true, bossTier: "main", level: 12, maxHp: 28100, armor: 232, bounty: 26300, weaponPowerMult: 1.12, pilotStatMult: 1.12 }
+      overrides: { isBoss: true, bossTier: "main", level: 12, maxHp: 28100, armor: 232, bounty: 19500, weaponPowerMult: 1.12, pilotStatMult: 1.12 }
     }
   ],
 

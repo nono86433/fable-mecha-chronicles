@@ -61,7 +61,7 @@ window.SFTW.Stage19 = {
       x: 7,
       y: 1,
       customName: "帝國黃金護城龍",
-      overrides: { isBoss: true, bossTier: "main", level: 16, maxHp: 40000, armor: 248, bounty: 40500, weaponPowerMult: 1.18, pilotStatMult: 1.18 }
+      overrides: { isBoss: true, bossTier: "main", level: 16, maxHp: 40000, armor: 248, bounty: 30000, weaponPowerMult: 1.18, pilotStatMult: 1.18 }
     }
   ],
 

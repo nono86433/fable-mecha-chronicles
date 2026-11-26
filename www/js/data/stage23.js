@@ -69,7 +69,7 @@ window.SFTW.Stage23 = {
       x: 7,
       y: 1,
       customName: "大野狼・沃爾夫（黑核狼皇 Phase 1）",
-      overrides: { isBoss: true, bossTier: "main", level: 20, maxHp: 35000, armor: 250, mobility: 110, bounty: 29700, weaponPowerMult: 1.55, pilotStatMult: 1.55 }
+      overrides: { isBoss: true, bossTier: "main", level: 20, maxHp: 35000, armor: 250, mobility: 110, bounty: 22000, weaponPowerMult: 1.55, pilotStatMult: 1.55 }
     }
   ],
 
@@ -95,7 +95,7 @@ window.SFTW.Stage23 = {
             maxHp: 35000,
             armor: 242,
             mobility: 112,
-            bounty: 48600,
+            bounty: 36000,
             weaponPowerMult: 1.50,
             pilotStatMult: 1.50,
             initialBuff: { id: "wolf_omega", icon: "🐺", label: "黑核極限超載（全能力 +25%）", multiplier: 1.25 }

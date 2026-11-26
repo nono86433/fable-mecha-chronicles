@@ -68,7 +68,7 @@ window.SFTW.Stage21 = {
       x: 7,
       y: 0,
       customName: "虎克船長・鐵鉤（外海艦隊大將）",
-      overrides: { isBoss: true, bossTier: "main", level: 18, maxHp: 47500, armor: 256, mobility: 110, bounty: 51300, weaponPowerMult: 1.22, pilotStatMult: 1.22 }
+      overrides: { isBoss: true, bossTier: "main", level: 18, maxHp: 47500, armor: 256, mobility: 110, bounty: 38000, weaponPowerMult: 1.22, pilotStatMult: 1.22 }
     }
   ],
 

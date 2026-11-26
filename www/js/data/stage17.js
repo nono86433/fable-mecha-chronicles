@@ -61,7 +61,7 @@ window.SFTW.Stage17 = {
       x: 7,
       y: 1,
       customName: "藍鬍子・布魯比爾德",
-      overrides: { isBoss: true, bossTier: "main", level: 14, maxHp: 33100, armor: 236, bounty: 32400, weaponPowerMult: 1.15, pilotStatMult: 1.15 }
+      overrides: { isBoss: true, bossTier: "main", level: 14, maxHp: 33100, armor: 236, bounty: 24000, weaponPowerMult: 1.15, pilotStatMult: 1.15 }
     }
   ],
 
