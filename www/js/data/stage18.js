@@ -46,22 +46,22 @@ window.SFTW.Stage18 = {
     { id: "u18_alice",      templateId: "alice",      x: 5, y: 12 },
     { id: "u18_brickpig",   templateId: "brickpig",   x: 9, y: 12 },
     // 敵軍初始 10 台（含冰雪女王 BOSS）
-    { id: "u18_e1", templateId: "apple_drone",     x: 3,  y: 7, customName: "極寒霜晶無人機 A", overrides: { level: 15, maxHp: 7200, armor: 164, mobility: 112, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-    { id: "u18_e2", templateId: "apple_drone",     x: 11, y: 7, customName: "極寒霜晶無人機 B", overrides: { level: 15, maxHp: 7200, armor: 164, mobility: 112, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-    { id: "u18_e3", templateId: "clock_knight",    x: 6,  y: 6, customName: "冰霜禁衛騎士 A", overrides: { level: 15, maxHp: 7600, armor: 176, mobility: 100, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-    { id: "u18_e4", templateId: "clock_knight",    x: 8,  y: 6, customName: "冰霜禁衛騎士 B", overrides: { level: 15, maxHp: 7600, armor: 176, mobility: 100, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-    { id: "u18_e5", templateId: "wolf_demolisher", x: 3,  y: 4, customName: "雪原重裝砲狼 A", overrides: { level: 15, maxHp: 7800, armor: 180, mobility: 94, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-    { id: "u18_e6", templateId: "wolf_demolisher", x: 11, y: 4, customName: "雪原重裝砲狼 B", overrides: { level: 15, maxHp: 7800, armor: 180, mobility: 94, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-    { id: "u18_e7", templateId: "pillow_golem",    x: 6,  y: 3, customName: "萬年冰牆重盾兵 A", overrides: { level: 15, maxHp: 8800, armor: 194, mobility: 86, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-    { id: "u18_e8", templateId: "pillow_golem",    x: 8,  y: 3, customName: "萬年冰牆重盾兵 B", overrides: { level: 15, maxHp: 8800, armor: 194, mobility: 86, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-    { id: "u18_e9", templateId: "apple_drone",     x: 7,  y: 2, customName: "極光稜鏡無人機 C", overrides: { level: 15, maxHp: 7400, armor: 168, mobility: 112, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+    { id: "u18_e1", templateId: "apple_drone",     x: 3,  y: 7, customName: "極寒霜晶無人機 A", overrides: { level: 15, maxHp: 9000, armor: 182, mobility: 112, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+    { id: "u18_e2", templateId: "apple_drone",     x: 11, y: 7, customName: "極寒霜晶無人機 B", overrides: { level: 15, maxHp: 9000, armor: 182, mobility: 112, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+    { id: "u18_e3", templateId: "clock_knight",    x: 6,  y: 6, customName: "冰霜禁衛騎士 A", overrides: { level: 15, maxHp: 9500, armor: 194, mobility: 100, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+    { id: "u18_e4", templateId: "clock_knight",    x: 8,  y: 6, customName: "冰霜禁衛騎士 B", overrides: { level: 15, maxHp: 9500, armor: 194, mobility: 100, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+    { id: "u18_e5", templateId: "wolf_demolisher", x: 3,  y: 4, customName: "雪原重裝砲狼 A", overrides: { level: 15, maxHp: 9800, armor: 198, mobility: 94, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+    { id: "u18_e6", templateId: "wolf_demolisher", x: 11, y: 4, customName: "雪原重裝砲狼 B", overrides: { level: 15, maxHp: 9800, armor: 198, mobility: 94, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+    { id: "u18_e7", templateId: "pillow_golem",    x: 6,  y: 3, customName: "萬年冰牆重盾兵 A", overrides: { level: 15, maxHp: 11000, armor: 212, mobility: 86, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+    { id: "u18_e8", templateId: "pillow_golem",    x: 8,  y: 3, customName: "萬年冰牆重盾兵 B", overrides: { level: 15, maxHp: 11000, armor: 212, mobility: 86, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+    { id: "u18_e9", templateId: "apple_drone",     x: 7,  y: 2, customName: "極光稜鏡無人機 C", overrides: { level: 15, maxHp: 9300, armor: 186, mobility: 112, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
     {
       id: "u18_boss_icequeen",
       templateId: "icequeen_boss",
       x: 7,
       y: 0,
       customName: "冰雪女王・弗蘿絲特",
-      overrides: { isBoss: true, bossTier: "main", level: 15, maxHp: 28000, armor: 204, mobility: 108, bounty: 26500, weaponPowerMult: 1.16, pilotStatMult: 1.16 }
+      overrides: { isBoss: true, bossTier: "main", level: 15, maxHp: 35000, armor: 222, mobility: 108, bounty: 35800, weaponPowerMult: 1.16, pilotStatMult: 1.16 }
     }
   ],
 
@@ -72,10 +72,10 @@ window.SFTW.Stage18 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u18_r1", templateId: "apple_drone",     x: 1,  y: 3, customName: "暴雪截擊機 A", overrides: { level: 15, maxHp: 7200, armor: 166, mobility: 112, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-        { id: "u18_r2", templateId: "apple_drone",     x: 13, y: 3, customName: "暴雪截擊機 B", overrides: { level: 15, maxHp: 7200, armor: 166, mobility: 112, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-        { id: "u18_r3", templateId: "clock_knight",    x: 2,  y: 1, customName: "冰雪親衛騎士 C", overrides: { level: 15, maxHp: 7800, armor: 178, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
-        { id: "u18_r4", templateId: "wolf_demolisher", x: 12, y: 1, customName: "冰雪砲擊狼 C", overrides: { level: 15, maxHp: 8000, armor: 182, weaponPowerMult: 1.36, pilotStatMult: 1.34 } }
+        { id: "u18_r1", templateId: "apple_drone",     x: 1,  y: 3, customName: "暴雪截擊機 A", overrides: { level: 15, maxHp: 9000, armor: 184, mobility: 112, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+        { id: "u18_r2", templateId: "apple_drone",     x: 13, y: 3, customName: "暴雪截擊機 B", overrides: { level: 15, maxHp: 9000, armor: 184, mobility: 112, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+        { id: "u18_r3", templateId: "clock_knight",    x: 2,  y: 1, customName: "冰雪親衛騎士 C", overrides: { level: 15, maxHp: 9800, armor: 196, weaponPowerMult: 1.36, pilotStatMult: 1.34 } },
+        { id: "u18_r4", templateId: "wolf_demolisher", x: 12, y: 1, customName: "冰雪砲擊狼 C", overrides: { level: 15, maxHp: 10000, armor: 200, weaponPowerMult: 1.36, pilotStatMult: 1.34 } }
       ],
       dialogue: [
         {

@@ -48,23 +48,23 @@ window.SFTW.Stage20 = {
     { id: "u20_brickpig",       templateId: "brickpig",       x: 5, y: 13 },
     { id: "u20_snowwhite",      templateId: "snowwhite",      x: 9, y: 13 },
     // 敵軍初始 11 台（第 20 話起進入終盤高難度強化！）
-    { id: "u20_e1",  templateId: "clock_knight",    x: 4,  y: 7, customName: "冥火先鋒騎士 A", overrides: { level: 17, maxHp: 8800, armor: 192, mobility: 108, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-    { id: "u20_e2",  templateId: "clock_knight",    x: 10, y: 7, customName: "冥火先鋒騎士 B", overrides: { level: 17, maxHp: 8800, armor: 192, mobility: 108, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-    { id: "u20_e3",  templateId: "wolf_demolisher", x: 2,  y: 6, customName: "冥火重砲狼 A",   overrides: { level: 17, maxHp: 9000, armor: 196, mobility: 100, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-    { id: "u20_e4",  templateId: "wolf_demolisher", x: 12, y: 6, customName: "冥火重砲狼 B",   overrides: { level: 17, maxHp: 9000, armor: 196, mobility: 100, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-    { id: "u20_e5",  templateId: "pillow_golem",    x: 6,  y: 5, customName: "黑曜石重盾兵 A", overrides: { level: 17, maxHp: 10200, armor: 214, mobility: 92, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-    { id: "u20_e6",  templateId: "pillow_golem",    x: 8,  y: 5, customName: "黑曜石重盾兵 B", overrides: { level: 17, maxHp: 10200, armor: 214, mobility: 92, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-    { id: "u20_e7",  templateId: "apple_drone",     x: 3,  y: 3, customName: "冥火偵察無人機 A", overrides: { level: 17, maxHp: 8400, armor: 180, mobility: 120, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-    { id: "u20_e8",  templateId: "apple_drone",     x: 11, y: 3, customName: "冥火偵察無人機 B", overrides: { level: 17, maxHp: 8400, armor: 180, mobility: 120, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-    { id: "u20_e9",  templateId: "clock_knight",    x: 6,  y: 2, customName: "騎士團親衛 A",   overrides: { level: 17, maxHp: 9200, armor: 198, mobility: 110, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-    { id: "u20_e10", templateId: "clock_knight",    x: 8,  y: 2, customName: "騎士團親衛 B",   overrides: { level: 17, maxHp: 9200, armor: 198, mobility: 110, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+    { id: "u20_e1",  templateId: "clock_knight",    x: 4,  y: 7, customName: "冥火先鋒騎士 A", overrides: { level: 17, maxHp: 11000, armor: 210, mobility: 108, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+    { id: "u20_e2",  templateId: "clock_knight",    x: 10, y: 7, customName: "冥火先鋒騎士 B", overrides: { level: 17, maxHp: 11000, armor: 210, mobility: 108, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+    { id: "u20_e3",  templateId: "wolf_demolisher", x: 2,  y: 6, customName: "冥火重砲狼 A",   overrides: { level: 17, maxHp: 11300, armor: 214, mobility: 100, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+    { id: "u20_e4",  templateId: "wolf_demolisher", x: 12, y: 6, customName: "冥火重砲狼 B",   overrides: { level: 17, maxHp: 11300, armor: 214, mobility: 100, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+    { id: "u20_e5",  templateId: "pillow_golem",    x: 6,  y: 5, customName: "黑曜石重盾兵 A", overrides: { level: 17, maxHp: 12800, armor: 232, mobility: 92, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+    { id: "u20_e6",  templateId: "pillow_golem",    x: 8,  y: 5, customName: "黑曜石重盾兵 B", overrides: { level: 17, maxHp: 12800, armor: 232, mobility: 92, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+    { id: "u20_e7",  templateId: "apple_drone",     x: 3,  y: 3, customName: "冥火偵察無人機 A", overrides: { level: 17, maxHp: 10500, armor: 198, mobility: 120, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+    { id: "u20_e8",  templateId: "apple_drone",     x: 11, y: 3, customName: "冥火偵察無人機 B", overrides: { level: 17, maxHp: 10500, armor: 198, mobility: 120, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+    { id: "u20_e9",  templateId: "clock_knight",    x: 6,  y: 2, customName: "騎士團親衛 A",   overrides: { level: 17, maxHp: 11500, armor: 216, mobility: 110, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+    { id: "u20_e10", templateId: "clock_knight",    x: 8,  y: 2, customName: "騎士團親衛 B",   overrides: { level: 17, maxHp: 11500, armor: 216, mobility: 110, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
     {
       id: "u20_boss_headless",
       templateId: "headless_boss",
       x: 7,
       y: 1,
       customName: "無頭騎士・杜拉漢",
-      overrides: { isBoss: true, bossTier: "main", level: 17, maxHp: 34500, armor: 228, mobility: 116, bounty: 35000, weaponPowerMult: 1.18, pilotStatMult: 1.18 }
+      overrides: { isBoss: true, bossTier: "main", level: 17, maxHp: 43100, armor: 246, mobility: 116, bounty: 47300, weaponPowerMult: 1.18, pilotStatMult: 1.18 }
     }
   ],
 
@@ -75,10 +75,10 @@ window.SFTW.Stage20 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u20_r1", templateId: "clock_knight",    x: 1,  y: 4, customName: "冥火增援騎兵 A", overrides: { level: 17, maxHp: 9000, armor: 196, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-        { id: "u20_r2", templateId: "clock_knight",    x: 13, y: 4, customName: "冥火增援騎兵 B", overrides: { level: 17, maxHp: 9000, armor: 196, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-        { id: "u20_r3", templateId: "wolf_demolisher", x: 1,  y: 1, customName: "冥火重砲援軍 C", overrides: { level: 17, maxHp: 9200, armor: 198, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
-        { id: "u20_r4", templateId: "wolf_demolisher", x: 13, y: 1, customName: "冥火重砲援軍 D", overrides: { level: 17, maxHp: 9200, armor: 198, weaponPowerMult: 1.46, pilotStatMult: 1.44 } }
+        { id: "u20_r1", templateId: "clock_knight",    x: 1,  y: 4, customName: "冥火增援騎兵 A", overrides: { level: 17, maxHp: 11300, armor: 214, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+        { id: "u20_r2", templateId: "clock_knight",    x: 13, y: 4, customName: "冥火增援騎兵 B", overrides: { level: 17, maxHp: 11300, armor: 214, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+        { id: "u20_r3", templateId: "wolf_demolisher", x: 1,  y: 1, customName: "冥火重砲援軍 C", overrides: { level: 17, maxHp: 11500, armor: 216, weaponPowerMult: 1.46, pilotStatMult: 1.44 } },
+        { id: "u20_r4", templateId: "wolf_demolisher", x: 13, y: 1, customName: "冥火重砲援軍 D", overrides: { level: 17, maxHp: 11500, armor: 216, weaponPowerMult: 1.46, pilotStatMult: 1.44 } }
       ],
       dialogue: [
         {

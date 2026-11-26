@@ -46,22 +46,22 @@ window.SFTW.Stage19 = {
     { id: "u19_brickpig",  templateId: "brickpig",  x: 5, y: 12 },
     { id: "u19_snowwhite", templateId: "snowwhite", x: 9, y: 12 },
     // 敵軍初始 10 台（含帝國黃金護城龍 BOSS）
-    { id: "u19_e1", templateId: "wolf_demolisher", x: 4,  y: 7, customName: "國庫金甲砲狼 A", overrides: { level: 16, maxHp: 8200, armor: 186, mobility: 96, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-    { id: "u19_e2", templateId: "wolf_demolisher", x: 10, y: 7, customName: "國庫金甲砲狼 B", overrides: { level: 16, maxHp: 8200, armor: 186, mobility: 96, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-    { id: "u19_e3", templateId: "pillow_golem",    x: 6,  y: 6, customName: "黃金庫房重盾兵 A", overrides: { level: 16, maxHp: 9200, armor: 204, mobility: 88, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-    { id: "u19_e4", templateId: "pillow_golem",    x: 8,  y: 6, customName: "黃金庫房重盾兵 B", overrides: { level: 16, maxHp: 9200, armor: 204, mobility: 88, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-    { id: "u19_e5", templateId: "clock_knight",    x: 3,  y: 4, customName: "魔龍護衛騎士 A", overrides: { level: 16, maxHp: 8000, armor: 182, mobility: 102, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-    { id: "u19_e6", templateId: "clock_knight",    x: 11, y: 4, customName: "魔龍護衛騎士 B", overrides: { level: 16, maxHp: 8000, armor: 182, mobility: 102, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-    { id: "u19_e7", templateId: "apple_drone",     x: 5,  y: 3, customName: "龍翼偵察蘋果機 A", overrides: { level: 16, maxHp: 7600, armor: 170, mobility: 114, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-    { id: "u19_e8", templateId: "apple_drone",     x: 9,  y: 3, customName: "龍翼偵察蘋果機 B", overrides: { level: 16, maxHp: 7600, armor: 170, mobility: 114, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-    { id: "u19_e9", templateId: "wolf_demolisher", x: 7,  y: 3, customName: "國庫重裝狙擊狼", overrides: { level: 16, maxHp: 8400, armor: 188, mobility: 96, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+    { id: "u19_e1", templateId: "wolf_demolisher", x: 4,  y: 7, customName: "國庫金甲砲狼 A", overrides: { level: 16, maxHp: 10300, armor: 204, mobility: 96, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+    { id: "u19_e2", templateId: "wolf_demolisher", x: 10, y: 7, customName: "國庫金甲砲狼 B", overrides: { level: 16, maxHp: 10300, armor: 204, mobility: 96, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+    { id: "u19_e3", templateId: "pillow_golem",    x: 6,  y: 6, customName: "黃金庫房重盾兵 A", overrides: { level: 16, maxHp: 11500, armor: 222, mobility: 88, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+    { id: "u19_e4", templateId: "pillow_golem",    x: 8,  y: 6, customName: "黃金庫房重盾兵 B", overrides: { level: 16, maxHp: 11500, armor: 222, mobility: 88, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+    { id: "u19_e5", templateId: "clock_knight",    x: 3,  y: 4, customName: "魔龍護衛騎士 A", overrides: { level: 16, maxHp: 10000, armor: 200, mobility: 102, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+    { id: "u19_e6", templateId: "clock_knight",    x: 11, y: 4, customName: "魔龍護衛騎士 B", overrides: { level: 16, maxHp: 10000, armor: 200, mobility: 102, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+    { id: "u19_e7", templateId: "apple_drone",     x: 5,  y: 3, customName: "龍翼偵察蘋果機 A", overrides: { level: 16, maxHp: 9500, armor: 188, mobility: 114, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+    { id: "u19_e8", templateId: "apple_drone",     x: 9,  y: 3, customName: "龍翼偵察蘋果機 B", overrides: { level: 16, maxHp: 9500, armor: 188, mobility: 114, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+    { id: "u19_e9", templateId: "wolf_demolisher", x: 7,  y: 3, customName: "國庫重裝狙擊狼", overrides: { level: 16, maxHp: 10500, armor: 206, mobility: 96, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
     {
       id: "u19_boss_dragon",
       templateId: "dragon_boss",
       x: 7,
       y: 1,
       customName: "帝國黃金護城龍",
-      overrides: { isBoss: true, bossTier: "main", level: 16, maxHp: 32000, armor: 230, bounty: 30000, weaponPowerMult: 1.18, pilotStatMult: 1.18 }
+      overrides: { isBoss: true, bossTier: "main", level: 16, maxHp: 40000, armor: 248, bounty: 40500, weaponPowerMult: 1.18, pilotStatMult: 1.18 }
     }
   ],
 
@@ -72,10 +72,10 @@ window.SFTW.Stage19 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u19_r1", templateId: "wolf_demolisher", x: 1,  y: 5, customName: "增援金甲砲狼 C", overrides: { level: 16, maxHp: 8200, armor: 186, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-        { id: "u19_r2", templateId: "wolf_demolisher", x: 13, y: 5, customName: "增援金甲砲狼 D", overrides: { level: 16, maxHp: 8200, armor: 186, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-        { id: "u19_r3", templateId: "clock_knight",    x: 2,  y: 2, customName: "龍衛精銳騎士 C", overrides: { level: 16, maxHp: 8200, armor: 184, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
-        { id: "u19_r4", templateId: "pillow_golem",    x: 12, y: 2, customName: "黃金重盾守衛 C", overrides: { level: 16, maxHp: 9400, armor: 204, weaponPowerMult: 1.40, pilotStatMult: 1.38 } }
+        { id: "u19_r1", templateId: "wolf_demolisher", x: 1,  y: 5, customName: "增援金甲砲狼 C", overrides: { level: 16, maxHp: 10300, armor: 204, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+        { id: "u19_r2", templateId: "wolf_demolisher", x: 13, y: 5, customName: "增援金甲砲狼 D", overrides: { level: 16, maxHp: 10300, armor: 204, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+        { id: "u19_r3", templateId: "clock_knight",    x: 2,  y: 2, customName: "龍衛精銳騎士 C", overrides: { level: 16, maxHp: 10300, armor: 202, weaponPowerMult: 1.40, pilotStatMult: 1.38 } },
+        { id: "u19_r4", templateId: "pillow_golem",    x: 12, y: 2, customName: "黃金重盾守衛 C", overrides: { level: 16, maxHp: 11800, armor: 222, weaponPowerMult: 1.40, pilotStatMult: 1.38 } }
       ],
       dialogue: [
         {

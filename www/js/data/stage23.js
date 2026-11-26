@@ -53,23 +53,23 @@ window.SFTW.Stage23 = {
     { id: "u23_cinderella",     templateId: "cinderella",     x: 5, y: 13 },
     { id: "u23_sleepingbeauty", templateId: "sleepingbeauty", x: 9, y: 13 },
     // 敵軍初始 11 台（含大野狼 Phase 1）
-    { id: "u23_e1",  templateId: "wolf_demolisher", x: 3,  y: 7, customName: "狼皇重砲衛隊 A", overrides: { level: 20, maxHp: 10500, armor: 216, mobility: 108, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
-    { id: "u23_e2",  templateId: "wolf_demolisher", x: 11, y: 7, customName: "狼皇重砲衛隊 B", overrides: { level: 20, maxHp: 10500, armor: 216, mobility: 108, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
-    { id: "u23_e3",  templateId: "wolf_grunt",      x: 5,  y: 6, customName: "黑核狂狼先鋒 A", overrides: { level: 20, maxHp: 9800,  armor: 206, mobility: 114, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
-    { id: "u23_e4",  templateId: "wolf_grunt",      x: 9,  y: 6, customName: "黑核狂狼先鋒 B", overrides: { level: 20, maxHp: 9800,  armor: 206, mobility: 114, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
-    { id: "u23_e5",  templateId: "pillow_golem",    x: 6,  y: 4, customName: "王座黑核重盾 A", overrides: { level: 20, maxHp: 12200, armor: 234, mobility: 98,  weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
-    { id: "u23_e6",  templateId: "pillow_golem",    x: 8,  y: 4, customName: "王座黑核重盾 B", overrides: { level: 20, maxHp: 12200, armor: 234, mobility: 98,  weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
-    { id: "u23_e7",  templateId: "clock_knight",    x: 2,  y: 4, customName: "王座近衛騎士 A", overrides: { level: 20, maxHp: 10400, armor: 214, mobility: 116, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
-    { id: "u23_e8",  templateId: "clock_knight",    x: 12, y: 4, customName: "王座近衛騎士 B", overrides: { level: 20, maxHp: 10400, armor: 214, mobility: 116, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
-    { id: "u23_e9",  templateId: "wolf_demolisher", x: 5,  y: 2, customName: "狼皇直屬砲兵 C", overrides: { level: 20, maxHp: 10800, armor: 218, mobility: 108, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
-    { id: "u23_e10", templateId: "wolf_demolisher", x: 9,  y: 2, customName: "狼皇直屬砲兵 D", overrides: { level: 20, maxHp: 10800, armor: 218, mobility: 108, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
+    { id: "u23_e1",  templateId: "wolf_demolisher", x: 3,  y: 7, customName: "狼皇重砲衛隊 A", overrides: { level: 20, maxHp: 13100, armor: 234, mobility: 108, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
+    { id: "u23_e2",  templateId: "wolf_demolisher", x: 11, y: 7, customName: "狼皇重砲衛隊 B", overrides: { level: 20, maxHp: 13100, armor: 234, mobility: 108, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
+    { id: "u23_e3",  templateId: "wolf_grunt",      x: 5,  y: 6, customName: "黑核狂狼先鋒 A", overrides: { level: 20, maxHp: 12300,  armor: 224, mobility: 114, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
+    { id: "u23_e4",  templateId: "wolf_grunt",      x: 9,  y: 6, customName: "黑核狂狼先鋒 B", overrides: { level: 20, maxHp: 12300,  armor: 224, mobility: 114, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
+    { id: "u23_e5",  templateId: "pillow_golem",    x: 6,  y: 4, customName: "王座黑核重盾 A", overrides: { level: 20, maxHp: 15300, armor: 252, mobility: 98,  weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
+    { id: "u23_e6",  templateId: "pillow_golem",    x: 8,  y: 4, customName: "王座黑核重盾 B", overrides: { level: 20, maxHp: 15300, armor: 252, mobility: 98,  weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
+    { id: "u23_e7",  templateId: "clock_knight",    x: 2,  y: 4, customName: "王座近衛騎士 A", overrides: { level: 20, maxHp: 13000, armor: 232, mobility: 116, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
+    { id: "u23_e8",  templateId: "clock_knight",    x: 12, y: 4, customName: "王座近衛騎士 B", overrides: { level: 20, maxHp: 13000, armor: 232, mobility: 116, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
+    { id: "u23_e9",  templateId: "wolf_demolisher", x: 5,  y: 2, customName: "狼皇直屬砲兵 C", overrides: { level: 20, maxHp: 13500, armor: 236, mobility: 108, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
+    { id: "u23_e10", templateId: "wolf_demolisher", x: 9,  y: 2, customName: "狼皇直屬砲兵 D", overrides: { level: 20, maxHp: 13500, armor: 236, mobility: 108, weaponPowerMult: 1.62, pilotStatMult: 1.58 } },
     {
       id: "u23_boss_wolf_p1",
       templateId: "wolf_boss_s2",
       x: 7,
       y: 1,
       customName: "大野狼・沃爾夫（黑核狼皇 Phase 1）",
-      overrides: { isBoss: true, bossTier: "main", level: 20, maxHp: 28000, armor: 232, mobility: 110, bounty: 22000, weaponPowerMult: 1.55, pilotStatMult: 1.55 }
+      overrides: { isBoss: true, bossTier: "main", level: 20, maxHp: 35000, armor: 250, mobility: 110, bounty: 29700, weaponPowerMult: 1.55, pilotStatMult: 1.55 }
     }
   ],
 
@@ -92,19 +92,19 @@ window.SFTW.Stage23 = {
             isBoss: true,
             bossTier: "main",
             level: 21,
-            maxHp: 28000,
-            armor: 224,
+            maxHp: 35000,
+            armor: 242,
             mobility: 112,
-            bounty: 36000,
+            bounty: 48600,
             weaponPowerMult: 1.50,
             pilotStatMult: 1.50,
             initialBuff: { id: "wolf_omega", icon: "🐺", label: "黑核極限超載（全能力 +25%）", multiplier: 1.25 }
           }
         },
-        { id: "u23_r1", templateId: "wolf_demolisher", x: 6, y: 1, nearDeadUnit: true, customName: "超載狼皇親衛 A", overrides: { level: 20, maxHp: 10600, armor: 218, weaponPowerMult: 1.62, pilotStatMult: 1.58, initialBuff: { id: "wolf_aura", icon: "⚡", label: "狼皇咆哮（全能力 +20%）", multiplier: 1.2 } } },
-        { id: "u23_r2", templateId: "wolf_demolisher", x: 8, y: 1, nearDeadUnit: true, customName: "超載狼皇親衛 B", overrides: { level: 20, maxHp: 10600, armor: 218, weaponPowerMult: 1.62, pilotStatMult: 1.58, initialBuff: { id: "wolf_aura", icon: "⚡", label: "狼皇咆哮（全能力 +20%）", multiplier: 1.2 } } },
-        { id: "u23_r3", templateId: "wolf_grunt",      x: 7, y: 2, nearDeadUnit: true, customName: "超載狼皇突擊 C", overrides: { level: 20, maxHp: 10000, armor: 210, weaponPowerMult: 1.62, pilotStatMult: 1.58, initialBuff: { id: "wolf_aura", icon: "⚡", label: "狼皇咆哮（全能力 +20%）", multiplier: 1.2 } } },
-        { id: "u23_r4", templateId: "wolf_grunt",      x: 7, y: 0, nearDeadUnit: true, customName: "超載狼皇突擊 D", overrides: { level: 20, maxHp: 10000, armor: 210, weaponPowerMult: 1.62, pilotStatMult: 1.58, initialBuff: { id: "wolf_aura", icon: "⚡", label: "狼皇咆哮（全能力 +20%）", multiplier: 1.2 } } }
+        { id: "u23_r1", templateId: "wolf_demolisher", x: 6, y: 1, nearDeadUnit: true, customName: "超載狼皇親衛 A", overrides: { level: 20, maxHp: 13300, armor: 236, weaponPowerMult: 1.62, pilotStatMult: 1.58, initialBuff: { id: "wolf_aura", icon: "⚡", label: "狼皇咆哮（全能力 +20%）", multiplier: 1.2 } } },
+        { id: "u23_r2", templateId: "wolf_demolisher", x: 8, y: 1, nearDeadUnit: true, customName: "超載狼皇親衛 B", overrides: { level: 20, maxHp: 13300, armor: 236, weaponPowerMult: 1.62, pilotStatMult: 1.58, initialBuff: { id: "wolf_aura", icon: "⚡", label: "狼皇咆哮（全能力 +20%）", multiplier: 1.2 } } },
+        { id: "u23_r3", templateId: "wolf_grunt",      x: 7, y: 2, nearDeadUnit: true, customName: "超載狼皇突擊 C", overrides: { level: 20, maxHp: 12500, armor: 228, weaponPowerMult: 1.62, pilotStatMult: 1.58, initialBuff: { id: "wolf_aura", icon: "⚡", label: "狼皇咆哮（全能力 +20%）", multiplier: 1.2 } } },
+        { id: "u23_r4", templateId: "wolf_grunt",      x: 7, y: 0, nearDeadUnit: true, customName: "超載狼皇突擊 D", overrides: { level: 20, maxHp: 12500, armor: 228, weaponPowerMult: 1.62, pilotStatMult: 1.58, initialBuff: { id: "wolf_aura", icon: "⚡", label: "狼皇咆哮（全能力 +20%）", multiplier: 1.2 } } }
       ],
       dialogue: [
         {

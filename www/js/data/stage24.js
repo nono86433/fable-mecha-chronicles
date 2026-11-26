@@ -52,24 +52,24 @@ window.SFTW.Stage24 = {
     { id: "u24_cinderella",     templateId: "cinderella",     x: 5, y: 13 },
     { id: "u24_sleepingbeauty", templateId: "sleepingbeauty", x: 9, y: 13 },
     // 敵軍初始 12 台（含終焉黑暗要塞 BOSS）
-    { id: "u24_e1",  templateId: "wolf_demolisher", x: 3,  y: 7, customName: "黑核自律砲狼 A", overrides: { level: 21, maxHp: 11200, armor: 224, mobility: 110, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-    { id: "u24_e2",  templateId: "wolf_demolisher", x: 11, y: 7, customName: "黑核自律砲狼 B", overrides: { level: 21, maxHp: 11200, armor: 224, mobility: 110, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-    { id: "u24_e3",  templateId: "clock_knight",    x: 5,  y: 7, customName: "主腦近衛騎士 A", overrides: { level: 21, maxHp: 11000, armor: 220, mobility: 118, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-    { id: "u24_e4",  templateId: "clock_knight",    x: 9,  y: 7, customName: "主腦近衛騎士 B", overrides: { level: 21, maxHp: 11000, armor: 220, mobility: 118, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-    { id: "u24_e5",  templateId: "pillow_golem",    x: 7,  y: 5, customName: "暗核重壁守衛 A", overrides: { level: 21, maxHp: 13200, armor: 242, mobility: 100, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-    { id: "u24_e6",  templateId: "apple_drone",     x: 2,  y: 4, customName: "終焉截擊蘋果 A", overrides: { level: 21, maxHp: 10400, armor: 204, mobility: 128, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-    { id: "u24_e7",  templateId: "apple_drone",     x: 12, y: 4, customName: "終焉截擊蘋果 B", overrides: { level: 21, maxHp: 10400, armor: 204, mobility: 128, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-    { id: "u24_e8",  templateId: "pillow_golem",    x: 5,  y: 3, customName: "暗核重壁守衛 B", overrides: { level: 21, maxHp: 13200, armor: 242, mobility: 100, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-    { id: "u24_e9",  templateId: "pillow_golem",    x: 9,  y: 3, customName: "暗核重壁守衛 C", overrides: { level: 21, maxHp: 13200, armor: 242, mobility: 100, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-    { id: "u24_e10", templateId: "wolf_demolisher", x: 4,  y: 2, customName: "要塞砲台狼 C",   overrides: { level: 21, maxHp: 11400, armor: 226, mobility: 110, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-    { id: "u24_e11", templateId: "wolf_demolisher", x: 10, y: 2, customName: "要塞砲台狼 D",   overrides: { level: 21, maxHp: 11400, armor: 226, mobility: 110, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e1",  templateId: "wolf_demolisher", x: 3,  y: 7, customName: "黑核自律砲狼 A", overrides: { level: 21, maxHp: 14000, armor: 242, mobility: 110, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e2",  templateId: "wolf_demolisher", x: 11, y: 7, customName: "黑核自律砲狼 B", overrides: { level: 21, maxHp: 14000, armor: 242, mobility: 110, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e3",  templateId: "clock_knight",    x: 5,  y: 7, customName: "主腦近衛騎士 A", overrides: { level: 21, maxHp: 13800, armor: 238, mobility: 118, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e4",  templateId: "clock_knight",    x: 9,  y: 7, customName: "主腦近衛騎士 B", overrides: { level: 21, maxHp: 13800, armor: 238, mobility: 118, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e5",  templateId: "pillow_golem",    x: 7,  y: 5, customName: "暗核重壁守衛 A", overrides: { level: 21, maxHp: 16500, armor: 260, mobility: 100, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e6",  templateId: "apple_drone",     x: 2,  y: 4, customName: "終焉截擊蘋果 A", overrides: { level: 21, maxHp: 13000, armor: 222, mobility: 128, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e7",  templateId: "apple_drone",     x: 12, y: 4, customName: "終焉截擊蘋果 B", overrides: { level: 21, maxHp: 13000, armor: 222, mobility: 128, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e8",  templateId: "pillow_golem",    x: 5,  y: 3, customName: "暗核重壁守衛 B", overrides: { level: 21, maxHp: 16500, armor: 260, mobility: 100, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e9",  templateId: "pillow_golem",    x: 9,  y: 3, customName: "暗核重壁守衛 C", overrides: { level: 21, maxHp: 16500, armor: 260, mobility: 100, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e10", templateId: "wolf_demolisher", x: 4,  y: 2, customName: "要塞砲台狼 C",   overrides: { level: 21, maxHp: 14300, armor: 244, mobility: 110, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+    { id: "u24_e11", templateId: "wolf_demolisher", x: 10, y: 2, customName: "要塞砲台狼 D",   overrides: { level: 21, maxHp: 14300, armor: 244, mobility: 110, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
     {
       id: "u24_boss_fortress",
       templateId: "dark_fortress_boss",
       x: 7,
       y: 1,
       customName: "暗影格林 AI（終焉黑暗要塞）",
-      overrides: { isBoss: true, bossTier: "main", level: 21, maxHp: 48000, armor: 266, mobility: 106, bounty: 55000, weaponPowerMult: 1.24, pilotStatMult: 1.24 }
+      overrides: { isBoss: true, bossTier: "main", level: 21, maxHp: 60000, armor: 284, mobility: 106, bounty: 74300, weaponPowerMult: 1.24, pilotStatMult: 1.24 }
     }
   ],
 
@@ -81,9 +81,9 @@ window.SFTW.Stage24 = {
       turn: 2,
       faction: "enemy",
       units: [
-        { id: "u24_r1", templateId: "clock_knight",    x: 0,  y: 5, customName: "黑核量產騎士 A", overrides: { level: 21, maxHp: 11000, armor: 220, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-        { id: "u24_r2", templateId: "clock_knight",    x: 14, y: 5, customName: "黑核量產騎士 B", overrides: { level: 21, maxHp: 11000, armor: 220, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-        { id: "u24_r3", templateId: "apple_drone",     x: 7,  y: 0, customName: "主腦核心截擊機", overrides: { level: 21, maxHp: 10600, armor: 206, mobility: 128, weaponPowerMult: 1.68, pilotStatMult: 1.64 } }
+        { id: "u24_r1", templateId: "clock_knight",    x: 0,  y: 5, customName: "黑核量產騎士 A", overrides: { level: 21, maxHp: 13800, armor: 238, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+        { id: "u24_r2", templateId: "clock_knight",    x: 14, y: 5, customName: "黑核量產騎士 B", overrides: { level: 21, maxHp: 13800, armor: 238, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+        { id: "u24_r3", templateId: "apple_drone",     x: 7,  y: 0, customName: "主腦核心截擊機", overrides: { level: 21, maxHp: 13300, armor: 224, mobility: 128, weaponPowerMult: 1.68, pilotStatMult: 1.64 } }
       ],
       dialogue: [
         {
@@ -101,9 +101,9 @@ window.SFTW.Stage24 = {
       turn: 4,
       faction: "enemy",
       units: [
-        { id: "u24_r4", templateId: "wolf_demolisher", x: 0,  y: 2, customName: "終焉重砲狼 E", overrides: { level: 21, maxHp: 11600, armor: 228, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-        { id: "u24_r5", templateId: "wolf_demolisher", x: 14, y: 2, customName: "終焉重砲狼 F", overrides: { level: 21, maxHp: 11600, armor: 228, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
-        { id: "u24_r6", templateId: "pillow_golem",    x: 7,  y: 0, customName: "終焉近衛重盾 D", overrides: { level: 21, maxHp: 13500, armor: 244, weaponPowerMult: 1.68, pilotStatMult: 1.64 } }
+        { id: "u24_r4", templateId: "wolf_demolisher", x: 0,  y: 2, customName: "終焉重砲狼 E", overrides: { level: 21, maxHp: 14500, armor: 246, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+        { id: "u24_r5", templateId: "wolf_demolisher", x: 14, y: 2, customName: "終焉重砲狼 F", overrides: { level: 21, maxHp: 14500, armor: 246, weaponPowerMult: 1.68, pilotStatMult: 1.64 } },
+        { id: "u24_r6", templateId: "pillow_golem",    x: 7,  y: 0, customName: "終焉近衛重盾 D", overrides: { level: 21, maxHp: 16900, armor: 262, weaponPowerMult: 1.68, pilotStatMult: 1.64 } }
       ],
       dialogue: [
         {

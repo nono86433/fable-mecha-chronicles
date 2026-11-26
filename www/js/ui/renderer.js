@@ -115,6 +115,7 @@ window.SFTW.Renderer = {
       btnResultIntermission: document.getElementById("btn-result-intermission"),
       intermissionOverlay: document.getElementById("intermission-overlay"),
       intermissionGold: document.getElementById("intermission-gold"),
+      intermissionTurns: document.getElementById("intermission-turns"),
       intermissionContent: document.getElementById("intermission-content"),
       btnIntermissionSortie: document.getElementById("btn-intermission-sortie"),
       fullBonusModal: document.getElementById("full-bonus-modal"),
@@ -1623,6 +1624,11 @@ window.SFTW.Renderer = {
     const gold = Campaign.getGold();
 
     this.els.intermissionGold.textContent = `${gold.toLocaleString()} G`;
+    if (this.els.intermissionTurns) {
+      const runMap = (Campaign.data && Campaign.data.runStageTurns && typeof Campaign.data.runStageTurns === "object") ? Campaign.data.runStageTurns : {};
+      const totalRunTurns = Object.values(runMap).reduce((acc, v) => acc + (Number(v) || 0), 0);
+      this.els.intermissionTurns.textContent = `${totalRunTurns} 回合`;
+    }
     document.querySelectorAll(".intermission-tab").forEach(tab => {
       tab.classList.toggle("active", tab.dataset.tab === activeTab);
     });
