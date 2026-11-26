@@ -83,8 +83,19 @@ window.SFTW.Renderer = {
       forecastActions: document.getElementById("forecast-actions"),
       combatOverlay: document.getElementById("combat-overlay"),
       combatWeaponBanner: document.getElementById("combat-weapon-banner"),
+      btnCombatSkip: document.getElementById("btn-combat-skip"),
+      combatBlackout: document.getElementById("combat-blackout"),
+      combatCutinBar: document.getElementById("combat-cutin-bar"),
+      combatCutinAvatar: document.getElementById("combat-cutin-avatar"),
+      combatCutinPilot: document.getElementById("combat-cutin-pilot"),
+      combatCutinCall: document.getElementById("combat-cutin-call"),
+      combatFxLayer: document.getElementById("combat-fx-layer"),
       combatLeft: document.getElementById("combat-left"),
       combatRight: document.getElementById("combat-right"),
+      combatLeftShadowWrap: document.getElementById("combat-left-shadow-wrap"),
+      combatRightShadowWrap: document.getElementById("combat-right-shadow-wrap"),
+      combatLeftShield: document.getElementById("combat-left-shield"),
+      combatRightShield: document.getElementById("combat-right-shield"),
       combatLeftSprite: document.getElementById("combat-left-sprite"),
       combatRightSprite: document.getElementById("combat-right-sprite"),
       combatLeftName: document.getElementById("combat-left-name"),
@@ -95,6 +106,10 @@ window.SFTW.Renderer = {
       combatRightHpText: document.getElementById("combat-right-hp-text"),
       combatLeftCrit: document.getElementById("combat-left-crit"),
       combatRightCrit: document.getElementById("combat-right-crit"),
+      combatLeftEvade: document.getElementById("combat-left-evade"),
+      combatRightEvade: document.getElementById("combat-right-evade"),
+      combatLeftGuard: document.getElementById("combat-left-guard"),
+      combatRightGuard: document.getElementById("combat-right-guard"),
       combatLeftDmg: document.getElementById("combat-left-dmg"),
       combatRightDmg: document.getElementById("combat-right-dmg"),
       combatQuoteSpeaker: document.getElementById("combat-quote-speaker"),
@@ -1320,10 +1335,115 @@ window.SFTW.Renderer = {
   },
 
   /**
-   * 戰鬥動畫演出：永遠固定【左＝敵方、右＝我方】，依攻擊方決定向左或向右突擊
+   * 根據武器名稱與屬性匹配 12 大打擊特效類型
+   */
+  getWeaponFxType(weapon) {
+    if (!weapon || !weapon.name) return "slash";
+    const name = weapon.name;
+    const wid = weapon.id || "";
+
+    // 1. 終極星爆雙斬 (超必殺/外婆/狼皇)
+    if (name.includes("星爆") || name.includes("雙斧連斬") || wid.includes("starburst")) {
+      return "starburst";
+    }
+    // 2. 爆炎紅蓮衝擊 (紅蓮/爆炎/火候/高熱)
+    if (name.includes("紅蓮") || name.includes("爆炎") || name.includes("烈火") || name.includes("焦糖高熱") || name.includes("百年火候")) {
+      return "flame";
+    }
+    // 3. 量子時停碎裂 (時停/懷錶/量子)
+    if (name.includes("時停") || name.includes("懷錶") || name.includes("量子") || name.includes("終焉斬")) {
+      return "chrono";
+    }
+    // 4. 音波共振聲納 (人魚/聲納/音波/搖籃曲)
+    if (name.includes("聲納") || name.includes("音波") || name.includes("音浪") || name.includes("搖籃曲") || name.includes("海嘯")) {
+      return "sonic";
+    }
+    // 5. 光束貫穿 (光束/雷射/加農砲/粒子砲)
+    if (name.includes("光束") || name.includes("雷射") || name.includes("加農") || name.includes("粒子") || name.includes("魔鏡主砲")) {
+      return "beam";
+    }
+    // 6. 導彈齊射 (導彈/飛彈/全彈齊射/蘋果連發)
+    if (name.includes("導彈") || name.includes("飛彈") || name.includes("齊射") || name.includes("連發導彈")) {
+      return "missile";
+    }
+    // 7. 重型迫擊火砲 (重砲/迫擊/攪拌砲/城牆爆裂)
+    if (name.includes("重砲") || name.includes("迫擊") || name.includes("攪拌砲") || name.includes("爆裂擊")) {
+      return "mortar";
+    }
+    // 8. 連射火花 (機槍/連射/釘槍/散彈)
+    if (name.includes("連射") || name.includes("機槍") || name.includes("釘槍") || name.includes("散彈")) {
+      return "spark";
+    }
+    // 9. 突刺鑽頭/長鼻 (穿刺/鑽頭/長鼻/騎槍)
+    if (name.includes("穿刺") || name.includes("長鼻") || name.includes("鑽頭") || name.includes("騎槍") || name.includes("突擊")) {
+      return "drill";
+    }
+    // 10. 魔法爆散花瓣 (荊棘/魔法/南瓜/水晶/花瓣)
+    if (name.includes("荊棘") || name.includes("魔法") || name.includes("南瓜") || name.includes("花瓣") || name.includes("毒蘋果")) {
+      return "magic";
+    }
+    // 11. 重斬連擊 (重斬/斷空/斬首/鐵拳/戰錘)
+    if (name.includes("重斬") || name.includes("斷空") || name.includes("斬首") || name.includes("鐵拳") || name.includes("戰錘") || name.includes("壓殺")) {
+      return "cleave";
+    }
+    // 12. 預設：斬擊光弧 (熱能斧/雙刃/短劍/一般近戰)
+    return weapon.type === "ranged" ? "beam" : "slash";
+  },
+
+  /**
+   * 戰鬥動畫演出：固定【左＝敵方、右＝我方】，加入 Cut-in、12種武器特效、殘影閃避、護盾防禦與跳過按鈕
    */
   playStrikeAnimation(attacker, defender, weapon, result, defBeforeHp) {
     return new Promise(resolve => {
+      let isResolved = false;
+      const finishAnimation = () => {
+        if (isResolved) return;
+        isResolved = true;
+        clearTimeout(timer1);
+        clearTimeout(timer2);
+        clearTimeout(timer3);
+        clearTimeout(timer4);
+        clearTimeout(timer5);
+        document.removeEventListener("keydown", onKeyDown);
+        if (this.els.btnCombatSkip) {
+          this.els.btnCombatSkip.onclick = null;
+        }
+        if (this.els.combatOverlay) {
+          this.els.combatOverlay.onclick = null;
+          this.els.combatOverlay.classList.add("hidden");
+        }
+        if (this.els.combatCutinBar) {
+          this.els.combatCutinBar.classList.add("hidden");
+        }
+        if (this.els.combatBlackout) {
+          this.els.combatBlackout.classList.add("hidden");
+        }
+        if (this.els.combatFxLayer) {
+          this.els.combatFxLayer.innerHTML = "";
+        }
+        resolve();
+      };
+
+      // 監聽鍵盤 Space / Esc 快捷跳過
+      const onKeyDown = (e) => {
+        if (e.code === "Space" || e.code === "Escape" || e.key === "Enter") {
+          finishAnimation();
+        }
+      };
+      document.addEventListener("keydown", onKeyDown);
+
+      // 點擊跳過按鈕或點擊遮罩空白處跳過
+      if (this.els.btnCombatSkip) {
+        this.els.btnCombatSkip.onclick = (e) => {
+          e.stopPropagation();
+          finishAnimation();
+        };
+      }
+      this.els.combatOverlay.onclick = (e) => {
+        // 點擊任意空白處即可略過
+        finishAnimation();
+      };
+
       this.els.combatOverlay.classList.remove("hidden");
       const hotTag = result.isSoul ? " 🌟魂！" : (result.isHotblood ? " 🔥熱血！" : "");
       const wIcon = window.SFTW.getWeaponIcon(weapon);
@@ -1354,31 +1474,77 @@ window.SFTW.Renderer = {
       this.els.combatQuoteSpeaker.textContent = `${attacker.pilotName}：`;
       this.els.combatQuoteText.textContent = `「${weapon.quote}」`;
 
-      // 重置雙側動畫與跳字
-      this.els.combatLeft.classList.remove("lunge-right", "lunge-left", "hit-shake");
-      this.els.combatRight.classList.remove("lunge-right", "lunge-left", "hit-shake");
+      // 重置各項特效容器與橫幅
+      this.els.combatLeft.classList.remove("lunge-right", "lunge-left", "hit-shake", "evading");
+      this.els.combatRight.classList.remove("lunge-right", "lunge-left", "hit-shake", "evading");
       this.els.combatLeftCrit.classList.add("hidden");
       this.els.combatRightCrit.classList.add("hidden");
+      this.els.combatLeftEvade.classList.add("hidden");
+      this.els.combatRightEvade.classList.add("hidden");
+      this.els.combatLeftGuard.classList.add("hidden");
+      this.els.combatRightGuard.classList.add("hidden");
+      this.els.combatLeftShield.classList.add("hidden");
+      this.els.combatRightShield.classList.add("hidden");
       this.els.combatLeftDmg.classList.add("hidden");
       this.els.combatLeftDmg.classList.remove("crit");
       this.els.combatRightDmg.classList.add("hidden");
       this.els.combatRightDmg.classList.remove("crit");
+      this.els.combatCutinBar.classList.add("hidden");
+      this.els.combatBlackout.classList.add("hidden");
+      this.els.combatFxLayer.innerHTML = "";
 
       const attEl = attackerIsPlayer ? this.els.combatRight : this.els.combatLeft;
       const defEl = attackerIsPlayer ? this.els.combatLeft : this.els.combatRight;
       const defCritEl = attackerIsPlayer ? this.els.combatLeftCrit : this.els.combatRightCrit;
+      const defEvadeEl = attackerIsPlayer ? this.els.combatLeftEvade : this.els.combatRightEvade;
+      const defGuardEl = attackerIsPlayer ? this.els.combatLeftGuard : this.els.combatRightGuard;
+      const defShieldEl = attackerIsPlayer ? this.els.combatLeftShield : this.els.combatRightShield;
       const defDmgEl = attackerIsPlayer ? this.els.combatLeftDmg : this.els.combatRightDmg;
       const defBarEl = attackerIsPlayer ? this.els.combatLeftHp : this.els.combatRightHp;
       const defHpTxtEl = attackerIsPlayer ? this.els.combatLeftHpText : this.els.combatRightHpText;
 
-      setTimeout(() => {
+      const fxType = this.getWeaponFxType(weapon);
+      const isFinisher = fxType === "starburst" || result.isSoul || (weapon.power >= 1800);
+
+      // 階段 0: 奧義全螢幕黑幕（如果是大招或魂）
+      if (isFinisher && this.els.combatBlackout) {
+        this.els.combatBlackout.classList.remove("hidden");
+      }
+
+      // 階段 1: 駕駛員 Cut-in 特寫滑入（大招、爆擊、熱血/魂、或我方主力開火）
+      const shouldCutin = attackerIsPlayer || isFinisher || result.isCrit || result.isHotblood || result.isSoul;
+      if (shouldCutin && this.els.combatCutinBar) {
+        this.els.combatCutinAvatar.innerHTML = window.SFTW.getPilotSvg(attacker.spriteId);
+        this.els.combatCutinPilot.textContent = `${attacker.pilotName} [${weapon.name}]`;
+        this.els.combatCutinCall.textContent = `「${weapon.quote || '全力一擊！'}」`;
+        this.els.combatCutinBar.classList.remove("hidden");
+      }
+
+      let timer1, timer2, timer3, timer4, timer5;
+
+      // 階段 2: 攻擊突進與發動特效
+      timer1 = setTimeout(() => {
+        if (isResolved) return;
         window.SFTW.AudioAdapter.playAttack();
         attEl.classList.add(attackerIsPlayer ? "lunge-left" : "lunge-right");
-      }, 260);
 
-      setTimeout(() => {
+        // 渲染對應的武器打擊特效
+        this.renderWeaponFx(fxType, attackerIsPlayer, defEl);
+      }, 300);
+
+      // 階段 3: 命中判斷 / 迴避殘影 / 防禦護盾 / 傷害跳字
+      timer2 = setTimeout(() => {
+        if (isResolved) return;
         defDmgEl.classList.remove("hidden");
+
         if (result.hit) {
+          // 判定是否防禦減傷（鐵壁或防禦模式）
+          const isGuarded = (defender.buffs && defender.buffs.ironwall) || (defender.actionState === "defend");
+          if (isGuarded) {
+            defGuardEl.classList.remove("hidden");
+            defShieldEl.classList.remove("hidden");
+          }
+
           if (result.isCrit) {
             window.SFTW.AudioAdapter.playCrit();
             defCritEl.classList.remove("hidden");
@@ -1388,31 +1554,166 @@ window.SFTW.Renderer = {
             window.SFTW.AudioAdapter.playHit();
             defDmgEl.textContent = `-${result.actualDamage}!`;
           }
+
           defEl.classList.add("hit-shake");
           setBar(defBarEl, defHpTxtEl, defender.hp, defender.maxHp);
         } else {
+          // 迴避殘影效果
           window.SFTW.AudioAdapter.playMiss();
+          defEl.style.setProperty("--evade-dir", attackerIsPlayer ? "-40px" : "40px");
+          defEl.classList.add("evading");
+          defEvadeEl.classList.remove("hidden");
           defDmgEl.textContent = "MISS!";
         }
-      }, 650);
+      }, 750);
 
+      // 階段 4: 擊墜結算
       if (result.destroyed) {
-        setTimeout(() => {
+        timer3 = setTimeout(() => {
+          if (isResolved) return;
           window.SFTW.AudioAdapter.playBoom();
           this.els.combatQuoteSpeaker.textContent = `${defender.pilotName}（擊墜！）：`;
           this.els.combatQuoteText.textContent = `「${defender.defeatQuote}」`;
-        }, 1150);
-        setTimeout(() => {
-          this.els.combatOverlay.classList.add("hidden");
-          resolve();
-        }, 2350);
+        }, 1300);
+
+        timer4 = setTimeout(() => {
+          finishAnimation();
+        }, 2600);
       } else {
-        setTimeout(() => {
-          this.els.combatOverlay.classList.add("hidden");
-          resolve();
-        }, 1600);
+        timer5 = setTimeout(() => {
+          finishAnimation();
+        }, 1800);
       }
     });
+  },
+
+  /**
+   * 在戰鬥特效層產生 12 大打擊動畫 DOM
+   */
+  renderWeaponFx(type, fromPlayer, targetEl) {
+    if (!this.els.combatFxLayer) return;
+    const layer = this.els.combatFxLayer;
+    layer.innerHTML = "";
+
+    // 目標中心座標（敵方在左~28%、我方在右~72%）
+    const targetX = fromPlayer ? "28%" : "72%";
+    const targetY = "48%";
+    const startX = fromPlayer ? "70%" : "30%";
+
+    switch (type) {
+      case "slash": {
+        const slash = document.createElement("div");
+        slash.className = "fx-slash";
+        slash.style.left = targetX;
+        slash.style.top = targetY;
+        layer.appendChild(slash);
+        break;
+      }
+      case "cleave": {
+        const cleave = document.createElement("div");
+        cleave.className = "fx-cleave";
+        cleave.style.left = targetX;
+        cleave.style.top = targetY;
+        layer.appendChild(cleave);
+        break;
+      }
+      case "beam": {
+        const beam = document.createElement("div");
+        beam.className = "fx-beam";
+        beam.style.top = "46%";
+        if (fromPlayer) {
+          beam.style.right = "32%";
+        } else {
+          beam.style.left = "32%";
+        }
+        layer.appendChild(beam);
+        break;
+      }
+      case "spark": {
+        for (let i = 0; i < 7; i++) {
+          const spark = document.createElement("div");
+          spark.className = "fx-spark";
+          spark.style.left = targetX;
+          spark.style.top = targetY;
+          spark.style.setProperty("--vx", `${(Math.random() - 0.5) * 80}px`);
+          spark.style.setProperty("--vy", `${(Math.random() - 0.5) * 60}px`);
+          layer.appendChild(spark);
+        }
+        break;
+      }
+      case "missile": {
+        for (let i = 0; i < 4; i++) {
+          const missile = document.createElement("div");
+          missile.className = "fx-missile";
+          missile.style.setProperty("--sx", startX);
+          missile.style.setProperty("--sy", `${40 + i * 14}%`);
+          missile.style.setProperty("--ex", targetX);
+          missile.style.setProperty("--ey", `${44 + (Math.random() - 0.5) * 20}%`);
+          missile.style.setProperty("--rot", fromPlayer ? "-15deg" : "15deg");
+          missile.style.animationDelay = `${i * 0.08}s`;
+          layer.appendChild(missile);
+        }
+        break;
+      }
+      case "mortar": {
+        const mortar = document.createElement("div");
+        mortar.className = "fx-mortar";
+        mortar.style.left = targetX;
+        mortar.style.top = targetY;
+        layer.appendChild(mortar);
+        break;
+      }
+      case "sonic": {
+        for (let i = 0; i < 3; i++) {
+          const sonic = document.createElement("div");
+          sonic.className = "fx-sonic";
+          sonic.style.left = targetX;
+          sonic.style.top = targetY;
+          sonic.style.animationDelay = `${i * 0.12}s`;
+          layer.appendChild(sonic);
+        }
+        break;
+      }
+      case "drill": {
+        const drill = document.createElement("div");
+        drill.className = "fx-drill";
+        drill.style.left = targetX;
+        drill.style.top = targetY;
+        drill.style.transform = fromPlayer ? "translate(-50%, -50%) rotate(180deg)" : "translate(-50%, -50%)";
+        layer.appendChild(drill);
+        break;
+      }
+      case "magic": {
+        const magic = document.createElement("div");
+        magic.className = "fx-magic";
+        magic.style.left = targetX;
+        magic.style.top = targetY;
+        layer.appendChild(magic);
+        break;
+      }
+      case "chrono": {
+        const chrono = document.createElement("div");
+        chrono.className = "fx-chrono";
+        layer.appendChild(chrono);
+        break;
+      }
+      case "flame": {
+        const flame = document.createElement("div");
+        flame.className = "fx-flame";
+        flame.style.left = targetX;
+        flame.style.top = targetY;
+        layer.appendChild(flame);
+        break;
+      }
+      case "starburst": {
+        const star = document.createElement("div");
+        star.className = "fx-starburst";
+        star.style.left = targetX;
+        star.style.top = targetY;
+        layer.appendChild(star);
+        break;
+      }
+    }
   },
 
   playDialogue(lines) {

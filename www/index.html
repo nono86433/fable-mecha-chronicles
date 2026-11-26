@@ -349,28 +349,69 @@
     <!-- 戰鬥演出 Cut-in（固定左敵方、右我方，符合機戰標準視角） -->
     <div id="combat-overlay" class="modal-overlay hidden">
       <div class="combat-stage">
-        <div class="combat-banner" id="combat-weapon-banner">武器名稱</div>
+        <!-- 頂部操作列：武器名稱 ＆ 快速跳過按鈕 -->
+        <div class="combat-top-bar">
+          <div class="combat-banner" id="combat-weapon-banner">武器名稱</div>
+          <button type="button" class="combat-skip-btn" id="btn-combat-skip" title="跳過本次戰鬥動畫 (Space / 點擊)">⏩ 跳過演出</button>
+        </div>
+
+        <!-- 奧義全螢幕黑幕遮罩 -->
+        <div id="combat-blackout" class="combat-blackout hidden"></div>
+
+        <!-- 駕駛員 Cut-in 特寫橫幅（攻擊發動時霸氣滑入） -->
+        <div id="combat-cutin-bar" class="combat-cutin-bar hidden">
+          <div class="combat-cutin-bg"></div>
+          <div class="combat-cutin-lines"></div>
+          <div class="combat-cutin-content">
+            <div class="combat-cutin-avatar" id="combat-cutin-avatar"></div>
+            <div class="combat-cutin-info">
+              <div class="combat-cutin-pilot" id="combat-cutin-pilot">小紅帽</div>
+              <div class="combat-cutin-call" id="combat-cutin-call">「出力全開，給我咬緊牙關接好了！」</div>
+            </div>
+          </div>
+        </div>
+
         <div class="combat-arena">
+          <!-- 戰鬥特效層（斬擊光弧、光束貫穿、連射火花、導彈雨等） -->
+          <div id="combat-fx-layer" class="combat-fx-layer"></div>
+
+          <!-- 左側敵方機體 -->
           <div class="combat-fighter enemy-side" id="combat-left">
             <div class="combat-side-tag enemy">敵方 ENEMY</div>
-            <div class="combat-sprite" id="combat-left-sprite"></div>
+            <!-- 迴避殘影容器 & 防禦護盾容器 -->
+            <div class="combat-shadow-wrap" id="combat-left-shadow-wrap">
+              <div class="combat-shield-fx hidden" id="combat-left-shield"></div>
+              <div class="combat-sprite" id="combat-left-sprite"></div>
+            </div>
             <div class="combat-name" id="combat-left-name"></div>
             <div class="bar-track"><div class="bar-fill hp" id="combat-left-hp"></div></div>
             <div class="combat-hp-text" id="combat-left-hp-text"></div>
             <div class="crit-banner hidden" id="combat-left-crit">⚡ CRITICAL! 爆擊 ×1.5</div>
+            <div class="evade-banner hidden" id="combat-left-evade">💨 EVADE! 殘影閃避</div>
+            <div class="guard-banner hidden" id="combat-left-guard">🛡️ GUARD! 護盾防禦 -50%</div>
             <div class="damage-popup hidden" id="combat-left-dmg">-300</div>
           </div>
+
           <div class="combat-vs">VS</div>
+
+          <!-- 右側我方機體 -->
           <div class="combat-fighter ally-side" id="combat-right">
             <div class="combat-side-tag ally">我方 ALLY</div>
-            <div class="combat-sprite" id="combat-right-sprite"></div>
+            <!-- 迴避殘影容器 & 防禦護盾容器 -->
+            <div class="combat-shadow-wrap" id="combat-right-shadow-wrap">
+              <div class="combat-shield-fx hidden" id="combat-right-shield"></div>
+              <div class="combat-sprite" id="combat-right-sprite"></div>
+            </div>
             <div class="combat-name" id="combat-right-name"></div>
             <div class="bar-track"><div class="bar-fill hp" id="combat-right-hp"></div></div>
             <div class="combat-hp-text" id="combat-right-hp-text"></div>
             <div class="crit-banner hidden" id="combat-right-crit">⚡ CRITICAL! 爆擊 ×1.5</div>
+            <div class="evade-banner hidden" id="combat-right-evade">💨 EVADE! 殘影閃避</div>
+            <div class="guard-banner hidden" id="combat-right-guard">🛡️ GUARD! 護盾防禦 -50%</div>
             <div class="damage-popup hidden" id="combat-right-dmg">-300</div>
           </div>
         </div>
+
         <div class="combat-quote-box">
           <span class="combat-quote-speaker" id="combat-quote-speaker"></span>
           <span class="combat-quote-text" id="combat-quote-text"></span>

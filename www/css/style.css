@@ -2396,36 +2396,402 @@ html, body {
 }
 
 .combat-stage {
+  position: relative;
   width: 100%;
-  max-width: 680px;
-  background: radial-gradient(circle at center, #1e293b, #090e1c);
+  max-width: 740px;
+  background: radial-gradient(circle at center, #1b2438 0%, #080c18 100%);
   border: 2px solid var(--accent-gold);
   border-radius: 16px;
-  padding: 18px;
-  box-shadow: 0 0 40px rgba(250, 204, 21, 0.25);
+  padding: 16px 20px;
+  box-shadow: 0 0 50px rgba(250, 204, 21, 0.3), inset 0 0 40px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+
+/* 頂部操作列（武器名稱 ＋ 跳過按鈕） */
+.combat-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 20;
 }
 
 .combat-banner {
+  flex-grow: 1;
   text-align: center;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 900;
   color: var(--accent-gold);
-  margin-bottom: 14px;
   letter-spacing: 1px;
+  text-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
 }
 
+.combat-skip-btn {
+  background: rgba(30, 41, 59, 0.85);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.combat-skip-btn:hover {
+  background: #0284c7;
+  color: #fff;
+  border-color: #7dd3fc;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+}
+
+/* 奧義黑幕全螢幕遮罩 */
+.combat-blackout {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
+  z-index: 12;
+  pointer-events: none;
+  animation: blackoutFade 1.6s ease forwards;
+}
+@keyframes blackoutFade {
+  0% { opacity: 0; }
+  15% { opacity: 0.92; }
+  85% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+/* 駕駛員 Cut-in 特寫橫幅 */
+.combat-cutin-bar {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  right: 0;
+  height: 90px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(245, 158, 11, 0.4);
+  border-top: 2px solid var(--accent-gold);
+  border-bottom: 2px solid var(--accent-gold);
+  animation: cutinSlide 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.combat-cutin-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 58, 138, 0.9) 50%, rgba(15, 23, 42, 0.95) 100%);
+  z-index: 1;
+}
+.combat-cutin-lines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255, 255, 255, 0.05) 10px, rgba(255, 255, 255, 0.05) 20px);
+  z-index: 2;
+  animation: speedLines 0.3s linear infinite;
+}
+@keyframes speedLines {
+  from { background-position: 0 0; }
+  to { background-position: 40px 0; }
+}
+.combat-cutin-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 0 24px;
+}
+.combat-cutin-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px solid #fbbf24;
+  box-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+  overflow: hidden;
+  background: #000;
+  flex-shrink: 0;
+}
+.combat-cutin-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.combat-cutin-info {
+  display: flex;
+  flex-direction: column;
+}
+.combat-cutin-pilot {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fbbf24;
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+}
+.combat-cutin-call {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fff;
+  font-style: italic;
+  margin-top: 2px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+@keyframes cutinSlide {
+  0% { transform: translateY(-100%) skewX(-15deg); opacity: 0; }
+  20% { transform: translateY(0) skewX(0); opacity: 1; }
+  80% { transform: translateY(0) skewX(0); opacity: 1; }
+  100% { transform: translateY(-120%) skewX(15deg); opacity: 0; }
+}
+
+/* 戰鬥舞台本體 */
 .combat-arena {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-around;
   gap: 14px;
-  padding: 12px 0;
+  padding: 18px 0;
+  min-height: 220px;
 }
 
+/* 戰鬥特效層 */
+.combat-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+
+/* 12 大武器特效模板視覺呈現 */
+/* 1. 斬擊光弧 (Slash Arc) */
+.fx-slash {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border: 4px solid transparent;
+  border-top-color: #f43f5e;
+  border-right-color: #fb7185;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 12px #f43f5e);
+  animation: slashSwipe 0.35s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+@keyframes slashSwipe {
+  0% { transform: translate(-50%, -50%) rotate(-60deg) scale(0.4); opacity: 0; }
+  50% { transform: translate(-50%, -50%) rotate(45deg) scale(1.3); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(120deg) scale(1.6); opacity: 0; }
+}
+
+/* 2. 重斬連擊 (Heavy Cleave) */
+.fx-cleave {
+  position: absolute;
+  width: 160px;
+  height: 8px;
+  background: linear-gradient(90deg, transparent, #fbbf24, #ef4444, transparent);
+  box-shadow: 0 0 20px #ef4444;
+  animation: cleaveSmash 0.3s ease-out forwards;
+}
+@keyframes cleaveSmash {
+  0% { transform: translate(-50%, -50%) rotate(-45deg) scaleX(0.2); opacity: 0; }
+  40% { transform: translate(-50%, -50%) rotate(-45deg) scaleX(1.4); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(-45deg) scaleX(1.6); opacity: 0; }
+}
+
+/* 3. 光束貫穿 (Beam Pierce) */
+.fx-beam {
+  position: absolute;
+  height: 18px;
+  background: linear-gradient(180deg, #fff, #38bdf8 50%, #0284c7);
+  box-shadow: 0 0 25px #38bdf8, 0 0 40px #0284c7;
+  border-radius: 999px;
+  animation: beamShot 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes beamShot {
+  0% { width: 0; opacity: 0; }
+  30% { width: 280px; opacity: 1; }
+  70% { width: 340px; opacity: 1; }
+  100% { width: 380px; opacity: 0; }
+}
+
+/* 4. 連射火花 (Rapid Spark / Gatling) */
+.fx-spark {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #fef08a;
+  border-radius: 50%;
+  box-shadow: 0 0 15px #f59e0b, 0 0 25px #ef4444;
+  animation: sparkBurst 0.35s ease-out forwards;
+}
+@keyframes sparkBurst {
+  0% { transform: translate(var(--tx, 0), var(--ty, 0)) scale(0.5); opacity: 1; }
+  100% { transform: translate(calc(var(--tx, 0) + var(--vx, 40px)), calc(var(--ty, 0) + var(--vy, -30px))) scale(1.6); opacity: 0; }
+}
+
+/* 5. 導彈呼嘯／齊射連擊 (Missile Salvo) */
+.fx-missile {
+  position: absolute;
+  width: 22px;
+  height: 6px;
+  background: #cbd5e1;
+  border-radius: 3px;
+  box-shadow: -10px 0 12px #f97316;
+  animation: missileFly 0.45s ease-in forwards;
+}
+@keyframes missileFly {
+  0% { transform: translate(var(--sx, 0), var(--sy, 0)) rotate(var(--rot, 0deg)); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--ex, 100px), var(--ey, 0px)) rotate(var(--rot, 0deg)); opacity: 1; }
+}
+
+/* 6. 重型迫擊火砲 (Mortar Shell & Burst) */
+.fx-mortar {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef08a 0%, #f97316 40%, transparent 70%);
+  animation: mortarExplode 0.5s ease-out forwards;
+}
+@keyframes mortarExplode {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  30% { transform: translate(-50%, -50%) scale(1.4); opacity: 1; filter: brightness(2); }
+  100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+}
+
+/* 7. 音波共振聲納 (Siren Sonic Wave) */
+.fx-sonic {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border: 3px solid #06b6d4;
+  border-radius: 50%;
+  box-shadow: 0 0 15px #22d3ee;
+  animation: sonicRings 0.5s ease-out forwards;
+}
+@keyframes sonicRings {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+}
+
+/* 8. 突刺鑽頭貫穿 (Drill Pierce) */
+.fx-drill {
+  position: absolute;
+  width: 80px;
+  height: 24px;
+  background: repeating-linear-gradient(45deg, #e2e8f0, #e2e8f0 4px, #f59e0b 4px, #f59e0b 8px);
+  clip-path: polygon(0% 20%, 75% 20%, 100% 50%, 75% 80%, 0% 80%);
+  box-shadow: 0 0 15px #f59e0b;
+  animation: drillThrust 0.35s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+@keyframes drillThrust {
+  0% { transform: translate(-50%, -50%) scaleX(0.2); opacity: 0; }
+  50% { transform: translate(-50%, -50%) scaleX(1.3); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scaleX(1); opacity: 0; }
+}
+
+/* 9. 魔法爆散花瓣 (Magic Floral Flare) */
+.fx-magic {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f472b6, #c084fc, transparent 70%);
+  filter: drop-shadow(0 0 15px #e879f9);
+  animation: magicBurst 0.45s ease-out forwards;
+}
+@keyframes magicBurst {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.2); opacity: 0; }
+  40% { transform: translate(-50%, -50%) rotate(90deg) scale(1.4); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(180deg) scale(1.8); opacity: 0; }
+}
+
+/* 10. 量子時停碎裂 (Quantum Chrono Break) */
+.fx-chrono {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, transparent 80%);
+  animation: chronoPulse 0.6s ease-out forwards;
+}
+@keyframes chronoPulse {
+  0% { opacity: 0; transform: scale(0.6); }
+  40% { opacity: 1; transform: scale(1.1); filter: invert(0.3); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+/* 11. 爆炎紅蓮衝擊 (Crimson Flame Strike) */
+.fx-flame {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #facc15 25%, #ef4444 60%, transparent 80%);
+  filter: drop-shadow(0 0 25px #ef4444);
+  animation: flameFlare 0.5s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+@keyframes flameFlare {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  35% { transform: translate(-50%, -50%) scale(1.4); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+}
+
+/* 12. 終極星爆雙斬 (Starburst Ultimate Finisher) */
+.fx-starburst {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, #fff 0%, #38bdf8 20%, #ec4899 50%, transparent 75%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 30px #f43f5e);
+  animation: starburstSpin 0.7s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+@keyframes starburstSpin {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.2); opacity: 0; }
+  40% { transform: translate(-50%, -50%) rotate(180deg) scale(1.5); opacity: 1; filter: brightness(2.5); }
+  100% { transform: translate(-50%, -50%) rotate(360deg) scale(2); opacity: 0; }
+}
+
+/* 機體戰鬥單位與容器 */
 .combat-fighter {
   position: relative;
-  width: 190px;
+  width: 200px;
   text-align: center;
+}
+
+.combat-shadow-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+/* 迴避殘影效果 (Evade Ghosting) */
+.combat-fighter.evading .combat-sprite {
+  animation: evadeGhost 0.55s ease forwards;
+}
+@keyframes evadeGhost {
+  0% { transform: translateX(0); opacity: 1; }
+  25% { transform: translateX(var(--evade-dir, 40px)) scale(0.9); opacity: 0.3; filter: drop-shadow(-20px 0 0 #38bdf8); }
+  50% { transform: translateX(calc(var(--evade-dir, 40px) * -0.5)) scale(1.05); opacity: 0.7; filter: drop-shadow(20px 0 0 #818cf8); }
+  75% { transform: translateX(var(--evade-dir, 20px)); opacity: 0.9; }
+  100% { transform: translateX(0); opacity: 1; filter: none; }
+}
+
+/* 防禦護盾效果 (Guard Barrier Shield) */
+.combat-shield-fx {
+  position: absolute;
+  inset: -8px;
+  border-radius: 12px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.4) 0%, rgba(14, 165, 233, 0.1) 70%, transparent 100%);
+  border: 2px solid #38bdf8;
+  box-shadow: 0 0 20px #0284c7, inset 0 0 15px #38bdf8;
+  z-index: 5;
+  animation: shieldPulse 0.45s ease forwards;
+}
+@keyframes shieldPulse {
+  0% { transform: scale(0.7); opacity: 0; }
+  40% { transform: scale(1.1); opacity: 1; filter: brightness(1.8); }
+  100% { transform: scale(1); opacity: 0; }
 }
 
 .combat-sprite {
@@ -2433,19 +2799,24 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.8));
+  transition: transform 0.2s;
 }
 
-.combat-sprite svg {
-  width: 100px;
-  height: 100px;
+.combat-sprite svg,
+.combat-sprite img {
+  max-width: 100%;
+  max-height: 100px;
+  object-fit: contain;
 }
 
 .combat-fighter.lunge-right .combat-sprite {
-  animation: lungeRight 0.35s ease;
+  animation: lungeRight 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 .combat-fighter.lunge-left .combat-sprite {
-  animation: lungeLeft 0.35s ease;
+  animation: lungeLeft 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 .combat-fighter.hit-shake .combat-sprite {
@@ -2476,39 +2847,45 @@ html, body {
 
 @keyframes lungeRight {
   0% { transform: translateX(0); }
-  50% { transform: translateX(36px) scale(1.1); }
+  50% { transform: translateX(45px) scale(1.15); }
   100% { transform: translateX(0); }
 }
 
 @keyframes lungeLeft {
   0% { transform: translateX(0); }
-  50% { transform: translateX(-36px) scale(1.1); }
+  50% { transform: translateX(-45px) scale(1.15); }
   100% { transform: translateX(0); }
 }
 
 @keyframes hitShake {
   0%, 100% { transform: translateX(0); filter: brightness(1); }
-  25% { transform: translateX(-10px); filter: brightness(2.2); }
-  50% { transform: translateX(10px); filter: brightness(2.2); }
-  75% { transform: translateX(-6px); }
+  20% { transform: translateX(-12px); filter: brightness(2.5); }
+  40% { transform: translateX(12px); filter: brightness(2.5); }
+  60% { transform: translateX(-8px); filter: brightness(1.8); }
+  80% { transform: translateX(8px); }
 }
 
 .combat-name {
   font-weight: 800;
-  font-size: 14px;
+  font-size: 13.5px;
   margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .combat-hp-text {
-  font-size: 12px;
+  font-size: 11.5px;
   margin-top: 4px;
   color: var(--text-muted);
 }
 
 .combat-vs {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 900;
-  color: #f97316;
+  font-style: italic;
+  color: #64748b;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
 }
 
 .crit-banner {
@@ -2527,7 +2904,45 @@ html, body {
   border: 1.5px solid #fef08a;
   box-shadow: 0 0 18px rgba(250, 204, 21, 0.85);
   animation: critPop 0.55s ease forwards;
-  z-index: 6;
+  z-index: 15;
+}
+
+.evade-banner {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  border: 1.5px solid #7dd3fc;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.85);
+  animation: critPop 0.55s ease forwards;
+  z-index: 15;
+}
+
+.guard-banner {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #059669, #10b981);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  border: 1.5px solid #6ee7b7;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.85);
+  animation: critPop 0.55s ease forwards;
+  z-index: 15;
 }
 
 @keyframes critPop {
@@ -2546,6 +2961,7 @@ html, body {
   color: #fde047;
   text-shadow: 0 3px 0 #991b1b, 0 0 14px #f43f5e;
   animation: dmgPop 0.6s ease forwards;
+  z-index: 16;
 }
 
 .damage-popup.crit {
@@ -2568,6 +2984,8 @@ html, body {
   padding: 10px 14px;
   font-size: 14px;
   line-height: 1.5;
+  position: relative;
+  z-index: 20;
 }
 
 .combat-quote-speaker {
