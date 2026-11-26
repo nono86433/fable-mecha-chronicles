@@ -498,13 +498,13 @@
           <span class="item-idx"># 07</span>
           <span class="status-badge status-todo">⬜ 待開發</span>
         </div>
-        <div class="item-title">PP 駕駛員技能點數系統</div>
+        <div class="item-title">PP（TacP）技能樹與工廠系統</div>
         <div class="item-desc">
-          擊破敵軍額外獲得 PP 點數，玩家可在整備室自由配點強化駕駛員六維（格鬥、射擊、防禦、命中、迴避、技量），或學習「打帶跑」、「SP 回復」、「鬥爭心」等通用被動。
+          參考《機戰 V》採全隊共享 PP 池：延伸出 <strong>4 階 3 選 1 工廠全隊強化</strong> 與 <strong>技能樹／六維參數／高階特殊系晶片</strong>（裝備給駕駛員後不可拆除），已依單輪 305～306 敵軍精算產出與定價草案（詳見下方第五節）。
         </div>
       </div>
       <div class="item-footer">
-        📌 規劃：提供金幣改造外的第二條深度養成線
+        📌 規劃：已收錄機戰 V 式工廠＋技能樹草案，待下次拍板
       </div>
     </div>
 
@@ -701,6 +701,109 @@
     </div>
     <div style="font-size: 12.5px; color: #94a3b8; margin-top: 12px;">
       💡 下次待拍板：① 是否同步加入一次性消耗零件（如補血紅豆湯、回 SP 薑茶）；② 確認 21 種零件數值與 A／B 線掉落微調後即可動工。
+    </div>
+  </div>
+
+  <!-- 五、工廠系統與 PP 技能樹規劃草案 -->
+  <h2 class="section-title">五、🏭 工廠系統與 PP（TacP）技能樹規劃草案（參考機戰 V，待下次討論）</h2>
+  <div class="todo-box" style="padding: 18px 20px;">
+    <div style="font-size: 13.5px; color: #cbd5e1; line-height: 1.75; margin-bottom: 14px;">
+      <strong>📊 單輪 PP 經濟精算（全隊共享池）：</strong>單輪 25 話敵軍總數為 <strong>A 線 306 台／B 線 305 台</strong>（小兵 268 ＋ 小王 9 ＋ 大王 29）。
+      以「小兵 +10 PP、小王 +40 PP、大王 +80 PP」計算，純擊破保底約 <strong>5,360 PP</strong>；搭配額外來源（宿敵對話 +30 PP／組、無損通關 +40 PP／關），單輪預算約 <strong>6,500～7,800 PP</strong>（工廠四階全開共 5,000 PP），恰好讓玩家在「全隊工廠強化」與「主力技能晶片」之間做策略取捨！
+    </div>
+
+    <div style="font-size: 14px; font-weight: 800; color: #fde047; margin: 10px 0 8px;">🏭 1. 工廠系統《外婆的秘密工廠》（部隊全體強化・4 階 3 選 1）</div>
+    <div style="overflow-x: auto; margin-bottom: 18px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; color: #e2e8f0;">
+        <thead>
+          <tr style="background: rgba(30, 41, 59, 0.95); border-bottom: 1px solid #334155; color: #93c5fd; text-align: left;">
+            <th style="padding: 8px; text-align: center; white-space: nowrap;">等級／費用</th>
+            <th style="padding: 8px 10px;">分支 A（進攻／資源）</th>
+            <th style="padding: 8px 10px;">分支 B（續航／生存）</th>
+            <th style="padding: 8px 10px;">分支 C（戰術／機動）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid rgba(51,65,85,0.6);">
+            <td style="padding:8px;text-align:center;white-space:nowrap;"><strong>GRADE 1</strong><br><span style="color:#fde047;">300 PP</span></td>
+            <td style="padding:8px 10px;"><strong>🔥 滾燙紅豆湯</strong><br>每回合開始全體回 SP +3</td>
+            <td style="padding:8px 10px;"><strong>🔧 自動補焊系統</strong><br>每回合開始全體回 8% HP</td>
+            <td style="padding:8px 10px;"><strong>🎯 戰術雷達同步</strong><br>全體命中／迴避 +5%</td>
+          </tr>
+          <tr style="border-bottom: 1px solid rgba(51,65,85,0.6);">
+            <td style="padding:8px;text-align:center;white-space:nowrap;"><strong>GRADE 2</strong><br><span style="color:#fde047;">800 PP</span></td>
+            <td style="padding:8px 10px;"><strong>💰 營業額倍增</strong><br>擊破敵機資金 +15%（相加制）</td>
+            <td style="padding:8px 10px;"><strong>🧪 戰術研發加速</strong><br>擊破敵機獲得 PP +25%</td>
+            <td style="padding:8px 10px;"><strong>⭐ 特訓經驗加倍</strong><br>戰鬥與修理經驗值 +25%</td>
+          </tr>
+          <tr style="border-bottom: 1px solid rgba(51,65,85,0.6);">
+            <td style="padding:8px;text-align:center;white-space:nowrap;"><strong>GRADE 3</strong><br><span style="color:#fde047;">1,400 PP</span></td>
+            <td style="padding:8px 10px;"><strong>⚡ 爆擊超頻模組</strong><br>全體爆擊 +10%、倍率 +0.05×</td>
+            <td style="padding:8px 10px;"><strong>🛡️ 複合防禦力場</strong><br>全體所受最終傷害 -8%</td>
+            <td style="padding:8px 10px;"><strong>🚀 全軍緊急出擊</strong><br>每關第 1 回合全體移動 +1</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;text-align:center;white-space:nowrap;"><strong>GRADE 4</strong><br><span style="color:#fde047;">2,500 PP</span></td>
+            <td style="padding:8px 10px;"><strong>👑 王牌共振網路</strong><br>ACE 全傷害 +8%（非ACE +3%）</td>
+            <td style="padding:8px 10px;"><strong>✨ 精神力極限擴充</strong><br>全體最大與初始 SP +15</td>
+            <td style="padding:8px 10px;"><strong>🔄 跨界戰術支援</strong><br>防禦減傷 60%、迴避減敵命 38%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="font-size: 14px; font-weight: 800; color: #38bdf8; margin: 10px 0 8px;">🌳 2. PP 技能樹系統（研發技能程式 → 裝備給駕駛員後不可拆除・每人建議上限 6 格）</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px;">
+      <div style="background: rgba(15,23,42,0.75); border: 1px solid #334155; border-radius: 10px; padding: 12px;">
+        <div style="font-weight: 800; color: #fb7185; margin-bottom: 6px;">⚔️ 技能樹：進攻／機動線</div>
+        <div style="font-size: 12.5px; line-height: 1.7; color: #cbd5e1;">
+          1. <strong>底力</strong>（120 PP）：低血量提升裝甲/命中/迴避/爆擊<br>
+          → 2. <strong>破甲打擊</strong>（200 PP）：無視敵方 10% 裝甲<br>
+          → 3. <strong>打帶跑</strong>（350 PP）：未移動攻擊/修理後可再移動<br>
+          → 4. <strong>追擊連斬</strong>（450 PP）：主動擊墜回 SP +8（限1次/回）
+        </div>
+      </div>
+      <div style="background: rgba(15,23,42,0.75); border: 1px solid #334155; border-radius: 10px; padding: 12px;">
+        <div style="font-weight: 800; color: #4ade80; margin-bottom: 6px;">🛡️ 技能樹：防禦／反擊線</div>
+        <div style="font-size: 12.5px; line-height: 1.7; color: #cbd5e1;">
+          1. <strong>見切</strong>（150 PP）：命中／迴避 +8%<br>
+          → 2. <strong>堅壁防護</strong>（220 PP）：所受最終傷害 -8%<br>
+          → 3. <strong>保護指令</strong>（260 PP）：迴避+10%／防禦減傷再+10%<br>
+          → 4. <strong>反擊專家</strong>（380 PP）：反擊傷害 +12%
+        </div>
+      </div>
+      <div style="background: rgba(15,23,42,0.75); border: 1px solid #334155; border-radius: 10px; padding: 12px;">
+        <div style="font-weight: 800; color: #c084fc; margin-bottom: 6px;">✨ 技能樹：後勤／精神線</div>
+        <div style="font-size: 12.5px; line-height: 1.7; color: #cbd5e1;">
+          1. <strong>SP 上限提升</strong>（150 PP）：最大 SP +15（限 2 次）<br>
+          → 2. <strong>修理大師</strong>（250 PP）：修理量 +25%／經驗 +20%<br>
+          → 3. <strong>精打細算</strong>（280 PP）：擊破資金 +10%（相加制）<br>
+          → 4. <strong>王牌門檻縮減</strong>（400 PP）：ACE 門檻 50→40 殺
+        </div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+      <div style="background: rgba(15,23,42,0.75); border: 1px solid #334155; border-radius: 10px; padding: 12px;">
+        <div style="font-weight: 800; color: #38bdf8; margin-bottom: 6px;">📊 參數系（開局全解鎖・不可拆除）</div>
+        <div style="font-size: 12.5px; line-height: 1.7; color: #cbd5e1;">
+          <code>格鬥 +5</code> / <code>射擊 +5</code> / <code>命中 +5</code> / <code>迴避 +5</code> / <code>防禦 +5</code> / <code>技量 +5</code><br>
+          統一售價 <strong>100 PP／個</strong>（受駕駛員六維上限 400 限制）。
+        </div>
+      </div>
+      <div style="background: rgba(15,23,42,0.75); border: 1px solid #f59e0b; border-radius: 10px; padding: 12px;">
+        <div style="font-weight: 800; color: #fde047; margin-bottom: 6px;">🌟 特殊系（條件解鎖・高價傳奇晶片）</div>
+        <div style="font-size: 12.5px; line-height: 1.7; color: #cbd5e1;">
+          • <strong>集中力</strong>（800 PP／第10話解鎖）：全精神力 SP -20%<br>
+          • <strong>不屈鬥志</strong>（900 PP／第15話解鎖）：首吃大傷減半<br>
+          • <strong>極速衝刺</strong>（1,000 PP／3位ACE解鎖）：移動力 +1<br>
+          • <strong>先制反擊</strong>（1,200 PP／累計100殺解鎖）：反擊搶先出手
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size: 12.5px; color: #94a3b8; margin-top: 12px;">
+      💡 下次討論待拍板：① 工廠 4 階 12 項分支效果與單價；② PP 是否採「擊破＋宿敵對話＋無損通關」；③ 駕駛員技能格上限（建議 6 格）與嚴格不可拆除規則。
     </div>
   </div>
 
