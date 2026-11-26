@@ -45,20 +45,20 @@ window.SFTW.Stage15 = {
     { id: "u15_snowwhite", templateId: "snowwhite", x: 9, y: 12 },
     { id: "u15_lion",      templateId: "lion",      x: 7, y: 13 },
     // 敵軍初始 9 台（第 15 話起全面強化強度！）
-    { id: "u15_e1", templateId: "wolf_demolisher", x: 4,  y: 7, customName: "雲端重砲精銳狼 A", overrides: { level: 12, maxHp: 8000, armor: 176, mobility: 88, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
-    { id: "u15_e2", templateId: "wolf_demolisher", x: 10, y: 7, customName: "雲端重砲精銳狼 B", overrides: { level: 12, maxHp: 8000, armor: 176, mobility: 88, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
-    { id: "u15_e3", templateId: "clock_knight",    x: 6,  y: 6, customName: "雷暴親衛發條兵 A", overrides: { level: 12, maxHp: 7800, armor: 172, mobility: 92, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
-    { id: "u15_e4", templateId: "clock_knight",    x: 8,  y: 6, customName: "雷暴親衛發條兵 B", overrides: { level: 12, maxHp: 7800, armor: 172, mobility: 92, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
-    { id: "u15_e5", templateId: "apple_drone",     x: 3,  y: 4, customName: "高空截擊蘋果機 A", overrides: { level: 12, maxHp: 7300, armor: 164, mobility: 100, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
-    { id: "u15_e6", templateId: "apple_drone",     x: 11, y: 4, customName: "高空截擊蘋果機 B", overrides: { level: 12, maxHp: 7300, armor: 164, mobility: 100, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
-    { id: "u15_e7", templateId: "pillow_golem",    x: 7,  y: 4, customName: "天幕重裝護盾兵", overrides: { level: 12, maxHp: 9000, armor: 190, mobility: 80, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
+    { id: "u15_e1", templateId: "wolf_demolisher", x: 4,  y: 7, customName: "雲端重砲精銳狼 A", overrides: { level: 12, maxHp: 10400, armor: 188, mobility: 88, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
+    { id: "u15_e2", templateId: "wolf_demolisher", x: 10, y: 7, customName: "雲端重砲精銳狼 B", overrides: { level: 12, maxHp: 10400, armor: 188, mobility: 88, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
+    { id: "u15_e3", templateId: "clock_knight",    x: 6,  y: 6, customName: "雷暴親衛發條兵 A", overrides: { level: 12, maxHp: 10100, armor: 184, mobility: 92, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
+    { id: "u15_e4", templateId: "clock_knight",    x: 8,  y: 6, customName: "雷暴親衛發條兵 B", overrides: { level: 12, maxHp: 10100, armor: 184, mobility: 92, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
+    { id: "u15_e5", templateId: "apple_drone",     x: 3,  y: 4, customName: "高空截擊蘋果機 A", overrides: { level: 12, maxHp: 9500, armor: 176, mobility: 100, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
+    { id: "u15_e6", templateId: "apple_drone",     x: 11, y: 4, customName: "高空截擊蘋果機 B", overrides: { level: 12, maxHp: 9500, armor: 176, mobility: 100, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
+    { id: "u15_e7", templateId: "pillow_golem",    x: 7,  y: 4, customName: "天幕重裝護盾兵", overrides: { level: 12, maxHp: 11700, armor: 202, mobility: 80, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
     {
       id: "u15_sub_witch",
       templateId: "witch_subboss",
       x: 4,
       y: 2,
       customName: "黑魔女・梅菲絲（洗腦操控）",
-      overrides: { isBoss: true, bossTier: "sub", level: 12, maxHp: 19400, armor: 194, mobility: 96, bounty: 11000, weaponPowerMult: 1.24, pilotStatMult: 1.24 }
+      overrides: { isBoss: true, bossTier: "sub", level: 12, maxHp: 25200, armor: 206, mobility: 96, bounty: 11000, weaponPowerMult: 1.24, pilotStatMult: 1.24 }
     },
     {
       id: "u15_boss_giant",
@@ -66,7 +66,7 @@ window.SFTW.Stage15 = {
       x: 9,
       y: 2,
       customName: "雲端巨人・泰坦（洗腦態）",
-      overrides: { isBoss: true, bossTier: "main", level: 12, maxHp: 28100, armor: 232, bounty: 19500, weaponPowerMult: 1.12, pilotStatMult: 1.12 }
+      overrides: { isBoss: true, bossTier: "main", level: 12, maxHp: 36500, armor: 244, bounty: 19500, weaponPowerMult: 1.12, pilotStatMult: 1.12 }
     }
   ],
 
@@ -77,9 +77,9 @@ window.SFTW.Stage15 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u15_r1", templateId: "wolf_demolisher", x: 1,  y: 6, customName: "雲端突襲砲狼 C", overrides: { level: 12, maxHp: 8000, armor: 176, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
-        { id: "u15_r2", templateId: "clock_knight",    x: 13, y: 6, customName: "雲端突襲騎士 C", overrides: { level: 12, maxHp: 8000, armor: 174, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
-        { id: "u15_r3", templateId: "pillow_golem",    x: 7,  y: 0, customName: "天幕精銳守衛 C", overrides: { level: 12, maxHp: 9000, armor: 190, weaponPowerMult: 1.24, pilotStatMult: 1.24 } }
+        { id: "u15_r1", templateId: "wolf_demolisher", x: 1,  y: 6, customName: "雲端突襲砲狼 C", overrides: { level: 12, maxHp: 10400, armor: 188, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
+        { id: "u15_r2", templateId: "clock_knight",    x: 13, y: 6, customName: "雲端突襲騎士 C", overrides: { level: 12, maxHp: 10400, armor: 186, weaponPowerMult: 1.24, pilotStatMult: 1.24 } },
+        { id: "u15_r3", templateId: "pillow_golem",    x: 7,  y: 0, customName: "天幕精銳守衛 C", overrides: { level: 12, maxHp: 11700, armor: 202, weaponPowerMult: 1.24, pilotStatMult: 1.24 } }
       ],
       dialogue: [
         {

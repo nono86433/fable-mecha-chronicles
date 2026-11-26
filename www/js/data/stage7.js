@@ -44,13 +44,13 @@ window.SFTW.Stage7 = {
     { id: "u4_cinderella", templateId: "cinderella", x: 3, y: 12 },
     { id: "u4_strawpig",   templateId: "strawpig",   x: 1, y: 11, requireUnlocked: "strawpig" },
     // 睡眠領域專屬小怪：夢魘枕頭兵
-    { id: "u4_pillow_1",   templateId: "pillow_golem",  x: 7,  y: 9, customName: "夢魘枕頭兵 A", overrides: { level: 6, maxHp: 4800 } },
-    { id: "u4_pillow_4",   templateId: "clock_knight",  x: 6,  y: 7, customName: "夢境巡邏發條兵 A", overrides: { level: 6, maxHp: 4100 } },
-    { id: "u4_pillow_5",   templateId: "wolf_demolisher", x: 11, y: 7, customName: "夢境重砲支援狼", overrides: { level: 6, maxHp: 4400 } },
-    { id: "u4_pillow_2",   templateId: "pillow_golem",  x: 8,  y: 6, customName: "夢魘枕頭兵 B", overrides: { level: 6, maxHp: 4800 } },
-    { id: "u4_pillow_3",   templateId: "pillow_golem",  x: 10, y: 9, customName: "夢魘枕頭兵 C", overrides: { level: 6, maxHp: 4800 } },
+    { id: "u4_pillow_1",   templateId: "pillow_golem",  x: 7,  y: 9, customName: "夢魘枕頭兵 A", overrides: { level: 6, maxHp: 5500 } },
+    { id: "u4_pillow_4",   templateId: "clock_knight",  x: 6,  y: 7, customName: "夢境巡邏發條兵 A", overrides: { level: 6, maxHp: 4700 } },
+    { id: "u4_pillow_5",   templateId: "wolf_demolisher", x: 11, y: 7, customName: "夢境重砲支援狼", overrides: { level: 6, maxHp: 5100 } },
+    { id: "u4_pillow_2",   templateId: "pillow_golem",  x: 8,  y: 6, customName: "夢魘枕頭兵 B", overrides: { level: 6, maxHp: 5500 } },
+    { id: "u4_pillow_3",   templateId: "pillow_golem",  x: 10, y: 9, customName: "夢魘枕頭兵 C", overrides: { level: 6, maxHp: 5500 } },
     // 小 BOSS：黑魔女・梅菲絲（Lv.5）
-    { id: "u4_subboss",    templateId: "witch_subboss", x: 9,  y: 5, overrides: { level: 6, maxHp: 8800, armor: 134 } },
+    { id: "u4_subboss",    templateId: "witch_subboss", x: 9,  y: 5, overrides: { level: 6, maxHp: 10100, armor: 142 } },
     // 大 BOSS（第一階段）：睡美人・奧蘿拉（被黑魔女催眠洗腦夢遊中！擊破後因極度起床氣現場暴走變身第二階段＋全體 +20% BUFF！）
     {
       id: "u4_mainboss",
@@ -63,8 +63,8 @@ window.SFTW.Stage7 = {
         isBoss: true,
         bossTier: "main",
         level: 6,
-        maxHp: 7600,
-        armor: 146,
+        maxHp: 8700,
+        armor: 154,
         bounty: 4200,
         role: "第 7 話大 BOSS（Phase 1・洗腦夢遊形態）"
       }
@@ -114,7 +114,7 @@ window.SFTW.Stage7 = {
           customName: "暴走近衛枕頭兵 A",
           overrides: {
             level: 6,
-            maxHp: 4800,
+            maxHp: 5500,
             initialBuff: {
               id: "sleep_rage_20",
               icon: "💢",
@@ -133,7 +133,7 @@ window.SFTW.Stage7 = {
           customName: "暴走近衛枕頭兵 B",
           overrides: {
             level: 6,
-            maxHp: 4800,
+            maxHp: 5500,
             initialBuff: {
               id: "sleep_rage_20",
               icon: "💢",
@@ -174,7 +174,7 @@ window.SFTW.Stage7 = {
       turn: 2,
       faction: "enemy",
       units: [
-        { id: "u4_reinf_p3", templateId: "pillow_golem", x: 14, y: 8, customName: "午休枕頭兵", overrides: { level: 6, maxHp: 4800 } }
+        { id: "u4_reinf_p3", templateId: "pillow_golem", x: 14, y: 8, customName: "午休枕頭兵", overrides: { level: 6, maxHp: 5500 } }
       ],
       dialogue: [
         {

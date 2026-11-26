@@ -58,15 +58,15 @@ window.SFTW.Stage6 = {
         faction: "enemy",
         codexId: "strawpig_enemy",
         level: 3,
-        bounty: 2400, maxHp: 3900
+        bounty: 2400, maxHp: 4500
       }
     },
-    { id: "u3_clock_1",    templateId: "clock_knight",    x: 9,  y: 9,  customName: "查封發條兵 A", overrides: { level: 5, maxHp: 4000 } },
-    { id: "u3_clock_4",    templateId: "wolf_demolisher", x: 8,  y: 5,  customName: "查封重砲狼", overrides: { level: 5, maxHp: 4300 } },
-    { id: "u3_clock_5",    templateId: "pillow_golem",    x: 11, y: 4,  customName: "查封重裝枕頭兵", overrides: { level: 5, maxHp: 4800 } },
-    { id: "u3_clock_2",    templateId: "clock_knight",    x: 11, y: 5,  customName: "查封發條兵 B", overrides: { level: 5, maxHp: 4000 } },
-    { id: "u3_clock_3",    templateId: "clock_knight",    x: 11, y: 8,  customName: "查封發條兵 C", overrides: { level: 5, maxHp: 4000 } },
-    { id: "u3_boss",       templateId: "stepmother_boss", x: 12, y: 2, overrides: { level: 6, maxHp: 11200, armor: 144 } }
+    { id: "u3_clock_1",    templateId: "clock_knight",    x: 9,  y: 9,  customName: "查封發條兵 A", overrides: { level: 5, maxHp: 4600 } },
+    { id: "u3_clock_4",    templateId: "wolf_demolisher", x: 8,  y: 5,  customName: "查封重砲狼", overrides: { level: 5, maxHp: 4900 } },
+    { id: "u3_clock_5",    templateId: "pillow_golem",    x: 11, y: 4,  customName: "查封重裝枕頭兵", overrides: { level: 5, maxHp: 5500 } },
+    { id: "u3_clock_2",    templateId: "clock_knight",    x: 11, y: 5,  customName: "查封發條兵 B", overrides: { level: 5, maxHp: 4600 } },
+    { id: "u3_clock_3",    templateId: "clock_knight",    x: 11, y: 8,  customName: "查封發條兵 C", overrides: { level: 5, maxHp: 4600 } },
+    { id: "u3_boss",       templateId: "stepmother_boss", x: 12, y: 2, overrides: { level: 6, maxHp: 12900, armor: 152 } }
   ],
 
   // 經典機戰【💬 說得】事件設定
@@ -131,8 +131,8 @@ window.SFTW.Stage6 = {
       turn: 2,
       faction: "enemy",
       units: [
-        { id: "u3_reinf_1", templateId: "clock_knight", x: 14, y: 7, customName: "午夜發條兵 A", overrides: { level: 5, maxHp: 4000 } },
-        { id: "u3_reinf_2", templateId: "clock_knight", x: 14, y: 9, customName: "午夜發條兵 B", overrides: { level: 5, maxHp: 4200 } }
+        { id: "u3_reinf_1", templateId: "clock_knight", x: 14, y: 7, customName: "午夜發條兵 A", overrides: { level: 5, maxHp: 4600 } },
+        { id: "u3_reinf_2", templateId: "clock_knight", x: 14, y: 9, customName: "午夜發條兵 B", overrides: { level: 5, maxHp: 4800 } }
       ],
       dialogue: [
         {
@@ -158,7 +158,7 @@ window.SFTW.Stage6 = {
       requireAliveTemplateId: "stepmother_boss",
       faction: "enemy",
       units: [
-        { id: "u3_guard_1", templateId: "clock_knight", x: 14, y: 2, customName: "繼母親衛發條騎士", overrides: { level: 5, maxHp: 4200 } }
+        { id: "u3_guard_1", templateId: "clock_knight", x: 14, y: 2, customName: "繼母親衛發條騎士", overrides: { level: 5, maxHp: 4800 } }
       ],
       dialogue: [
         {

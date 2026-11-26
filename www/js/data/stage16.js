@@ -48,22 +48,22 @@ window.SFTW.Stage16 = {
     { id: "u16_snowwhite", templateId: "snowwhite", x: 9, y: 13 },
     { id: "u16_pinocchio", templateId: "pinocchio", x: 7, y: 13 },
     // 敵軍初始 10 台（含糖果女巫 BOSS）
-    { id: "u16_e1", templateId: "wolf_demolisher", x: 4,  y: 7, customName: "糖漿工廠砲狼 A", overrides: { level: 13, maxHp: 8500, armor: 180, mobility: 90, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
-    { id: "u16_e2", templateId: "wolf_demolisher", x: 10, y: 7, customName: "糖漿工廠砲狼 B", overrides: { level: 13, maxHp: 8500, armor: 180, mobility: 90, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
-    { id: "u16_e3", templateId: "clock_knight",    x: 5,  y: 5, customName: "烤箱守衛騎士 A", overrides: { level: 13, maxHp: 8300, armor: 178, mobility: 94, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
-    { id: "u16_e4", templateId: "clock_knight",    x: 9,  y: 5, customName: "烤箱守衛騎士 B", overrides: { level: 13, maxHp: 8300, armor: 178, mobility: 94, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
-    { id: "u16_e5", templateId: "apple_drone",     x: 3,  y: 5, customName: "焦糖毒蘋果機 A", overrides: { level: 13, maxHp: 7800, armor: 170, mobility: 102, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
-    { id: "u16_e6", templateId: "apple_drone",     x: 11, y: 5, customName: "焦糖毒蘋果機 B", overrides: { level: 13, maxHp: 7800, armor: 170, mobility: 102, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
-    { id: "u16_e7", templateId: "pillow_golem",    x: 6,  y: 3, customName: "棉花糖重盾兵 A", overrides: { level: 13, maxHp: 9400, armor: 196, mobility: 82, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
-    { id: "u16_e8", templateId: "pillow_golem",    x: 8,  y: 3, customName: "棉花糖重盾兵 B", overrides: { level: 13, maxHp: 9400, armor: 196, mobility: 82, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
-    { id: "u16_e9", templateId: "wolf_grunt",      x: 7,  y: 4, customName: "試吃監工狼兵", overrides: { level: 13, maxHp: 7800, armor: 172, mobility: 94, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
+    { id: "u16_e1", templateId: "wolf_demolisher", x: 4,  y: 7, customName: "糖漿工廠砲狼 A", overrides: { level: 13, maxHp: 11100, armor: 192, mobility: 90, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
+    { id: "u16_e2", templateId: "wolf_demolisher", x: 10, y: 7, customName: "糖漿工廠砲狼 B", overrides: { level: 13, maxHp: 11100, armor: 192, mobility: 90, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
+    { id: "u16_e3", templateId: "clock_knight",    x: 5,  y: 5, customName: "烤箱守衛騎士 A", overrides: { level: 13, maxHp: 10800, armor: 190, mobility: 94, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
+    { id: "u16_e4", templateId: "clock_knight",    x: 9,  y: 5, customName: "烤箱守衛騎士 B", overrides: { level: 13, maxHp: 10800, armor: 190, mobility: 94, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
+    { id: "u16_e5", templateId: "apple_drone",     x: 3,  y: 5, customName: "焦糖毒蘋果機 A", overrides: { level: 13, maxHp: 10100, armor: 182, mobility: 102, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
+    { id: "u16_e6", templateId: "apple_drone",     x: 11, y: 5, customName: "焦糖毒蘋果機 B", overrides: { level: 13, maxHp: 10100, armor: 182, mobility: 102, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
+    { id: "u16_e7", templateId: "pillow_golem",    x: 6,  y: 3, customName: "棉花糖重盾兵 A", overrides: { level: 13, maxHp: 12200, armor: 208, mobility: 82, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
+    { id: "u16_e8", templateId: "pillow_golem",    x: 8,  y: 3, customName: "棉花糖重盾兵 B", overrides: { level: 13, maxHp: 12200, armor: 208, mobility: 82, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
+    { id: "u16_e9", templateId: "wolf_grunt",      x: 7,  y: 4, customName: "試吃監工狼兵", overrides: { level: 13, maxHp: 10100, armor: 184, mobility: 94, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
     {
       id: "u16_boss_candy",
       templateId: "candy_witch",
       x: 7,
       y: 1,
       customName: "糖果女巫・焦糖魔女",
-      overrides: { isBoss: true, bossTier: "main", level: 13, maxHp: 30000, armor: 220, bounty: 21500, weaponPowerMult: 1.12, pilotStatMult: 1.12 }
+      overrides: { isBoss: true, bossTier: "main", level: 13, maxHp: 39000, armor: 232, bounty: 21500, weaponPowerMult: 1.12, pilotStatMult: 1.12 }
     }
   ],
 
@@ -74,9 +74,9 @@ window.SFTW.Stage16 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u16_sub_wolf", templateId: "wolf_boss_s2", x: 13, y: 3, customName: "大野狼・沃爾夫（盜版試產督導）", overrides: { isBoss: true, bossTier: "sub", level: 13, maxHp: 22300, armor: 204, mobility: 98, bounty: 13500, weaponPowerMult: 1.28, pilotStatMult: 1.28 } },
-        { id: "u16_r1", templateId: "wolf_demolisher", x: 13, y: 4, customName: "野狼護衛砲兵 A", overrides: { level: 13, maxHp: 8500, armor: 182, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
-        { id: "u16_r2", templateId: "clock_knight",    x: 1,  y: 3, customName: "工廠支援騎士 B", overrides: { level: 13, maxHp: 8500, armor: 180, weaponPowerMult: 1.28, pilotStatMult: 1.26 } }
+        { id: "u16_sub_wolf", templateId: "wolf_boss_s2", x: 13, y: 3, customName: "大野狼・沃爾夫（盜版試產督導）", overrides: { isBoss: true, bossTier: "sub", level: 13, maxHp: 29000, armor: 216, mobility: 98, bounty: 13500, weaponPowerMult: 1.28, pilotStatMult: 1.28 } },
+        { id: "u16_r1", templateId: "wolf_demolisher", x: 13, y: 4, customName: "野狼護衛砲兵 A", overrides: { level: 13, maxHp: 11100, armor: 194, weaponPowerMult: 1.28, pilotStatMult: 1.26 } },
+        { id: "u16_r2", templateId: "clock_knight",    x: 1,  y: 3, customName: "工廠支援騎士 B", overrides: { level: 13, maxHp: 11100, armor: 192, weaponPowerMult: 1.28, pilotStatMult: 1.26 } }
       ],
       dialogue: [
         {

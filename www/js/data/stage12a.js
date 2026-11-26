@@ -48,20 +48,20 @@ window.SFTW.Stage12A = {
     { id: "u12a_brickpig", templateId: "brickpig", x: 7, y: 11 },
     { id: "u12a_strawpig", templateId: "strawpig", x: 6, y: 12 },
     { id: "u12a_woodpig",  templateId: "woodpig",  x: 8, y: 12 },
-    { id: "u12a_c1", templateId: "clock_knight",    x: 4,  y: 6, customName: "法務查封騎士 A", overrides: { level: 9, maxHp: 4900, armor: 130 } },
-    { id: "u12a_c2", templateId: "clock_knight",    x: 10, y: 6, customName: "法務查封騎士 B", overrides: { level: 9, maxHp: 4900, armor: 130 } },
-    { id: "u12a_w1", templateId: "wolf_demolisher", x: 5,  y: 5, customName: "拆屋催繳砲狼 A", overrides: { level: 9, maxHp: 5100, armor: 132 } },
-    { id: "u12a_w2", templateId: "wolf_demolisher", x: 9,  y: 5, customName: "拆屋催繳砲狼 B", overrides: { level: 9, maxHp: 5100, armor: 132 } },
-    { id: "u12a_p1", templateId: "pillow_golem",    x: 6,  y: 3, customName: "金庫守衛重盾 A", overrides: { level: 9, maxHp: 5800, armor: 146 } },
-    { id: "u12a_p2", templateId: "pillow_golem",    x: 8,  y: 3, customName: "金庫守衛重盾 B", overrides: { level: 9, maxHp: 5800, armor: 146 } },
-    { id: "u12a_w3", templateId: "wolf_grunt",      x: 7,  y: 4, customName: "帳房護衛狼兵",   overrides: { level: 9, maxHp: 4600, armor: 126 } },
+    { id: "u12a_c1", templateId: "clock_knight",    x: 4,  y: 6, customName: "法務查封騎士 A", overrides: { level: 9, maxHp: 5600, armor: 138 } },
+    { id: "u12a_c2", templateId: "clock_knight",    x: 10, y: 6, customName: "法務查封騎士 B", overrides: { level: 9, maxHp: 5600, armor: 138 } },
+    { id: "u12a_w1", templateId: "wolf_demolisher", x: 5,  y: 5, customName: "拆屋催繳砲狼 A", overrides: { level: 9, maxHp: 5900, armor: 140 } },
+    { id: "u12a_w2", templateId: "wolf_demolisher", x: 9,  y: 5, customName: "拆屋催繳砲狼 B", overrides: { level: 9, maxHp: 5900, armor: 140 } },
+    { id: "u12a_p1", templateId: "pillow_golem",    x: 6,  y: 3, customName: "金庫守衛重盾 A", overrides: { level: 9, maxHp: 6700, armor: 154 } },
+    { id: "u12a_p2", templateId: "pillow_golem",    x: 8,  y: 3, customName: "金庫守衛重盾 B", overrides: { level: 9, maxHp: 6700, armor: 154 } },
+    { id: "u12a_w3", templateId: "wolf_grunt",      x: 7,  y: 4, customName: "帳房護衛狼兵",   overrides: { level: 9, maxHp: 5300, armor: 134 } },
     {
       id: "u12a_boss_step",
       templateId: "stepmother_boss",
       x: 7,
       y: 1,
       customName: "邪惡繼母・特蕾梅（高利貸總管）",
-      overrides: { isBoss: true, bossTier: "main", level: 10, maxHp: 15200, armor: 162, bounty: 13500 }
+      overrides: { isBoss: true, bossTier: "main", level: 10, maxHp: 17500, armor: 170, bounty: 13500 }
     }
   ],
 
@@ -72,9 +72,9 @@ window.SFTW.Stage12A = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u12a_sub_wolf", templateId: "wolf_boss_s2", x: 1,  y: 2, customName: "大野狼・沃爾夫（強制執行官）", overrides: { isBoss: true, bossTier: "sub", level: 10, maxHp: 12400, armor: 154, bounty: 10500 } },
-        { id: "u12a_r1",       templateId: "clock_knight", x: 13, y: 2, customName: "急行查封發條兵 A", overrides: { level: 9, maxHp: 5000 } },
-        { id: "u12a_r2",       templateId: "wolf_demolisher", x: 13, y: 4, customName: "急行拆屋砲狼 B", overrides: { level: 9, maxHp: 5200 } }
+        { id: "u12a_sub_wolf", templateId: "wolf_boss_s2", x: 1,  y: 2, customName: "大野狼・沃爾夫（強制執行官）", overrides: { isBoss: true, bossTier: "sub", level: 10, maxHp: 14300, armor: 162, bounty: 10500 } },
+        { id: "u12a_r1",       templateId: "clock_knight", x: 13, y: 2, customName: "急行查封發條兵 A", overrides: { level: 9, maxHp: 5800 } },
+        { id: "u12a_r2",       templateId: "wolf_demolisher", x: 13, y: 4, customName: "急行拆屋砲狼 B", overrides: { level: 9, maxHp: 6000 } }
       ],
       dialogue: [
         {

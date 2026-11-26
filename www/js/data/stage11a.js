@@ -47,20 +47,20 @@ window.SFTW.Stage11A = {
     { id: "u11a_redhood",  templateId: "redhood",  x: 2, y: 12, overrides: { forceTemplateKey: "redhood_mk2" } },
     { id: "u11a_brickpig", templateId: "brickpig", x: 3, y: 11 },
     { id: "u11a_strawpig", templateId: "strawpig", x: 4, y: 11 },
-    { id: "u11a_w1", templateId: "wolf_demolisher", x: 4,  y: 5,  customName: "帝國伐木砲狼 A", overrides: { level: 8, maxHp: 4600 } },
-    { id: "u11a_w2", templateId: "wolf_demolisher", x: 10, y: 5,  customName: "帝國伐木砲狼 B", overrides: { level: 8, maxHp: 4600 } },
-    { id: "u11a_w3", templateId: "wolf_demolisher", x: 11, y: 8,  customName: "帝國伐木砲狼 C", overrides: { level: 8, maxHp: 4600 } },
-    { id: "u11a_c1", templateId: "clock_knight",    x: 6,  y: 3,  customName: "木材查封發條兵 A", overrides: { level: 8, maxHp: 4400 } },
-    { id: "u11a_c2", templateId: "clock_knight",    x: 8,  y: 3,  customName: "木材查封發條兵 B", overrides: { level: 8, maxHp: 4400 } },
-    { id: "u11a_p1", templateId: "pillow_golem",    x: 3,  y: 7,  customName: "開道防禦枕頭兵 A", overrides: { level: 8, maxHp: 5200 } },
-    { id: "u11a_p2", templateId: "pillow_golem",    x: 11, y: 6,  customName: "開道防禦枕頭兵 B", overrides: { level: 8, maxHp: 5200 } },
+    { id: "u11a_w1", templateId: "wolf_demolisher", x: 4,  y: 5,  customName: "帝國伐木砲狼 A", overrides: { level: 8, maxHp: 5300 } },
+    { id: "u11a_w2", templateId: "wolf_demolisher", x: 10, y: 5,  customName: "帝國伐木砲狼 B", overrides: { level: 8, maxHp: 5300 } },
+    { id: "u11a_w3", templateId: "wolf_demolisher", x: 11, y: 8,  customName: "帝國伐木砲狼 C", overrides: { level: 8, maxHp: 5300 } },
+    { id: "u11a_c1", templateId: "clock_knight",    x: 6,  y: 3,  customName: "木材查封發條兵 A", overrides: { level: 8, maxHp: 5100 } },
+    { id: "u11a_c2", templateId: "clock_knight",    x: 8,  y: 3,  customName: "木材查封發條兵 B", overrides: { level: 8, maxHp: 5100 } },
+    { id: "u11a_p1", templateId: "pillow_golem",    x: 3,  y: 7,  customName: "開道防禦枕頭兵 A", overrides: { level: 8, maxHp: 6000 } },
+    { id: "u11a_p2", templateId: "pillow_golem",    x: 11, y: 6,  customName: "開道防禦枕頭兵 B", overrides: { level: 8, maxHp: 6000 } },
     {
       id: "u11a_subboss_wolf",
       templateId: "wolf_boss_s2",
       x: 5,
       y: 1,
       customName: "大野狼・沃爾夫（伐木復仇型）",
-      overrides: { isBoss: true, bossTier: "sub", level: 9, maxHp: 11200, armor: 148, bounty: 9000 }
+      overrides: { isBoss: true, bossTier: "sub", level: 9, maxHp: 12900, armor: 156, bounty: 9000 }
     },
     {
       id: "u11a_mainboss_step",
@@ -68,7 +68,7 @@ window.SFTW.Stage11A = {
       x: 9,
       y: 1,
       customName: "邪惡繼母・特蕾梅（林地收購官）",
-      overrides: { isBoss: true, bossTier: "main", level: 9, maxHp: 13200, armor: 152, bounty: 11500 }
+      overrides: { isBoss: true, bossTier: "main", level: 9, maxHp: 15200, armor: 160, bounty: 11500 }
     }
   ],
 
@@ -79,9 +79,9 @@ window.SFTW.Stage11A = {
       turn: 2,
       faction: "enemy",
       units: [
-        { id: "u11a_r1", templateId: "wolf_demolisher", x: 0,  y: 4, customName: "深山包圍砲狼 A", overrides: { level: 8, maxHp: 4600 } },
-        { id: "u11a_r2", templateId: "clock_knight",    x: 14, y: 4, customName: "深山包圍發條兵 B", overrides: { level: 8, maxHp: 4400 } },
-        { id: "u11a_r3", templateId: "wolf_grunt",      x: 7,  y: 0, customName: "伐木先鋒狼兵 C", overrides: { level: 8, maxHp: 4000 } }
+        { id: "u11a_r1", templateId: "wolf_demolisher", x: 0,  y: 4, customName: "深山包圍砲狼 A", overrides: { level: 8, maxHp: 5300 } },
+        { id: "u11a_r2", templateId: "clock_knight",    x: 14, y: 4, customName: "深山包圍發條兵 B", overrides: { level: 8, maxHp: 5100 } },
+        { id: "u11a_r3", templateId: "wolf_grunt",      x: 7,  y: 0, customName: "伐木先鋒狼兵 C", overrides: { level: 8, maxHp: 4600 } }
       ],
       dialogue: [
         {

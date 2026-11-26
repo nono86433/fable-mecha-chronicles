@@ -43,20 +43,20 @@ window.SFTW.Stage13A = {
     { id: "u13a_redhood",    templateId: "redhood",   x: 7, y: 12, overrides: { forceTemplateKey: "redhood_mk2" } },
     { id: "u13a_brickpig",   templateId: "brickpig",  x: 6, y: 11 },
     { id: "u13a_woodpig",    templateId: "woodpig",   x: 8, y: 11 },
-    { id: "u13a_apple_1", templateId: "apple_drone",     x: 5,  y: 4, customName: "毒蘋果無人機 A", overrides: { level: 9, maxHp: 4600 } },
-    { id: "u13a_apple_5", templateId: "pillow_golem",    x: 4,  y: 8, customName: "礦場重甲枕頭兵 A", overrides: { level: 9, maxHp: 5600 } },
-    { id: "u13a_apple_6", templateId: "wolf_demolisher", x: 10, y: 8, customName: "礦場攻堅砲狼 B", overrides: { level: 9, maxHp: 5100 } },
-    { id: "u13a_apple_2", templateId: "apple_drone",     x: 9,  y: 4, customName: "毒蘋果無人機 B", overrides: { level: 9, maxHp: 4600 } },
-    { id: "u13a_apple_3", templateId: "apple_drone",     x: 3,  y: 6, customName: "毒蘋果無人機 C", overrides: { level: 9, maxHp: 4600 } },
-    { id: "u13a_apple_4", templateId: "apple_drone",     x: 11, y: 6, customName: "毒蘋果無人機 D", overrides: { level: 9, maxHp: 4600 } },
-    { id: "u13a_clock_1", templateId: "clock_knight",    x: 7,  y: 3, customName: "皇后護衛發條兵", overrides: { level: 9, maxHp: 4800 } },
+    { id: "u13a_apple_1", templateId: "apple_drone",     x: 5,  y: 4, customName: "毒蘋果無人機 A", overrides: { level: 9, maxHp: 5300 } },
+    { id: "u13a_apple_5", templateId: "pillow_golem",    x: 4,  y: 8, customName: "礦場重甲枕頭兵 A", overrides: { level: 9, maxHp: 6400 } },
+    { id: "u13a_apple_6", templateId: "wolf_demolisher", x: 10, y: 8, customName: "礦場攻堅砲狼 B", overrides: { level: 9, maxHp: 5900 } },
+    { id: "u13a_apple_2", templateId: "apple_drone",     x: 9,  y: 4, customName: "毒蘋果無人機 B", overrides: { level: 9, maxHp: 5300 } },
+    { id: "u13a_apple_3", templateId: "apple_drone",     x: 3,  y: 6, customName: "毒蘋果無人機 C", overrides: { level: 9, maxHp: 5300 } },
+    { id: "u13a_apple_4", templateId: "apple_drone",     x: 11, y: 6, customName: "毒蘋果無人機 D", overrides: { level: 9, maxHp: 5300 } },
+    { id: "u13a_clock_1", templateId: "clock_knight",    x: 7,  y: 3, customName: "皇后護衛發條兵", overrides: { level: 9, maxHp: 5500 } },
     {
       id: "u13a_boss_queen",
       templateId: "evilqueen",
       x: 7,
       y: 1,
       customName: "壞皇后・米勒（前線試探型）",
-      overrides: { isBoss: true, bossTier: "main", level: 10, maxHp: 14800, armor: 162, bounty: 11500 }
+      overrides: { isBoss: true, bossTier: "main", level: 10, maxHp: 17000, armor: 170, bounty: 11500 }
     }
   ],
 
@@ -67,8 +67,8 @@ window.SFTW.Stage13A = {
       turn: 2,
       faction: "enemy",
       units: [
-        { id: "u13a_r1", templateId: "apple_drone", x: 0,  y: 3, customName: "增援毒蘋果機 A", overrides: { level: 9, maxHp: 4700 } },
-        { id: "u13a_r2", templateId: "apple_drone", x: 14, y: 3, customName: "增援毒蘋果機 B", overrides: { level: 9, maxHp: 4700 } }
+        { id: "u13a_r1", templateId: "apple_drone", x: 0,  y: 3, customName: "增援毒蘋果機 A", overrides: { level: 9, maxHp: 5400 } },
+        { id: "u13a_r2", templateId: "apple_drone", x: 14, y: 3, customName: "增援毒蘋果機 B", overrides: { level: 9, maxHp: 5400 } }
       ],
       dialogue: [
         {

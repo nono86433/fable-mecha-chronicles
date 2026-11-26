@@ -70,12 +70,12 @@ window.SFTW.Stage5 = {
     { id: "u5_pinocchio", templateId: "pinocchio", x: 6, y: 11 },
     { id: "u5_brickpig",  templateId: "brickpig",  x: 8, y: 10 },
     // 前線與中場先鋒敵軍（護衛中場副指揮黑魔女）
-    { id: "u5_w1", templateId: "wolf_grunt",      x: 5,  y: 8,  customName: "黃磚伏擊狼兵 A", overrides: { level: 5, maxHp: 3800 } },
-    { id: "u5_w2", templateId: "wolf_demolisher", x: 9,  y: 8,  customName: "黃磚重砲狼 B", overrides: { level: 5, maxHp: 4300 } },
-    { id: "u5_c1", templateId: "clock_knight",    x: 5,  y: 6,  customName: "副官護衛發條兵 A", overrides: { level: 5, maxHp: 4000 } },
-    { id: "u5_c2", templateId: "clock_knight",    x: 9,  y: 6,  customName: "副官護衛發條兵 B", overrides: { level: 5, maxHp: 4000 } },
-    { id: "u5_p1", templateId: "pillow_golem",    x: 4,  y: 4,  customName: "鐵壁阻擊枕頭兵 A", overrides: { level: 5, maxHp: 4800 } },
-    { id: "u5_p2", templateId: "pillow_golem",    x: 10, y: 4,  customName: "鐵壁阻擊枕頭兵 B", overrides: { level: 5, maxHp: 4800 } },
+    { id: "u5_w1", templateId: "wolf_grunt",      x: 5,  y: 8,  customName: "黃磚伏擊狼兵 A", overrides: { level: 5, maxHp: 4400 } },
+    { id: "u5_w2", templateId: "wolf_demolisher", x: 9,  y: 8,  customName: "黃磚重砲狼 B", overrides: { level: 5, maxHp: 4900 } },
+    { id: "u5_c1", templateId: "clock_knight",    x: 5,  y: 6,  customName: "副官護衛發條兵 A", overrides: { level: 5, maxHp: 4600 } },
+    { id: "u5_c2", templateId: "clock_knight",    x: 9,  y: 6,  customName: "副官護衛發條兵 B", overrides: { level: 5, maxHp: 4600 } },
+    { id: "u5_p1", templateId: "pillow_golem",    x: 4,  y: 4,  customName: "鐵壁阻擊枕頭兵 A", overrides: { level: 5, maxHp: 5500 } },
+    { id: "u5_p2", templateId: "pillow_golem",    x: 10, y: 4,  customName: "鐵壁阻擊枕頭兵 B", overrides: { level: 5, maxHp: 5500 } },
     // 副指揮（黑魔女・梅菲絲）：持有【勇氣胸章】，配置於地圖中段 (7, 6) 方便玩家優先集火突破！
     {
       id: "u5_subboss_witch",
@@ -87,8 +87,8 @@ window.SFTW.Stage5 = {
         isBoss: true,
         bossTier: "sub",
         level: 5,
-        maxHp: 8200,
-        armor: 130,
+        maxHp: 9400,
+        armor: 138,
         bounty: 7200,
         role: "第 5 話副指揮・持有膽小獅的【勇氣胸章】"
       }
@@ -100,7 +100,7 @@ window.SFTW.Stage5 = {
       x: 6,
       y: 1,
       customName: "沃爾夫親衛砲狼 A",
-      overrides: { level: 5, maxHp: 4500, holdPosition: true, role: "大野狼親衛隊（副官擊破前待命）" }
+      overrides: { level: 5, maxHp: 5200, holdPosition: true, role: "大野狼親衛隊（副官擊破前待命）" }
     },
     {
       id: "u5_mainboss_wolf",
@@ -112,8 +112,8 @@ window.SFTW.Stage5 = {
         isBoss: true,
         bossTier: "main",
         level: 6,
-        maxHp: 10600,
-        armor: 144,
+        maxHp: 12200,
+        armor: 152,
         bounty: 8800,
         holdPosition: true,
         role: "第 5 話大王・後方坐鎮指揮官（副官擊破後出擊）"
@@ -125,7 +125,7 @@ window.SFTW.Stage5 = {
       x: 8,
       y: 1,
       customName: "沃爾夫親衛突擊狼 B",
-      overrides: { level: 5, maxHp: 4000, holdPosition: true, role: "大野狼親衛隊（副官擊破前待命）" }
+      overrides: { level: 5, maxHp: 4600, holdPosition: true, role: "大野狼親衛隊（副官擊破前待命）" }
     }
   ],
 
@@ -140,9 +140,9 @@ window.SFTW.Stage5 = {
       fullHealOnClearDebuff: true,
       releaseAllHoldEnemies: true,
       units: [
-        { id: "u5_r1", templateId: "wolf_demolisher", x: 0,  y: 5, customName: "側翼包抄砲狼 A", overrides: { level: 5, maxHp: 4300 } },
-        { id: "u5_r2", templateId: "clock_knight",    x: 14, y: 5, customName: "側翼包抄發條兵 B", overrides: { level: 5, maxHp: 4000 } },
-        { id: "u5_r3", templateId: "wolf_grunt",      x: 7,  y: 0, customName: "北門衝鋒狼兵 C", overrides: { level: 5, maxHp: 3800 } }
+        { id: "u5_r1", templateId: "wolf_demolisher", x: 0,  y: 5, customName: "側翼包抄砲狼 A", overrides: { level: 5, maxHp: 4900 } },
+        { id: "u5_r2", templateId: "clock_knight",    x: 14, y: 5, customName: "側翼包抄發條兵 B", overrides: { level: 5, maxHp: 4600 } },
+        { id: "u5_r3", templateId: "wolf_grunt",      x: 7,  y: 0, customName: "北門衝鋒狼兵 C", overrides: { level: 5, maxHp: 4400 } }
       ],
       dialogue: [
         {

@@ -46,22 +46,22 @@ window.SFTW.Stage17 = {
     { id: "u17_alice",     templateId: "alice",     x: 5, y: 12 },
     { id: "u17_snowwhite", templateId: "snowwhite", x: 9, y: 12 },
     // 敵軍初始 10 台（含藍鬍子 BOSS）
-    { id: "u17_e1", templateId: "clock_knight",    x: 5,  y: 7, customName: "禁庫金衛發條兵 A", overrides: { level: 14, maxHp: 9000, armor: 188, mobility: 96, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
-    { id: "u17_e2", templateId: "clock_knight",    x: 9,  y: 7, customName: "禁庫金衛發條兵 B", overrides: { level: 14, maxHp: 9000, armor: 188, mobility: 96, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
-    { id: "u17_e3", templateId: "wolf_demolisher", x: 3,  y: 6, customName: "密室重砲精銳狼 A", overrides: { level: 14, maxHp: 9300, armor: 190, mobility: 92, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
-    { id: "u17_e4", templateId: "wolf_demolisher", x: 11, y: 6, customName: "密室重砲精銳狼 B", overrides: { level: 14, maxHp: 9300, armor: 190, mobility: 92, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
-    { id: "u17_e5", templateId: "pillow_golem",    x: 6,  y: 4, customName: "暗黑密室重盾兵 A", overrides: { level: 14, maxHp: 10300, armor: 204, mobility: 84, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
-    { id: "u17_e6", templateId: "pillow_golem",    x: 8,  y: 4, customName: "暗黑密室重盾兵 B", overrides: { level: 14, maxHp: 10300, armor: 204, mobility: 84, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
-    { id: "u17_e7", templateId: "apple_drone",     x: 4,  y: 3, customName: "禁庫警戒無人機 A", overrides: { level: 14, maxHp: 8500, armor: 176, mobility: 106, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
-    { id: "u17_e8", templateId: "apple_drone",     x: 10, y: 3, customName: "禁庫警戒無人機 B", overrides: { level: 14, maxHp: 8500, armor: 176, mobility: 106, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
-    { id: "u17_e9", templateId: "wolf_demolisher", x: 7,  y: 3, customName: "禁庫中央砲塔狼", overrides: { level: 14, maxHp: 9800, armor: 196, mobility: 92, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+    { id: "u17_e1", templateId: "clock_knight",    x: 5,  y: 7, customName: "禁庫金衛發條兵 A", overrides: { level: 14, maxHp: 11700, armor: 200, mobility: 96, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+    { id: "u17_e2", templateId: "clock_knight",    x: 9,  y: 7, customName: "禁庫金衛發條兵 B", overrides: { level: 14, maxHp: 11700, armor: 200, mobility: 96, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+    { id: "u17_e3", templateId: "wolf_demolisher", x: 3,  y: 6, customName: "密室重砲精銳狼 A", overrides: { level: 14, maxHp: 12100, armor: 202, mobility: 92, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+    { id: "u17_e4", templateId: "wolf_demolisher", x: 11, y: 6, customName: "密室重砲精銳狼 B", overrides: { level: 14, maxHp: 12100, armor: 202, mobility: 92, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+    { id: "u17_e5", templateId: "pillow_golem",    x: 6,  y: 4, customName: "暗黑密室重盾兵 A", overrides: { level: 14, maxHp: 13400, armor: 216, mobility: 84, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+    { id: "u17_e6", templateId: "pillow_golem",    x: 8,  y: 4, customName: "暗黑密室重盾兵 B", overrides: { level: 14, maxHp: 13400, armor: 216, mobility: 84, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+    { id: "u17_e7", templateId: "apple_drone",     x: 4,  y: 3, customName: "禁庫警戒無人機 A", overrides: { level: 14, maxHp: 11100, armor: 188, mobility: 106, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+    { id: "u17_e8", templateId: "apple_drone",     x: 10, y: 3, customName: "禁庫警戒無人機 B", overrides: { level: 14, maxHp: 11100, armor: 188, mobility: 106, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+    { id: "u17_e9", templateId: "wolf_demolisher", x: 7,  y: 3, customName: "禁庫中央砲塔狼", overrides: { level: 14, maxHp: 12700, armor: 208, mobility: 92, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
     {
       id: "u17_boss_bluebeard",
       templateId: "bluebeard_boss",
       x: 7,
       y: 1,
       customName: "藍鬍子・布魯比爾德",
-      overrides: { isBoss: true, bossTier: "main", level: 14, maxHp: 33100, armor: 236, bounty: 24000, weaponPowerMult: 1.15, pilotStatMult: 1.15 }
+      overrides: { isBoss: true, bossTier: "main", level: 14, maxHp: 43000, armor: 248, bounty: 24000, weaponPowerMult: 1.15, pilotStatMult: 1.15 }
     }
   ],
 
@@ -72,9 +72,9 @@ window.SFTW.Stage17 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u17_r1", templateId: "clock_knight",    x: 1,  y: 4, customName: "禁庫增援騎士 A", overrides: { level: 14, maxHp: 9300, armor: 190, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
-        { id: "u17_r2", templateId: "clock_knight",    x: 13, y: 4, customName: "禁庫增援騎士 B", overrides: { level: 14, maxHp: 9300, armor: 190, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
-        { id: "u17_r3", templateId: "wolf_demolisher", x: 7,  y: 0, customName: "密室特裝砲狼 C", overrides: { level: 14, maxHp: 9800, armor: 196, weaponPowerMult: 1.32, pilotStatMult: 1.30 } }
+        { id: "u17_r1", templateId: "clock_knight",    x: 1,  y: 4, customName: "禁庫增援騎士 A", overrides: { level: 14, maxHp: 12100, armor: 202, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+        { id: "u17_r2", templateId: "clock_knight",    x: 13, y: 4, customName: "禁庫增援騎士 B", overrides: { level: 14, maxHp: 12100, armor: 202, weaponPowerMult: 1.32, pilotStatMult: 1.30 } },
+        { id: "u17_r3", templateId: "wolf_demolisher", x: 7,  y: 0, customName: "密室特裝砲狼 C", overrides: { level: 14, maxHp: 12700, armor: 208, weaponPowerMult: 1.32, pilotStatMult: 1.30 } }
       ],
       dialogue: [
         {

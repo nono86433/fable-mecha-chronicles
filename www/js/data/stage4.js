@@ -46,12 +46,12 @@ window.SFTW.Stage4 = {
     { id: "u4_pinocchio", templateId: "pinocchio", x: 1, y: 12 },
     { id: "u4_brickpig",  templateId: "brickpig",  x: 2, y: 13 },
     // 敵軍 7 台（多元配置＋大野狼領銜守廠）
-    { id: "u4_w1", templateId: "wolf_grunt",      x: 6,  y: 9,  customName: "鍛造廠警衛狼 A", overrides: { level: 4, maxHp: 3600 } },
-    { id: "u4_w2", templateId: "wolf_demolisher", x: 9,  y: 9,  customName: "鍛造廠重砲狼 B", overrides: { level: 4, maxHp: 4200 } },
-    { id: "u4_c1", templateId: "clock_knight",    x: 7,  y: 6,  customName: "熔爐發條守衛 A", overrides: { level: 4, maxHp: 3900 } },
-    { id: "u4_c2", templateId: "clock_knight",    x: 11, y: 7,  customName: "熔爐發條守衛 B", overrides: { level: 4, maxHp: 3900 } },
-    { id: "u4_p1", templateId: "pillow_golem",    x: 8,  y: 4,  customName: "帝國防爆枕頭兵", overrides: { level: 4, maxHp: 4600 } },
-    { id: "u4_w3", templateId: "wolf_demolisher", x: 11, y: 4,  customName: "鍛造廠重砲狼 C", overrides: { level: 4, maxHp: 4200 } },
+    { id: "u4_w1", templateId: "wolf_grunt",      x: 6,  y: 9,  customName: "鍛造廠警衛狼 A", overrides: { level: 4, maxHp: 4100 } },
+    { id: "u4_w2", templateId: "wolf_demolisher", x: 9,  y: 9,  customName: "鍛造廠重砲狼 B", overrides: { level: 4, maxHp: 4800 } },
+    { id: "u4_c1", templateId: "clock_knight",    x: 7,  y: 6,  customName: "熔爐發條守衛 A", overrides: { level: 4, maxHp: 4500 } },
+    { id: "u4_c2", templateId: "clock_knight",    x: 11, y: 7,  customName: "熔爐發條守衛 B", overrides: { level: 4, maxHp: 4500 } },
+    { id: "u4_p1", templateId: "pillow_golem",    x: 8,  y: 4,  customName: "帝國防爆枕頭兵", overrides: { level: 4, maxHp: 5300 } },
+    { id: "u4_w3", templateId: "wolf_demolisher", x: 11, y: 4,  customName: "鍛造廠重砲狼 C", overrides: { level: 4, maxHp: 4800 } },
     {
       id: "u4_boss_wolf",
       templateId: "wolf_boss_s2",
@@ -62,8 +62,8 @@ window.SFTW.Stage4 = {
         isBoss: true,
         bossTier: "main",
         level: 5,
-        maxHp: 9600,
-        armor: 140,
+        maxHp: 11000,
+        armor: 148,
         bounty: 7600,
         role: "第 4 話大王・感情核心保管監工"
       }
@@ -77,9 +77,9 @@ window.SFTW.Stage4 = {
       turn: 2,
       faction: "enemy",
       units: [
-        { id: "u4_r1", templateId: "wolf_demolisher", x: 13, y: 4, customName: "熔爐增援砲狼 A", overrides: { level: 4, maxHp: 4200 } },
-        { id: "u4_r2", templateId: "clock_knight",    x: 13, y: 6, customName: "熔爐增援發條兵 B", overrides: { level: 4, maxHp: 3900 } },
-        { id: "u4_r3", templateId: "wolf_grunt",      x: 4,  y: 0, customName: "熔爐增援狼兵 C", overrides: { level: 4, maxHp: 3600 } }
+        { id: "u4_r1", templateId: "wolf_demolisher", x: 13, y: 4, customName: "熔爐增援砲狼 A", overrides: { level: 4, maxHp: 4800 } },
+        { id: "u4_r2", templateId: "clock_knight",    x: 13, y: 6, customName: "熔爐增援發條兵 B", overrides: { level: 4, maxHp: 4500 } },
+        { id: "u4_r3", templateId: "wolf_grunt",      x: 4,  y: 0, customName: "熔爐增援狼兵 C", overrides: { level: 4, maxHp: 4100 } }
       ],
       dialogue: [
         {

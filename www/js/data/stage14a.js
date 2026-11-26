@@ -45,20 +45,20 @@ window.SFTW.Stage14A = {
     { id: "u14a_redhood",   templateId: "redhood",   x: 7, y: 12, overrides: { forceTemplateKey: "redhood_mk2" } },
     { id: "u14a_brickpig",  templateId: "brickpig",  x: 6, y: 12 },
     { id: "u14a_woodpig",   templateId: "woodpig",   x: 8, y: 12 },
-    { id: "u14a_e1", templateId: "apple_drone",     x: 4,  y: 6, customName: "礦脈強襲毒蘋果 A", overrides: { level: 10, maxHp: 5000, armor: 132 } },
-    { id: "u14a_e2", templateId: "apple_drone",     x: 10, y: 6, customName: "礦脈強襲毒蘋果 B", overrides: { level: 10, maxHp: 5000, armor: 132 } },
-    { id: "u14a_e3", templateId: "wolf_demolisher", x: 5,  y: 5, customName: "晶石掠奪砲狼 A",   overrides: { level: 10, maxHp: 5400, armor: 138 } },
-    { id: "u14a_e4", templateId: "wolf_demolisher", x: 9,  y: 5, customName: "晶石掠奪砲狼 B",   overrides: { level: 10, maxHp: 5400, armor: 138 } },
-    { id: "u14a_e5", templateId: "pillow_golem",    x: 6,  y: 3, customName: "魔鏡近衛重盾 A",   overrides: { level: 10, maxHp: 6000, armor: 150 } },
-    { id: "u14a_e6", templateId: "pillow_golem",    x: 8,  y: 3, customName: "魔鏡近衛重盾 B",   overrides: { level: 10, maxHp: 6000, armor: 150 } },
-    { id: "u14a_e7", templateId: "clock_knight",    x: 7,  y: 4, customName: "坑道封鎖發條兵",   overrides: { level: 10, maxHp: 5200, armor: 136 } },
+    { id: "u14a_e1", templateId: "apple_drone",     x: 4,  y: 6, customName: "礦脈強襲毒蘋果 A", overrides: { level: 10, maxHp: 5800, armor: 140 } },
+    { id: "u14a_e2", templateId: "apple_drone",     x: 10, y: 6, customName: "礦脈強襲毒蘋果 B", overrides: { level: 10, maxHp: 5800, armor: 140 } },
+    { id: "u14a_e3", templateId: "wolf_demolisher", x: 5,  y: 5, customName: "晶石掠奪砲狼 A",   overrides: { level: 10, maxHp: 6200, armor: 146 } },
+    { id: "u14a_e4", templateId: "wolf_demolisher", x: 9,  y: 5, customName: "晶石掠奪砲狼 B",   overrides: { level: 10, maxHp: 6200, armor: 146 } },
+    { id: "u14a_e5", templateId: "pillow_golem",    x: 6,  y: 3, customName: "魔鏡近衛重盾 A",   overrides: { level: 10, maxHp: 6900, armor: 158 } },
+    { id: "u14a_e6", templateId: "pillow_golem",    x: 8,  y: 3, customName: "魔鏡近衛重盾 B",   overrides: { level: 10, maxHp: 6900, armor: 158 } },
+    { id: "u14a_e7", templateId: "clock_knight",    x: 7,  y: 4, customName: "坑道封鎖發條兵",   overrides: { level: 10, maxHp: 6000, armor: 144 } },
     {
       id: "u14a_sub_witch",
       templateId: "witch_subboss",
       x: 4,
       y: 1,
       customName: "黑魔女・梅菲絲（晶石提取指揮）",
-      overrides: { isBoss: true, bossTier: "sub", level: 10, maxHp: 12200, armor: 152, bounty: 8800 }
+      overrides: { isBoss: true, bossTier: "sub", level: 10, maxHp: 14000, armor: 160, bounty: 8800 }
     },
     {
       id: "u14a_boss_queen",
@@ -66,7 +66,7 @@ window.SFTW.Stage14A = {
       x: 10,
       y: 1,
       customName: "壞皇后・米勒（強化魔鏡女皇）",
-      overrides: { isBoss: true, bossTier: "main", level: 11, maxHp: 17800, armor: 174, bounty: 15500 }
+      overrides: { isBoss: true, bossTier: "main", level: 11, maxHp: 20500, armor: 182, bounty: 15500 }
     }
   ],
 
@@ -77,9 +77,9 @@ window.SFTW.Stage14A = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u14a_r1", templateId: "apple_drone",     x: 1,  y: 4, customName: "精銳毒蘋果無人機 C", overrides: { level: 10, maxHp: 5100 } },
-        { id: "u14a_r2", templateId: "apple_drone",     x: 13, y: 4, customName: "精銳毒蘋果無人機 D", overrides: { level: 10, maxHp: 5100 } },
-        { id: "u14a_r3", templateId: "wolf_demolisher", x: 7,  y: 0, customName: "帝國重裝支援砲狼",   overrides: { level: 10, maxHp: 5600 } }
+        { id: "u14a_r1", templateId: "apple_drone",     x: 1,  y: 4, customName: "精銳毒蘋果無人機 C", overrides: { level: 10, maxHp: 5900 } },
+        { id: "u14a_r2", templateId: "apple_drone",     x: 13, y: 4, customName: "精銳毒蘋果無人機 D", overrides: { level: 10, maxHp: 5900 } },
+        { id: "u14a_r3", templateId: "wolf_demolisher", x: 7,  y: 0, customName: "帝國重裝支援砲狼",   overrides: { level: 10, maxHp: 6400 } }
       ],
       dialogue: [
         {

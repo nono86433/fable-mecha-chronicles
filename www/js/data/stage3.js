@@ -45,11 +45,11 @@ window.SFTW.Stage3 = {
     { id: "u3_pinocchio", templateId: "pinocchio", x: 1, y: 12 },
     { id: "u3_brickpig",  templateId: "brickpig",  x: 3, y: 12 },
     // 敵軍 6 台：狼兵＋工程砲兵＋小王黑魔女前哨（4000 基準平衡配置）
-    { id: "u3_w1", templateId: "wolf_grunt",      x: 6,  y: 9,  customName: "晶片搶奪狼兵 A", overrides: { level: 3, maxHp: 3400 } },
-    { id: "u3_w2", templateId: "wolf_grunt",      x: 8,  y: 10, customName: "晶片搶奪狼兵 B", overrides: { level: 3, maxHp: 3400 } },
-    { id: "u3_w3", templateId: "wolf_demolisher", x: 7,  y: 6,  customName: "奧茲農田砲擊狼 A", overrides: { level: 3, maxHp: 4000 } },
-    { id: "u3_w4", templateId: "wolf_demolisher", x: 10, y: 7,  customName: "奧茲農田砲擊狼 B", overrides: { level: 3, maxHp: 4000 } },
-    { id: "u3_c1", templateId: "clock_knight",    x: 9,  y: 4,  customName: "帝國押運發條兵", overrides: { level: 4, maxHp: 3800 } },
+    { id: "u3_w1", templateId: "wolf_grunt",      x: 6,  y: 9,  customName: "晶片搶奪狼兵 A", overrides: { level: 3, maxHp: 3900 } },
+    { id: "u3_w2", templateId: "wolf_grunt",      x: 8,  y: 10, customName: "晶片搶奪狼兵 B", overrides: { level: 3, maxHp: 3900 } },
+    { id: "u3_w3", templateId: "wolf_demolisher", x: 7,  y: 6,  customName: "奧茲農田砲擊狼 A", overrides: { level: 3, maxHp: 4600 } },
+    { id: "u3_w4", templateId: "wolf_demolisher", x: 10, y: 7,  customName: "奧茲農田砲擊狼 B", overrides: { level: 3, maxHp: 4600 } },
+    { id: "u3_c1", templateId: "clock_knight",    x: 9,  y: 4,  customName: "帝國押運發條兵", overrides: { level: 4, maxHp: 4400 } },
     {
       id: "u3_subboss_witch",
       templateId: "witch_subboss",
@@ -60,8 +60,8 @@ window.SFTW.Stage3 = {
         isBoss: true,
         bossTier: "sub",
         level: 4,
-        maxHp: 7800,
-        armor: 128,
+        maxHp: 9000,
+        armor: 136,
         bounty: 6400,
         role: "第 3 話小王・智慧晶片掠奪指揮"
       }
@@ -76,9 +76,9 @@ window.SFTW.Stage3 = {
       turn: 2,
       faction: "enemy",
       units: [
-        { id: "u3_r1", templateId: "wolf_grunt",      x: 13, y: 5, customName: "增援狼兵 A", overrides: { level: 3, maxHp: 3400 } },
-        { id: "u3_r2", templateId: "wolf_demolisher", x: 13, y: 8, customName: "增援砲擊狼 B", overrides: { level: 3, maxHp: 4000 } },
-        { id: "u3_r3", templateId: "clock_knight",    x: 6,  y: 0, customName: "增援發條兵 C", overrides: { level: 4, maxHp: 3800 } }
+        { id: "u3_r1", templateId: "wolf_grunt",      x: 13, y: 5, customName: "增援狼兵 A", overrides: { level: 3, maxHp: 3900 } },
+        { id: "u3_r2", templateId: "wolf_demolisher", x: 13, y: 8, customName: "增援砲擊狼 B", overrides: { level: 3, maxHp: 4600 } },
+        { id: "u3_r3", templateId: "clock_knight",    x: 6,  y: 0, customName: "增援發條兵 C", overrides: { level: 4, maxHp: 4400 } }
       ],
       dialogue: [
         {

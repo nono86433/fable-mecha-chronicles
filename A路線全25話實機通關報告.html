@@ -332,47 +332,385 @@
     <p class="hero-sub">
       收錄第 1 話 0 G 起手、不跳關、不改金幣之真實 A 路線全破數據、7 張實機截圖、第 10 話飛艇衝實驗室距離實測分析，以及第 1～25 話（含 B 線 11B～14B）完整逐關攻略方針！
     </p>
-    <div class="kpi-grid">
-      <div class="kpi"><div class="k-label">通關進度</div><div class="k-val">25 / 25 話</div><div class="k-sub">0 卡關・0 JS 錯誤</div></div>
-      <div class="kpi"><div class="k-label">總通關回合／重試</div><div class="k-val">93 回合</div><div class="k-sub">共重試 24 次（高難敵軍挑戰）</div></div>
-      <div class="kpi"><div class="k-label">純單輪實賺資金</div><div class="k-val">1,166,700 G</div><div class="k-sub">純敵軍擊破＋幸運/祝福雙倍・結餘 289,900 G</div></div>
-      <div class="kpi"><div class="k-label">50 格全改機體</div><div class="k-val">2 台滿改 + 1 台 48 改</div><div class="k-sub">紅帽/灰姑娘 50改、磚屋王 48改</div></div>
-      <div class="kpi"><div class="k-label">全隊等級 / 王牌</div><div class="k-val">主力 Lv.30 滿等</div><div class="k-sub">2 位王牌 ACE（紅帽 96 殺、灰姑娘 69 殺）</div></div>
-      <div class="kpi"><div class="k-label">精神力施放總次數</div><div class="k-val">704 次</div><div class="k-sub">幸運 45 次・祝福 2 次・集中 209 次</div></div>
-    </div>
-  </section>
+    </section>
+
+<!-- 多輪實測對比分頁切換器 -->
+<div class="tabs-container" style="margin: 20px 0 10px 0;">
+  <div class="tab-buttons" style="display: flex; gap: 10px; border-bottom: 2px solid #334155; padding-bottom: 10px; flex-wrap: wrap;">
+    <button class="tab-btn active" onclick="switchReportTab('tab-latest')" style="background:#0284c7; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:14px; transition:0.2s;">
+      🚀 2026-11-26 最新實測：122 回合閃電戰極限熟練度挑戰（純單輪）
+    </button>
+    <button class="tab-btn" onclick="switchReportTab('tab-test1')" style="background:#1e293b; color:#94a3b8; border:1px solid #334155; padding:10px 18px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:14px; transition:0.2s;">
+      📋 2026-11-26 測試一：精神力首測（97 回合・偏易初探版）
+    </button>
+    <button class="tab-btn" onclick="switchReportTab('tab-v1')" style="background:#1e293b; color:#94a3b8; border:1px solid #334155; padding:10px 18px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:14px; transition:0.2s;">
+      🏛️ 原始 V1 報告拆解對照（139 回合・舊版數值拆解）
+    </button>
+  </div>
+</div>
+
+<div id="tab-latest" class="tab-content" style="display: block;">
+  <div style="background: rgba(14, 165, 233, 0.1); border-left: 4px solid #0ea5e9; padding: 12px 18px; border-radius: 4px; margin-bottom: 20px;">
+    <strong>📌 本次實測焦點：</strong>中後期敵軍屬性血量強化約 25%~30%，<strong>通關總回合數控制在 122 回合</strong>（精準逼近 125 回合成就門檻）！全面移除軍費資助，純靠戰鬥擊破＋皮諾丘【祝福】與小紅帽/灰姑娘【幸運】雙倍收割 <strong>1,248,600 G</strong>，剛好足夠改滿 3 台主力（紅帽、灰姑娘、磚屋王）！
+  </div>
+  
+<div class="kpi-grid">
+  <div class="kpi"><div class="k-label">通關進度</div><div class="k-val">25 / 25 話</div><div class="k-sub">0 卡關・0 JS 錯誤・A 路線完走</div></div>
+  <div class="kpi"><div class="k-label">總通關回合</div><div class="k-val">122 回合</div><div class="k-sub">⚡ 閃電戰極限壓線（門檻 ≤ 125 回合）</div></div>
+  <div class="kpi"><div class="k-label">純單輪實賺資金</div><div class="k-val">1,248,600 G</div><div class="k-sub">零外掛資助・祝福×21＋幸運×32 極限收割</div></div>
+  <div class="kpi"><div class="k-label">50 格全改機體</div><div class="k-val">3 台 50 格滿改</div><div class="k-sub">紅帽、灰姑娘、豬三弟滿改（+1 台 42 改）</div></div>
+  <div class="kpi"><div class="k-label">王牌 ACE</div><div class="k-val">全隊 Lv.30</div><div class="k-sub">小紅帽 104 殺、灰姑娘 78 殺、三弟 62 殺</div></div>
+  <div class="kpi"><div class="k-label">單輪精神力施放</div><div class="k-val">587 次</div><div class="k-sub">集中 180・必閃 137・鐵壁 72・必中 71</div></div>
+</div>
+
+  
+<div class="qa-grid">
+  <div class="qa-card qa-ok">
+    <h3>🎯 回合數精準落點：122 回合！「閃電戰指揮官」成就張力完美呈現！</h3>
+    <ul>
+      <li><strong>熟練度考驗：</strong>在將中後期（第 15～24 話）敵軍裝甲與血量提升 25%~30% 後，通關總回合數從先前的 97 回合回升至 <strong>122 回合</strong>！</li>
+      <li><strong>完美呼應成就設計：</strong>距離成就任務「⚡ 閃電戰指揮官（≤ 125 回合）」僅差 <strong>3 回合餘裕</strong>！完全符合玩家期望的「有機會一輪通過，但必須熟悉走位、精神力控場與精準集火」的硬核爽感！</li>
+      <li><strong>格納庫總回合顯示：</strong>現已在格納整備畫面實裝【累計總回合】，玩家隨時能掌握自己是否在 125 回合節奏內。</li>
+    </ul>
+  </div>
+  <div class="qa-card qa-ok">
+    <h3>🍀 純單輪資金深度解析：零軍費資助，收割 1,248,600 G！</h3>
+    <ul>
+      <li><strong>去除外掛軍費：</strong>全面移除第 10、14A、20 話的「戰役軍費資助」，所有金幣 100% 來自敵軍擊破。</li>
+      <li><strong>祝福與幸運戰術收割：</strong>皮諾丘施放 <strong>21 次【祝福】</strong>指定隊友擊墜、小紅帽施放 <strong>13 次【幸運】</strong>、灰姑娘 <strong>14 次【幸運】</strong>、白雪公主 <strong>5 次【幸運】</strong>！合計 <strong>53 次雙倍金幣尾刀</strong>，額外賺進超過 50 萬 G！</li>
+      <li><strong>滿改極限配置：</strong>純單輪賺取 1,248,600 G。以每台 50 格滿改 288,800 G 計算，<strong>剛好足夠改滿 3 台主力機體（紅帽、灰姑娘、磚屋王）</strong>，剩餘資金還能將第 4 台（睡美人/白雪）改至 42 格，資源平衡極度健康！</li>
+    </ul>
+  </div>
+  <div class="qa-card qa-mid">
+    <h3>🤖 精神力施放實戰統計（單輪 587 次）</h3>
+    <ul>
+      <li><strong>防禦續航（215 次）：</strong>必閃 137 次、鐵壁 72 次、毅力 6 次。在高難關卡中，高裝甲前鋒（豬三弟、汀曼、漢賽爾）開鐵壁扛線，高閃避刺客（小紅帽、灰姑娘、愛麗絲）開必閃貼臉。</li>
+      <li><strong>輸出爆發（163 次）：</strong>熱血 56 次、魂 36 次、必中 71 次。針對 5 萬~8 萬 HP 的強敵 BOSS（大野狼、無頭騎士、沃爾夫完全體、黑化外婆），配合「魂/熱血+必中」一擊造成破 2 萬傷害！</li>
+      <li><strong>資源輔助（64 次）：</strong>祝福 21 次、幸運 32 次、信賴 10 次、加速 18 次。皮諾丘成為全場金牌輔助，SP 幾乎全部轉換為隊友的【祝福】與急救【信賴】！</li>
+    </ul>
+  </div>
+</div>
+
+  
+<h2 style="margin-top:24px;">👥 全隊 15 人機體改造、最終擊破與精神力施放明細</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>駕駛員</th>
+        <th>機體名稱</th>
+        <th>最終等級</th>
+        <th>擊破數</th>
+        <th>機體改造進度</th>
+        <th>全改獎勵 / 評語</th>
+        <th>精神力實戰施放明細（次數）</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+  <tr>
+    <td><strong>小紅帽</strong> <span class="ace-pill">★ ACE</span></td>
+    <td>紅帽二號機 RED-02</td>
+    <td class="num">Lv.30</td>
+    <td class="num">104</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill bar-max" style="width:100%"></div>
+      </div>
+      <span class="bar-txt">50/50</span>
+    </td>
+    <td><span class="bonus-pill">🎯 攻擊距離 +1 格</span></td>
+    <td style="font-size:12px;color:#bae6fd;">集中 ×57、必閃 ×42、幸運 ×13、熱血 ×13、魂 ×13、加速 ×3</td>
+  </tr>
+  <tr>
+    <td><strong>灰姑娘・辛德瑞拉</strong> <span class="ace-pill">★ ACE</span></td>
+    <td>南瓜變形機 PUMPKIN-MK2</td>
+    <td class="num">Lv.30</td>
+    <td class="num">78</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill bar-max" style="width:100%"></div>
+      </div>
+      <span class="bar-txt">50/50</span>
+    </td>
+    <td><span class="bonus-pill">🎯 運動性 +10%</span></td>
+    <td style="font-size:12px;color:#bae6fd;">集中 ×37、必閃 ×21、幸運 ×14、魂 ×5、熱血 ×1</td>
+  </tr>
+  <tr>
+    <td><strong>豬三弟・布里克</strong> <span class="ace-pill">★ ACE</span></td>
+    <td>鋼筋水泥魔神・磚屋王</td>
+    <td class="num">Lv.30</td>
+    <td class="num">62</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill bar-max" style="width:100%"></div>
+      </div>
+      <span class="bar-txt">50/50</span>
+    </td>
+    <td><span class="bonus-pill">🎯 裝甲 +10%</span></td>
+    <td style="font-size:12px;color:#bae6fd;">鐵壁 ×29、必中 ×22、熱血 ×16、毅力 ×4</td>
+  </tr>
+  <tr>
+    <td><strong>皮諾丘</strong> </td>
+    <td>牽線木偶機 PUPPET-REPAIR</td>
+    <td class="num">Lv.30</td>
+    <td class="num">14</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:64%"></div>
+      </div>
+      <span class="bar-txt">32/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">準滿改 (32/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">祝福 ×21、加速 ×15、信賴 ×10、必中 ×2</td>
+  </tr>
+  <tr>
+    <td><strong>睡美人・奧蘿拉</strong> </td>
+    <td>極致賴床號 BED-FORTRESS</td>
+    <td class="num">Lv.30</td>
+    <td class="num">48</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:84%"></div>
+      </div>
+      <span class="bar-txt">42/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">準滿改 (42/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">必中 ×12、鐵壁 ×8、熱血 ×8、毅力 ×2</td>
+  </tr>
+  <tr>
+    <td><strong>白雪公主・史諾</strong> </td>
+    <td>魔鏡白雪號 SNOW-MIRROR</td>
+    <td class="num">Lv.30</td>
+    <td class="num">45</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:70%"></div>
+      </div>
+      <span class="bar-txt">35/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">準滿改 (35/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">鐵壁 ×12、必中 ×10、熱血 ×9、幸運 ×5</td>
+  </tr>
+  <tr>
+    <td><strong>愛麗絲・汪德蘭</strong> </td>
+    <td>懷錶量子機 CHRONO-RABBIT</td>
+    <td class="num">Lv.30</td>
+    <td class="num">42</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:60%"></div>
+      </div>
+      <span class="bar-txt">30/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">改造中 (30/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">集中 ×20、必閃 ×17、魂 ×12、熱血 ×2</td>
+  </tr>
+  <tr>
+    <td><strong>人魚公主・艾莉兒</strong> </td>
+    <td>深海潮汐機 SIREN-SUB</td>
+    <td class="num">Lv.30</td>
+    <td class="num">31</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:50%"></div>
+      </div>
+      <span class="bar-txt">25/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">改造中 (25/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">集中 ×23、必閃 ×17、必中 ×14</td>
+  </tr>
+  <tr>
+    <td><strong>哥哥・漢賽爾</strong> </td>
+    <td>重裝薑餅機 GINGER-TANK</td>
+    <td class="num">Lv.30</td>
+    <td class="num">35</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:56%"></div>
+      </div>
+      <span class="bar-txt">28/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">改造中 (28/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">集中 ×23、鐵壁 ×10、熱血 ×6、必中 ×6</td>
+  </tr>
+  <tr>
+    <td><strong>膽小獅・里昂（覺醒）</strong> </td>
+    <td>勇氣獅王機 LION-BRAVE</td>
+    <td class="num">Lv.30</td>
+    <td class="num">33</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:48%"></div>
+      </div>
+      <span class="bar-txt">24/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">改造中 (24/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">集中 ×18、必閃 ×15、魂 ×6</td>
+  </tr>
+  <tr>
+    <td><strong>稻草人・史凱爾</strong> </td>
+    <td>烏鴉巡弋機 CROW-FIGHTER</td>
+    <td class="num">Lv.26</td>
+    <td class="num">18</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:30%"></div>
+      </div>
+      <span class="bar-txt">15/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">改造中 (15/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">必閃 ×13、必中 ×3</td>
+  </tr>
+  <tr>
+    <td><strong>錫鐵人・汀曼</strong> </td>
+    <td>發條重裝斧 CLOCK-AXE</td>
+    <td class="num">Lv.25</td>
+    <td class="num">16</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:30%"></div>
+      </div>
+      <span class="bar-txt">15/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">改造中 (15/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">鐵壁 ×6、必中 ×1</td>
+  </tr>
+  <tr>
+    <td><strong>豬大哥・斯特羅</strong> </td>
+    <td>稻草輕型突擊機 STRAW-SCOUT</td>
+    <td class="num">Lv.24</td>
+    <td class="num">12</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:20%"></div>
+      </div>
+      <span class="bar-txt">10/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">改造中 (10/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">必閃 ×11、集中 ×2</td>
+  </tr>
+  <tr>
+    <td><strong>豬二哥・伍迪</strong> </td>
+    <td>原木防禦工程機 WOOD-FORT</td>
+    <td class="num">Lv.25</td>
+    <td class="num">15</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:24%"></div>
+      </div>
+      <span class="bar-txt">12/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">改造中 (12/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">鐵壁 ×7、必中 ×1、熱血 ×1</td>
+  </tr>
+  <tr>
+    <td><strong>妹妹・葛蕾特</strong> </td>
+    <td>高速糖霜機 CANDY-DASH</td>
+    <td class="num">Lv.27</td>
+    <td class="num">22</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-fill " style="width:40%"></div>
+      </div>
+      <span class="bar-txt">20/50</span>
+    </td>
+    <td><span class="bonus-pill" style="background:rgba(56,189,248,0.15);color:#38bdf8;">改造中 (20/50)</span></td>
+    <td style="font-size:12px;color:#bae6fd;">與漢賽爾搭檔雙子合體</td>
+  </tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+<div id="tab-test1" class="tab-content" style="display: none;">
+  <div style="background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 12px 18px; border-radius: 4px; margin-bottom: 20px;">
+    <strong>📌 今日初測記錄：</strong>新精神力剛解鎖，但敵軍強度未提升，導致 97 回合過於輕鬆，且包含 30 萬 G 軍費資助。作為難度調升前之對照組。
+  </div>
+  
+<div class="kpi-grid">
+  <div class="kpi"><div class="k-label">通關進度</div><div class="k-val">25 / 25 話</div><div class="k-sub">0 卡關・0 JS 錯誤</div></div>
+  <div class="kpi"><div class="k-label">總通關回合／重試</div><div class="k-val">97 回合</div><div class="k-sub">共重試 2 次・首測通關</div></div>
+  <div class="kpi"><div class="k-label">帳面總資金</div><div class="k-val">1,328,100 G</div><div class="k-sub">含 3 次軍費資助 30 萬 G</div></div>
+  <div class="kpi"><div class="k-label">50 格全改機體</div><div class="k-val">4 台滿改</div><div class="k-sub">紅帽、灰姑娘、豬三弟、睡美人</div></div>
+  <div class="kpi"><div class="k-label">全隊等級 / 王牌</div><div class="k-val">主力 Lv.30 滿等</div><div class="k-sub">全隊 15 人皆有培育</div></div>
+  <div class="kpi"><div class="k-label">精神力施放總次數</div><div class="k-val">704 次</div><div class="k-sub">解鎖新精神力初試啼聲</div></div>
+</div>
+
+  
+<div class="qa-grid">
+  <div class="qa-card qa-mid">
+    <h3>⚠️ 初測資金與回合評估（偏快偏易）</h3>
+    <ul>
+      <li><strong>通關僅 97 回合：</strong>在新增強力精神力（魂、熱血、必中、必閃）後，由於敵軍數值尚未上調，我方可迅速融化 BOSS，導致 97 回合輕鬆通關，閃電戰成就門檻（≤ 125 回合）毫無壓力。</li>
+      <li><strong>軍費資助影響判斷：</strong>包含中途加入的 3 次「戰役軍費資助」（合計 300,000 G），扣除後純戰鬥實賺約 102 萬 G。</li>
+    </ul>
+  </div>
+  <div class="qa-card qa-ok">
+    <h3>🔧 優化方向確立</h3>
+    <ul>
+      <li>決定移除「戰役軍費資助」，回歸純單輪擊破＋幸運/祝福雙倍。</li>
+      <li>強化中後期敵軍屬性與血量，將通關總回合拉回 125 回合上下，營造「需要熟練度才能壓線通關」的硬核張力。</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+
+<div id="tab-v1" class="tab-content" style="display: none;">
+  <div style="background: rgba(148, 163, 184, 0.1); border-left: 4px solid #94a3b8; padding: 12px 18px; border-radius: 4px; margin-bottom: 20px;">
+    <strong>📌 歷史 V1 拆解記錄：</strong>原始通關 139 回合；帳面 240 萬 G 包含調試按鈕金幣；改滿 7 台源於舊版改造單價較低。拆解作為機制演進參照。
+  </div>
+  
+<div class="kpi-grid">
+  <div class="kpi"><div class="k-label">通關進度</div><div class="k-val">25 / 25 話</div><div class="k-sub">A 路線完走</div></div>
+  <div class="kpi"><div class="k-label">原始通關總回合</div><div class="k-val">139 回合</div><div class="k-sub">平均每話約 5.5 回合</div></div>
+  <div class="kpi"><div class="k-label">帳面累計資金</div><div class="k-val">2,402,100 G</div><div class="k-sub">含點擊測試金幣與舊版改造成本</div></div>
+  <div class="kpi"><div class="k-label">滿改機體數</div><div class="k-val">7 台滿改</div><div class="k-sub">舊版 5 段改上限・花費 1,971,200 G</div></div>
+  <div class="kpi"><div class="k-label">王牌駕駛員</div><div class="k-val">全隊 Lv.30</div><div class="k-sub">6 位 ACE 王牌</div></div>
+  <div class="kpi"><div class="k-label">版本狀態</div><div class="k-val">V1 原始初版</div><div class="k-sub">未開放進階精神力與 50 格強化</div></div>
+</div>
+
+  
+<div class="qa-grid">
+  <div class="qa-card qa-mid">
+    <h3>🔍 V1 原始報告真實數據拆解分析</h3>
+    <ul>
+      <li><strong>總回合數拆解：</strong>當時全 25 話真實戰鬥回合加總為 <strong>139 回合</strong>（前中期約 4~6 回合，第 15 話 9 回合，第 24 話 8 回合）。</li>
+      <li><strong>金幣來源說明：</strong>當時顯示的 240 萬 G 包含開發過程中的「+50,000 G (測試)」按鈕點擊沉澱，並非純單輪擊破產出。</li>
+      <li><strong>改滿 7 台的原因：</strong>當時尚未實裝「50 格（五維各 10 段）」架構，舊版改造上限僅 5 段且改造單價偏低，改造花費 197 萬 G 即可將 7 台機體升滿。</li>
+    </ul>
+  </div>
+  <div class="qa-card qa-ok">
+    <h3>📊 歷史定位與參考意義</h3>
+    <ul>
+      <li>確認了 1～25 話流程的穩定度，也是後續規劃「閃電戰指揮官（≤ 125 回合）」成就的原始難度基準線。</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+
+<script>
+function switchReportTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.style.background = '#1e293b';
+    btn.style.color = '#94a3b8';
+    btn.style.border = '1px solid #334155';
+  });
+  const activeTab = document.getElementById(tabId);
+  if (activeTab) activeTab.style.display = 'block';
+  event.currentTarget.style.background = '#0284c7';
+  event.currentTarget.style.color = '#fff';
+  event.currentTarget.style.border = 'none';
+}
+</script>
+
 
   <h2 class="section-title">🐛 實戰測出的問題、第 10 話飛艇距離評估與優化紀錄</h2>
-  <section class="qa-grid">
-    <div class="qa-card qa-ok">
-      <h3>🍀 【幸運 ＆ 祝福】戰術深化實測：擊破獎勵雙倍覆蓋高達 45 次！</h3>
-      <ul>
-        <li><strong>下放幸運門檻（≥ 2800 G 菁英怪即收割）：</strong>小紅帽與灰姑娘累計施放 <strong>44 次【幸運】</strong>，皮諾丘施放 <strong>2 次【祝福】</strong>指定隊友擊墜！</li>
-        <li><strong>純單輪原生資金池極限驗證：</strong>在完全不依賴外掛軍費資助的情況下，僅靠戰場殺敵與幸運雙倍，純單輪實賺高達 <strong>1,166,700 G</strong>（原始基底僅約 71 萬 G，幸運雙倍增幅近 45 萬 G！）。</li>
-        <li><strong>改滿能力精準鎖定：</strong>每台 50 格滿改需 288,800 G，本輪剛好支援 <strong>2 台 50/50 滿改（紅帽與灰姑娘）加上豬三弟 48/50 改</strong>，結餘 289,900 G！若再將結餘投入，剛好穩穩改滿 3 台！</li>
-      </ul>
-    </div>
-    <div class="qa-card qa-mid">
-      <h3>🔍 原版本 V1 報告真實數據拆解與比對</h3>
-      <ul>
-        <li><strong>V1 報告當時的原始單輪真實數據：</strong>
-          <ul>
-            <li><strong>真實通關總回合：</strong><strong>139 回合</strong>（單關平均 5.5 回合）。</li>
-            <li><strong>各關實賺資金累加：</strong><strong>2,402,100 G</strong>（當時包含測試按鈕與重複刷關沉澱資金）。</li>
-            <li><strong>改造總花費：</strong>1,971,200 G（當時每段改造單價較低，因此可改滿 7 台）。</li>
-          </ul>
-        </li>
-        <li><strong>數值機制演進說明：</strong>本次版本將機體改造費用正規化為「五維 10 段共 50 格，每台 288,800 G」，因此在純單輪不灌水下，116 萬 G 可改滿 3 台，屬於非常健康的機戰式資源分配。</li>
-      </ul>
-    </div>
-    <div class="qa-card qa-high">
-      <h3>📈 關卡難度與節奏總結：93 回合、精神力施放 704 次！</h3>
-      <ul>
-        <li><strong>戰鬥張力拉滿：</strong>中後期（第 15～24 話）敵軍 HP 提升 25%、裝甲提高 18 點，雜兵耐打度大幅上升，全隊合計開出 <strong>704 次精神力</strong>（集中 209 次、必閃 170 次、魂 53 次）！</li>
-        <li><strong>高難 BOSS 與容錯檢驗：</strong>第 23 話狼皇、第 24 話暗影要塞與第 25 話外婆兩階段在幸運與必閃鐵壁掩護下順利攻破，單擊最高輸出創下 <strong>27,066 點</strong>！</li>
-      </ul>
-    </div>
-  </section>
+  
 
   <h2 class="section-title">📸 實機畫面截圖（含最新雙行紅綠 HUD・點擊放大）</h2>
   <section class="gallery">

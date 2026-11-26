@@ -46,12 +46,12 @@ window.SFTW.Stage9 = {
     { id: "u6_sleepingbeauty",  templateId: "sleepingbeauty", x: 2,  y: 12 },
     { id: "u6_strawpig",        templateId: "strawpig",       x: 1,  y: 13, requireUnlocked: "strawpig" },
     // 黑魔女追擊封鎖隊
-    { id: "u6_clock_1",  templateId: "clock_knight", x: 7,  y: 10, customName: "追擊發條騎士 A", overrides: { level: 7, maxHp: 4200 } },
-    { id: "u6_wolf_1",   templateId: "wolf_demolisher", x: 6, y: 7, customName: "峽谷伏擊砲狼 A", overrides: { level: 7, maxHp: 4500 } },
-    { id: "u6_wolf_2",   templateId: "wolf_grunt",   x: 10, y: 10, customName: "峽谷追擊狼兵 B", overrides: { level: 7, maxHp: 3900 } },
-    { id: "u6_clock_2",  templateId: "clock_knight", x: 8,  y: 6,  customName: "追擊發條騎士 B", overrides: { level: 7, maxHp: 4600 } },
-    { id: "u6_pillow_1", templateId: "pillow_golem", x: 10, y: 8,  customName: "封鎖枕頭守衛 A", overrides: { level: 7, maxHp: 4600 } },
-    { id: "u6_pillow_2", templateId: "pillow_golem", x: 10, y: 4,  customName: "封鎖枕頭守衛 B", overrides: { level: 7, maxHp: 4600 } },
+    { id: "u6_clock_1",  templateId: "clock_knight", x: 7,  y: 10, customName: "追擊發條騎士 A", overrides: { level: 7, maxHp: 4800 } },
+    { id: "u6_wolf_1",   templateId: "wolf_demolisher", x: 6, y: 7, customName: "峽谷伏擊砲狼 A", overrides: { level: 7, maxHp: 5200 } },
+    { id: "u6_wolf_2",   templateId: "wolf_grunt",   x: 10, y: 10, customName: "峽谷追擊狼兵 B", overrides: { level: 7, maxHp: 4500 } },
+    { id: "u6_clock_2",  templateId: "clock_knight", x: 8,  y: 6,  customName: "追擊發條騎士 B", overrides: { level: 7, maxHp: 5300 } },
+    { id: "u6_pillow_1", templateId: "pillow_golem", x: 10, y: 8,  customName: "封鎖枕頭守衛 A", overrides: { level: 7, maxHp: 5300 } },
+    { id: "u6_pillow_2", templateId: "pillow_golem", x: 10, y: 4,  customName: "封鎖枕頭守衛 B", overrides: { level: 7, maxHp: 5300 } },
     // 本關 BOSS：黑魔女・梅菲絲（追擊指揮官 Lv.7）
     {
       id: "u6_boss_witch",
@@ -63,8 +63,8 @@ window.SFTW.Stage9 = {
         isBoss: true,
         bossTier: "main",
         level: 7,
-        maxHp: 10200,
-        armor: 140,
+        maxHp: 11700,
+        armor: 148,
         bounty: 6800,
         role: "第 9 話追擊總指揮 BOSS"
       }
@@ -79,8 +79,8 @@ window.SFTW.Stage9 = {
       turn: 2,
       faction: "enemy",
       units: [
-        { id: "u6_reinf_1", templateId: "wolf_demolisher", x: 14, y: 8, customName: "攔截餓狼砲兵 A", overrides: { level: 7, maxHp: 4600 } },
-        { id: "u6_reinf_2", templateId: "clock_knight",    x: 14, y: 5, customName: "攔截發條騎士 B", overrides: { level: 7, maxHp: 4600 } }
+        { id: "u6_reinf_1", templateId: "wolf_demolisher", x: 14, y: 8, customName: "攔截餓狼砲兵 A", overrides: { level: 7, maxHp: 5300 } },
+        { id: "u6_reinf_2", templateId: "clock_knight",    x: 14, y: 5, customName: "攔截發條騎士 B", overrides: { level: 7, maxHp: 5300 } }
       ],
       dialogue: [
         {

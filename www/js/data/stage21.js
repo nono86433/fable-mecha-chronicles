@@ -52,23 +52,23 @@ window.SFTW.Stage21 = {
     { id: "u21_cinderella",     templateId: "cinderella",     x: 5, y: 13 },
     { id: "u21_sleepingbeauty", templateId: "sleepingbeauty", x: 9, y: 13 },
     // 敵軍初始 11 台（含虎克船長 BOSS）
-    { id: "u21_e1",  templateId: "wolf_demolisher", x: 3,  y: 7, customName: "海賊艦砲狼 A",   overrides: { level: 18, maxHp: 11800,  armor: 220, mobility: 102, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-    { id: "u21_e2",  templateId: "wolf_demolisher", x: 11, y: 7, customName: "海賊艦砲狼 B",   overrides: { level: 18, maxHp: 11800,  armor: 220, mobility: 102, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-    { id: "u21_e3",  templateId: "clock_knight",    x: 5,  y: 6, customName: "甲板突擊騎士 A", overrides: { level: 18, maxHp: 11500,  armor: 216, mobility: 110, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-    { id: "u21_e4",  templateId: "clock_knight",    x: 9,  y: 6, customName: "甲板突擊騎士 B", overrides: { level: 18, maxHp: 11500,  armor: 216, mobility: 110, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-    { id: "u21_e5",  templateId: "pillow_golem",    x: 7,  y: 5, customName: "舷側重裝護盾兵", overrides: { level: 18, maxHp: 13800, armor: 240, mobility: 92,  weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-    { id: "u21_e6",  templateId: "apple_drone",     x: 2,  y: 4, customName: "艦載截擊機 A",   overrides: { level: 18, maxHp: 11000,  armor: 204, mobility: 122, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-    { id: "u21_e7",  templateId: "apple_drone",     x: 12, y: 4, customName: "艦載截擊機 B",   overrides: { level: 18, maxHp: 11000,  armor: 204, mobility: 122, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-    { id: "u21_e8",  templateId: "wolf_demolisher", x: 4,  y: 3, customName: "旗艦砲手狼 C",   overrides: { level: 18, maxHp: 12000,  armor: 222, mobility: 102, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-    { id: "u21_e9",  templateId: "wolf_demolisher", x: 10, y: 3, customName: "旗艦砲手狼 D",   overrides: { level: 18, maxHp: 12000,  armor: 222, mobility: 102, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-    { id: "u21_e10", templateId: "pillow_golem",    x: 7,  y: 2, customName: "船長親衛重盾兵", overrides: { level: 18, maxHp: 14000, armor: 242, mobility: 94,  weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+    { id: "u21_e1",  templateId: "wolf_demolisher", x: 3,  y: 7, customName: "海賊艦砲狼 A",   overrides: { level: 18, maxHp: 15300,  armor: 232, mobility: 102, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+    { id: "u21_e2",  templateId: "wolf_demolisher", x: 11, y: 7, customName: "海賊艦砲狼 B",   overrides: { level: 18, maxHp: 15300,  armor: 232, mobility: 102, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+    { id: "u21_e3",  templateId: "clock_knight",    x: 5,  y: 6, customName: "甲板突擊騎士 A", overrides: { level: 18, maxHp: 15000,  armor: 228, mobility: 110, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+    { id: "u21_e4",  templateId: "clock_knight",    x: 9,  y: 6, customName: "甲板突擊騎士 B", overrides: { level: 18, maxHp: 15000,  armor: 228, mobility: 110, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+    { id: "u21_e5",  templateId: "pillow_golem",    x: 7,  y: 5, customName: "舷側重裝護盾兵", overrides: { level: 18, maxHp: 17900, armor: 252, mobility: 92,  weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+    { id: "u21_e6",  templateId: "apple_drone",     x: 2,  y: 4, customName: "艦載截擊機 A",   overrides: { level: 18, maxHp: 14300,  armor: 216, mobility: 122, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+    { id: "u21_e7",  templateId: "apple_drone",     x: 12, y: 4, customName: "艦載截擊機 B",   overrides: { level: 18, maxHp: 14300,  armor: 216, mobility: 122, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+    { id: "u21_e8",  templateId: "wolf_demolisher", x: 4,  y: 3, customName: "旗艦砲手狼 C",   overrides: { level: 18, maxHp: 15600,  armor: 234, mobility: 102, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+    { id: "u21_e9",  templateId: "wolf_demolisher", x: 10, y: 3, customName: "旗艦砲手狼 D",   overrides: { level: 18, maxHp: 15600,  armor: 234, mobility: 102, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+    { id: "u21_e10", templateId: "pillow_golem",    x: 7,  y: 2, customName: "船長親衛重盾兵", overrides: { level: 18, maxHp: 18200, armor: 254, mobility: 94,  weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
     {
       id: "u21_boss_hook",
       templateId: "hook_boss",
       x: 7,
       y: 0,
       customName: "虎克船長・鐵鉤（外海艦隊大將）",
-      overrides: { isBoss: true, bossTier: "main", level: 18, maxHp: 47500, armor: 256, mobility: 110, bounty: 38000, weaponPowerMult: 1.22, pilotStatMult: 1.22 }
+      overrides: { isBoss: true, bossTier: "main", level: 18, maxHp: 61800, armor: 268, mobility: 110, bounty: 38000, weaponPowerMult: 1.22, pilotStatMult: 1.22 }
     }
   ],
 
@@ -79,11 +79,11 @@ window.SFTW.Stage21 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u21_r1", templateId: "wolf_demolisher", x: 0,  y: 5, customName: "海賊增援艦砲 A", overrides: { level: 18, maxHp: 12000,  armor: 222, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-        { id: "u21_r2", templateId: "wolf_demolisher", x: 14, y: 5, customName: "海賊增援艦砲 B", overrides: { level: 18, maxHp: 12000,  armor: 222, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-        { id: "u21_r3", templateId: "clock_knight",    x: 0,  y: 2, customName: "突擊海賊騎士 A", overrides: { level: 18, maxHp: 11800,  armor: 218, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-        { id: "u21_r4", templateId: "clock_knight",    x: 14, y: 2, customName: "突擊海賊騎士 B", overrides: { level: 18, maxHp: 11800,  armor: 218, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
-        { id: "u21_r5", templateId: "apple_drone",     x: 7,  y: 1, customName: "旗艦護衛截擊機", overrides: { level: 18, maxHp: 11300,  armor: 208, mobility: 122, weaponPowerMult: 1.52, pilotStatMult: 1.50 } }
+        { id: "u21_r1", templateId: "wolf_demolisher", x: 0,  y: 5, customName: "海賊增援艦砲 A", overrides: { level: 18, maxHp: 15600,  armor: 234, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+        { id: "u21_r2", templateId: "wolf_demolisher", x: 14, y: 5, customName: "海賊增援艦砲 B", overrides: { level: 18, maxHp: 15600,  armor: 234, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+        { id: "u21_r3", templateId: "clock_knight",    x: 0,  y: 2, customName: "突擊海賊騎士 A", overrides: { level: 18, maxHp: 15300,  armor: 230, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+        { id: "u21_r4", templateId: "clock_knight",    x: 14, y: 2, customName: "突擊海賊騎士 B", overrides: { level: 18, maxHp: 15300,  armor: 230, weaponPowerMult: 1.52, pilotStatMult: 1.50 } },
+        { id: "u21_r5", templateId: "apple_drone",     x: 7,  y: 1, customName: "旗艦護衛截擊機", overrides: { level: 18, maxHp: 14700,  armor: 220, mobility: 122, weaponPowerMult: 1.52, pilotStatMult: 1.50 } }
       ],
       dialogue: [
         {

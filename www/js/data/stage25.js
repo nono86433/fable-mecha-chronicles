@@ -53,24 +53,24 @@ window.SFTW.Stage25 = {
     { id: "u25_cinderella",     templateId: "cinderella",     x: 5, y: 13 },
     { id: "u25_sleepingbeauty", templateId: "sleepingbeauty", x: 9, y: 13 },
     // 敵軍初始 12 台（11 台外婆收編改裝的圍裙廚房機 ＋ 外婆 Phase 1！）
-    { id: "u25_e1",  templateId: "wolf_demolisher", x: 3,  y: 7, customName: "圍裙切紅豆砲狼 A", overrides: { level: 22, maxHp: 11800, armor: 232, mobility: 114, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
-    { id: "u25_e2",  templateId: "wolf_demolisher", x: 11, y: 7, customName: "圍裙切紅豆砲狼 B", overrides: { level: 22, maxHp: 11800, armor: 232, mobility: 114, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
-    { id: "u25_e3",  templateId: "clock_knight",    x: 5,  y: 6, customName: "定時顧火發條兵 A", overrides: { level: 22, maxHp: 11500, armor: 228, mobility: 120, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
-    { id: "u25_e4",  templateId: "clock_knight",    x: 9,  y: 6, customName: "定時顧火發條兵 B", overrides: { level: 22, maxHp: 11500, armor: 228, mobility: 120, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
-    { id: "u25_e5",  templateId: "pillow_golem",    x: 7,  y: 5, customName: "保溫鍋蓋重盾兵 A", overrides: { level: 22, maxHp: 13800, armor: 248, mobility: 102, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
-    { id: "u25_e6",  templateId: "apple_drone",     x: 2,  y: 4, customName: "配料投送無人機 A", overrides: { level: 22, maxHp: 11000, armor: 212, mobility: 130, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
-    { id: "u25_e7",  templateId: "apple_drone",     x: 12, y: 4, customName: "配料投送無人機 B", overrides: { level: 22, maxHp: 11000, armor: 212, mobility: 130, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
-    { id: "u25_e8",  templateId: "pillow_golem",    x: 5,  y: 3, customName: "保溫鍋蓋重盾兵 B", overrides: { level: 22, maxHp: 13800, armor: 248, mobility: 102, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
-    { id: "u25_e9",  templateId: "pillow_golem",    x: 9,  y: 3, customName: "保溫鍋蓋重盾兵 C", overrides: { level: 22, maxHp: 13800, armor: 248, mobility: 102, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
-    { id: "u25_e10", templateId: "wolf_demolisher", x: 4,  y: 2, customName: "廚房總管砲狼 C",   overrides: { level: 22, maxHp: 12200, armor: 234, mobility: 114, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
-    { id: "u25_e11", templateId: "wolf_demolisher", x: 10, y: 2, customName: "廚房總管砲狼 D",   overrides: { level: 22, maxHp: 12200, armor: 234, mobility: 114, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e1",  templateId: "wolf_demolisher", x: 3,  y: 7, customName: "圍裙切紅豆砲狼 A", overrides: { level: 22, maxHp: 15300, armor: 244, mobility: 114, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e2",  templateId: "wolf_demolisher", x: 11, y: 7, customName: "圍裙切紅豆砲狼 B", overrides: { level: 22, maxHp: 15300, armor: 244, mobility: 114, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e3",  templateId: "clock_knight",    x: 5,  y: 6, customName: "定時顧火發條兵 A", overrides: { level: 22, maxHp: 15000, armor: 240, mobility: 120, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e4",  templateId: "clock_knight",    x: 9,  y: 6, customName: "定時顧火發條兵 B", overrides: { level: 22, maxHp: 15000, armor: 240, mobility: 120, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e5",  templateId: "pillow_golem",    x: 7,  y: 5, customName: "保溫鍋蓋重盾兵 A", overrides: { level: 22, maxHp: 17900, armor: 260, mobility: 102, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e6",  templateId: "apple_drone",     x: 2,  y: 4, customName: "配料投送無人機 A", overrides: { level: 22, maxHp: 14300, armor: 224, mobility: 130, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e7",  templateId: "apple_drone",     x: 12, y: 4, customName: "配料投送無人機 B", overrides: { level: 22, maxHp: 14300, armor: 224, mobility: 130, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e8",  templateId: "pillow_golem",    x: 5,  y: 3, customName: "保溫鍋蓋重盾兵 B", overrides: { level: 22, maxHp: 17900, armor: 260, mobility: 102, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e9",  templateId: "pillow_golem",    x: 9,  y: 3, customName: "保溫鍋蓋重盾兵 C", overrides: { level: 22, maxHp: 17900, armor: 260, mobility: 102, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e10", templateId: "wolf_demolisher", x: 4,  y: 2, customName: "廚房總管砲狼 C",   overrides: { level: 22, maxHp: 15900, armor: 246, mobility: 114, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
+    { id: "u25_e11", templateId: "wolf_demolisher", x: 10, y: 2, customName: "廚房總管砲狼 D",   overrides: { level: 22, maxHp: 15900, armor: 246, mobility: 114, weaponPowerMult: 1.72, pilotStatMult: 1.68 } },
     {
       id: "u25_boss_grandma_p1",
       templateId: "grandma_boss",
       x: 7,
       y: 1,
       customName: "神秘老奶奶・外婆（溫火慢燉 Phase 1）",
-      overrides: { isBoss: true, bossTier: "main", level: 22, maxHp: 38000, armor: 254, mobility: 118, bounty: 50000, weaponPowerMult: 1.20, pilotStatMult: 1.20 }
+      overrides: { isBoss: true, bossTier: "main", level: 22, maxHp: 49400, armor: 266, mobility: 118, bounty: 50000, weaponPowerMult: 1.20, pilotStatMult: 1.20 }
     }
   ],
 
@@ -94,8 +94,8 @@ window.SFTW.Stage25 = {
             isBoss: true,
             bossTier: "main",
             level: 25,
-            maxHp: 42000,
-            armor: 248,
+            maxHp: 54600,
+            armor: 260,
             mobility: 120,
             bounty: 99999,
             weaponPowerMult: 1.24,
@@ -103,13 +103,13 @@ window.SFTW.Stage25 = {
             initialBuff: { id: "grandma_maxfire", icon: "🔥", label: "大火收汁・武神全開（全能力 +25%）", multiplier: 1.25 }
           }
         },
-        { id: "u25_r1", templateId: "wolf_demolisher", x: 5,  y: 1, nearDeadUnit: true, customName: "特級備料砲狼 A", overrides: { level: 22, maxHp: 12000, armor: 234, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
-        { id: "u25_r2", templateId: "wolf_demolisher", x: 9,  y: 1, nearDeadUnit: true, customName: "特級備料砲狼 B", overrides: { level: 22, maxHp: 12000, armor: 234, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
-        { id: "u25_r3", templateId: "clock_knight",    x: 6,  y: 2, nearDeadUnit: true, customName: "特級試湯騎士 A", overrides: { level: 22, maxHp: 11800, armor: 230, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
-        { id: "u25_r4", templateId: "clock_knight",    x: 8,  y: 2, nearDeadUnit: true, customName: "特級試湯騎士 B", overrides: { level: 22, maxHp: 11800, armor: 230, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
-        { id: "u25_r5", templateId: "pillow_golem",    x: 7,  y: 3, nearDeadUnit: true, customName: "黃金大鍋重盾 A", overrides: { level: 22, maxHp: 14000, armor: 250, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
-        { id: "u25_r6", templateId: "apple_drone",     x: 4,  y: 1, nearDeadUnit: true, customName: "金湯勺無人機 A", overrides: { level: 22, maxHp: 11200, armor: 214, mobility: 132, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
-        { id: "u25_r7", templateId: "apple_drone",     x: 10, y: 1, nearDeadUnit: true, customName: "金湯勺無人機 B", overrides: { level: 22, maxHp: 11200, armor: 214, mobility: 132, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } }
+        { id: "u25_r1", templateId: "wolf_demolisher", x: 5,  y: 1, nearDeadUnit: true, customName: "特級備料砲狼 A", overrides: { level: 22, maxHp: 15600, armor: 246, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
+        { id: "u25_r2", templateId: "wolf_demolisher", x: 9,  y: 1, nearDeadUnit: true, customName: "特級備料砲狼 B", overrides: { level: 22, maxHp: 15600, armor: 246, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
+        { id: "u25_r3", templateId: "clock_knight",    x: 6,  y: 2, nearDeadUnit: true, customName: "特級試湯騎士 A", overrides: { level: 22, maxHp: 15300, armor: 242, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
+        { id: "u25_r4", templateId: "clock_knight",    x: 8,  y: 2, nearDeadUnit: true, customName: "特級試湯騎士 B", overrides: { level: 22, maxHp: 15300, armor: 242, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
+        { id: "u25_r5", templateId: "pillow_golem",    x: 7,  y: 3, nearDeadUnit: true, customName: "黃金大鍋重盾 A", overrides: { level: 22, maxHp: 18200, armor: 262, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
+        { id: "u25_r6", templateId: "apple_drone",     x: 4,  y: 1, nearDeadUnit: true, customName: "金湯勺無人機 A", overrides: { level: 22, maxHp: 14600, armor: 226, mobility: 132, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } },
+        { id: "u25_r7", templateId: "apple_drone",     x: 10, y: 1, nearDeadUnit: true, customName: "金湯勺無人機 B", overrides: { level: 22, maxHp: 14600, armor: 226, mobility: 132, weaponPowerMult: 1.72, pilotStatMult: 1.68, initialBuff: { id: "soup_aroma", icon: "🥣", label: "百年紅豆湯加護（全能力 +20%）", multiplier: 1.2 } } }
       ],
       dialogue: [
         {

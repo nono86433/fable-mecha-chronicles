@@ -52,22 +52,22 @@ window.SFTW.Stage22 = {
     { id: "u22_brickpig",       templateId: "brickpig",       x: 5, y: 13 },
     { id: "u22_lion",           templateId: "lion",           x: 9, y: 13 },
     // 敵軍初始 12 台（含三大女幹部最終型！）
-    { id: "u22_e1", templateId: "clock_knight",    x: 4,  y: 7, customName: "內門親衛發條兵 A", overrides: { level: 19, maxHp: 12300,  armor: 226, mobility: 112, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-    { id: "u22_e2", templateId: "clock_knight",    x: 10, y: 7, customName: "內門親衛發條兵 B", overrides: { level: 19, maxHp: 12300,  armor: 226, mobility: 112, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-    { id: "u22_e3", templateId: "wolf_demolisher", x: 2,  y: 6, customName: "皇城砲台狼 A",     overrides: { level: 19, maxHp: 12500, armor: 228, mobility: 104, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-    { id: "u22_e4", templateId: "wolf_demolisher", x: 12, y: 6, customName: "皇城砲台狼 B",     overrides: { level: 19, maxHp: 12500, armor: 228, mobility: 104, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-    { id: "u22_e5", templateId: "pillow_golem",    x: 6,  y: 5, customName: "夢魘禁衛重盾 A",   overrides: { level: 19, maxHp: 14500, armor: 246, mobility: 96,  weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-    { id: "u22_e6", templateId: "pillow_golem",    x: 8,  y: 5, customName: "夢魘禁衛重盾 B",   overrides: { level: 19, maxHp: 14500, armor: 246, mobility: 96,  weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-    { id: "u22_e7", templateId: "apple_drone",     x: 3,  y: 3, customName: "魔鏡親衛蘋果機 A", overrides: { level: 19, maxHp: 11800,  armor: 212, mobility: 124, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-    { id: "u22_e8", templateId: "apple_drone",     x: 11, y: 3, customName: "魔鏡親衛蘋果機 B", overrides: { level: 19, maxHp: 11800,  armor: 212, mobility: 124, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-    { id: "u22_e9", templateId: "clock_knight",    x: 7,  y: 3, customName: "皇城中央禁衛長",   overrides: { level: 19, maxHp: 13000, armor: 230, mobility: 114, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+    { id: "u22_e1", templateId: "clock_knight",    x: 4,  y: 7, customName: "內門親衛發條兵 A", overrides: { level: 19, maxHp: 16000,  armor: 238, mobility: 112, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+    { id: "u22_e2", templateId: "clock_knight",    x: 10, y: 7, customName: "內門親衛發條兵 B", overrides: { level: 19, maxHp: 16000,  armor: 238, mobility: 112, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+    { id: "u22_e3", templateId: "wolf_demolisher", x: 2,  y: 6, customName: "皇城砲台狼 A",     overrides: { level: 19, maxHp: 16300, armor: 240, mobility: 104, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+    { id: "u22_e4", templateId: "wolf_demolisher", x: 12, y: 6, customName: "皇城砲台狼 B",     overrides: { level: 19, maxHp: 16300, armor: 240, mobility: 104, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+    { id: "u22_e5", templateId: "pillow_golem",    x: 6,  y: 5, customName: "夢魘禁衛重盾 A",   overrides: { level: 19, maxHp: 18900, armor: 258, mobility: 96,  weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+    { id: "u22_e6", templateId: "pillow_golem",    x: 8,  y: 5, customName: "夢魘禁衛重盾 B",   overrides: { level: 19, maxHp: 18900, armor: 258, mobility: 96,  weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+    { id: "u22_e7", templateId: "apple_drone",     x: 3,  y: 3, customName: "魔鏡親衛蘋果機 A", overrides: { level: 19, maxHp: 15300,  armor: 224, mobility: 124, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+    { id: "u22_e8", templateId: "apple_drone",     x: 11, y: 3, customName: "魔鏡親衛蘋果機 B", overrides: { level: 19, maxHp: 15300,  armor: 224, mobility: 124, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+    { id: "u22_e9", templateId: "clock_knight",    x: 7,  y: 3, customName: "皇城中央禁衛長",   overrides: { level: 19, maxHp: 16900, armor: 242, mobility: 114, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
     {
       id: "u22_boss_step",
       templateId: "stepmother_boss",
       x: 2,
       y: 1,
       customName: "邪惡繼母・特蕾梅（最終清算型）",
-      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 31900, armor: 240, mobility: 104, bounty: 22000, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
+      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 41500, armor: 252, mobility: 104, bounty: 22000, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
     },
     {
       id: "u22_boss_queen",
@@ -75,7 +75,7 @@ window.SFTW.Stage22 = {
       x: 7,
       y: 1,
       customName: "壞皇后・米勒（真・魔鏡女皇）",
-      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 36900, armor: 250, mobility: 110, bounty: 28000, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
+      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 48000, armor: 262, mobility: 110, bounty: 28000, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
     },
     {
       id: "u22_boss_witch",
@@ -83,7 +83,7 @@ window.SFTW.Stage22 = {
       x: 12,
       y: 1,
       customName: "黑魔女・梅菲絲（終焉荊棘型）",
-      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 33100, armor: 242, mobility: 112, bounty: 24000, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
+      overrides: { isBoss: true, bossTier: "main", level: 19, maxHp: 43000, armor: 254, mobility: 112, bounty: 24000, weaponPowerMult: 1.55, pilotStatMult: 1.52 }
     }
   ],
 
@@ -94,11 +94,11 @@ window.SFTW.Stage22 = {
       turn: 3,
       faction: "enemy",
       units: [
-        { id: "u22_r1", templateId: "clock_knight",    x: 0,  y: 5, customName: "內門增援騎士 A", overrides: { level: 19, maxHp: 12500, armor: 226, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-        { id: "u22_r2", templateId: "clock_knight",    x: 14, y: 5, customName: "內門增援騎士 B", overrides: { level: 19, maxHp: 12500, armor: 226, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-        { id: "u22_r3", templateId: "apple_drone",     x: 0,  y: 2, customName: "毒蘋果精銳機 C", overrides: { level: 19, maxHp: 12000,  armor: 214, mobility: 124, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-        { id: "u22_r4", templateId: "apple_drone",     x: 14, y: 2, customName: "毒蘋果精銳機 D", overrides: { level: 19, maxHp: 12000,  armor: 214, mobility: 124, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
-        { id: "u22_r5", templateId: "wolf_demolisher", x: 7,  y: 0, customName: "皇城砲擊衛隊長", overrides: { level: 19, maxHp: 13500, armor: 232, weaponPowerMult: 1.56, pilotStatMult: 1.54 } }
+        { id: "u22_r1", templateId: "clock_knight",    x: 0,  y: 5, customName: "內門增援騎士 A", overrides: { level: 19, maxHp: 16300, armor: 238, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+        { id: "u22_r2", templateId: "clock_knight",    x: 14, y: 5, customName: "內門增援騎士 B", overrides: { level: 19, maxHp: 16300, armor: 238, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+        { id: "u22_r3", templateId: "apple_drone",     x: 0,  y: 2, customName: "毒蘋果精銳機 C", overrides: { level: 19, maxHp: 15600,  armor: 226, mobility: 124, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+        { id: "u22_r4", templateId: "apple_drone",     x: 14, y: 2, customName: "毒蘋果精銳機 D", overrides: { level: 19, maxHp: 15600,  armor: 226, mobility: 124, weaponPowerMult: 1.56, pilotStatMult: 1.54 } },
+        { id: "u22_r5", templateId: "wolf_demolisher", x: 7,  y: 0, customName: "皇城砲擊衛隊長", overrides: { level: 19, maxHp: 17600, armor: 244, weaponPowerMult: 1.56, pilotStatMult: 1.54 } }
       ],
       dialogue: [
         {

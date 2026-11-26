@@ -55,12 +55,12 @@ window.SFTW.Stage10 = {
     { id: "u7_sleepingbeauty",  templateId: "sleepingbeauty", x: 2,  y: 12 },
     { id: "u7_strawpig",        templateId: "strawpig",       x: 1,  y: 13, requireUnlocked: "strawpig" },
     // 敵方：圍在紅豆湯實驗室 (12,2) 周圍準備搶走百年紅豆湯秘方的帝國守備隊（大野狼尚未進場！）
-    { id: "u7_wolf_1",   templateId: "wolf_demolisher", x: 9,  y: 3, customName: "秘方掠奪砲擊狼 A", overrides: { level: 7, maxHp: 4500 } },
-    { id: "u7_guard_x",  templateId: "clock_knight",    x: 8,  y: 6, customName: "外圍警戒發條兵", overrides: { level: 7, maxHp: 4200 } },
-    { id: "u7_guard_y",  templateId: "pillow_golem",    x: 11, y: 7, customName: "外圍防禦枕頭兵", overrides: { level: 7, maxHp: 5000 } },
-    { id: "u7_wolf_2",   templateId: "wolf_demolisher", x: 10, y: 5, customName: "秘方掠奪砲擊狼 B", overrides: { level: 7, maxHp: 4500 } },
-    { id: "u7_clock_1",  templateId: "clock_knight",    x: 11, y: 3, customName: "實驗室封鎖發條兵 A", overrides: { level: 7, maxHp: 4500 } },
-    { id: "u7_pillow_1", templateId: "pillow_golem",    x: 13, y: 4, customName: "實驗室封鎖枕頭兵 B", overrides: { level: 7, maxHp: 4500 } },
+    { id: "u7_wolf_1",   templateId: "wolf_demolisher", x: 9,  y: 3, customName: "秘方掠奪砲擊狼 A", overrides: { level: 7, maxHp: 5200 } },
+    { id: "u7_guard_x",  templateId: "clock_knight",    x: 8,  y: 6, customName: "外圍警戒發條兵", overrides: { level: 7, maxHp: 4800 } },
+    { id: "u7_guard_y",  templateId: "pillow_golem",    x: 11, y: 7, customName: "外圍防禦枕頭兵", overrides: { level: 7, maxHp: 5800 } },
+    { id: "u7_wolf_2",   templateId: "wolf_demolisher", x: 10, y: 5, customName: "秘方掠奪砲擊狼 B", overrides: { level: 7, maxHp: 5200 } },
+    { id: "u7_clock_1",  templateId: "clock_knight",    x: 11, y: 3, customName: "實驗室封鎖發條兵 A", overrides: { level: 7, maxHp: 5200 } },
+    { id: "u7_pillow_1", templateId: "pillow_golem",    x: 13, y: 4, customName: "實驗室封鎖枕頭兵 B", overrides: { level: 7, maxHp: 5200 } },
     // 小 BOSS：黑魔女・梅菲絲（現場監督守備指揮 Lv.7）
     {
       id: "u7_subboss_witch",
@@ -72,8 +72,8 @@ window.SFTW.Stage10 = {
         isBoss: true,
         bossTier: "sub",
         level: 7,
-        maxHp: 9600,
-        armor: 156,
+        maxHp: 11000,
+        armor: 164,
         bounty: 6000,
         role: "第 10 話小 BOSS・紅豆湯實驗室封鎖指揮"
       }
@@ -139,15 +139,15 @@ window.SFTW.Stage10 = {
             isBoss: true,
             bossTier: "main",
             level: 8,
-            maxHp: 13200,
-            armor: 140,
+            maxHp: 15200,
+            armor: 148,
             bounty: 9500,
             role: "第 10 話大 BOSS・秘方掠奪總指揮"
           }
         },
-        { id: "u7_reinf_e1", templateId: "wolf_demolisher", x: 14, y: 8, customName: "黑核秘方搬運狼 A", overrides: { level: 8, maxHp: 4700 } },
-        { id: "u7_reinf_e2", templateId: "clock_knight",    x: 12, y: 9, customName: "帝國親衛發條兵 B", overrides: { level: 8, maxHp: 4700 } },
-        { id: "u7_reinf_e3", templateId: "wolf_grunt",      x: 14, y: 2, customName: "黑核先鋒狼兵 C", overrides: { level: 7, maxHp: 4500 } }
+        { id: "u7_reinf_e1", templateId: "wolf_demolisher", x: 14, y: 8, customName: "黑核秘方搬運狼 A", overrides: { level: 8, maxHp: 5400 } },
+        { id: "u7_reinf_e2", templateId: "clock_knight",    x: 12, y: 9, customName: "帝國親衛發條兵 B", overrides: { level: 8, maxHp: 5400 } },
+        { id: "u7_reinf_e3", templateId: "wolf_grunt",      x: 14, y: 2, customName: "黑核先鋒狼兵 C", overrides: { level: 7, maxHp: 5200 } }
       ],
       enemyDialogue: [
         {
