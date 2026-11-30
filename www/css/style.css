@@ -3357,7 +3357,7 @@ html, body {
 
 .intermission-tab {
   flex: 1;
-  min-width: 140px;
+  min-width: 112px;
   min-height: 42px;
   border-radius: 10px;
   border: 1.5px solid #354c7c;
@@ -3366,6 +3366,7 @@ html, body {
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.15s, border-color 0.15s;
 }
 
@@ -3560,7 +3561,8 @@ html, body {
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
-  padding: 6px 10px;
+  padding: 6px 12px;
+  white-space: nowrap;
 }
 
 .upgrade-buy-btn:hover:not(:disabled) {
@@ -3570,7 +3572,8 @@ html, body {
 .upgrade-buy-btn:disabled {
   background: #1e293b;
   border-color: #475569;
-  color: #94a3b8;
+  color: #64748b;
+  opacity: 0.65;
   cursor: not-allowed;
 }
 

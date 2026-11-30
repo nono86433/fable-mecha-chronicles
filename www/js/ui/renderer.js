@@ -2297,9 +2297,7 @@ window.SFTW.Renderer = {
               ? `🔒 第 ${maxPerGrade + 1} 周目開放加選`
               : !prevUnlocked
                 ? `🔒 需先開 GRADE ${g.grade - 1}`
-                : canBuyThis
-                  ? `🏭 選擇 ${opt.key}（-${g.cost.toLocaleString()} PP）`
-                  : `PP 不足（${g.cost.toLocaleString()} PP）`;
+                : `🏭 選擇 ${opt.key}（${g.cost.toLocaleString()} PP）`;
 
           return `
             <div class="${cardCls}">
@@ -2611,9 +2609,7 @@ window.SFTW.Renderer = {
 
       const btnLabel = isMax
         ? `★ 已達 ${UpCfg.maxLevel} 改上限`
-        : canAfford
-          ? `🔧 改造（${cost.toLocaleString()} G）`
-          : `資金不足（${cost.toLocaleString()} G）`;
+        : `🔧 改造（${cost.toLocaleString()} G）`;
 
       return `
         <div class="upgrade-row">
@@ -2646,9 +2642,7 @@ window.SFTW.Renderer = {
     ).join("");
     const wBtnLabel = wMax
       ? `★ 武器 ${UpCfg.maxLevel} 改上限`
-      : wCanAfford
-        ? `⚔️ 強化武器（${wCost.toLocaleString()} G）`
-        : `資金不足（${wCost.toLocaleString()} G）`;
+      : `⚔️ 強化武器（${wCost.toLocaleString()} G）`;
 
     const weaponPreviewChips = tpl.weapons.map(w => {
       const icon = window.SFTW.getWeaponIcon(w);
