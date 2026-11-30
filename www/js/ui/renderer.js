@@ -30,10 +30,16 @@ window.SFTW.Renderer = {
       btnToggleScriptViewer: document.getElementById("btn-toggle-script-viewer"),
       titleDebugFloat: document.getElementById("title-debug-float"),
       btnToggleTitleDebug: document.getElementById("btn-toggle-title-debug"),
+      btnStartGame: document.getElementById("btn-start-game"),
       btnContinueGame: document.getElementById("btn-continue-game"),
       continueGameSub: document.getElementById("continue-game-sub"),
       btnStartNgplus: document.getElementById("btn-start-ngplus"),
       ngplusBtnSub: document.getElementById("ngplus-btn-sub"),
+      newgameConfirmModal: document.getElementById("newgame-confirm-modal"),
+      newgameConfirmBody: document.getElementById("newgame-confirm-body"),
+      btnCloseNewgameConfirm: document.getElementById("btn-close-newgame-confirm"),
+      btnNewgameCancel: document.getElementById("btn-newgame-cancel"),
+      btnNewgameProceed: document.getElementById("btn-newgame-proceed"),
       howtoModal: document.getElementById("howto-modal"),
       settingsModal: document.getElementById("settings-modal"),
       settingsTabs: document.getElementById("settings-tabs"),
@@ -222,6 +228,13 @@ window.SFTW.Renderer = {
       });
     }
 
+    // 重新開始防呆確認彈窗背景點擊關閉
+    if (this.els.newgameConfirmModal) {
+      this.els.newgameConfirmModal.addEventListener("click", (e) => {
+        if (e.target === this.els.newgameConfirmModal) this.closeNewGameConfirmModal();
+      });
+    }
+
     // 設定與圖鑑彈窗背景點擊關閉＋分頁切換
     if (this.els.settingsModal) {
       this.els.settingsModal.addEventListener("click", (e) => {
@@ -258,6 +271,9 @@ window.SFTW.Renderer = {
     if (window.SFTW.Campaign.hasSavedGame()) {
       const info = window.SFTW.Campaign.getContinueSummary();
       btn.disabled = false;
+      if (this.els.btnStartGame) {
+        this.els.btnStartGame.textContent = "🆕 重新開始";
+      }
       if (info.scene === "stage" && info.hasBattleSnapshot) {
         const tag = info.battleSaveReason === "manual" ? "手動存檔" : "自動存檔";
         sub.textContent = `接續：${info.stageTitle} 第 ${info.battleTurn} 回合（${tag}｜💰 ${info.gold.toLocaleString()} G）`;
@@ -268,6 +284,9 @@ window.SFTW.Renderer = {
     } else {
       btn.disabled = true;
       sub.textContent = "尚無遊玩紀錄";
+      if (this.els.btnStartGame) {
+        this.els.btnStartGame.textContent = "🚀 開始遊戲";
+      }
     }
 
     // 🔄 下一輪（二周目 NG+）按鈕：只要曾通關第 25 話即顯示！
@@ -2896,6 +2915,70 @@ window.SFTW.Renderer = {
   closeNewGamePlusModal() {
     if (!this.els.ngplusModal) return;
     this.els.ngplusModal.classList.add("hidden");
+  },
+
+  /**
+   * ⚠️ 開啟「重新開始」防呆確認視窗（有既有存檔紀錄時，防止玩家誤觸清空本輪進度）
+   */
+  openNewGameConfirmModal(onConfirm) {
+    if (!this.els.newgameConfirmModal || !window.SFTW.Campaign) {
+      if (typeof onConfirm === "function") onConfirm();
+      return;
+    }
+    const Campaign = window.SFTW.Campaign;
+    const info = Campaign.getContinueSummary ? Campaign.getContinueSummary() : null;
+    const roundNum = (Campaign.data && Campaign.data.playthroughCount) || 1;
+    const gold = Campaign.getGold ? Campaign.getGold() : 0;
+    const pp = Campaign.getPP ? Campaign.getPP() : 0;
+    const clearedCnt = info ? info.clearedCount : 0;
+    const canNgPlus = Campaign.canStartNewGamePlus ? Campaign.canStartNewGamePlus() : false;
+
+    if (this.els.newgameConfirmBody) {
+      const whereLabel = info
+        ? (info.scene === "stage" && info.hasBattleSnapshot
+            ? `${info.stageTitle}（第 ${info.battleTurn} 回合戰場存檔）`
+            : `${info.stageTitle}（${info.scene === "intermission" ? "格納室" : "戰場"}）`)
+        : "已有遊玩紀錄";
+      this.els.newgameConfirmBody.innerHTML = `
+        <div class="newgame-save-preview">
+          <div><strong>💾 目前偵測到的既有存檔（第 ${roundNum} 周目）：</strong></div>
+          <div>進度：<strong>${whereLabel}</strong> ｜ 已通關 <strong>${clearedCnt}</strong> 話</div>
+          <div>持有資源：💰 <strong>${gold.toLocaleString()} G</strong> ｜ 🧪 <strong>${pp.toLocaleString()} PP</strong></div>
+        </div>
+        <div class="newgame-warn-box">
+          <strong>⚠️ 注意：</strong>選擇「確定重新開始」後，將會覆蓋目前存檔並從<strong>第 1 話（全新第 1 周目）</strong>重新開始！本輪的資金、機體改造、駕駛員等級、強化零件與本輪工廠進度皆會重置。
+        </div>
+        <div class="newgame-keep-box">
+          <strong>✅ 仍會永久保留：</strong>已收集之敵我圖鑑、已達成之成就紀錄與歷代通關流程圖歷史。
+        </div>
+        ${canNgPlus ? `
+          <div class="newgame-ngplus-tip">
+            <strong>💡 溫馨提醒：</strong>你已通關過第 25 話！若想保留工廠效果、繼承 <strong>20% 總 PP</strong>、擊破數並自選 2 個強化零件，請按「取消」並點選標題畫面的 <strong>「🔄 下一輪」</strong>！
+          </div>
+        ` : ""}
+      `;
+    }
+
+    const closeModal = () => {
+      window.SFTW.AudioAdapter.playClick();
+      this.closeNewGameConfirmModal();
+    };
+    if (this.els.btnCloseNewgameConfirm) this.els.btnCloseNewgameConfirm.onclick = closeModal;
+    if (this.els.btnNewgameCancel) this.els.btnNewgameCancel.onclick = closeModal;
+    if (this.els.btnNewgameProceed) {
+      this.els.btnNewgameProceed.onclick = () => {
+        window.SFTW.AudioAdapter.playClick();
+        this.closeNewGameConfirmModal();
+        if (typeof onConfirm === "function") onConfirm();
+      };
+    }
+
+    this.els.newgameConfirmModal.classList.remove("hidden");
+  },
+
+  closeNewGameConfirmModal() {
+    if (!this.els.newgameConfirmModal) return;
+    this.els.newgameConfirmModal.classList.add("hidden");
   },
 
   /**

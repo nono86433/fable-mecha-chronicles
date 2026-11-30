@@ -5755,6 +5755,65 @@ html, body {
   opacity: 0.42;
   cursor: not-allowed;
 }
+
+/* ⚠️ 重新開始防呆確認視窗 */
+.newgame-confirm-card {
+  width: min(560px, 94vw);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-color: rgba(248, 113, 113, 0.5);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(248, 113, 113, 0.18);
+}
+.newgame-confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #e2e8f0;
+}
+.newgame-save-preview {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #bae6fd;
+}
+.newgame-warn-box {
+  background: rgba(127, 29, 29, 0.28);
+  border: 1px solid rgba(248, 113, 113, 0.48);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #fecaca;
+}
+.newgame-keep-box {
+  background: rgba(6, 78, 59, 0.24);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #a7f3d0;
+  font-size: 12.8px;
+}
+.newgame-ngplus-tip {
+  background: rgba(120, 53, 15, 0.28);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #fde68a;
+  font-size: 12.8px;
+}
+.big-btn.danger {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border-color: rgba(252, 165, 165, 0.65);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
+}
+.big-btn.danger:hover {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  transform: translateY(-1px);
+}
 .ngplus-part-top {
   display: flex;
   justify-content: space-between;

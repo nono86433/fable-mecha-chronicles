@@ -49,15 +49,22 @@ window.SFTW.Game = {
     const R = window.SFTW.Renderer;
     const A = window.SFTW.AudioAdapter;
 
-    // 開始遊戲：直接從第 1 話開始新戰役（重置資金、改造與關卡進度，保留圖鑑）
-    document.getElementById("btn-start-game").addEventListener("click", () => {
-      A.unlock();
-      A.playClick();
+    // 開始遊戲／重新開始：若已有保存紀錄先跳出防呆確認視窗，確認後才從第 1 話全新開始！
+    const startFreshNewGame = () => {
       window.SFTW.Campaign.resetNewGame();
       this.intermissionState.selectedStageId = 1;
       R.updateContinueButton();
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(1, false);
+    };
+    document.getElementById("btn-start-game").addEventListener("click", () => {
+      A.unlock();
+      A.playClick();
+      if (window.SFTW.Campaign.hasSavedGame && window.SFTW.Campaign.hasSavedGame()) {
+        R.openNewGameConfirmModal(startFreshNewGame);
+        return;
+      }
+      startFreshNewGame();
     });
 
     // 🔄 下一輪（二周目 NG+）：通關第 25 話後開放，保留工廠 GRADE 選擇與效果並可挑選 2 個強化零件帶入下輪！
@@ -126,10 +133,6 @@ window.SFTW.Game = {
     if (hudHowtoBtn) hudHowtoBtn.addEventListener("click", openHowto);
 
     document.getElementById("btn-close-howto").addEventListener("click", () => {
-      A.playClick();
-      R.closeHowtoModal();
-    });
-    document.getElementById("btn-howto-ok").addEventListener("click", () => {
       A.playClick();
       R.closeHowtoModal();
     });

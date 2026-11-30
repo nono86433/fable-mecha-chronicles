@@ -226,9 +226,6 @@
             </div>
           </div>
         </div>
-        <div class="howto-footer">
-          <button type="button" class="big-btn primary" id="btn-howto-ok">知道了，開戰吧！</button>
-        </div>
       </div>
     </div>
 
@@ -656,6 +653,21 @@
         <div class="sortie-actions">
           <button type="button" class="big-btn secondary" id="btn-ngplus-cancel">↩ 返回標題</button>
           <button type="button" class="big-btn primary" id="btn-ngplus-confirm">🚀 確認繼承・啟動下一輪！</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⚠️ 重新開始防呆確認彈窗（已有存檔紀錄時防止誤觸洗掉目前進度） -->
+    <div id="newgame-confirm-modal" class="modal-overlay hidden">
+      <div class="modal-card newgame-confirm-card">
+        <div class="modal-header">
+          <h2>⚠️ 確認要重新開始嗎？</h2>
+          <button type="button" class="close-btn" id="btn-close-newgame-confirm">✕</button>
+        </div>
+        <div id="newgame-confirm-body" class="newgame-confirm-body"></div>
+        <div class="sortie-actions">
+          <button type="button" class="big-btn secondary" id="btn-newgame-cancel">↩ 取消，返回標題</button>
+          <button type="button" class="big-btn danger" id="btn-newgame-proceed">⚠️ 確定重新開始</button>
         </div>
       </div>
     </div>
