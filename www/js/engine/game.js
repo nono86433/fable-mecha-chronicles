@@ -1346,6 +1346,11 @@ window.SFTW.Game = {
     }
     target.faction = "player";
     target.pilotName = persuasion.newPilotName || (tpl ? tpl.pilotName : target.pilotName);
+    if (tpl) {
+      target.spriteId = tpl.spriteId || target.spriteId;
+      target.codexId = tpl.codexId || tpl.templateId;
+      target.mechName = tpl.mechName || target.mechName;
+    }
     target.hasMoved = false;
     target.hasActed = false;
     if (tpl) {

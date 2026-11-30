@@ -779,7 +779,7 @@ window.SFTW.UnitTemplates = {
   strawpig_enemy: {
     templateId: "strawpig_enemy",
     codexId: "strawpig_enemy",
-    spriteId: "strawpig",
+    spriteId: "strawpig_enemy",
     roleType: "agile",
     faction: "enemy",
     factionLabel: "黑童話帝國・查封打工部（債奴期）",
@@ -844,7 +844,7 @@ window.SFTW.UnitTemplates = {
   wolf_demolisher: {
     templateId: "wolf_demolisher",
     codexId: "wolf_demolisher",
-    spriteId: "wolf_grunt",
+    spriteId: "wolf_demolisher",
     roleType: "balanced",
     faction: "enemy",
     factionLabel: "黑童話帝國・大野狼軍團",

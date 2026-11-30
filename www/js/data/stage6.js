@@ -57,6 +57,8 @@ window.SFTW.Stage6 = {
       overrides: {
         faction: "enemy",
         codexId: "strawpig_enemy",
+        spriteId: "strawpig_enemy",
+        mechName: "稻草重裝改・債奴查封型",
         level: 3,
         bounty: 2400, maxHp: 4500
       }
@@ -89,7 +91,7 @@ window.SFTW.Stage6 = {
           speaker: "豬大哥・斯特羅",
           faction: "enemy",
           side: "right",
-          sprite: "strawpig",
+          sprite: "strawpig_enemy",
           text: "三弟我也不想啊！昨天草屋被大野狼吹爆，繼母說『首月零利率免保人』，誰知道第二個月日息 999% 啦！"
         },
         {
@@ -194,7 +196,7 @@ window.SFTW.Stage6 = {
         speaker: "豬大哥・斯特羅",
         faction: "enemy",
         side: "right",
-        sprite: "strawpig",
+        sprite: "strawpig_enemy",
         text: "痛痛痛！！機甲要炸了啦——！三弟你怎麼真的狠心把親大哥打爆了，這下債沒還成我還要多賠一台機甲啊——！！"
       },
       {
@@ -256,7 +258,7 @@ window.SFTW.Stage6 = {
           speaker: "豬大哥・斯特羅",
           faction: "enemy",
           side: "right",
-          sprite: "strawpig",
+          sprite: "strawpig_enemy",
           text: "等、等等三弟！幹嘛真的動手啦，我是被那張吸血合約逼的，我們是親兄弟有話好好談嘛！"
         },
         {
@@ -320,7 +322,7 @@ window.SFTW.Stage6 = {
       speaker: "豬大哥・斯特羅",
       faction: "enemy",
       side: "right",
-      sprite: "strawpig",
+      sprite: "strawpig_enemy",
       text: "（欲哭無淚）那個……灰姑娘小姐不好意思，我真的只是不小心簽錯『日息 999%』重建貸款才來兼差討債的……"
     },
     {
@@ -342,7 +344,7 @@ window.SFTW.Stage6 = {
       speaker: "豬大哥・斯特羅",
       faction: "enemy",
       side: "right",
-      sprite: "strawpig",
+      sprite: "strawpig_enemy",
       text: "三弟救命啊！！她說只要不把你們打跑，明天利息就要再翻倍啦！！"
     },
     {
