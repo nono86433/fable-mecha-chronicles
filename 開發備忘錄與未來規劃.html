@@ -347,8 +347,8 @@
     <div class="header-badge">📋 PROJECT ROADMAP & PROGRESS</div>
     <h1>《童話機兵戰記》開發備忘錄與未來規劃</h1>
     <p class="header-sub">
-      全面掌握核心機器人大戰系統落實現況、離線長線留存機制規劃與後續版本開發排程。
-      <br>最後校準更新：<strong>2026-11-27</strong> ｜ 關聯文件：<a href="A路線全25話實機通關報告.html" class="nav-link">A 路線全 25 話通關實機報告</a>
+      全面掌握核心機器人大戰系統落實現況、離線長線留存機制規劃、後續版本開發排程與歷次設計草案（原始討論與拍板草案皆完整保留供對照）。
+      <br>最後校準更新：<strong>2026-11-30</strong> ｜ 關聯文件：<a href="A路線全25話實機通關報告.html" class="nav-link">A 路線全 25 話通關實機報告</a>
     </p>
   </header>
 
@@ -356,23 +356,23 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">核心系統已實裝</span>
-      <span class="k-num" style="color: var(--green-light);">5 / 10 項</span>
-      <span class="k-tag status-done">50% 完成</span>
+      <span class="k-num" style="color: var(--green-light);">6 / 10 項</span>
+      <span class="k-tag status-done">60% 完成</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
-      <span class="k-label">框架就緒待擴展</span>
-      <span class="k-num" style="color: var(--gold-light);">0 項</span>
-      <span class="k-tag status-done">15人 ACE 已補齊</span>
+      <span class="k-label">部分實裝待擴展</span>
+      <span class="k-num" style="color: var(--gold-light);">1 項</span>
+      <span class="k-tag status-wip">工廠完工／技能樹待補</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">後續核心待開發</span>
-      <span class="k-num" style="color: var(--cyan-light);">5 項</span>
-      <span class="k-tag status-todo">零件/氣力/PP/特能/換裝</span>
+      <span class="k-num" style="color: var(--cyan-light);">3 項</span>
+      <span class="k-tag status-todo">換裝／特能／氣力</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--purple);">
-      <span class="k-label">長線留存玩法構想</span>
-      <span class="k-num" style="color: var(--purple-light);">5 大機制</span>
-      <span class="k-tag" style="background:rgba(139,92,246,0.15);color:var(--purple-light);">免伺服器離線落地</span>
+      <span class="k-label">長線留存 5 大機制</span>
+      <span class="k-num" style="color: var(--purple-light);">1 完工 ＋ 1 部分</span>
+      <span class="k-tag" style="background:rgba(139,92,246,0.15);color:var(--purple-light);">零件完工／基礎NG+上線</span>
     </div>
   </div>
 
@@ -380,9 +380,9 @@
   <div class="filter-bar">
     <span class="filter-label">🔍 篩選核心項目：</span>
     <button class="filter-btn active" onclick="filterItems('all', this)">全部項目 (10)</button>
-    <button class="filter-btn" onclick="filterItems('done', this)">✅ 已實裝完成 (5)</button>
-    <button class="filter-btn" onclick="filterItems('wip', this)">🟡 框架完成待補 (0)</button>
-    <button class="filter-btn" onclick="filterItems('todo', this)">⬜ 規劃待開發 (5)</button>
+    <button class="filter-btn" onclick="filterItems('done', this)">✅ 已實裝完成 (6)</button>
+    <button class="filter-btn" onclick="filterItems('wip', this)">🟡 部分實裝待補 (1)</button>
+    <button class="filter-btn" onclick="filterItems('todo', this)">⬜ 規劃待開發 (3)</button>
   </div>
 
   <!-- 核心 10 大項目進度總覽 -->
@@ -407,19 +407,19 @@
     </div>
 
     <!-- 2 -->
-    <div class="item-card" data-status="todo">
+    <div class="item-card" data-status="done">
       <div>
         <div class="item-head">
           <span class="item-idx"># 02</span>
-          <span class="status-badge status-todo">⬜ 待開發</span>
+          <span class="status-badge status-done">✅ 已實裝（21 種）</span>
         </div>
         <div class="item-title">強化零件（晶片插槽）系統</div>
         <div class="item-desc">
-          放在特定 BOSS 或菁英小怪身上掉落，整備階段每台機體可自由裝卸 2 格插槽。可提供 HP 上限、移動力 +1、射程 +1、致命傷保命一次等各種戰術裝備。
+          已於 2026-11-30 實裝每機 2 格強化零件插槽（整備室自由裝卸、同名防疊、糖果兄妹共用、小紅帽換乘繼承）。採 21 種無免死實戰零件（以【無頭騎士煉獄核心】取代免死麻糬）；1～10 話小怪基礎零件、11～20 話小怪進階零件加上全 29 關大小王掉落（單輪 A／B 線各 55 件、全 29 關 66 處），二周目可自選 2 件帶入開局！
         </div>
       </div>
       <div class="item-footer">
-        📌 規劃：與下方長線留存「零件插槽」整合落地
+        📌 狀態：100% 完工（戰場敵機卡同步顯示 🎁 擊破掉落）
       </div>
     </div>
 
@@ -492,19 +492,19 @@
     </div>
 
     <!-- 7 -->
-    <div class="item-card" data-status="todo">
+    <div class="item-card" data-status="wip">
       <div>
         <div class="item-head">
           <span class="item-idx"># 07</span>
-          <span class="status-badge status-todo">⬜ 待開發</span>
+          <span class="status-badge status-wip">🟡 工廠已實裝／技能樹待補</span>
         </div>
         <div class="item-title">PP（TacP）技能樹與工廠系統</div>
         <div class="item-desc">
-          參考《機戰 V》採全隊共享 PP 池：延伸出 <strong>4 階 3 選 1 工廠全隊強化</strong> 與 <strong>技能樹／六維參數／高階特殊系晶片</strong>（裝備給駕駛員後不可拆除），已依單輪 305～306 敵軍精算產出與定價草案（詳見下方第五節）。
+          已於 2026-11-30 實裝<strong>全隊共享 PP 池</strong>（小兵 +10／小王 +40／大王 +80／外婆 P2 +150）與<strong>《外婆的秘密工廠》GRADE 1～4</strong>（300／800／1,400／2,500 PP，每階 3 選 1，二周目永久保留並生效）。下半部<strong>駕駛員 PP 技能樹／參數系／特殊系晶片</strong>（不可拆除）留待後續拍板實裝（詳見下方第五節）。
         </div>
       </div>
       <div class="item-footer">
-        📌 規劃：已收錄機戰 V 式工廠＋技能樹草案，待下次拍板
+        📌 狀態：工廠 GRADE 1～4 完工｜PP 技能樹待開發
       </div>
     </div>
 
@@ -547,15 +547,15 @@
       <div>
         <div class="item-head">
           <span class="item-idx"># 10</span>
-          <span class="status-badge status-done">✅ 已實裝（14 項）</span>
+          <span class="status-badge status-done">✅ 已實裝（15 項新版）</span>
         </div>
         <div class="item-title">多維成就與勳章系統</div>
         <div class="item-desc">
-          跨輪次永久保存的 14 項成就體系：5 台滿改、5 位 ACE、29 關全圖鑑、125 回合閃電戰極限挑戰、累計 300 萬 G、一擊萬五輸出、說得豬大哥、換乘二號機、第 25 話外婆試煉通關等。
+          跨輪次永久保存的 15 項成就體系：5 台滿改、5 位 ACE、29 關雙線制霸、125 回合閃電戰極限挑戰、累計 300 萬 G、<strong>單擊破 25,000</strong>、<strong>工廠 GRADE 全滿（4/4）</strong>、20 組宿敵對話、40 筆全圖鑑、閃避／修理各 50 次、遊玩 60 分鐘、說得豬大哥、換乘二號機、隱藏第 25 話畢業成就。
         </div>
       </div>
       <div class="item-footer">
-        📌 狀態：100% 完工，整備介面可直接即時檢視
+        📌 狀態：100% 完工（2026-11-30 擴充至 15 項，整備與標題皆可檢視）
       </div>
     </div>
 
@@ -567,7 +567,10 @@
 
     <!-- R1 -->
     <div class="retention-card">
-      <span class="retention-tag">每日循環 ＆ 簽到</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="retention-tag">每日循環 ＆ 簽到</span>
+        <span class="status-badge status-todo">⬜ 待開發</span>
+      </div>
       <h3 style="margin-top:10px;">📅 1. 每日限定特訓關卡 ＋ 7 日簽到</h3>
       <ul>
         <li><strong>免聯網日期輪替：</strong>依系統本地日期自動輪換「外婆的每日紅豆湯特訓」主題（週一金幣爆噴、週二 3 回合極速殲滅、週三雙 BOSS 車輪戰、週四無精神力硬核、週末全明星亂鬥）。</li>
@@ -578,19 +581,25 @@
 
     <!-- R2 -->
     <div class="retention-card" style="border-left-color: var(--gold);">
-      <span class="retention-tag" style="background:rgba(245,158,11,0.15);color:var(--gold-light);border-color:rgba(245,158,11,0.3);">周回繼承 ＆ 高難度</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="retention-tag" style="background:rgba(245,158,11,0.15);color:var(--gold-light);border-color:rgba(245,158,11,0.3);">周回繼承 ＆ 高難度</span>
+        <span class="status-badge status-wip">🟡 基礎 NG+ 已實裝</span>
+      </div>
       <h3 style="margin-top:10px;">🔁 2. 二週目繼承（New Game+）＋ 困難模式</h3>
       <ul>
-        <li><strong>繼承機制：</strong>通關第 25 話後主畫面新增「🔄 下一輪」，繼承全員擊破數與上一輪 20%~25% 累計資金。</li>
-        <li><strong>15 改超限改造：</strong>二週目解鎖 15 改上限（每台 75 格），提供超大後期資金消耗黑洞。</li>
-        <li><strong>二週目限定入隊：</strong>可額外加入隱藏角色（例如：外婆的「究極紅豆湯宗師機」可親自出擊）。</li>
+        <li><strong>✅ 已實裝基礎繼承（2026-11-30）：</strong>通關第 25 話後主畫面新增「🔄 下一輪」，保留工廠 GRADE 1～4 選擇與剩餘 PP、可自選最多 <strong>2 個強化零件</strong>帶入開局，並繼承全員擊破數、啟動資金（累計 25% 或現有取高，保底 50,000 G）與圖鑑／成就。</li>
+        <li><strong>⬜ 15 改超限改造（原規劃保留）：</strong>二週目解鎖 15 改上限（每台 75 格），提供超大後期資金消耗黑洞。</li>
+        <li><strong>⬜ 困難模式與限定入隊（原規劃保留）：</strong>困難／惡夢難度 AI 與額外隱藏角色（例如：外婆的「究極紅豆湯宗師機」可親自出擊）。</li>
       </ul>
       <div style="font-size:12px;color:#94a3b8;">🎯 留存心理：滿足機戰老玩家「滿改割草」與挑戰「惡夢 AI」的爽快感。</div>
     </div>
 
     <!-- R3 -->
     <div class="retention-card" style="border-left-color: var(--cyan);">
-      <span class="retention-tag" style="background:rgba(6,182,212,0.15);color:var(--cyan-light);border-color:rgba(6,182,212,0.3);">戰術挑戰 ＆ 隱藏結局</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="retention-tag" style="background:rgba(6,182,212,0.15);color:var(--cyan-light);border-color:rgba(6,182,212,0.3);">戰術挑戰 ＆ 隱藏結局</span>
+        <span class="status-badge status-todo">⬜ 待開發</span>
+      </div>
       <h3 style="margin-top:10px;">🏅 3. 每關 SR 熟練度挑戰 ＋ 真結局 EX 話</h3>
       <ul>
         <li><strong>熟練度指標：</strong>每話設置額外進階條件（例如：「3 回合內清空前鋒」、「零被擊墜」、「特定宿敵單挑終結」）。</li>
@@ -601,7 +610,10 @@
 
     <!-- R4 -->
     <div class="retention-card" style="border-left-color: #ec4899;">
-      <span class="retention-tag" style="background:rgba(236,72,153,0.15);color:#f472b6;border-color:rgba(236,72,153,0.3);">無限爬塔 ＆ 輕肉鴿</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="retention-tag" style="background:rgba(236,72,153,0.15);color:#f472b6;border-color:rgba(236,72,153,0.3);">無限爬塔 ＆ 輕肉鴿</span>
+        <span class="status-badge status-todo">⬜ 待開發</span>
+      </div>
       <h3 style="margin-top:10px;">🗼 4. 外婆的試煉塔（輕度 Roguelike）</h3>
       <ul>
         <li><strong>無限層爬塔：</strong>通關主線後開啟，每層戰鬥結束後從 3 個隨機 Buff 選 1 個（如全隊移動 +1、擊墜回血 30%、每回合回 SP）。</li>
@@ -612,13 +624,16 @@
 
     <!-- R5 -->
     <div class="retention-card" style="border-left-color: var(--green);">
-      <span class="retention-tag" style="background:rgba(16,185,129,0.15);color:var(--green-light);border-color:rgba(16,185,129,0.3);">自由配裝 ＆ 黑科技</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="retention-tag" style="background:rgba(16,185,129,0.15);color:var(--green-light);border-color:rgba(16,185,129,0.3);">自由配裝 ＆ 黑科技</span>
+        <span class="status-badge status-done">✅ 已實裝</span>
+      </div>
       <h3 style="margin-top:10px;">🧩 5. 強化零件自由裝配體系</h3>
       <ul>
-        <li><strong>每機 2 格晶片槽：</strong>由特定關卡 BOSS、每日特訓或爬塔掉落，整備室自由調配。</li>
-        <li><strong>黑科技配裝樂趣：</strong>可將坦克機體配上高機動推進器變成突擊刺客，或讓奶媽帶上射程晶片在遠程安全急救。</li>
+        <li><strong>✅ 已實裝（2026-11-30）：</strong>每機 2 格晶片槽、21 種無免死實戰強化零件，由全 29 關大小王與 1～20 話小怪掉落（單輪 A／B 線各 55 件），整備室自由調配，且二周目可自選 2 件帶入開局！</li>
+        <li><strong>黑科技配裝樂趣（後續可擴充每日／爬塔掉落）：</strong>可將坦克機體配上高機動推進器變成突擊刺客，或讓奶媽帶上射程／修理晶片在遠程安全急救。</li>
       </ul>
-      <div style="font-size:12px;color:#94a3b8;">🎯 留存心理：大幅豐富配裝維度，提升玩家每天刷不同零件的熱情。</div>
+      <div style="font-size:12px;color:#94a3b8;">🎯 留存心理：大幅豐富配裝維度，提升玩家刷取不同零件與配裝的熱情。</div>
     </div>
 
   </div>
@@ -626,42 +641,102 @@
   <!-- 近期討論之其他待辦清單 -->
   <h2 class="section-title">三、近期開發排程與待辦清單</h2>
   <div class="todo-box">
-    
+
+    <div style="font-size: 13.5px; font-weight: 800; color: #34d399; margin-bottom: 6px;">✅ 近期已完工里程碑</div>
+
     <div class="todo-item">
-      <span class="todo-badge status-done">✅ 已完工</span>
+      <span class="todo-badge status-done">✅ 11/26 完工</span>
       <div class="todo-txt">
         <strong>Lv.30 滿等上限與全 25 話難度曲線平滑化：</strong>已於 2026-11-26 實裝，敵軍 1~35 等數值與血量平衡，通關總回合精準控制在 122 回合（逼近 125 回合閃電戰成就門檻）。
       </div>
     </div>
 
     <div class="todo-item">
-      <span class="todo-badge status-done">✅ 已完工</span>
+      <span class="todo-badge status-done">✅ 11/26 完工</span>
       <div class="todo-txt">
-        <strong>戰鬥演出升級（等級 1）：</strong>已於 2026-11-26 實裝完成。在左敵右我舞台全面實裝：駕駛員流光 Cut-in 特寫、12 種武器專屬打擊特效模板（斬擊光弧、重斬、光束貫穿、連射火花、導彈齊射、迫擊砲、聲納音波、鑽頭長鼻、魔法粒子、時停脈衝、爆炎紅蓮、星爆旋轉）、奧義全螢幕黑幕遮罩、迴避殘影（EVADE）、防禦護盾（GUARD -50%），以及戰鬥右上角「⏩ 跳過演出」按鈕與鍵盤 Space/Enter/Esc 快捷跳過支援。
+        <strong>戰鬥演出升級（等級 1）：</strong>已於 2026-11-26 實裝完成（並於 11/27 修正 Cut-in 橫幅遮擋機體問題）。在左敵右我舞台全面實裝駕駛員流光 Cut-in 特寫、12 種武器專屬打擊特效模板、奧義全螢幕黑幕遮罩、迴避殘影（EVADE）、防禦護盾（GUARD -50%），以及「⏩ 跳過演出」按鈕與快捷鍵。
       </div>
     </div>
 
     <div class="todo-item">
-      <span class="todo-badge status-done">✅ 已完工</span>
+      <span class="todo-badge status-done">✅ 11/27 完工</span>
       <div class="todo-txt">
         <strong>實裝 15 位駕駛員專屬 ACE 被動能力：</strong>已於 2026-11-27 實裝完成（v2 平衡精調版），包含糖果屋兄妹共用 50 殺雙人覺醒、錫鐵人出擊通關獎金 +10,000 G、擊破資金加成採相加制，以及整備室測試擊破數調整工具。
       </div>
     </div>
 
     <div class="todo-item">
+      <span class="todo-badge status-done">✅ 11/29~30</span>
+      <div class="todo-txt">
+        <strong>美術立繪升級與全平台 App／網頁圖示（候選 03 定案）：</strong>重繪紅帽一號機（無翼披風初號機）與二號機（次世代重建面罩王牌裝甲）女武神立繪、補齊餓狼工程兵與債奴豬大哥專屬立繪；正式產出網頁 favicon／PWA manifest 與 Android APK 全解析度（mdpi～xxxhdpi）圖示資源。
+      </div>
+    </div>
+
+    <div class="todo-item">
+      <span class="todo-badge status-done">✅ 11/30 完工</span>
+      <div class="todo-txt">
+        <strong>外婆的秘密工廠（GRADE 1～4）與全隊共享 PP 池：</strong>實裝全隊共享 PP 池（小兵 +10／小王 +40／大王 +80／外婆 P2 +150）與 4 階 3 選 1 全體部隊強化（300／800／1,400／2,500 PP），套用最終拍板方案並支援二周目永久保留與生效；整備室同步納入 <code>+2,000 PP (測試)</code> 至 <code>testTools.js</code>。
+      </div>
+    </div>
+
+    <div class="todo-item">
+      <span class="todo-badge status-done">✅ 11/30 完工</span>
+      <div class="todo-txt">
+        <strong>強化零件系統（21 種無免死零件＆全 29 關掉落）：</strong>實裝每機 2 格插槽、整備室自由裝卸、同名防疊、兄妹共享與紅帽換乘繼承；以【無頭騎士煉獄核心】取代免死麻糬；1～10 話小怪基礎零件＋11～20 話小怪進階零件＋全 29 關大小王掉落（單輪 A／B 線各 55 件、全 29 關共 66 處），戰場敵機卡顯示 <code>🎁 擊破掉落</code>。
+      </div>
+    </div>
+
+    <div class="todo-item">
+      <span class="todo-badge status-done">✅ 11/30 完工</span>
+      <div class="todo-txt">
+        <strong>基礎二週目繼承（NG+）＆成就系統升級至 15 項：</strong>通關第 25 話後主畫面開放「🔄 下一輪」，保留工廠 GRADE 與剩餘 PP、可自選最多 2 個強化零件帶入開局，並繼承全員擊破數與啟動資金；成就擴充為 15 項（單擊破 25,000、新增工廠 GRADE 全滿 4/4）。
+      </div>
+    </div>
+
+    <div style="font-size: 13.5px; font-weight: 800; color: #38bdf8; margin: 18px 0 6px;">⬜ 待開發與合版收尾清單</div>
+
+    <div class="todo-item">
+      <span class="todo-badge status-wip">🟡 核心 #7</span>
+      <div class="todo-txt">
+        <strong>PP 技能樹系統（下半部）：</strong>實裝駕駛員「技能樹系／六維參數系／特殊系」晶片研發與不可拆除裝備介面（原始草案完整保留於下方第五節）。
+      </div>
+    </div>
+
+    <div class="todo-item">
+      <span class="todo-badge status-todo">⬜ 核心待做</span>
+      <div class="todo-txt">
+        <strong>核心機戰系統 3 大未完項目：</strong>① <strong>機體換裝／換乘系統（#3）</strong>（格納室自由換乘 UI）；② <strong>特殊能力機制（#5）</strong>（底力、光束護盾、分身、援護攻防）；③ <strong>氣力系統與必殺技門檻（#8）</strong>（氣力 100～150 連動大招解放與攻防係數）。
+      </div>
+    </div>
+
+    <div class="todo-item">
+      <span class="todo-badge status-todo">⬜ 長線留存</span>
+      <div class="todo-txt">
+        <strong>長線玩法後續擴充：</strong>① 二週目進階擴充（15 改超限 75 格、困難／惡夢難度、外婆宗師機限定入隊）；② 每日限定特訓關卡＋7 日簽到；③ 每關 SR 熟練度挑戰＋第 26 話 EX 真結局；④ 外婆的紅豆湯試煉塔（無限層輕 Roguelike）。
+      </div>
+    </div>
+
+    <div class="todo-item">
       <span class="todo-badge status-todo">⬜ 正式合版前</span>
       <div class="todo-txt">
-        <strong>正式合版收尾清潔（一鍵隱藏全部測試工具）：</strong>開啟 <code>www/js/data/testTools.js</code> 將 <code>TestToolsConfig.ENABLE_ALL</code> 設為 <code>false</code>，即可一次統一隱藏並停用全部 6 項測試工具（開始畫面跳關面板、戰場劇本檢視、戰場宿敵提示、整備室 <code>+50,000 G (測試)</code>、整備室擊破數／ACE 調整工具、圖鑑測試全開）。
+        <strong>正式合版收尾清潔（一鍵隱藏全部測試工具）：</strong>開啟 <code>www/js/data/testTools.js</code> 將 <code>TestToolsConfig.ENABLE_ALL</code> 設為 <code>false</code>，即可一次統一隱藏並停用全部 6 項測試工具（開始畫面跳關面板、戰場劇本檢視、戰場宿敵提示、整備室 <code>+50,000 G (測試)</code> 與 <code>+2,000 PP (測試)</code>、整備室擊破數／ACE 調整工具、圖鑑測試全開）。
       </div>
     </div>
 
   </div>
 
   <!-- 四、強化零件系統草案（21 種零件與掉落規劃） -->
-  <h2 class="section-title">四、🧩 強化零件系統草案（21 種零件與小王／大王掉落配置，待下次拍板）</h2>
+  <h2 class="section-title">四、🧩 強化零件系統草案（21 種零件與小王／大王掉落配置 — ✅ 已拍板實裝，保留原始草案）</h2>
   <div class="todo-box" style="padding: 18px 20px;">
+    <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; color: #d1fae5; line-height: 1.7;">
+      <strong>✅ 2026-11-30 最終拍板與實裝差異紀錄（下方原始討論草案完整保留供對照）：</strong><br>
+      ① <strong>移除免死機制</strong>：原草案 #18【免死紅豆麻糬】改為實戰輸出型【🔥 <strong>無頭騎士煉獄核心</strong>】（全武裝傷害 +10%、爆擊倍率 +0.10×），全 21 種皆無免死效果。<br>
+      ② <strong>消耗品決議</strong>：暫不實裝一次性消耗零件，採純常駐裝備型強化零件。<br>
+      ③ <strong>小怪追加掉落</strong>：除全 29 關大小王外，新增 1～10 話小怪攜帶基礎零件、11～20 話小怪攜帶進階零件，單輪 A／B 線各可入手 <strong>55 件</strong>（全 29 關共 66 處掉落點）。<br>
+      ④ <strong>二週目帶入</strong>：通關後開啟「🔄 下一輪（NG+）」可自選最多 <strong>2 件</strong>帶入開局背包。
+    </div>
     <div style="font-size: 13.5px; color: #cbd5e1; line-height: 1.7; margin-bottom: 14px;">
-      <strong>📌 規劃規則摘要：</strong>每台機體預設 <strong>2 個強化零件插槽</strong>（整備室自由裝卸；同名零件限裝 1 個；糖果兄妹共用插槽；小紅帽換乘自動繼承）。單輪 A／B 線各固定掉落 <strong>28 件</strong>（二階段 BOSS 僅於 Phase 2 掉落 1 件大獎，含 A／B 線獨家零件），戰場檢視敵方頭目資訊卡時同步標示 <code>🎁 擊破掉落</code>。
+      <strong>📌 原始規劃規則摘要（保留）：</strong>每台機體預設 <strong>2 個強化零件插槽</strong>（整備室自由裝卸；同名零件限裝 1 個；糖果兄妹共用插槽；小紅帽換乘自動繼承）。單輪 A／B 線各固定掉落 <strong>28 件</strong>（二階段 BOSS 僅於 Phase 2 掉落 1 件大獎，含 A／B 線獨家零件），戰場檢視敵方頭目資訊卡時同步標示 <code>🎁 擊破掉落</code>。
     </div>
     <div style="overflow-x: auto;">
       <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #e2e8f0;">
@@ -705,10 +780,19 @@
   </div>
 
   <!-- 五、工廠系統與 PP 技能樹規劃草案 -->
-  <h2 class="section-title">五、🏭 工廠系統與 PP（TacP）技能樹規劃草案（參考機戰 V，待下次討論）</h2>
+  <h2 class="section-title">五、🏭 工廠系統與 PP（TacP）技能樹規劃草案（參考機戰 V — 🟡 工廠已實裝／技能樹待開發，保留原始草案）</h2>
   <div class="todo-box" style="padding: 18px 20px;">
+    <div style="background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; color: #fef3c7; line-height: 1.7;">
+      <strong>✅ 2026-11-30《外婆的秘密工廠》最終拍板實裝規格（下方原始討論草案與 PP 技能樹規劃完整保留不刪）：</strong><br>
+      • <strong>PP 來源定案</strong>：全隊共享 PP 池，採純擊破（小兵 +10／小王 +40／大王 +80／外婆 P2 +150）搭配 GRADE 1 分紅，二周目永久保留已選 GRADE 效果與剩餘 PP。<br>
+      • <strong>GRADE 1・戰果結算分紅（300 PP）</strong>：A 紅豆湯營業轉換（總傷害 ÷ 20 轉資金）／B 戰術實戰回報（總擊墜 × 10 PP）／C 雙軌後勤分紅（總傷害 ÷ 40 資金＋擊墜 × 5 PP）。<br>
+      • <strong>GRADE 2・戰場持續支援（800 PP）</strong>：A 滾燙紅豆湯補給（每回合全員 +5 SP）／B 自動補焊系統（每回合全機回 10% HP）／C 戰術雷達同步（全體命中與迴避 +5%）。<br>
+      • <strong>GRADE 3・精神力極限優化（1,400 PP）</strong>：A 熱血迴路超頻（熱血／魂 SP -15%）／B 幸運祝福共振（幸運／祝福 SP -25%）／C 極簡集中協議（集中 SP 固定降為 10）。<br>
+      • <strong>GRADE 4・王牌決戰科技（2,500 PP）</strong>：A 爆擊超頻模組（爆擊 +10%、倍率 +0.05×）／B 複合防禦力場（全體受最終傷害 -5%）／C 全軍緊急出擊（每關第 1 回合全體移動 +1）。<br>
+      • <strong>尚未實裝</strong>：下方第 2 部分之 <strong>PP 技能樹系統（技能樹系／參數系／特殊系）</strong> 仍為 ⬜ 待開發，留待後續拍板。
+    </div>
     <div style="font-size: 13.5px; color: #cbd5e1; line-height: 1.75; margin-bottom: 14px;">
-      <strong>📊 單輪 PP 經濟精算（全隊共享池）：</strong>單輪 25 話敵軍總數為 <strong>A 線 306 台／B 線 305 台</strong>（小兵 268 ＋ 小王 9 ＋ 大王 29）。
+      <strong>📊 原始單輪 PP 經濟精算（保留草案）：</strong>單輪 25 話敵軍總數為 <strong>A 線 306 台／B 線 305 台</strong>（小兵 268 ＋ 小王 9 ＋ 大王 29）。
       以「小兵 +10 PP、小王 +40 PP、大王 +80 PP」計算，純擊破保底約 <strong>5,360 PP</strong>；搭配額外來源（宿敵對話 +30 PP／組、無損通關 +40 PP／關），單輪預算約 <strong>6,500～7,800 PP</strong>（工廠四階全開共 5,000 PP），恰好讓玩家在「全隊工廠強化」與「主力技能晶片」之間做策略取捨！
     </div>
 
