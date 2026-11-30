@@ -216,6 +216,11 @@ window.SFTW.Renderer = {
       });
     }
 
+    // 注入經典機戰 HD 重製風格・六大生態地磚向量藝術樣式
+    if (window.SFTW.injectTerrainArtStyles) {
+      window.SFTW.injectTerrainArtStyles();
+    }
+
     // 套用集中測試工具開關（www/js/data/testTools.js）
     if (window.SFTW.applyTestToolsVisibility) {
       window.SFTW.applyTestToolsVisibility();
@@ -643,7 +648,10 @@ window.SFTW.Renderer = {
     board.innerHTML = "";
     const { stage, units, selectedUnitId, selectedTile, highlights } = state;
 
-    // 動態支援 15×15 等任意大小棋盤格
+    // 動態支援 15×15 等任意大小棋盤格，並依關卡切換六大經典機戰生態主題！
+    const biome = window.SFTW.getStageBiome ? window.SFTW.getStageBiome(stage.id) : "forest";
+    board.dataset.biome = biome;
+    if (board.parentElement) board.parentElement.dataset.biome = biome;
     board.classList.toggle("board-15", stage.width >= 15 || stage.height >= 15);
     board.style.gridTemplateColumns = `repeat(${stage.width}, var(--tile-size))`;
     board.style.gridTemplateRows = `repeat(${stage.height}, var(--tile-size))`;
@@ -660,11 +668,18 @@ window.SFTW.Renderer = {
         const terrain = window.SFTW.Grid.getTerrain(stage, x, y);
         const tile = document.createElement("div");
         const k = `${x},${y}`;
-        tile.className = `tile terrain-${terrain.id}`;
+        const altCls = ((x + y) % 2 === 1) ? " tile-alt" : "";
+        tile.className = `tile terrain-${terrain.id}${altCls}`;
         tile.dataset.x = x;
         tile.dataset.y = y;
 
         const unit = window.SFTW.Grid.getUnitAt(units, x, y);
+        if (terrain.id === "house" && !unit) {
+          const hTag = document.createElement("span");
+          hTag.className = "house-label-tag";
+          hTag.textContent = "外婆家";
+          tile.appendChild(hTag);
+        }
         if (unit && unit.id === selectedUnitId) tile.classList.add("selected");
         if (!unit && selectedTile && selectedTile.x === x && selectedTile.y === y) {
           tile.classList.add("terrain-cursor");
