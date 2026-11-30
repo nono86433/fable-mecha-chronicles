@@ -2478,26 +2478,26 @@ window.SFTW.Renderer = {
           : "";
 
         return `
-          <div class="roster-card ${awayInfo.away ? "away-route" : ""}">
-            <div class="roster-card-head">
+          <div class="roster-card pilot-card ${awayInfo.away ? "away-route" : ""}">
+            <div class="roster-card-head pilot-card-head">
               <div class="roster-thumb pilot zoomable-thumb" data-zoom-title="${tpl.pilotName}" data-zoom-src="${window.SFTW.getPilotImagePath(tpl.spriteId)}" title="點擊放大駕駛員立繪">
                 ${window.SFTW.getPilotSvg(tpl.spriteId)}
                 <span class="zoom-badge-corner">🔍</span>
               </div>
-              <div>
+              <div class="pilot-head-info">
                 <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.pilotName} <span style="font-size:14px;color:#38bdf8;">Lv.${eff.level}${isMaxLv ? " MAX" : ""}</span> ${isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}${injuredTag}</div>
                 <div style="font-size:12px;color:#93c5fd;">搭乘機體：${tpl.mechName}｜最大 SP ${eff.maxSp}｜💀 擊破 ${kills} 台</div>
-                <div style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.5;">${tpl.pilotBio}</div>
+                <div class="pilot-bio-text">${tpl.pilotBio}</div>
               </div>
             </div>
-            <div class="exp-box" style="margin-bottom:2px;">
+            <div class="exp-box pilot-exp-box">
               <div class="exp-head">
                 <span class="exp-lv">⭐ 經驗值</span>
                 <span class="exp-nums">${isMaxLv ? "MAX（已達最高等級 Lv.30）" : `EXP ${eff.exp} / ${expPerLv}（升級剩餘 ${expPerLv - eff.exp}）`}</span>
               </div>
               <div class="exp-track"><div class="exp-fill" style="width:${expPct}%"></div></div>
             </div>
-            <div class="ace-kill-box ${isAce ? "ace-active" : ""}" style="margin-bottom:4px;">
+            <div class="ace-kill-box pilot-ace-box ${isAce ? "ace-active" : ""}">
               <div class="ace-kill-head">
                 <span>💀 擊破數統計：<strong>${kills} / ${aceReq}</strong></span>
                 <span>${isAce ? "👑 王牌能力已覺醒！" : `還差 ${aceReq - kills} 台解鎖王牌`}</span>
@@ -2516,15 +2516,19 @@ window.SFTW.Renderer = {
                 <button type="button" class="ace-test-btn mini" data-kill-apply="${id}">套用</button>
               </div>` : ""}
             </div>
-            <div class="inspect-section-title" style="margin:2px 0 0;">駕駛員六維屬性（上限 400）</div>
-            ${this.buildPilotSixStatsHtml(eff.pilotStats)}
-            <div class="inspect-section-title" style="margin:0;">精神力（6 格預留欄位）</div>
-            ${this.buildSpiritSlotsHtml(tpl.spirits, false, id, eff.level)}
+            <div class="pilot-stats-section">
+              <div class="inspect-section-title" style="margin:0 0 6px;">駕駛員六維屬性（上限 400）</div>
+              ${this.buildPilotSixStatsHtml(eff.pilotStats)}
+            </div>
+            <div class="pilot-spirits-section">
+              <div class="inspect-section-title" style="margin:0 0 6px;">精神力（6 格預留欄位）</div>
+              ${this.buildSpiritSlotsHtml(tpl.spirits, false, id, eff.level)}
+            </div>
           </div>
         `;
       }).join("");
 
-      container.innerHTML = `${aceTestToolbarHtml}<div class="roster-grid">${cardsHtml}</div>`;
+      container.innerHTML = `${aceTestToolbarHtml}<div class="roster-grid pilots-grid">${cardsHtml}</div>`;
       container.querySelectorAll(".zoomable-thumb").forEach(el => {
         el.addEventListener("click", () => {
           window.SFTW.AudioAdapter.playClick();

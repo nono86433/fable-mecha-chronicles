@@ -3420,6 +3420,76 @@ html, body {
   align-items: center;
 }
 
+/* 🧑‍✈️ 駕駛員一覽：左右卡片各區塊嚴格平行對齊（頭像簡介／經驗值／ACE 擊破／六維屬性／精神力） */
+.roster-grid.pilots-grid {
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  column-gap: 14px;
+  row-gap: 10px;
+  align-items: stretch;
+}
+.roster-card.pilot-card {
+  gap: 10px;
+}
+.pilot-card-head {
+  align-items: flex-start;
+  min-height: 92px;
+}
+.pilot-head-info {
+  flex: 1;
+  min-width: 0;
+}
+.pilot-bio-text {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-top: 4px;
+  line-height: 1.5;
+  min-height: 36px;
+}
+.roster-card.pilot-card .pilot-exp-box {
+  margin: 0;
+  align-self: stretch;
+}
+.roster-card.pilot-card .pilot-ace-box {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pilot-ace-box .ace-ability-row {
+  min-height: 32px;
+}
+.pilot-ace-box .pilot-kill-test-row {
+  margin-top: auto;
+  padding-top: 7px;
+}
+.pilot-stats-section,
+.pilot-spirits-section {
+  display: flex;
+  flex-direction: column;
+}
+.pilot-spirits-section .spirit-slots-grid {
+  grid-auto-rows: 1fr;
+}
+.pilot-spirits-section .spirit-slot-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 66px;
+}
+@supports (grid-template-rows: subgrid) {
+  .roster-card.pilot-card {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 10px;
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 920px) {
+  .roster-grid.pilots-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .roster-thumb {
   width: 78px;
   height: 78px;
