@@ -23,7 +23,17 @@ window.SFTW.Grid = {
 
   getEffectiveMove(unit) {
     if (unit && unit.statDebuff && unit.statDebuff.immobilize) return 0;
-    return unit.move + (unit.buffs.accel ? 2 : 0);
+    let extra = (unit.buffs && unit.buffs.accel) ? 2 : 0;
+    // 🏭 工廠 GRADE 4C：每關第 1 回合我方全體移動力 +1
+    if (
+      unit && unit.faction === "player"
+      && window.SFTW.Game && window.SFTW.Game.state && window.SFTW.Game.state.turn === 1
+      && window.SFTW.Campaign && window.SFTW.Campaign.hasFactoryOption
+      && window.SFTW.Campaign.hasFactoryOption(4, "C")
+    ) {
+      extra += 1;
+    }
+    return unit.move + extra;
   },
 
   /**

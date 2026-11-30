@@ -12,7 +12,7 @@
      1. 開始畫面「測試跳關面板」（`titleDebugPanel`）
      2. 戰場左側「本關劇本檢視」（`stageScriptViewer`）
      3. 戰場右側「宿敵劇情提示」（`rivalHintFloat`）
-     4. 整備室「+50,000 G（測試）」（`intermissionGoldBtn`）
+     4. 整備室「+50,000 G（測試）」（`intermissionGoldBtn`）與「+2,000 PP（測試）」（`intermissionPpBtn`）
      5. 整備室駕駛員「擊破數／ACE 調整工具」（`pilotKillTools`）
      6. 敵我圖鑑測試全開（`unlockAllCodex`）
    - 開發測試期間先保留開啟；待最後一次正式合版時，只要將 `www/js/data/testTools.js` 中的 `ENABLE_ALL` 改為 `false` 即可一鍵統一隱藏並停用全部測試工具。

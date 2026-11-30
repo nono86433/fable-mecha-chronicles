@@ -33,9 +33,21 @@ window.SFTW.getRoleBadge = function getRoleBadge(roleType) {
 window.SFTW.getRepairAmount = function getRepairAmount(unit) {
   const lv = (unit && unit.level) || 1;
   let amt = 500 + (lv - 1) * 180;
+  let bonusPct = 0;
   const ace = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(unit) : null;
   if (ace && ace.effects && ace.effects.repairHealPct) {
-    amt = Math.round(amt * (1 + ace.effects.repairHealPct));
+    bonusPct += ace.effects.repairHealPct;
+  }
+  const pEff = (unit && unit.partsEffects)
+    ? unit.partsEffects
+    : (unit && unit.templateId && window.SFTW.Campaign && window.SFTW.Campaign.getUnitPartsEffects
+      ? window.SFTW.Campaign.getUnitPartsEffects(unit.templateId)
+      : null);
+  if (pEff && pEff.repairHealPct) {
+    bonusPct += pEff.repairHealPct;
+  }
+  if (bonusPct > 0) {
+    amt = Math.round(amt * (1 + bonusPct));
   }
   return amt;
 };
@@ -1870,6 +1882,11 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     mobility: overrides.mobility || eff.mobility,
     fullBonusId: eff.fullBonusId || null,
     fullBonusCrit: eff.critBonusPct || 0,
+    equippedParts: finalFaction === "player" ? (eff.equippedParts || [null, null]).slice() : [],
+    partsEffects: finalFaction === "player" ? (eff.partsEffects || {}) : {},
+    dropPartId: finalFaction === "enemy"
+      ? (overrides.dropPartId || (window.SFTW.getPartDropForUnit ? window.SFTW.getPartDropForUnit(activeStageId, instanceId) : null))
+      : null,
     pilotStats: scaledPilotStats,
     repairCost: tpl.repairCost || 0,
     bounty: finalBounty,

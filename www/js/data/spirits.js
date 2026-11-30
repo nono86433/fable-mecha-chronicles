@@ -51,7 +51,7 @@ window.SFTW.getNewlyUnlockedSpirits = function getNewlyUnlockedSpirits(tplOrSpir
 };
 
 /**
- * 取得指定駕駛員施放某項精神力的實際 SP 消耗（含小紅帽熱血 35 SP 與 ACE 王牌減耗！）
+ * 取得指定駕駛員施放某項精神力的實際 SP 消耗（含小紅帽熱血 35 SP、ACE 王牌減耗、以及工廠 GRADE 3 減耗！）
  */
 window.SFTW.getSpiritCost = function getSpiritCost(spiritOrId, unitOrId = null) {
   const sp = typeof spiritOrId === "string"
@@ -62,6 +62,18 @@ window.SFTW.getSpiritCost = function getSpiritCost(spiritOrId, unitOrId = null) 
   const ace = (unitOrId && window.SFTW.getActiveAceBonus) ? window.SFTW.getActiveAceBonus(unitOrId) : null;
   if (ace && ace.effects && ace.effects.spiritCostOverrides && typeof ace.effects.spiritCostOverrides[sp.id] === "number") {
     cost = ace.effects.spiritCostOverrides[sp.id];
+  }
+  // 🏭 工廠 GRADE 3 精神力減耗（全隊生效，二周目保留）
+  const camp = window.SFTW.Campaign;
+  if (camp && typeof camp.getFactoryChoice === "function") {
+    const g3 = camp.getFactoryChoice(3);
+    if (g3 === "A" && (sp.id === "hotblood" || sp.id === "soul")) {
+      cost = Math.max(1, Math.round(cost * 0.85));
+    } else if (g3 === "B" && (sp.id === "luck" || sp.id === "bless")) {
+      cost = Math.max(1, Math.round(cost * 0.75));
+    } else if (g3 === "C" && sp.id === "focus") {
+      cost = 10;
+    }
   }
   return cost;
 };
@@ -179,10 +191,12 @@ window.SFTW.Spirits = {
     type: "buff",
     buffKey: "focus",
     canUse(unit) {
-      return unit.sp >= this.cost && !unit.buffs.focus;
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      return unit.sp >= cost && !unit.buffs.focus;
     },
     apply(unit) {
-      unit.sp -= this.cost;
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      unit.sp -= cost;
       unit.buffs.focus = true;
       return `${unit.pilotName} 發動【集中】！1 回合內命中率與迴避率 +30%！`;
     }
@@ -271,10 +285,12 @@ window.SFTW.Spirits = {
     type: "buff",
     buffKey: "luck",
     canUse(unit) {
-      return unit.sp >= this.cost && !unit.buffs.luck;
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      return unit.sp >= cost && !unit.buffs.luck;
     },
     apply(unit) {
-      unit.sp -= this.cost;
+      const cost = window.SFTW.getSpiritCost(this, unit);
+      unit.sp -= cost;
       unit.buffs.luck = true;
       return `${unit.pilotName} 發動【幸運】！下次擊墜敵軍獲得資金 2 倍！`;
     }

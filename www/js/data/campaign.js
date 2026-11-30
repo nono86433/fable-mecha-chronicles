@@ -42,7 +42,7 @@ window.SFTW.ROUTE_SPLIT_CONFIG = {
 };
 
 /**
- * 14 項成就任務定義（含即時進度計算與跨輪次永久保存解鎖！）
+ * 15 項成就任務定義（含即時進度計算與跨輪次永久保存解鎖！）
  */
 window.SFTW.Achievements = [
   {
@@ -145,12 +145,25 @@ window.SFTW.Achievements = [
   {
     id: "over_10k_damage",
     icon: "💥",
-    name: "一擊萬五！極限紅蓮",
-    desc: "戰鬥中我方機體單次攻擊造成超過 15,000 點傷害（建議搭配熱血＋爆擊＋奧義）。",
+    name: "一擊兩萬五！極限紅蓮",
+    desc: "戰鬥中我方機體單次攻擊造成超過 25,000 點傷害（建議搭配熱血／魂＋爆擊＋奧義＋強化零件與工廠）。",
     getProgress(camp) {
-      const req = 15000;
+      const req = 25000;
       const cur = (camp.data.achStats && camp.data.achStats.maxSingleDamage) || 0;
       return { cur: Math.min(cur, req), max: req, unit: "傷害" };
+    }
+  },
+  {
+    id: "factory_all_grades",
+    icon: "🏭",
+    name: "秘密工廠完全體",
+    desc: "在《外婆的秘密工廠》完成解鎖全部 4 階段（GRADE 1～4）升級。",
+    getProgress(camp) {
+      const req = 4;
+      const curNow = camp.getUnlockedFactoryGradeCount ? camp.getUnlockedFactoryGradeCount() : 0;
+      const best = (camp.data.achStats && camp.data.achStats.maxFactoryGrades) || 0;
+      const cur = Math.max(curNow, best);
+      return { cur: Math.min(cur, req), max: req, unit: "階" };
     }
   },
   {
@@ -460,6 +473,13 @@ window.SFTW.Campaign = {
     }
     return {
       gold: 0,
+      pp: 0, // 全隊共用 PP（TacP）點數池
+      factoryChoices: { 1: null, 2: null, 3: null, 4: null }, // 外婆秘密工廠 GRADE 1~4 選擇（每階 3 選 1，二周目保留且生效！）
+      partsInventory: {}, // 強化零件背包庫存 { [partId]: count }
+      equippedParts: {}, // 各機體裝備之強化零件 { [upgradeKey]: [partId1, partId2] }（每機 2 格）
+      playthroughCount: 1, // 目前周目數（1 = 第一輪，2+ = 二周目以上）
+      everClearedCampaign: false, // 是否曾通關第 25 話（解鎖主畫面「🔄 下一輪」二周目按鈕）
+      lastClearPartsSnapshot: {}, // 通關時保有的全部零件清單快照（供開啟二周目挑選 2 件帶入！）
       selectedRoute: null, // null | "A" | "B"（第 10 話通關後選擇！）
       currentStageId: 1,
       lastStageId: 1,
@@ -483,6 +503,7 @@ window.SFTW.Campaign = {
         maxSingleDamage: 0,
         maxUpgradeSlots: 0,
         maxPilotKills: 0,
+        maxFactoryGrades: 0, // 跨輪次最高解鎖之工廠 GRADE 階數（0～4）
         fullUpgradedUnits: [], // 跨輪次累計達成 50 格全改之不重複機體 key
         acePilots: [], // 跨輪次累計達成 50 殺 ACE 之不重複駕駛員 key
         bestClearTurns: 0, // 單輪完整通關 1～25 話之最佳總回合數（0 表示尚未完成完整 25 話紀錄）
@@ -569,8 +590,53 @@ window.SFTW.Campaign = {
         || saved.redhoodState === "mk2"
       );
 
+      const rawFactory = (saved.factoryChoices && typeof saved.factoryChoices === "object") ? saved.factoryChoices : {};
+      const normFactory = { 1: null, 2: null, 3: null, 4: null };
+      for (const g of [1, 2, 3, 4]) {
+        const v = rawFactory[g] || rawFactory[String(g)];
+        normFactory[g] = (v === "A" || v === "B" || v === "C") ? v : null;
+      }
+      const normPartsInv = {};
+      if (saved.partsInventory && typeof saved.partsInventory === "object") {
+        for (const [pid, cnt] of Object.entries(saved.partsInventory)) {
+          if (window.SFTW.PartsCatalog && window.SFTW.PartsCatalog[pid] && Number(cnt) > 0) {
+            normPartsInv[pid] = Math.floor(Number(cnt));
+          }
+        }
+      }
+      const normEquippedParts = {};
+      if (saved.equippedParts && typeof saved.equippedParts === "object") {
+        for (const [ukey, arr] of Object.entries(saved.equippedParts)) {
+          if (Array.isArray(arr)) {
+            const validArr = arr.filter(pid => pid && window.SFTW.PartsCatalog && window.SFTW.PartsCatalog[pid]).slice(0, window.SFTW.MAX_PART_SLOTS || 2);
+            if (validArr.length) normEquippedParts[ukey] = validArr;
+          }
+        }
+      }
+      const normLastClearParts = {};
+      if (saved.lastClearPartsSnapshot && typeof saved.lastClearPartsSnapshot === "object") {
+        for (const [pid, cnt] of Object.entries(saved.lastClearPartsSnapshot)) {
+          if (window.SFTW.PartsCatalog && window.SFTW.PartsCatalog[pid] && Number(cnt) > 0) {
+            normLastClearParts[pid] = Math.floor(Number(cnt));
+          }
+        }
+      }
+      const unlockedFactoryCnt = [1, 2, 3, 4].filter(g => !!normFactory[g]).length;
+      const everClearedFinal = Boolean(
+        saved.everClearedCampaign
+        || cleared.some(c => Number(c) === 25 || String(c) === "25")
+        || (Array.isArray(saved.everClearedStages) && saved.everClearedStages.some(c => Number(c) === 25 || String(c) === "25"))
+      );
+
       this.data = {
         gold: typeof saved.gold === "number" ? Math.max(0, saved.gold) : 0,
+        pp: typeof saved.pp === "number" ? Math.max(0, Math.floor(saved.pp)) : 0,
+        factoryChoices: normFactory,
+        partsInventory: normPartsInv,
+        equippedParts: normEquippedParts,
+        playthroughCount: typeof saved.playthroughCount === "number" ? Math.max(1, Math.floor(saved.playthroughCount)) : 1,
+        everClearedCampaign: everClearedFinal,
+        lastClearPartsSnapshot: normLastClearParts,
         selectedRoute,
         currentStageId: curStageId,
         lastStageId: lastStageIdVal,
@@ -612,6 +678,10 @@ window.SFTW.Campaign = {
           maxSingleDamage: (saved.achStats && typeof saved.achStats.maxSingleDamage === "number") ? saved.achStats.maxSingleDamage : 0,
           maxUpgradeSlots: (saved.achStats && typeof saved.achStats.maxUpgradeSlots === "number") ? saved.achStats.maxUpgradeSlots : 0,
           maxPilotKills: (saved.achStats && typeof saved.achStats.maxPilotKills === "number") ? saved.achStats.maxPilotKills : 0,
+          maxFactoryGrades: Math.max(
+            (saved.achStats && typeof saved.achStats.maxFactoryGrades === "number") ? saved.achStats.maxFactoryGrades : 0,
+            unlockedFactoryCnt
+          ),
           fullUpgradedUnits: (saved.achStats && Array.isArray(saved.achStats.fullUpgradedUnits)) ? Array.from(new Set(saved.achStats.fullUpgradedUnits)) : [],
           acePilots: (saved.achStats && Array.isArray(saved.achStats.acePilots)) ? Array.from(new Set(saved.achStats.acePilots)) : [],
           bestClearTurns: (saved.achStats && typeof saved.achStats.bestClearTurns === "number") ? Math.max(0, saved.achStats.bestClearTurns) : 0,
@@ -763,6 +833,9 @@ window.SFTW.Campaign = {
       triggeredScriptedEvents: Array.from(gameState.triggeredScriptedEvents || []),
       defeatedEnemies: gameState.defeatedEnemies || 0,
       stageGoldEarned: gameState.stageGoldEarned || 0,
+      stageDamageDealt: gameState.stageDamageDealt || 0,
+      stagePpEarned: gameState.stagePpEarned || 0,
+      stageDroppedParts: JSON.parse(JSON.stringify(gameState.stageDroppedParts || [])),
       deployedTemplateIds: Array.from(gameState.deployedTemplateIds || []),
       destroyedAllies: JSON.parse(JSON.stringify(gameState.destroyedAllies || [])),
       reason,
@@ -896,19 +969,112 @@ window.SFTW.Campaign = {
           persuadedStrawpig: false
         };
 
+    const prevEverClearedCampaign = !!(this.data && (this.data.everClearedCampaign || prevEverCleared.some(c => String(c) === "25")));
+    const prevLastClearParts = (this.data && this.data.lastClearPartsSnapshot) ? { ...this.data.lastClearPartsSnapshot } : {};
+    const prevMaxFactory = Math.max(
+      (this.data && this.data.achStats && this.data.achStats.maxFactoryGrades) || 0,
+      this.getUnlockedFactoryGradeCount ? this.getUnlockedFactoryGradeCount() : 0
+    );
+
     const fresh = this.defaultData();
     const discSet = new Set(fresh.discovered);
     for (const cid of prevDiscovered) discSet.add(cid);
     fresh.discovered = Array.from(discSet);
     fresh.everClearedStages = prevEverCleared;
+    fresh.everClearedCampaign = prevEverClearedCampaign;
+    fresh.lastClearPartsSnapshot = prevLastClearParts;
     fresh.achievements = prevAchievements;
-    fresh.achStats = prevAchStats;
+    fresh.achStats = { ...prevAchStats, maxFactoryGrades: prevMaxFactory };
     fresh.hasProgress = true;
     fresh.lastStageId = 1;
     fresh.lastScene = "stage";
     this.data = fresh;
     this.save();
     return this.data;
+  },
+
+  /**
+   * 查詢是否已解鎖二周目（下一輪 NG+）：只要曾經通關過第 25 話即可開啟！
+   */
+  canStartNewGamePlus() {
+    if (!this.data) this.load();
+    return Boolean(this.data.everClearedCampaign || this.hasEverClearedStage(25));
+  },
+
+  /**
+   * 取得可供二周目繼承挑選的強化零件總表（整合目前持有＋已裝備＋通關快照）
+   */
+  getNewGamePlusSelectableParts() {
+    if (!this.data) this.load();
+    const currentOwned = this.getAllOwnedPartsSummary();
+    const hasCurrent = Object.values(currentOwned).some(v => v > 0);
+    return hasCurrent ? currentOwned : { ...(this.data.lastClearPartsSnapshot || {}) };
+  },
+
+  /**
+   * 開始「🔄 下一輪（二周目 NG+）」：
+   * 1. 完整保留上一輪已選擇之工廠 GRADE 1～4 項目與效果（且保留剩餘 PP 供繼續解鎖未選階級）！
+   * 2. 繼承玩家自由挑選的最多 2 個強化零件進入開局背包！
+   * 3. 繼承全員駕駛員擊破數與啟動資金（累計總金的 25% 或現有資金取較高，下限 50,000 G）！
+   * 4. 永久保留圖鑑、成就、跨輪通關紀錄，關卡進度從第 1 話展開新周目！
+   */
+  startNewGamePlus(selectedPartIds = []) {
+    if (!this.data) this.load();
+    const prevFactory = { 1: null, 2: null, 3: null, 4: null, ...(this.data.factoryChoices || {}) };
+    const prevPP = Math.max(0, Math.floor(this.data.pp || 0));
+    const prevPlaythrough = Math.max(1, Math.floor(this.data.playthroughCount || 1));
+    const prevPilots = JSON.parse(JSON.stringify(this.data.pilots || {}));
+    const prevGold = Math.max(0, this.data.gold || 0);
+    const totalEarned = Math.max((this.data.achStats && this.data.achStats.totalGoldEarned) || 0, prevGold);
+    const carryGold = Math.max(50000, prevGold, Math.round(totalEarned * 0.25));
+
+    // 驗證挑選之繼承零件（最多 2 件，不可超出實際擁有數量）
+    const ownedPool = this.getNewGamePlusSelectableParts();
+    const limit = window.SFTW.NGPLUS_CARRY_PARTS_LIMIT || 2;
+    const carryInv = {};
+    let pickedTotal = 0;
+    for (const pid of (Array.isArray(selectedPartIds) ? selectedPartIds : [])) {
+      if (pickedTotal >= limit) break;
+      if (!window.SFTW.PartsCatalog || !window.SFTW.PartsCatalog[pid]) continue;
+      const avail = ownedPool[pid] || 0;
+      const already = carryInv[pid] || 0;
+      if (avail > already) {
+        carryInv[pid] = already + 1;
+        pickedTotal += 1;
+      }
+    }
+
+    // 先以標準重開保留圖鑑／成就／跨輪紀錄
+    this.resetNewGame();
+
+    // 套用二周目繼承項目
+    this.data.playthroughCount = prevPlaythrough + 1;
+    this.data.everClearedCampaign = true;
+    this.data.lastClearPartsSnapshot = { ...ownedPool };
+    this.data.gold = carryGold;
+    this.data.pp = prevPP;
+    this.data.factoryChoices = prevFactory;
+    this.data.partsInventory = carryInv;
+    this.data.equippedParts = {};
+
+    // 保留所有駕駛員擊破數（等級／六維回到初階以便享受養成，擊破數永久繼承助於累積 ACE）
+    for (const [id, oldP] of Object.entries(prevPilots)) {
+      if (!oldP || typeof oldP.kills !== "number" || oldP.kills <= 0) continue;
+      if (!this.data.pilots[id]) {
+        this.data.pilots[id] = this.buildDefaultPilotState(id);
+      }
+      this.data.pilots[id].kills = oldP.kills;
+    }
+
+    this.checkAchievements(false);
+    this.save();
+    return {
+      playthroughCount: this.data.playthroughCount,
+      carryGold,
+      carryPP: prevPP,
+      factoryChoices: { ...prevFactory },
+      carryParts: { ...carryInv }
+    };
   },
 
   save() {
@@ -1122,6 +1288,202 @@ window.SFTW.Campaign = {
     return this.data.gold;
   },
 
+  // ==================== 🏭 外婆的秘密工廠（PP 與 GRADE 1～4） ====================
+  getPP() {
+    if (!this.data) this.load();
+    return Math.max(0, Math.floor(this.data.pp || 0));
+  },
+
+  addPP(amount) {
+    if (!this.data) this.load();
+    const delta = Math.round(Number(amount) || 0);
+    this.data.pp = Math.max(0, Math.floor((this.data.pp || 0) + delta));
+    this.save();
+    return this.data.pp;
+  },
+
+  getFactoryChoices() {
+    if (!this.data) this.load();
+    if (!this.data.factoryChoices || typeof this.data.factoryChoices !== "object") {
+      this.data.factoryChoices = { 1: null, 2: null, 3: null, 4: null };
+    }
+    return this.data.factoryChoices;
+  },
+
+  getFactoryChoice(grade) {
+    const fc = this.getFactoryChoices();
+    return fc[grade] || fc[String(grade)] || null;
+  },
+
+  hasFactoryOption(grade, choiceKey) {
+    return this.getFactoryChoice(grade) === String(choiceKey || "").toUpperCase();
+  },
+
+  getUnlockedFactoryGradeCount() {
+    const fc = this.getFactoryChoices();
+    return [1, 2, 3, 4].filter(g => !!(fc[g] || fc[String(g)])).length;
+  },
+
+  canPurchaseFactoryGrade(grade) {
+    if (!this.data) this.load();
+    const gNum = Number(grade);
+    const meta = (window.SFTW.FactoryGrades || []).find(item => item.grade === gNum);
+    if (!meta) return { ok: false, reason: "無效的工廠階段" };
+    if (this.getFactoryChoice(gNum)) {
+      return { ok: false, reason: `GRADE ${gNum} 已選定過（每階僅可選一次）` };
+    }
+    if (gNum > 1 && !this.getFactoryChoice(gNum - 1)) {
+      return { ok: false, reason: `請先解鎖 GRADE ${gNum - 1}` };
+    }
+    if (this.getPP() < meta.cost) {
+      return { ok: false, reason: `PP 不足（需要 ${meta.cost.toLocaleString()} PP）` };
+    }
+    return { ok: true, cost: meta.cost };
+  },
+
+  purchaseFactoryGrade(grade, choiceKey) {
+    if (!this.data) this.load();
+    const gNum = Number(grade);
+    const key = String(choiceKey || "").toUpperCase();
+    const check = this.canPurchaseFactoryGrade(gNum);
+    if (!check.ok) return check;
+    const opt = window.SFTW.getFactoryOptionMeta ? window.SFTW.getFactoryOptionMeta(gNum, key) : null;
+    if (!opt) return { ok: false, reason: "無效的選項" };
+
+    this.data.pp = Math.max(0, this.getPP() - check.cost);
+    this.data.factoryChoices[gNum] = key;
+
+    const st = this.ensureAchStats();
+    const unlockedCnt = this.getUnlockedFactoryGradeCount();
+    if (unlockedCnt > (st.maxFactoryGrades || 0)) {
+      st.maxFactoryGrades = unlockedCnt;
+    }
+
+    this.checkAchievements(true);
+    this.save();
+    return { ok: true, grade: gNum, choiceKey: key, option: opt, remainingPP: this.data.pp };
+  },
+
+  // ==================== 🧩 強化零件系統（每機 2 格插槽） ====================
+  getPartInventory() {
+    if (!this.data) this.load();
+    if (!this.data.partsInventory || typeof this.data.partsInventory !== "object") {
+      this.data.partsInventory = {};
+    }
+    return this.data.partsInventory;
+  },
+
+  getPartInventoryCount(partId) {
+    const inv = this.getPartInventory();
+    return Math.max(0, Math.floor(inv[partId] || 0));
+  },
+
+  addPart(partId, count = 1) {
+    if (!this.data) this.load();
+    if (!window.SFTW.PartsCatalog || !window.SFTW.PartsCatalog[partId] || count <= 0) return false;
+    const inv = this.getPartInventory();
+    inv[partId] = (inv[partId] || 0) + Math.floor(count);
+    this.save();
+    return true;
+  },
+
+  getEquippedParts(templateId) {
+    if (!this.data) this.load();
+    if (!this.data.equippedParts || typeof this.data.equippedParts !== "object") {
+      this.data.equippedParts = {};
+    }
+    const upKey = this.getUpgradeKey(templateId);
+    const arr = Array.isArray(this.data.equippedParts[upKey]) ? this.data.equippedParts[upKey] : [];
+    const maxSlots = window.SFTW.MAX_PART_SLOTS || 2;
+    const result = [];
+    for (let i = 0; i < maxSlots; i++) {
+      const pid = arr[i] || null;
+      result.push((pid && window.SFTW.PartsCatalog && window.SFTW.PartsCatalog[pid]) ? pid : null);
+    }
+    return result;
+  },
+
+  getAllOwnedPartsSummary() {
+    if (!this.data) this.load();
+    const summary = {};
+    const inv = this.getPartInventory();
+    for (const [pid, cnt] of Object.entries(inv)) {
+      if (window.SFTW.PartsCatalog && window.SFTW.PartsCatalog[pid] && cnt > 0) {
+        summary[pid] = (summary[pid] || 0) + Math.floor(cnt);
+      }
+    }
+    const eqMap = this.data.equippedParts || {};
+    for (const arr of Object.values(eqMap)) {
+      if (!Array.isArray(arr)) continue;
+      for (const pid of arr) {
+        if (pid && window.SFTW.PartsCatalog && window.SFTW.PartsCatalog[pid]) {
+          summary[pid] = (summary[pid] || 0) + 1;
+        }
+      }
+    }
+    return summary;
+  },
+
+  equipPart(templateId, slotIndex, partId) {
+    if (!this.data) this.load();
+    const maxSlots = window.SFTW.MAX_PART_SLOTS || 2;
+    const sIdx = Number(slotIndex);
+    if (sIdx < 0 || sIdx >= maxSlots) return { ok: false, reason: "無效的插槽位置" };
+    if (!window.SFTW.PartsCatalog || !window.SFTW.PartsCatalog[partId]) {
+      return { ok: false, reason: "無效的強化零件" };
+    }
+    const upKey = this.getUpgradeKey(templateId);
+    const current = this.getEquippedParts(templateId);
+    if (current[sIdx] === partId) {
+      return { ok: true, equipped: current };
+    }
+    // 防疊爆限制：同一機體不可裝兩顆同名零件
+    for (let i = 0; i < maxSlots; i++) {
+      if (i !== sIdx && current[i] === partId) {
+        return { ok: false, reason: "同一機體不可裝備兩顆同名零件！" };
+      }
+    }
+    const inv = this.getPartInventory();
+    if ((inv[partId] || 0) <= 0) {
+      return { ok: false, reason: "背包中已無此零件庫存！" };
+    }
+    // 原槽位若有零件先退回背包
+    const prevPart = current[sIdx];
+    if (prevPart) {
+      inv[prevPart] = (inv[prevPart] || 0) + 1;
+    }
+    inv[partId] -= 1;
+    if (inv[partId] <= 0) delete inv[partId];
+    current[sIdx] = partId;
+    this.data.equippedParts[upKey] = current;
+    this.save();
+    return { ok: true, equipped: current };
+  },
+
+  unequipPart(templateId, slotIndex) {
+    if (!this.data) this.load();
+    const maxSlots = window.SFTW.MAX_PART_SLOTS || 2;
+    const sIdx = Number(slotIndex);
+    if (sIdx < 0 || sIdx >= maxSlots) return { ok: false, reason: "無效的插槽位置" };
+    const upKey = this.getUpgradeKey(templateId);
+    const current = this.getEquippedParts(templateId);
+    const prevPart = current[sIdx];
+    if (!prevPart) return { ok: true, equipped: current };
+    const inv = this.getPartInventory();
+    inv[prevPart] = (inv[prevPart] || 0) + 1;
+    current[sIdx] = null;
+    this.data.equippedParts[upKey] = current;
+    this.save();
+    return { ok: true, removed: prevPart, equipped: current };
+  },
+
+  getUnitPartsEffects(templateId) {
+    const equipped = this.getEquippedParts(templateId).filter(Boolean);
+    return window.SFTW.aggregatePartsEffects
+      ? window.SFTW.aggregatePartsEffects(equipped)
+      : { hp: 0, armor: 0, mechAccuracy: 0, mobility: 0, move: 0, maxSp: 0, rangeBonus: 0, critBonus: 0, critMultBonus: 0, allDmgPct: 0, damageTakenPct: 0, goldBonusPct: 0, repairHealPct: 0, hpRegenPct: 0, spRegen: 0 };
+  },
+
   ensureAchStats() {
     if (!this.data) this.load();
     if (!Array.isArray(this.data.achievements)) this.data.achievements = [];
@@ -1301,6 +1663,8 @@ window.SFTW.Campaign = {
     }
     const clearedOrder = window.SFTW.getStageOrderNum(norm);
     if (clearedOrder === (window.SFTW.IMPLEMENTED_MAX_STAGE || 25)) {
+      this.data.everClearedCampaign = true;
+      this.data.lastClearPartsSnapshot = this.getAllOwnedPartsSummary();
       const runEntries = Object.values(this.data.runStageTurns || {});
       if (runEntries.length >= 25) {
         const totalRunTurns = runEntries.reduce((acc, v) => acc + (Number(v) || 0), 0);
@@ -1512,9 +1876,10 @@ window.SFTW.Campaign = {
 
     let maxHp = tpl.maxHp + (applyMechUp ? up.hp * stepOf("hp") : 0);
     let armor = tpl.armor + (applyMechUp ? up.armor * stepOf("armor") : 0);
-    const mechAccuracy = tpl.mechAccuracy + (applyMechUp ? up.accuracy * stepOf("accuracy") : 0);
+    let mechAccuracy = tpl.mechAccuracy + (applyMechUp ? up.accuracy * stepOf("accuracy") : 0);
     let mobility = tpl.mobility + (applyMechUp ? up.mobility * stepOf("mobility") : 0);
     let move = tpl.move;
+    let maxSp = pilot.maxSp;
     let weaponRangeBonus = 0;
     let critBonusPct = 0;
 
@@ -1524,6 +1889,23 @@ window.SFTW.Campaign = {
     else if (fullBonusId === "move_plus_1") move += 1;
     else if (fullBonusId === "range_plus_1") weaponRangeBonus = 1;
     else if (fullBonusId === "crit_plus_10pct") critBonusPct = 10;
+
+    // 🧩 強化零件加成（小紅帽指揮艇過渡期不套用改造但仍套用裝備之零件）
+    const equippedParts = isPlayer ? this.getEquippedParts(keyId) : [null, null];
+    const partsEffects = isPlayer
+      ? this.getUnitPartsEffects(keyId)
+      : { hp: 0, armor: 0, mechAccuracy: 0, mobility: 0, move: 0, maxSp: 0, rangeBonus: 0, critBonus: 0, critMultBonus: 0, allDmgPct: 0, damageTakenPct: 0, goldBonusPct: 0, repairHealPct: 0, hpRegenPct: 0, spRegen: 0 };
+
+    if (isPlayer) {
+      maxHp += partsEffects.hp || 0;
+      armor += partsEffects.armor || 0;
+      mechAccuracy += partsEffects.mechAccuracy || 0;
+      mobility += partsEffects.mobility || 0;
+      move += partsEffects.move || 0;
+      maxSp += partsEffects.maxSp || 0;
+      weaponRangeBonus += partsEffects.rangeBonus || 0;
+      critBonusPct += partsEffects.critBonus || 0;
+    }
 
     const isAceNow = isPlayer && (pilot.kills || 0) >= (window.SFTW.ACE_KILL_THRESHOLD || 50);
     const aceBonusObj = this.getPilotAceBonus(keyId);
@@ -1538,13 +1920,15 @@ window.SFTW.Campaign = {
       mechAccuracy,
       mobility,
       move,
-      maxSp: pilot.maxSp,
+      maxSp,
       level: pilot.level,
       isMaxLevel: pilot.level >= (window.SFTW.MAX_PILOT_LEVEL || 30),
       exp: pilot.level >= (window.SFTW.MAX_PILOT_LEVEL || 30) ? 0 : pilot.exp,
       kills: pilot.kills || 0,
       isAce: isAceNow,
       aceBonus: aceBonusObj,
+      equippedParts,
+      partsEffects,
       weaponLevel: weaponLv,
       weaponBonus: weaponLv * cfg.weaponStep,
       weaponRangeBonus,

@@ -6,6 +6,10 @@
   <meta name="theme-color" content="#0b1020" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>童話機兵戰記 v0.3</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -18,6 +22,7 @@
         <span class="turn-badge" id="hud-turn">TURN 1</span>
         <span class="phase-badge player" id="hud-phase">我方階段</span>
         <span class="gold-badge" id="hud-gold">💰 0 G</span>
+        <span class="pp-badge" id="hud-pp">🧪 0 PP</span>
       </div>
       <div class="hud-right">
         <div class="objective-box" id="hud-objective">
@@ -125,6 +130,10 @@
         </p>
         <div class="title-actions">
           <button type="button" class="big-btn primary" id="btn-start-game">🚀 開始遊戲</button>
+          <button type="button" class="big-btn ngplus-btn hidden" id="btn-start-ngplus">
+            <span class="continue-main">🔄 下一輪（二周目）</span>
+            <span class="continue-sub" id="ngplus-btn-sub">保留工廠 GRADE 與效果，挑選 2 個零件繼承開局！</span>
+          </button>
           <button type="button" class="big-btn continue-btn" id="btn-continue-game" disabled>
             <span class="continue-main">▶ 繼續遊戲</span>
             <span class="continue-sub" id="continue-game-sub">尚無遊玩紀錄</span>
@@ -472,7 +481,12 @@
               <span class="intermission-gold-label">持有資金</span>
               <span class="intermission-gold-val" id="intermission-gold">0 G</span>
             </div>
+            <div class="intermission-gold-box">
+              <span class="intermission-gold-label">共享 PP</span>
+              <span class="intermission-gold-val" id="intermission-pp" style="color:#c084fc;">0 PP</span>
+            </div>
             <button class="test-gold-btn" id="btn-intermission-add-gold" title="測試階段專用：一次增加 50,000 G 方便測試 10 改與全改 BONUS">🧪 +50,000 G（測試）</button>
+            <button class="test-gold-btn test-pp-btn" id="btn-intermission-add-pp" title="測試階段專用：一次增加 2,000 PP 方便驗收工廠 GRADE 1～4">🧪 +2,000 PP（測試）</button>
             <button class="hud-btn save-btn" id="btn-intermission-save" title="手動儲存目前格納庫整備進度">💾 儲存進度</button>
             <button class="big-btn primary intermission-sortie-btn" id="btn-intermission-sortie">🚀 整備完畢・選擇出擊！</button>
           </div>
@@ -482,6 +496,8 @@
           <button class="intermission-tab active" data-tab="mechs">🤖 機體一覽</button>
           <button class="intermission-tab" data-tab="pilots">🧑‍✈️ 駕駛員一覽</button>
           <button class="intermission-tab" data-tab="upgrade">🔧 機體改造（最多 10 改）</button>
+          <button class="intermission-tab" data-tab="parts">🧩 強化零件</button>
+          <button class="intermission-tab" data-tab="factory">🏭 外婆工廠</button>
           <button class="intermission-tab" data-tab="codex">📖 敵我圖鑑</button>
         </nav>
 
@@ -612,7 +628,7 @@
       </div>
     </div>
 
-    <!-- 🏆 成就系統彈窗（14 項成就任務＋即時進度條） -->
+    <!-- 🏆 成就系統彈窗（15 項成就任務＋即時進度條） -->
     <div id="achievements-modal" class="modal-overlay hidden">
       <div class="modal-card achievements-modal-card">
         <div class="modal-header">
@@ -623,12 +639,33 @@
         <div id="achievements-body" class="achievements-body"></div>
       </div>
     </div>
+
+    <!-- 🔄 二周目（下一輪 NG+）繼承確認與挑選 2 個強化零件彈窗 -->
+    <div id="ngplus-modal" class="modal-overlay hidden">
+      <div class="modal-card ngplus-modal-card">
+        <div class="modal-header">
+          <h2 id="ngplus-modal-title">🔄 啟動下一輪（二周目繼承設定）</h2>
+          <button type="button" class="close-btn" id="btn-close-ngplus">✕</button>
+        </div>
+        <div id="ngplus-summary" class="ngplus-summary"></div>
+        <div class="ngplus-parts-head">
+          <span>🧩 請挑選要帶入下一輪開局的強化零件（最多可選 <strong>2</strong> 個）</span>
+          <span class="sortie-count-pill" id="ngplus-part-count">已選 0 / 2</span>
+        </div>
+        <div id="ngplus-parts-grid" class="ngplus-parts-grid"></div>
+        <div class="sortie-actions">
+          <button type="button" class="big-btn secondary" id="btn-ngplus-cancel">↩ 返回標題</button>
+          <button type="button" class="big-btn primary" id="btn-ngplus-confirm">🚀 確認繼承・啟動下一輪！</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- 模組化腳本載入（免打包工具即可在瀏覽器直接執行，亦完全相容 Capacitor APK） -->
   <script src="js/config.js"></script>
   <script src="js/data/testTools.js"></script>
   <script src="js/data/spirits.js"></script>
+  <script src="js/data/factoryAndParts.js"></script>
   <script src="js/data/units.js"></script>
   <script src="js/data/campaign.js"></script>
   <script src="js/data/stage1.js"></script>

@@ -60,6 +60,24 @@ window.SFTW.Game = {
       this.launchStage(1, false);
     });
 
+    // 🔄 下一輪（二周目 NG+）：通關第 25 話後開放，保留工廠 GRADE 選擇與效果並可挑選 2 個強化零件帶入下輪！
+    const btnNgPlus = document.getElementById("btn-start-ngplus");
+    if (btnNgPlus) {
+      btnNgPlus.addEventListener("click", () => {
+        if (!window.SFTW.Campaign.canStartNewGamePlus || !window.SFTW.Campaign.canStartNewGamePlus()) return;
+        A.unlock();
+        A.playClick();
+        R.openNewGamePlusModal((selectedParts) => {
+          const res = window.SFTW.Campaign.startNewGamePlus(selectedParts);
+          this.intermissionState.selectedStageId = 1;
+          R.updateContinueButton();
+          R.els.titleOverlay.classList.add("hidden");
+          R.showSaveToast(`🔄 第 ${res.playthroughCount} 周目啟動！已保留工廠進度與挑選零件！`);
+          this.launchStage(1, false);
+        });
+      });
+    }
+
     // 繼續遊戲：接續玩家最近一次手動／自動存檔（戰場中途原位還原，或直接回到格納室）
     document.getElementById("btn-continue-game").addEventListener("click", () => {
       if (!window.SFTW.Campaign.hasSavedGame()) return;
@@ -331,6 +349,17 @@ window.SFTW.Game = {
       if (this.state) this.refreshUI();
     });
 
+    const btnAddPp = document.getElementById("btn-intermission-add-pp");
+    if (btnAddPp) {
+      btnAddPp.addEventListener("click", () => {
+        if (window.SFTW.isTestToolEnabled && !window.SFTW.isTestToolEnabled("intermissionPpBtn")) return;
+        A.playCoin();
+        window.SFTW.Campaign.addPP(2000);
+        this.renderIntermissionView();
+        if (this.state) this.refreshUI();
+      });
+    }
+
     const btnIntermissionSave = document.getElementById("btn-intermission-save");
     if (btnIntermissionSave) {
       btnIntermissionSave.addEventListener("click", () => {
@@ -561,6 +590,9 @@ window.SFTW.Game = {
       triggeredScriptedEvents: new Set(snap.triggeredScriptedEvents || []),
       defeatedEnemies: snap.defeatedEnemies || 0,
       stageGoldEarned: snap.stageGoldEarned || 0,
+      stageDamageDealt: snap.stageDamageDealt || 0,
+      stagePpEarned: snap.stagePpEarned || 0,
+      stageDroppedParts: JSON.parse(JSON.stringify(snap.stageDroppedParts || [])),
       deployedTemplateIds: new Set(
         Array.isArray(snap.deployedTemplateIds) && snap.deployedTemplateIds.length > 0
           ? snap.deployedTemplateIds
@@ -703,6 +735,9 @@ window.SFTW.Game = {
       triggeredScriptedEvents: new Set(),
       defeatedEnemies: 0,
       stageGoldEarned: 0,
+      stageDamageDealt: 0,
+      stagePpEarned: 0,
+      stageDroppedParts: [],
       deployedTemplateIds: new Set(units.filter(u => u.faction === "player").map(u => u.templateId)),
       destroyedAllies: [],
       busy: false,
@@ -740,6 +775,10 @@ window.SFTW.Game = {
         u.buffs.accel = true;
         R.addLog(`👑 【${u.pilotName}】王牌能力《${ace.name}》發動！首回合自動附加【⚡ 加速（移動 +2）】！`, true);
       }
+    }
+    // 🏭 工廠 GRADE 4C：每關第 1 回合我方全體移動 +1
+    if (window.SFTW.Campaign && window.SFTW.Campaign.hasFactoryOption && window.SFTW.Campaign.hasFactoryOption(4, "C")) {
+      R.addLog("🏭 工廠 GRADE 4-C【全軍緊急出擊】發動！第 1 回合我方全體移動力 +1！", true);
     }
 
     this.state.busy = false;
@@ -1718,6 +1757,9 @@ window.SFTW.Game = {
     if (strike1.hit) {
       const critTag = strike1.isCrit ? "⚡爆擊！" : "";
       R.addLog(`${attacker.pilotName} 以【${weapon.name}】${critTag}對 ${defender.pilotName} 造成 ${strike1.actualDamage} 傷害！`, strike1.isCrit || strike1.isHotblood || strike1.destroyed);
+      if (attacker.faction === "player" && defender.faction === "enemy") {
+        this.state.stageDamageDealt = (this.state.stageDamageDealt || 0) + (strike1.actualDamage || 0);
+      }
       if (attacker.faction === "player" && window.SFTW.Campaign) {
         window.SFTW.Campaign.recordSingleDamage(strike1.actualDamage);
       }
@@ -1757,6 +1799,9 @@ window.SFTW.Game = {
         if (strike2.hit) {
           const critTag = strike2.isCrit ? "⚡爆擊！" : "";
           R.addLog(`${defender.pilotName} 反擊【${counterWeapon.name}】${critTag}造成 ${strike2.actualDamage} 傷害！`, strike2.isCrit || strike2.destroyed);
+          if (defender.faction === "player" && attacker.faction === "enemy") {
+            this.state.stageDamageDealt = (this.state.stageDamageDealt || 0) + (strike2.actualDamage || 0);
+          }
           if (defender.faction === "player" && window.SFTW.Campaign) {
             window.SFTW.Campaign.recordSingleDamage(strike2.actualDamage);
           }
@@ -2135,7 +2180,7 @@ window.SFTW.Game = {
         }
       }
 
-      if (eff.auraHealRange && eff.auraHealPct) {
+      if (eff && eff.auraHealRange && eff.auraHealPct) {
         const healedNames = [];
         for (const ally of this.state.units) {
           if (ally.faction !== "player" || ally.hp <= 0 || ally.id === u.id || ally.hp >= ally.maxHp) continue;
@@ -2152,6 +2197,49 @@ window.SFTW.Game = {
           R.addLog(`👑 【${u.pilotName}】王牌《${ace.name}》治癒歌聲響起：${healedNames.join("、")}！`, true);
         }
       }
+    }
+
+    // 🏭 工廠 GRADE 2A（全員回復 +5 SP）／ 2B（全機回復 10% HP）＆ 🧩 強化零件每回合自動回復
+    const campRef = window.SFTW.Campaign;
+    const factoryG2A = !!(campRef && campRef.hasFactoryOption && campRef.hasFactoryOption(2, "A"));
+    const factoryG2B = !!(campRef && campRef.hasFactoryOption && campRef.hasFactoryOption(2, "B"));
+    let g2aCount = 0;
+    let g2bCount = 0;
+    for (const u of this.state.units) {
+      if (u.faction !== "player" || u.hp <= 0) continue;
+      if (factoryG2A && u.sp < u.maxSp) {
+        const prev = u.sp;
+        u.sp = Math.min(u.maxSp, u.sp + 5);
+        if (u.sp > prev) g2aCount++;
+      }
+      if (factoryG2B && u.hp < u.maxHp) {
+        const prev = u.hp;
+        u.hp = Math.min(u.maxHp, u.hp + Math.max(1, Math.round(u.maxHp * 0.10)));
+        if (u.hp > prev) g2bCount++;
+      }
+      const pEff = u.partsEffects || {};
+      if (pEff.hpRegenPct > 0 && u.hp < u.maxHp) {
+        const prev = u.hp;
+        u.hp = Math.min(u.maxHp, u.hp + Math.max(1, Math.round(u.maxHp * pEff.hpRegenPct)));
+        const gained = u.hp - prev;
+        if (gained > 0) {
+          R.addLog(`🧩 【${u.pilotName}】強化零件自動回復 +${gained} HP（${u.hp}/${u.maxHp}）！`, false);
+        }
+      }
+      if (pEff.spRegen > 0 && u.sp < u.maxSp) {
+        const prev = u.sp;
+        u.sp = Math.min(u.maxSp, u.sp + pEff.spRegen);
+        const gained = u.sp - prev;
+        if (gained > 0) {
+          R.addLog(`🧩 【${u.pilotName}】強化零件自動回復 +${gained} SP（${u.sp}/${u.maxSp}）！`, false);
+        }
+      }
+    }
+    if (factoryG2A && g2aCount > 0) {
+      R.addLog(`🏭 工廠 GRADE 2-A【滾燙紅豆湯補給】：我方 ${g2aCount} 名駕駛員回復 +5 SP！`, false);
+    }
+    if (factoryG2B && g2bCount > 0) {
+      R.addLog(`🏭 工廠 GRADE 2-B【自動補焊系統】：我方 ${g2bCount} 台受損機體回復 10% HP！`, false);
     }
 
     this.refreshUI();
@@ -2421,7 +2509,7 @@ window.SFTW.Game = {
           pos.x,
           pos.y,
           uDef.customName,
-          uDef.overrides || {}
+          { ...(uDef.overrides || {}), _stageId: this.state.stage.id }
         );
         newUnit.justSpawned = true;
         if (window.SFTW.Campaign) {
@@ -2476,7 +2564,7 @@ window.SFTW.Game = {
             ePos.x,
             ePos.y,
             eDef.customName,
-            eDef.overrides || {}
+            { ...(eDef.overrides || {}), _stageId: this.state.stage.id }
           );
           eUnit.justSpawned = true;
           if (window.SFTW.Campaign) window.SFTW.Campaign.discoverUnit(eDef.templateId);
@@ -2511,27 +2599,56 @@ window.SFTW.Game = {
       const aceGoldBonusPct = (killerAce && killerAce.effects && killerAce.effects.goldBonusPct)
         ? killerAce.effects.goldBonusPct
         : 0;
-      // 資金加成採「相加制」：基礎 1.0 + 幸運(+1.0) + ACE(+0.15 / +0.20)
-      const totalGoldMult = 1 + (isLuck ? 1 : 0) + aceGoldBonusPct;
+      const partGoldBonusPct = (killer && killer.faction === "player" && killer.partsEffects && killer.partsEffects.goldBonusPct)
+        ? killer.partsEffects.goldBonusPct
+        : 0;
+      // 資金加成採「相加制」：基礎 1.0 + 幸運(+1.0) + ACE(+0.15 / +0.20) + 強化零件(海盜羅盤 +0.15)
+      const totalGoldMult = 1 + (isLuck ? 1 : 0) + aceGoldBonusPct + partGoldBonusPct;
       const bounty = Math.round(baseBounty * totalGoldMult);
       if (isLuck) {
         killer.buffs.luck = false;
       }
       this.state.stageGoldEarned += bounty;
       const newTotalGold = window.SFTW.Campaign.addGold(bounty);
+
+      // 🧪 擊破獲得全隊共用 PP（小兵 +10、小王 +40、大王 +80、最終外婆 P2 +150）
+      const ppGain = window.SFTW.getEnemyKillPP
+        ? window.SFTW.getEnemyKillPP(unit, this.state.stage ? this.state.stage.id : null)
+        : 10;
+      this.state.stagePpEarned = (this.state.stagePpEarned || 0) + ppGain;
+      const newTotalPP = window.SFTW.Campaign.addPP ? window.SFTW.Campaign.addPP(ppGain) : 0;
+
+      // 🎁 擊破強化零件掉落（小怪／小王／大王）
+      let droppedPart = null;
+      if (unit.dropPartId && window.SFTW.getPartInfo) {
+        const pInfo = window.SFTW.getPartInfo(unit.dropPartId);
+        if (pInfo && window.SFTW.Campaign.addPart) {
+          window.SFTW.Campaign.addPart(pInfo.id, 1);
+          droppedPart = pInfo;
+          if (!Array.isArray(this.state.stageDroppedParts)) this.state.stageDroppedParts = [];
+          this.state.stageDroppedParts.push(pInfo);
+        }
+      }
+
       const bonusTags = [];
       if (isLuck) bonusTags.push("🍀 幸運 +100%");
       if (aceGoldBonusPct > 0) bonusTags.push(`👑 ${killerAce.name} +${Math.round(aceGoldBonusPct * 100)}%`);
+      if (partGoldBonusPct > 0) bonusTags.push(`🧩 海盜羅盤 +${Math.round(partGoldBonusPct * 100)}%`);
       const luckTag = bonusTags.length > 0 ? ` 【${bonusTags.join(" ＋ ")} ＝ ×${totalGoldMult.toFixed(2).replace(/\.00$/, "")}】` : "";
-      R.addLog(`💥 ${unit.pilotName}（${unit.mechName}）被擊墜！${luckTag}💰 獲得 ${bounty.toLocaleString()} G（總資金 ${newTotalGold.toLocaleString()} G）！`, true);
+      const partLog = droppedPart ? ` 🎁 獲得零件【${droppedPart.icon} ${droppedPart.name}】！` : "";
+      R.addLog(`💥 ${unit.pilotName}（${unit.mechName}）被擊墜！${luckTag}💰 +${bounty.toLocaleString()} G ｜ 🧪 +${ppGain} PP（總 PP ${newTotalPP.toLocaleString()}）！${partLog}`, true);
       return {
         bounty,
         baseBounty,
         isLuck,
         aceGoldBonusPct,
         aceGoldName: aceGoldBonusPct > 0 ? killerAce.name : null,
+        partGoldBonusPct,
         totalGoldMult,
-        newTotalGold
+        newTotalGold,
+        ppGain,
+        newTotalPP,
+        droppedPart
       };
     } else {
       const repairCost = unit.repairCost || 0;
@@ -2641,6 +2758,32 @@ window.SFTW.Game = {
       }
     }
 
+    // 🏭 工廠 GRADE 1 過關結算分紅（二周目保留且持續生效！）
+    let factoryG1Choice = null;
+    let factoryG1Name = "";
+    let factoryBonusGold = 0;
+    let factoryBonusPP = 0;
+    const stageDamageDealt = Math.max(0, Math.round(this.state.stageDamageDealt || 0));
+    const stageKills = Math.max(0, Math.round(this.state.defeatedEnemies || 0));
+    if (deductRepair && window.SFTW.Campaign && window.SFTW.Campaign.getFactoryChoice) {
+      const g1 = window.SFTW.Campaign.getFactoryChoice(1);
+      if (g1) {
+        factoryG1Choice = g1;
+        const optMeta = window.SFTW.getFactoryOptionMeta ? window.SFTW.getFactoryOptionMeta(1, g1) : null;
+        factoryG1Name = optMeta ? optMeta.name : `GRADE 1-${g1}`;
+        if (g1 === "A") {
+          factoryBonusGold = Math.floor(stageDamageDealt / 20);
+        } else if (g1 === "B") {
+          factoryBonusPP = stageKills * 10;
+        } else if (g1 === "C") {
+          factoryBonusGold = Math.floor(stageDamageDealt / 40);
+          factoryBonusPP = stageKills * 5;
+        }
+        if (factoryBonusGold > 0) window.SFTW.Campaign.addGold(factoryBonusGold);
+        if (factoryBonusPP > 0) window.SFTW.Campaign.addPP(factoryBonusPP);
+      }
+    }
+
     if (repairCharged > 0) {
       window.SFTW.Campaign.addGold(-repairCharged);
     }
@@ -2649,11 +2792,20 @@ window.SFTW.Game = {
       goldEarned,
       aceClearBonuses,
       totalAceClearGold,
+      factoryG1Choice,
+      factoryG1Name,
+      factoryBonusGold,
+      factoryBonusPP,
+      stageDamageDealt,
+      stageKills,
+      stagePpEarned: this.state.stagePpEarned || 0,
+      stageDroppedParts: (this.state.stageDroppedParts || []).slice(),
       destroyedAllies,
       totalRepairCost,
       repairCharged,
-      netGold: goldEarned + totalAceClearGold - repairCharged,
-      currentGold: window.SFTW.Campaign.getGold()
+      netGold: goldEarned + totalAceClearGold + factoryBonusGold - repairCharged,
+      currentGold: window.SFTW.Campaign.getGold(),
+      currentPP: window.SFTW.Campaign.getPP ? window.SFTW.Campaign.getPP() : 0
     };
   },
 
@@ -2743,6 +2895,34 @@ window.SFTW.Game = {
           }
           window.SFTW.Renderer.showSaveToast(`🧪 全隊擊破數已統一設為 ${next} 台${next >= 50 ? "（👑 全員 ACE！）" : ""}`);
           this.renderIntermissionView();
+        },
+        onPurchaseFactoryGrade: (grade, choiceKey) => {
+          const res = window.SFTW.Campaign.purchaseFactoryGrade(grade, choiceKey);
+          if (res && res.ok) {
+            window.SFTW.AudioAdapter.playLevelUp();
+            window.SFTW.Renderer.showSaveToast(`🏭 已解鎖 GRADE ${res.grade}-${res.choiceKey}【${res.option.name}】！`);
+            this.renderIntermissionView();
+          } else if (res && res.reason) {
+            window.SFTW.Renderer.showSaveToast(`⚠️ ${res.reason}`);
+          }
+        },
+        onEquipPart: (uid, slotIdx, partId) => {
+          const res = window.SFTW.Campaign.equipPart(uid, slotIdx, partId);
+          if (res && res.ok) {
+            window.SFTW.AudioAdapter.playUpgrade();
+            const info = window.SFTW.getPartInfo(partId);
+            window.SFTW.Renderer.showSaveToast(`🧩 已裝備【${info ? info.name : partId}】！`);
+            this.renderIntermissionView();
+          } else if (res && res.reason) {
+            window.SFTW.Renderer.showSaveToast(`⚠️ ${res.reason}`);
+          }
+        },
+        onUnequipPart: (uid, slotIdx) => {
+          const res = window.SFTW.Campaign.unequipPart(uid, slotIdx);
+          if (res && res.ok) {
+            window.SFTW.AudioAdapter.playClick();
+            this.renderIntermissionView();
+          }
         }
       },
       this.intermissionState.codexSubTab

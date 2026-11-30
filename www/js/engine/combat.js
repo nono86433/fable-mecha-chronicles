@@ -56,6 +56,20 @@ window.SFTW.Combat = {
       defAceTags.push(`👑 ${defAce.name}：迴避+${defEff.evadeBonus}%`);
     }
 
+    // 🏭 工廠 GRADE 2C：我方全體命中／迴避 +5%
+    const camp = window.SFTW.Campaign;
+    const hasFactoryG2C = !!(camp && camp.hasFactoryOption && camp.hasFactoryOption(2, "C"));
+    if (hasFactoryG2C) {
+      if (attacker.faction === "player") {
+        hitRate += 5;
+        aceTags.push("🏭 工廠 G2-C：命中+5%");
+      }
+      if (defender.faction === "player") {
+        hitRate -= 5;
+        defAceTags.push("🏭 工廠 G2-C：迴避+5%");
+      }
+    }
+
     // 精神力【集中】：1 回合內命中率與迴避率 +30%
     const isFocus = !!(attacker.buffs && attacker.buffs.focus);
     const isDefFocus = !!(defender.buffs && defender.buffs.focus);
@@ -92,7 +106,16 @@ window.SFTW.Combat = {
         aceTags.push(`👑 ${attAce.name}：先攻爆擊+${attEff.initiateCritBonus}%`);
       }
     }
-    const critRate = Math.max(5, Math.min(95, Math.round(10 + (weapon.critBonus || 0) + fullCritBonus + skillBonus + aceCritBonus)));
+    // 工廠 GRADE 4A：全體爆擊 +10%、爆擊倍率 +0.05×
+    const hasFactoryG4A = !!(camp && camp.hasFactoryOption && camp.hasFactoryOption(4, "A"));
+    let factoryCritBonus = 0;
+    if (hasFactoryG4A && attacker.faction === "player") {
+      factoryCritBonus = 10;
+      aceTags.push("🏭 工廠 G4-A：爆擊+10%／倍率+0.05×");
+    }
+    const attParts = (attacker.faction === "player" && attacker.partsEffects) ? attacker.partsEffects : {};
+    const defParts = (defender.faction === "player" && defender.partsEffects) ? defender.partsEffects : {};
+    const critRate = Math.max(5, Math.min(95, Math.round(10 + (weapon.critBonus || 0) + fullCritBonus + skillBonus + aceCritBonus + factoryCritBonus)));
 
     // 3. 傷害 = 武器威力 * (近戰看格鬥 / 遠程看射擊 / 100) - (機體裝甲*0.8 + 駕駛防禦*0.65 + 地形防禦*2)
     const offenseStat = isRanged ? attP.shooting : attP.melee;
@@ -133,6 +156,12 @@ window.SFTW.Combat = {
       damage = Math.max(50, Math.round(damage * aceDmgMult));
     }
 
+    // 🧩 強化零件全武裝增傷（例：龍鱗戰魂徽章 +8%、無頭騎士煉獄核心 +10%、百年大鍋皇宗師印 +10%）
+    if (attParts.allDmgPct) {
+      damage = Math.max(50, Math.round(damage * (1 + attParts.allDmgPct)));
+      aceTags.push(`🧩 強化零件：傷害+${Math.round(attParts.allDmgPct * 100)}%`);
+    }
+
     // 精神力【魂】×2.2 ／ 【熱血】×2（兩者互斥）
     const isSoul = !!(attacker.buffs && attacker.buffs.soul);
     const isHotblood = !isSoul && !!(attacker.buffs && attacker.buffs.hotblood);
@@ -154,10 +183,28 @@ window.SFTW.Combat = {
       damage = Math.max(50, Math.round(damage * (1 + defEff.damageTakenPct)));
       defAceTags.push(`👑 ${defAce.name}：受傷${Math.round(defEff.damageTakenPct * 100)}%`);
     }
+    // 🧩 防禦方強化零件減傷（例：極冰光束塗層 -12%）
+    if (defParts.damageTakenPct) {
+      damage = Math.max(50, Math.round(damage * (1 + defParts.damageTakenPct)));
+      defAceTags.push(`🧩 強化零件：受傷${Math.round(defParts.damageTakenPct * 100)}%`);
+    }
+    // 🏭 工廠 GRADE 4B：我方全體所受最終傷害 -5%
+    const hasFactoryG4B = !!(camp && camp.hasFactoryOption && camp.hasFactoryOption(4, "B"));
+    if (hasFactoryG4B && defender.faction === "player") {
+      damage = Math.max(50, Math.round(damage * 0.95));
+      defAceTags.push("🏭 工廠 G4-B：受傷-5%");
+    }
 
-    const critMult = (attEff && attEff.critMultiplier) ? attEff.critMultiplier : this.CRIT_MULTIPLIER;
+    let critMult = (attEff && attEff.critMultiplier) ? attEff.critMultiplier : this.CRIT_MULTIPLIER;
     if (attEff && attEff.critMultiplier && attEff.critMultiplier !== this.CRIT_MULTIPLIER) {
       aceTags.push(`👑 ${attAce.name}：爆擊${attEff.critMultiplier}×`);
+    }
+    if (hasFactoryG4A && attacker.faction === "player") {
+      critMult = Math.round((critMult + 0.05) * 100) / 100;
+    }
+    if (attParts.critMultBonus) {
+      critMult = Math.round((critMult + attParts.critMultBonus) * 100) / 100;
+      aceTags.push(`🧩 強化零件：爆擊倍率+${attParts.critMultBonus.toFixed(2)}×`);
     }
     const critDamage = Math.round(damage * critMult);
 

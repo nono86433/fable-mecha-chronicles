@@ -20,8 +20,9 @@ window.SFTW.TestToolsConfig = {
   // 3. 戰場右側「🧪 宿敵劇情提示（測試）」
   rivalHintFloat: true,
 
-  // 4. 整備室「🧪 +50,000 G（測試）」按鈕
+  // 4. 整備室「🧪 +50,000 G（測試）」與「🧪 +2,000 PP（測試）」按鈕
   intermissionGoldBtn: true,
+  intermissionPpBtn: true,
 
   // 5. 整備室駕駛員一覽「🧪 擊破數／ACE 王牌調整工具」
   pilotKillTools: true,
@@ -63,7 +64,8 @@ window.SFTW.applyTestToolsVisibility = function applyTestToolsVisibility() {
     { id: "title-debug-float", key: "titleDebugPanel" },
     { id: "script-viewer-float", key: "stageScriptViewer" },
     { id: "rival-hint-float", key: "rivalHintFloat" },
-    { id: "btn-intermission-add-gold", key: "intermissionGoldBtn" }
+    { id: "btn-intermission-add-gold", key: "intermissionGoldBtn" },
+    { id: "btn-intermission-add-pp", key: "intermissionPpBtn" }
   ];
   for (const item of bindMap) {
     const el = document.getElementById(item.id);

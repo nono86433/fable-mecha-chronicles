@@ -15,6 +15,7 @@ window.SFTW.Renderer = {
       hudTurn: document.getElementById("hud-turn"),
       hudPhase: document.getElementById("hud-phase"),
       hudGold: document.getElementById("hud-gold"),
+      hudPp: document.getElementById("hud-pp"),
       hudObjective: document.getElementById("hud-objective"),
       hudObjectiveWin: document.getElementById("hud-objective-win"),
       hudObjectiveLose: document.getElementById("hud-objective-lose"),
@@ -31,6 +32,8 @@ window.SFTW.Renderer = {
       btnToggleTitleDebug: document.getElementById("btn-toggle-title-debug"),
       btnContinueGame: document.getElementById("btn-continue-game"),
       continueGameSub: document.getElementById("continue-game-sub"),
+      btnStartNgplus: document.getElementById("btn-start-ngplus"),
+      ngplusBtnSub: document.getElementById("ngplus-btn-sub"),
       howtoModal: document.getElementById("howto-modal"),
       settingsModal: document.getElementById("settings-modal"),
       settingsTabs: document.getElementById("settings-tabs"),
@@ -130,9 +133,18 @@ window.SFTW.Renderer = {
       btnResultIntermission: document.getElementById("btn-result-intermission"),
       intermissionOverlay: document.getElementById("intermission-overlay"),
       intermissionGold: document.getElementById("intermission-gold"),
+      intermissionPp: document.getElementById("intermission-pp"),
       intermissionTurns: document.getElementById("intermission-turns"),
       intermissionContent: document.getElementById("intermission-content"),
       btnIntermissionSortie: document.getElementById("btn-intermission-sortie"),
+      ngplusModal: document.getElementById("ngplus-modal"),
+      ngplusModalTitle: document.getElementById("ngplus-modal-title"),
+      ngplusSummary: document.getElementById("ngplus-summary"),
+      ngplusPartCount: document.getElementById("ngplus-part-count"),
+      ngplusPartsGrid: document.getElementById("ngplus-parts-grid"),
+      btnCloseNgplus: document.getElementById("btn-close-ngplus"),
+      btnNgplusCancel: document.getElementById("btn-ngplus-cancel"),
+      btnNgplusConfirm: document.getElementById("btn-ngplus-confirm"),
       fullBonusModal: document.getElementById("full-bonus-modal"),
       fullBonusSubtitle: document.getElementById("full-bonus-subtitle"),
       fullBonusGrid: document.getElementById("full-bonus-grid"),
@@ -256,6 +268,19 @@ window.SFTW.Renderer = {
     } else {
       btn.disabled = true;
       sub.textContent = "尚無遊玩紀錄";
+    }
+
+    // 🔄 下一輪（二周目 NG+）按鈕：只要曾通關第 25 話即顯示！
+    if (this.els.btnStartNgplus && window.SFTW.Campaign.canStartNewGamePlus) {
+      const canNg = window.SFTW.Campaign.canStartNewGamePlus();
+      this.els.btnStartNgplus.classList.toggle("hidden", !canNg);
+      if (canNg && this.els.ngplusBtnSub) {
+        const nextRound = ((window.SFTW.Campaign.data && window.SFTW.Campaign.data.playthroughCount) || 1) + 1;
+        const gCnt = window.SFTW.Campaign.getUnlockedFactoryGradeCount ? window.SFTW.Campaign.getUnlockedFactoryGradeCount() : 0;
+        const mainSpan = this.els.btnStartNgplus.querySelector(".continue-main");
+        if (mainSpan) mainSpan.textContent = `🔄 下一輪（第 ${nextRound} 周目）`;
+        this.els.ngplusBtnSub.textContent = `保留工廠 ${gCnt}/4 階效果與擊破數，並自選 2 個零件帶入開局！`;
+      }
     }
   },
 
@@ -587,6 +612,10 @@ window.SFTW.Renderer = {
 
     const baseGold = window.SFTW.Campaign ? window.SFTW.Campaign.getGold() : 0;
     this.els.hudGold.textContent = `💰 ${baseGold.toLocaleString()} G`;
+    if (this.els.hudPp) {
+      const basePP = (window.SFTW.Campaign && window.SFTW.Campaign.getPP) ? window.SFTW.Campaign.getPP() : 0;
+      this.els.hudPp.textContent = `🧪 ${basePP.toLocaleString()} PP`;
+    }
   },
 
   renderBoard(state, onTileClick) {
@@ -673,9 +702,17 @@ window.SFTW.Renderer = {
           if (unit.buffs.flash) buffIcons.push("💨");
           if (unit.buffs.luck) buffIcons.push("🍀");
 
+          const dropInfo = (unit.faction === "enemy" && unit.dropPartId && window.SFTW.getPartInfo)
+            ? window.SFTW.getPartInfo(unit.dropPartId)
+            : null;
+          const dropBadgeHtml = dropInfo
+            ? `<span class="unit-drop-badge" title="🎁 擊破掉落：${dropInfo.name}（${dropInfo.desc}）">🎁</span>`
+            : "";
+
           token.innerHTML = `
             ${window.SFTW.getSpriteSvg(unit.spriteId)}
             <span class="unit-tag-badge ${badgeCls}">${unit.shortTag}</span>
+            ${dropBadgeHtml}
             ${buffIcons.length ? `<span class="unit-buff-dot">${buffIcons.join("")}</span>` : ""}
             <div class="unit-hp-mini">
               <div class="unit-hp-mini-fill ${allyCls}" style="width:${hpPct}%"></div>
@@ -745,7 +782,19 @@ window.SFTW.Renderer = {
       const bonusTxt = terrain.defBonus > 0 || terrain.evaBonus > 0
         ? `（防禦+${terrain.defBonus}% / 迴避+${terrain.evaBonus}%）`
         : "（無地形加成）";
-      this.els.summaryTerrain.textContent = `所在地形：${terrain.icon || ""} ${terrain.name}${bonusTxt}`;
+      const dropInfo = (unit.faction === "enemy" && unit.dropPartId && window.SFTW.getPartInfo)
+        ? window.SFTW.getPartInfo(unit.dropPartId)
+        : null;
+      const dropLine = dropInfo
+        ? `<div class="summary-drop-tag">🎁 擊破掉落：<strong>${dropInfo.icon} ${dropInfo.name}</strong>（${dropInfo.desc}）</div>`
+        : "";
+      const eqParts = (unit.faction === "player" && Array.isArray(unit.equippedParts))
+        ? unit.equippedParts.filter(Boolean).map(pid => window.SFTW.getPartInfo && window.SFTW.getPartInfo(pid)).filter(Boolean)
+        : [];
+      const eqLine = eqParts.length > 0
+        ? `<div class="summary-parts-tag">🧩 裝備零件：${eqParts.map(p => `${p.icon}${p.name}`).join("、")}</div>`
+        : "";
+      this.els.summaryTerrain.innerHTML = `所在地形：${terrain.icon || ""} ${terrain.name}${bonusTxt}${dropLine}${eqLine}`;
       return;
     }
 
@@ -878,21 +927,38 @@ window.SFTW.Renderer = {
     return new Promise(resolve => {
       const blocks = [];
 
-      if (goldReward && goldReward.bounty > 0) {
+      if (goldReward && (goldReward.bounty > 0 || goldReward.ppGain > 0 || goldReward.droppedPart)) {
         const badgeParts = [];
         if (goldReward.isLuck) badgeParts.push(`<span style="color:#4ade80;">🍀 幸運 +100%</span>`);
         if (goldReward.aceGoldBonusPct > 0) {
           badgeParts.push(`<span style="color:#fbbf24;">👑 ${goldReward.aceGoldName || "ACE"} +${Math.round(goldReward.aceGoldBonusPct * 100)}%</span>`);
         }
+        if (goldReward.partGoldBonusPct > 0) {
+          badgeParts.push(`<span style="color:#c084fc;">🧩 海盜羅盤 +${Math.round(goldReward.partGoldBonusPct * 100)}%</span>`);
+        }
         const bonusBadge = badgeParts.length > 0
           ? ` <span style="font-size:13px;">（${badgeParts.join(" ＋ ")}）</span>`
           : "";
+        const ppSubLine = goldReward.ppGain > 0
+          ? `<div style="font-size:13px;font-weight:800;color:#d8b4fe;margin-top:4px;">🧪 獲得共享 PP：+${goldReward.ppGain} PP（目前總 PP：${(goldReward.newTotalPP || 0).toLocaleString()}）</div>`
+          : "";
         blocks.push(`
           <div class="reward-gold-card">
-            <div style="font-size:16px;font-weight:900;color:#fde047;">💰 擊墜獎金！獲得 +${goldReward.bounty.toLocaleString()} G${bonusBadge}</div>
-            <div style="font-size:12px;color:#fef3c7;margin-top:4px;">已即時存入財產，目前持有總資金：<strong>${goldReward.newTotalGold.toLocaleString()} G</strong></div>
+            <div style="font-size:16px;font-weight:900;color:#fde047;">💰 擊墜獎金！獲得 +${(goldReward.bounty || 0).toLocaleString()} G${bonusBadge}</div>
+            <div style="font-size:12px;color:#fef3c7;margin-top:4px;">已即時存入財產，目前持有總資金：<strong>${(goldReward.newTotalGold || 0).toLocaleString()} G</strong></div>
+            ${ppSubLine}
           </div>
         `);
+        if (goldReward.droppedPart) {
+          const dp = goldReward.droppedPart;
+          blocks.push(`
+            <div class="reward-part-card">
+              <div style="font-size:12px;font-weight:800;color:#fde68a;">🎁 擊破戰利品！獲得強化零件（${dp.tierLabel}）</div>
+              <div style="font-size:17px;font-weight:900;color:#fff;margin-top:3px;">${dp.icon} ${dp.name}</div>
+              <div style="font-size:12px;color:#bae6fd;margin-top:2px;">效果：${dp.desc}（已自動存入整備室背包！）</div>
+            </div>
+          `);
+        }
       }
 
       if (repairInfo) {
@@ -1123,6 +1189,18 @@ window.SFTW.Renderer = {
       const fullBonusHtml = fullBonusObj
         ? `<div class="full-bonus-badge">🏆 全改 BONUS：${fullBonusObj.icon} ${fullBonusObj.label}（已鎖定）</div>`
         : "";
+      const eqPartsInfo = (unit.faction === "player" && Array.isArray(unit.equippedParts))
+        ? unit.equippedParts.filter(Boolean).map(pid => window.SFTW.getPartInfo && window.SFTW.getPartInfo(pid)).filter(Boolean)
+        : [];
+      const equippedPartsHtml = eqPartsInfo.length > 0
+        ? `<div class="inspect-parts-box">🧩 裝備零件：${eqPartsInfo.map(p => `<span class="part-mini-pill">${p.icon} ${p.name}（${p.desc}）</span>`).join(" ")}</div>`
+        : "";
+      const dropPartInfo = (unit.faction === "enemy" && unit.dropPartId && window.SFTW.getPartInfo)
+        ? window.SFTW.getPartInfo(unit.dropPartId)
+        : null;
+      const dropPartHtml = dropPartInfo
+        ? `<div class="inspect-drop-banner">🎁 <strong>擊破掉落強化零件（${dropPartInfo.tierLabel}）</strong>：${dropPartInfo.icon} <strong>${dropPartInfo.name}</strong> — ${dropPartInfo.desc}</div>`
+        : "";
 
       const upgradeTagsHtml = unit.faction === "player"
         ? `
@@ -1134,8 +1212,9 @@ window.SFTW.Renderer = {
             <span class="upgrade-mini-tag" style="border-color:#fb7185;color:#fecdd3;">武器 ${up.weapon || 0}/${maxLv}改</span>
           </div>
           ${fullBonusHtml}
+          ${equippedPartsHtml}
         `
-        : "";
+        : dropPartHtml;
 
       const isDebuffed = !!unit.statDebuff;
       const isBuffed = !!unit.statBuff;
@@ -1900,11 +1979,21 @@ window.SFTW.Renderer = {
     const earned = settlement ? settlement.goldEarned : 0;
     const aceClearBonuses = (settlement && Array.isArray(settlement.aceClearBonuses)) ? settlement.aceClearBonuses : [];
     const totalAceClearGold = (settlement && settlement.totalAceClearGold) || 0;
+    const factoryG1Choice = settlement ? settlement.factoryG1Choice : null;
+    const factoryG1Name = settlement ? (settlement.factoryG1Name || "") : "";
+    const factoryBonusGold = (settlement && settlement.factoryBonusGold) || 0;
+    const factoryBonusPP = (settlement && settlement.factoryBonusPP) || 0;
+    const stageDamageDealt = (settlement && settlement.stageDamageDealt) || 0;
+    const stagePpEarned = (settlement && settlement.stagePpEarned) || 0;
+    const stageDroppedParts = (settlement && Array.isArray(settlement.stageDroppedParts)) ? settlement.stageDroppedParts : [];
     const repairList = settlement ? settlement.destroyedAllies : [];
     const totalRepair = settlement ? settlement.totalRepairCost : 0;
     const repairCharged = settlement ? settlement.repairCharged : 0;
-    const netGold = earned + totalAceClearGold - repairCharged;
+    const netGold = earned + totalAceClearGold + factoryBonusGold - repairCharged;
     const currentTotalGold = settlement ? settlement.currentGold : 0;
+    const currentTotalPP = (settlement && typeof settlement.currentPP === "number")
+      ? settlement.currentPP
+      : (window.SFTW.Campaign && window.SFTW.Campaign.getPP ? window.SFTW.Campaign.getPP() : 0);
 
     const aceClearBonusHtml = aceClearBonuses.length > 0
       ? aceClearBonuses.map(b => `
@@ -1913,6 +2002,34 @@ window.SFTW.Renderer = {
             <strong>+${b.amount.toLocaleString()} G</strong>
           </div>
         `).join("")
+      : "";
+
+    const factoryG1RowsHtml = (isVictory && factoryG1Choice)
+      ? `
+          ${factoryBonusGold > 0 ? `
+            <div class="finance-row gain" style="color:#fcd34d;">
+              <span>🏭 工廠 GRADE 1-${factoryG1Choice}【${factoryG1Name}】（傷害 ${stageDamageDealt.toLocaleString()} ÷ ${factoryG1Choice === "A" ? 20 : 40}）</span>
+              <strong>+${factoryBonusGold.toLocaleString()} G</strong>
+            </div>
+          ` : ""}
+          ${factoryBonusPP > 0 ? `
+            <div class="finance-row gain" style="color:#d8b4fe;">
+              <span>🏭 工廠 GRADE 1-${factoryG1Choice}【${factoryG1Name}】（擊墜 ${state.defeatedEnemies} × ${factoryG1Choice === "B" ? 10 : 5}）</span>
+              <strong>+${factoryBonusPP.toLocaleString()} PP</strong>
+            </div>
+          ` : ""}
+        `
+      : "";
+
+    const droppedPartsHtml = stageDroppedParts.length > 0
+      ? `
+          <div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(148,163,184,0.28);">
+            <div style="font-size:12px;font-weight:800;color:#fde68a;margin-bottom:4px;">🎁 本關獲得強化零件（共 ${stageDroppedParts.length} 件）</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${stageDroppedParts.map(p => `<span class="part-mini-pill">${p.icon} ${p.name}</span>`).join("")}
+            </div>
+          </div>
+        `
       : "";
 
     const repairDetailHtml = repairList.length > 0
@@ -1924,27 +2041,31 @@ window.SFTW.Renderer = {
       : `<div style="font-size:12px;color:#4ade80;margin:2px 0 6px 8px;">✨ 全機無損生還！修理費 0 G</div>`;
 
     const defeatNoteHtml = !isVictory
-      ? `<div style="font-size:11px;color:#93c5fd;margin-top:4px;">※ 戰敗重整保護：本場獲得的資金與經驗值已全數保留，本次不扣修理費！</div>`
+      ? `<div style="font-size:11px;color:#93c5fd;margin-top:4px;">※ 戰敗重整保護：本場獲得的資金、PP、強化零件與經驗值已全數保留，本次不扣修理費！</div>`
       : "";
 
     this.els.resultStats.innerHTML = `
       <div class="finance-row"><span>經過回合數</span><strong>${state.turn} 回合</strong></div>
       <div class="finance-row"><span>擊破敵機數</span><strong>${state.defeatedEnemies} 台</strong></div>
+      <div class="finance-row"><span>我方給予總傷害</span><strong>${stageDamageDealt.toLocaleString()}</strong></div>
       <div class="finance-row"><span>我方存活機體</span><strong>${aliveAllies} 台</strong></div>
       <div class="finance-box">
-        <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:4px;">💰 戰後資金與修理費結算</div>
+        <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:4px;">💰 戰後資金、PP 與戰利品結算</div>
         <div class="finance-row gain"><span>本關擊墜獲得金幣（已即時入帳）</span><strong>+${earned.toLocaleString()} G</strong></div>
+        <div class="finance-row gain" style="color:#d8b4fe;"><span>本關擊墜獲得共享 PP（已即時入帳）</span><strong>+${stagePpEarned.toLocaleString()} PP</strong></div>
         ${aceClearBonusHtml}
+        ${factoryG1RowsHtml}
         <div class="finance-row loss"><span>機體修理費合計（${repairList.length} 台損毀）</span><strong>${repairCharged > 0 ? `-${repairCharged.toLocaleString()} G` : `${totalRepair > 0 ? `0 G（原 ${totalRepair.toLocaleString()} G 免收）` : "0 G"}`}</strong></div>
         ${repairDetailHtml}
         <div class="finance-row ${netGold >= 0 ? "gain" : "loss"}">
-          <span>本關淨收益</span>
+          <span>本關淨資金收益</span>
           <strong>${netGold >= 0 ? "+" : ""}${netGold.toLocaleString()} G</strong>
         </div>
         <div class="finance-row total">
-          <span>目前持有總資金</span>
-          <span>💰 ${currentTotalGold.toLocaleString()} G</span>
+          <span>目前持有總資金 ／ 共享 PP</span>
+          <span>💰 ${currentTotalGold.toLocaleString()} G ｜ 🧪 ${currentTotalPP.toLocaleString()} PP</span>
         </div>
+        ${droppedPartsHtml}
         ${defeatNoteHtml}
       </div>
     `;
@@ -1968,8 +2089,12 @@ window.SFTW.Renderer = {
 
     const roster = Campaign.data.roster;
     const gold = Campaign.getGold();
+    const pp = Campaign.getPP ? Campaign.getPP() : 0;
 
     this.els.intermissionGold.textContent = `${gold.toLocaleString()} G`;
+    if (this.els.intermissionPp) {
+      this.els.intermissionPp.textContent = `${pp.toLocaleString()} PP`;
+    }
     if (this.els.intermissionTurns) {
       const runMap = (Campaign.data && Campaign.data.runStageTurns && typeof Campaign.data.runStageTurns === "object") ? Campaign.data.runStageTurns : {};
       const totalRunTurns = Object.values(runMap).reduce((acc, v) => acc + (Number(v) || 0), 0);
@@ -1987,6 +2112,214 @@ window.SFTW.Renderer = {
     });
 
     const container = this.els.intermissionContent;
+
+    // 分頁：🧩 強化零件（每台機體 2 個插槽，可自由裝卸；同機不可裝兩顆同名零件）
+    if (activeTab === "parts") {
+      const catalog = window.SFTW.PartsCatalog || {};
+      const order = window.SFTW.PartsOrder || Object.keys(catalog);
+      const inv = Campaign.getPartInventory ? Campaign.getPartInventory() : {};
+      const invItems = order.filter(pid => (inv[pid] || 0) > 0);
+      const totalBagCount = invItems.reduce((s, pid) => s + (inv[pid] || 0), 0);
+
+      const bagHtml = invItems.length > 0
+        ? invItems.map(pid => {
+            const p = catalog[pid];
+            return `
+              <div class="part-bag-chip tier-${p.tier}">
+                <span class="part-bag-name">${p.icon} ${p.name} <strong>×${inv[pid]}</strong></span>
+                <span class="part-bag-desc">${p.tierLabel} ｜ ${p.desc}</span>
+              </div>
+            `;
+          }).join("")
+        : `<div class="parts-empty-hint">背包目前尚無閒置零件（擊破第 1～20 話特定小怪與全 29 關大小 BOSS 皆可獲得強化零件！）</div>`;
+
+      // 去重顯示（糖果兄妹共用插槽，仍列出方便查看但標註共享）
+      const seenUpgradeKeys = new Set();
+      const unitCardsHtml = roster.map(id => {
+        const upKey = Campaign.getUpgradeKey(id);
+        const tpl = window.SFTW.getActiveTemplate(id);
+        if (!tpl) return "";
+        if (tpl.transformPair && seenUpgradeKeys.has(upKey)) return "";
+        seenUpgradeKeys.add(upKey);
+
+        const eq = Campaign.getEquippedParts ? Campaign.getEquippedParts(id) : [null, null];
+        const pairNote = tpl.transformPair ? `<span class="part-shared-badge">🔄 兄妹雙形態共享插槽</span>` : "";
+
+        const slotsHtml = [0, 1].map(slotIdx => {
+          const curPid = eq[slotIdx];
+          const curInfo = curPid ? catalog[curPid] : null;
+          const otherPid = eq[slotIdx === 0 ? 1 : 0];
+
+          const optionsHtml = [
+            `<option value="">— 選擇要裝備的零件 —</option>`,
+            ...invItems
+              .filter(pid => pid !== otherPid)
+              .map(pid => {
+                const p = catalog[pid];
+                return `<option value="${pid}">${p.icon} ${p.name}（×${inv[pid]}）— ${p.desc}</option>`;
+              })
+          ].join("");
+
+          if (curInfo) {
+            return `
+              <div class="part-slot-box filled tier-${curInfo.tier}">
+                <div class="part-slot-top">
+                  <span class="part-slot-label">插槽 ${slotIdx + 1}</span>
+                  <button type="button" class="part-unequip-btn" data-uid="${id}" data-slot="${slotIdx}">卸下 ✕</button>
+                </div>
+                <div class="part-slot-name">${curInfo.icon} ${curInfo.name} <span class="part-tier-mini">${curInfo.tierLabel}</span></div>
+                <div class="part-slot-desc">${curInfo.desc}</div>
+              </div>
+            `;
+          }
+          return `
+            <div class="part-slot-box empty">
+              <div class="part-slot-top">
+                <span class="part-slot-label">插槽 ${slotIdx + 1}（空）</span>
+              </div>
+              <select class="part-equip-select" data-uid="${id}" data-slot="${slotIdx}" ${invItems.filter(pid => pid !== otherPid).length === 0 ? "disabled" : ""}>
+                ${optionsHtml}
+              </select>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="part-unit-card">
+            <div class="part-unit-head">
+              <div class="part-unit-thumb">${window.SFTW.getSpriteSvg(tpl.spriteId)}</div>
+              <div class="part-unit-meta">
+                <div class="part-unit-name">${tpl.mechName}</div>
+                <div class="part-unit-pilot">${tpl.pilotName} ${pairNote}</div>
+              </div>
+            </div>
+            <div class="part-slots-row">${slotsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="parts-shell">
+          <div class="parts-bag-panel">
+            <div class="parts-panel-title">🎒 強化零件背包（閒置庫存：${totalBagCount} 件）<span class="parts-rule-hint">每台機體 2 格插槽・同機不可重複裝同名零件・二周目可挑選 2 件繼承！</span></div>
+            <div class="parts-bag-grid">${bagHtml}</div>
+          </div>
+          <div class="parts-units-grid">${unitCardsHtml}</div>
+        </div>
+      `;
+
+      container.querySelectorAll(".part-equip-select").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const pid = sel.value;
+          if (pid && handlers.onEquipPart) {
+            handlers.onEquipPart(sel.dataset.uid, Number(sel.dataset.slot), pid);
+          }
+        });
+      });
+      container.querySelectorAll(".part-unequip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (handlers.onUnequipPart) {
+            handlers.onUnequipPart(btn.dataset.uid, Number(btn.dataset.slot));
+          }
+        });
+      });
+      return;
+    }
+
+    // 分頁：🏭 外婆的秘密工廠（GRADE 1～4，每階 3 選 1，二周目保留並持續生效！）
+    if (activeTab === "factory") {
+      const grades = window.SFTW.FactoryGrades || [];
+      const unlockedCnt = Campaign.getUnlockedFactoryGradeCount ? Campaign.getUnlockedFactoryGradeCount() : 0;
+      const roundNum = (Campaign.data && Campaign.data.playthroughCount) || 1;
+
+      const gradesHtml = grades.map(g => {
+        const chosenKey = Campaign.getFactoryChoice ? Campaign.getFactoryChoice(g.grade) : null;
+        const prevUnlocked = g.grade === 1 || !!(Campaign.getFactoryChoice && Campaign.getFactoryChoice(g.grade - 1));
+        const canBuy = !chosenKey && prevUnlocked && pp >= g.cost;
+
+        let statusBadge = "";
+        if (chosenKey) {
+          statusBadge = `<span class="factory-grade-badge done">✅ 已啟用分支 ${chosenKey}（二周目永久保留）</span>`;
+        } else if (!prevUnlocked) {
+          statusBadge = `<span class="factory-grade-badge locked">🔒 需先完成 GRADE ${g.grade - 1}</span>`;
+        } else if (pp >= g.cost) {
+          statusBadge = `<span class="factory-grade-badge ready">🔓 可解鎖（消耗 ${g.cost.toLocaleString()} PP・3 選 1）</span>`;
+        } else {
+          statusBadge = `<span class="factory-grade-badge need-pp">🧪 PP 不足（需要 ${g.cost.toLocaleString()} PP，尚缺 ${(g.cost - pp).toLocaleString()} PP）</span>`;
+        }
+
+        const optionsHtml = g.options.map(opt => {
+          const isPicked = chosenKey === opt.key;
+          const isOtherLocked = !!chosenKey && !isPicked;
+          const cardCls = isPicked
+            ? "factory-opt-card picked"
+            : isOtherLocked
+              ? "factory-opt-card other-locked"
+              : canBuy
+                ? "factory-opt-card buyable"
+                : "factory-opt-card disabled";
+          const btnText = isPicked
+            ? "✅ 生效中"
+            : isOtherLocked
+              ? "已選其他分支"
+              : !prevUnlocked
+                ? `🔒 需先開 GRADE ${g.grade - 1}`
+                : canBuy
+                  ? `🏭 選擇 ${opt.key}（-${g.cost.toLocaleString()} PP）`
+                  : `PP 不足（${g.cost.toLocaleString()} PP）`;
+
+          return `
+            <div class="${cardCls}">
+              <div class="factory-opt-head">
+                <span class="factory-opt-key">選項 ${opt.key}</span>
+                <span class="factory-opt-title">${opt.icon} ${opt.name}</span>
+              </div>
+              <div class="factory-opt-short">${opt.shortDesc}</div>
+              <div class="factory-opt-desc">${opt.desc}</div>
+              <button type="button" class="factory-buy-btn" data-grade="${g.grade}" data-key="${opt.key}" ${canBuy ? "" : "disabled"}>
+                ${btnText}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="factory-grade-block ${chosenKey ? "grade-done" : (prevUnlocked ? "grade-open" : "grade-locked")}">
+            <div class="factory-grade-head">
+              <div>
+                <div class="factory-grade-title">${g.title}</div>
+                <div class="factory-grade-sub">${g.subtitle}</div>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="factory-options-grid">${optionsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="factory-shell">
+          <div class="factory-banner">
+            <div>
+              <div class="factory-banner-title">🏭 外婆的秘密工廠（目前第 ${roundNum} 周目・已解鎖 ${unlockedCnt} / 4 階）</div>
+              <div class="factory-banner-sub">每個 GRADE 階段僅能從 A／B／C 中選擇 1 項永久啟用；<strong>進入二周目（下一輪）時會完整保留已選擇的 GRADE 與實際效果</strong>！擊破小兵 +10 PP、小王 +40 PP、大王 +80 PP、最終外婆 P2 +150 PP。</div>
+            </div>
+            <div class="factory-pp-pill">🧪 目前共享 PP：<strong>${pp.toLocaleString()} PP</strong></div>
+          </div>
+          ${gradesHtml}
+        </div>
+      `;
+
+      container.querySelectorAll(".factory-buy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.disabled) return;
+          if (handlers.onPurchaseFactoryGrade) {
+            handlers.onPurchaseFactoryGrade(Number(btn.dataset.grade), btn.dataset.key);
+          }
+        });
+      });
+      return;
+    }
 
     // 分頁 1：機體一覽（使用 getActiveTemplate 支援換乘二號機顯示＋負傷大破／分兵出勤狀態提示）
     if (activeTab === "mechs") {
@@ -2430,6 +2763,120 @@ window.SFTW.Renderer = {
   closeFullBonusModal() {
     if (!this.els.fullBonusModal) return;
     this.els.fullBonusModal.classList.add("hidden");
+  },
+
+  /**
+   * 🔄 開啟二周目（下一輪 NG+）繼承確認與「挑選 2 個強化零件帶入下輪」彈窗
+   */
+  openNewGamePlusModal(onConfirm) {
+    if (!this.els.ngplusModal || !window.SFTW.Campaign) return;
+    const Campaign = window.SFTW.Campaign;
+    const nextRound = ((Campaign.data && Campaign.data.playthroughCount) || 1) + 1;
+    const limit = window.SFTW.NGPLUS_CARRY_PARTS_LIMIT || 2;
+    const prevGold = Math.max(0, Campaign.getGold());
+    const totalEarned = Math.max((Campaign.data.achStats && Campaign.data.achStats.totalGoldEarned) || 0, prevGold);
+    const estCarryGold = Math.max(50000, prevGold, Math.round(totalEarned * 0.25));
+    const carryPP = Campaign.getPP ? Campaign.getPP() : 0;
+
+    // 整理保留的工廠 GRADE 清單
+    const factoryListHtml = [1, 2, 3, 4].map(g => {
+      const ch = Campaign.getFactoryChoice ? Campaign.getFactoryChoice(g) : null;
+      if (!ch) return `<span class="ngplus-grade-pill off">GRADE ${g}：未解鎖（二周目可續開）</span>`;
+      const meta = window.SFTW.getFactoryOptionMeta ? window.SFTW.getFactoryOptionMeta(g, ch) : null;
+      return `<span class="ngplus-grade-pill on">✅ GRADE ${g}-${ch}：${meta ? `${meta.icon} ${meta.name}（${meta.shortDesc}）` : ch}</span>`;
+    }).join("");
+
+    if (this.els.ngplusModalTitle) {
+      this.els.ngplusModalTitle.textContent = `🔄 啟動第 ${nextRound} 周目（繼承設定）`;
+    }
+    if (this.els.ngplusSummary) {
+      this.els.ngplusSummary.innerHTML = `
+        <div class="ngplus-info-row"><strong>🏭 外婆工廠 GRADE（完整保留並持續生效）：</strong><div class="ngplus-grade-list">${factoryListHtml}</div></div>
+        <div class="ngplus-info-row"><strong>💰 啟動資金：</strong>${estCarryGold.toLocaleString()} G ｜ <strong>🧪 保留共享 PP：</strong>${carryPP.toLocaleString()} PP ｜ <strong>💀 全員駕駛員擊破數：</strong>100% 繼承</div>
+      `;
+    }
+
+    const ownedMap = Campaign.getNewGamePlusSelectableParts ? Campaign.getNewGamePlusSelectableParts() : {};
+    const catalog = window.SFTW.PartsCatalog || {};
+    const order = window.SFTW.PartsOrder || Object.keys(catalog);
+    // 展開成可獨立勾選的實體零件卡片（例如擁有 2 顆保溫瓶則可勾選 2 顆）
+    const instances = [];
+    for (const pid of order) {
+      const cnt = ownedMap[pid] || 0;
+      const info = catalog[pid];
+      if (!info || cnt <= 0) continue;
+      for (let i = 0; i < cnt; i++) {
+        instances.push({ key: `${pid}__${i}`, partId: pid, info, indexLabel: cnt > 1 ? ` #${i + 1}` : "" });
+      }
+    }
+
+    const selectedKeys = new Set();
+    const renderPartsPicker = () => {
+      if (this.els.ngplusPartCount) {
+        this.els.ngplusPartCount.textContent = `已選 ${selectedKeys.size} / ${limit}`;
+      }
+      if (!this.els.ngplusPartsGrid) return;
+      if (instances.length === 0) {
+        this.els.ngplusPartsGrid.innerHTML = `<div class="parts-empty-hint">上一輪尚未取得任何強化零件，可直接啟動第 ${nextRound} 周目！</div>`;
+        return;
+      }
+      this.els.ngplusPartsGrid.innerHTML = instances.map(item => {
+        const picked = selectedKeys.has(item.key);
+        const disabled = !picked && selectedKeys.size >= limit;
+        return `
+          <button type="button" class="ngplus-part-card tier-${item.info.tier} ${picked ? "selected" : ""}" data-ikey="${item.key}" ${disabled ? "disabled" : ""}>
+            <div class="ngplus-part-top">
+              <span>${item.info.tierLabel}</span>
+              <span>${picked ? "✅ 已選" : "點擊選擇"}</span>
+            </div>
+            <div class="ngplus-part-name">${item.info.icon} ${item.info.name}${item.indexLabel}</div>
+            <div class="ngplus-part-desc">${item.info.desc}</div>
+          </button>
+        `;
+      }).join("");
+
+      this.els.ngplusPartsGrid.querySelectorAll(".ngplus-part-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.ikey;
+          if (selectedKeys.has(k)) {
+            selectedKeys.delete(k);
+          } else if (selectedKeys.size < limit) {
+            selectedKeys.add(k);
+          }
+          window.SFTW.AudioAdapter.playClick();
+          renderPartsPicker();
+        });
+      });
+    };
+
+    renderPartsPicker();
+
+    const closeModal = () => {
+      window.SFTW.AudioAdapter.playClick();
+      this.closeNewGamePlusModal();
+    };
+    if (this.els.btnCloseNgplus) this.els.btnCloseNgplus.onclick = closeModal;
+    if (this.els.btnNgplusCancel) this.els.btnNgplusCancel.onclick = closeModal;
+    if (this.els.btnNgplusConfirm) {
+      this.els.btnNgplusConfirm.onclick = () => {
+        const pickedIds = Array.from(selectedKeys)
+          .map(k => {
+            const found = instances.find(x => x.key === k);
+            return found ? found.partId : null;
+          })
+          .filter(Boolean);
+        window.SFTW.AudioAdapter.playLevelUp();
+        this.closeNewGamePlusModal();
+        if (onConfirm) onConfirm(pickedIds);
+      };
+    }
+
+    this.els.ngplusModal.classList.remove("hidden");
+  },
+
+  closeNewGamePlusModal() {
+    if (!this.els.ngplusModal) return;
+    this.els.ngplusModal.classList.add("hidden");
   },
 
   /**
