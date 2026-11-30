@@ -2152,7 +2152,7 @@ window.SFTW.Campaign = {
     const isWeapon = statKey === "weapon";
     const lv = up[statKey] || 0;
     const cost = this.getNextUpgradeCost(lv, isWeapon);
-    if (cost === null) return { ok: false, reason: "已達最高 5 改上限！" };
+    if (cost === null) return { ok: false, reason: `已達最高 ${window.SFTW.UpgradeConfig.maxLevel} 改上限！` };
     if (this.data.gold < cost) return { ok: false, reason: "資金不足！" };
 
     this.data.gold -= cost;

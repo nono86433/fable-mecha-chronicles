@@ -16,3 +16,5 @@
      5. 整備室駕駛員「擊破數／ACE 調整工具」（`pilotKillTools`）
      6. 敵我圖鑑測試全開（`unlockAllCodex`）
    - 開發測試期間先保留開啟；待最後一次正式合版時，只要將 `www/js/data/testTools.js` 中的 `ENABLE_ALL` 改為 `false` 即可一鍵統一隱藏並停用全部測試工具。
+4. **版本號與更新紀錄同步規範**：
+   - 每次提升大版號或小版號時，務必同步更新 `www/js/config.js`（`VERSION`）與 `www/index.html` 顯示版號，於根目錄 [版本更新紀錄.html](版本更新紀錄.html) 頂部追記本次版本更新內容，並建立對應 Git Tag 一併推送（`git push origin master --tags`），以利隨時查詢歷程與安全還原。

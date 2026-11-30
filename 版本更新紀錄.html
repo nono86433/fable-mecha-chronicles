@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《童話機兵戰記》版本更新紀錄（Changelog）</title>
+<style>
+  :root {
+    --bg-dark: #090d16;
+    --card-bg: #111827;
+    --card-border: #1e293b;
+    --gold: #f59e0b;
+    --gold-light: #fbbf24;
+    --cyan: #06b6d4;
+    --cyan-light: #38bdf8;
+    --green: #10b981;
+    --green-light: #34d399;
+    --purple: #8b5cf6;
+    --purple-light: #c084fc;
+    --rose: #f43f5e;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at top, #13203d 0%, var(--bg-dark) 55%);
+    color: var(--text-main);
+    font-family: var(--font);
+    line-height: 1.65;
+    padding: 24px 16px 48px;
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.96));
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.55);
+  }
+  .header::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #f59e0b, #38bdf8, #a855f7, #10b981);
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--cyan-light);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .header-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .nav-link {
+    color: var(--cyan-light);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .nav-link:hover { text-decoration: underline; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 15px 18px;
+  }
+  .k-label { font-size: 12.5px; color: var(--text-muted); font-weight: 700; }
+  .k-num { font-size: 24px; font-weight: 900; margin-top: 4px; display: block; }
+  .k-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(17, 24, 39, 0.72);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+  }
+  .filter-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filter-label { font-size: 13px; font-weight: 800; color: var(--gold-light); }
+  .filter-btn {
+    background: #1e293b;
+    color: var(--text-muted);
+    border: 1px solid #334155;
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: #0284c7;
+    color: #fff;
+    border-color: #38bdf8;
+  }
+  .search-input {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #f8fafc;
+    padding: 7px 12px;
+    font-size: 13px;
+    min-width: 240px;
+    outline: none;
+  }
+  .search-input:focus { border-color: #38bdf8; }
+
+  .timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-left: 24px;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: linear-gradient(180deg, #f59e0b, #38bdf8, #8b5cf6, #334155);
+  }
+
+  .release-card {
+    position: relative;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  }
+  .release-card.major {
+    border-color: rgba(245, 158, 11, 0.55);
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(17, 24, 39, 0.98));
+  }
+  .release-card::before {
+    content: "";
+    position: absolute;
+    left: -23px;
+    top: 24px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #38bdf8;
+    border: 3px solid #090d16;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+  }
+  .release-card.major::before {
+    background: #facc15;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+  }
+
+  .rel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .rel-title-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .ver-pill {
+    font-size: 16px;
+    font-weight: 900;
+    padding: 3px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+  }
+  .ver-pill.major {
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    color: #090d16;
+  }
+  .ver-pill.patch {
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+  }
+  .rel-name {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .rel-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .tag-code {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+  }
+  .copy-btn {
+    background: rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(167, 139, 250, 0.45);
+    color: #e9d5ff;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: rgba(139, 92, 246, 0.35); }
+
+  .rel-summary {
+    font-size: 13.8px;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+
+  .change-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .change-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #e2e8f0;
+  }
+  .cat-badge {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-top: 2px;
+  }
+  .cat-feat { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+  .cat-art  { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.38); }
+  .cat-text { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.38); }
+  .cat-fix  { background: rgba(244, 63, 94, 0.18); color: #fecdd3; border: 1px solid rgba(244, 63, 94, 0.38); }
+
+  code {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(71, 85, 105, 0.5);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    color: #fde68a;
+  }
+
+  .footer {
+    margin-top: 34px;
+    text-align: center;
+    padding-top: 18px;
+    border-top: 1px solid #1e293b;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="header">
+    <div class="header-badge">📜 VERSION CHANGELOG & ROLLBACK LOG</div>
+    <h1>《童話機兵戰記》版本更新紀錄</h1>
+    <p class="header-sub">
+      完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
+      <br>目前最新正式開發版：<strong>v0.4.0</strong>（2026-12-01） ｜ 關聯文件：
+      <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
+      <a href="A路線全25話實機通關報告.html" class="nav-link">📊 A 路線全 25 話通關報告</a>
+    </p>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi-card" style="border-left: 4px solid var(--gold);">
+      <span class="k-label">當前最新大版本</span>
+      <span class="k-num" style="color: var(--gold-light);">v0.4.0</span>
+      <div class="k-sub">2026-12-01 更新</div>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
+      <span class="k-label">已標記可還原版本</span>
+      <span class="k-num" style="color: var(--cyan-light);">8 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.0 全數附 Git Tag</div>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--green);">
+      <span class="k-label">內容完整規模</span>
+      <span class="k-num" style="color: var(--green-light);">29 關 / 15 駕駛員</span>
+      <div class="k-sub">6 大生態 HD 地磚・21 零件・12 項工廠</div>
+    </div>
+    <div class="kpi-card" style="border-left: 4px solid var(--purple);">
+      <span class="k-label">一鍵安全復原機制</span>
+      <span class="k-num" style="color: var(--purple-light);">Git Tag 保護</span>
+      <div class="k-sub">點擊任一版本卡片即可複製還原指令</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="filter-group">
+      <span class="filter-label">🔍 篩選版本類型：</span>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (8)</button>
+      <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (5)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (3)</button>
+    </div>
+    <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：地磚、工廠、劇透、ACE）..." oninput="applyFilters()" />
+  </div>
+
+  <div class="timeline" id="release-timeline">
+
+    <!-- v0.4.0 -->
+    <article class="release-card major" data-type="major">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill major">v0.4.0</span>
+          <span class="rel-name">全篇文本去劇透＆數值總校準・經典機戰 HD 視覺里程碑大改版</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-01</span>
+          <span class="tag-code">tag: v0.4.0</span>
+          <button class="copy-btn" onclick="copyCmd('git checkout v0.4.0', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        全面稽核全 29 關系統提示與劇情對話，根除「開戰爆雷敵軍總數／增援數」與「過時 BOSS 血量誤差」，正式建立互動式《版本更新紀錄.html》，並將 `v0.3.1`～`v0.3.2` 之經典機戰 HD 戰場視覺全面定案為 <strong>v0.4.0</strong> 大版本！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-text">📝 去劇透校正</span><div><strong>全 29 關系統提示去敵數劇透與數值除錯：</strong>全面修正第 21、22、23、24、25 話開戰提示中提前洩漏總敵機數與增援台數（如 <code>敵軍 16/17/18 台</code>、<code>初始 12＋增援 8</code>）的問題，並修正第 24 話黑暗要塞主腦過時血量文案（原誤植 <code>48,000 HP</code>，實際為 <code>87,400 HP</code>）；同步調整第 7／23／25 話不再提前劇透二階段變身，讓戰場驚喜與臨場感完整保留。</div></li>
+        <li><span class="cat-badge cat-fix">🛠️ 文案勘誤</span><div><strong>同步修正多處跨版本過時文案：</strong>修正第 25 話破關祝賀仍寫 <code>10 項成就</code> 的舊字樣（改為 <strong>15 項成就</strong>＋二周目「🔄 下一輪」引導）；修正第 13 話愛麗絲運動性舊數值（<code>96</code>→不寫死易過時數值）、第 4／9 話機體數值改為穩健描述；修正零件空背包提示（改為「全 29 關大小 BOSS 與第 6～20 話特定小怪掉落」）；修正 <code>campaign.js</code> 滿改錯誤提示殘留「最高 5 改上限」。</div></li>
+        <li><span class="cat-badge cat-feat">🚀 版本文件</span><div><strong>建立《版本更新紀錄.html》與 AGENTS 規範：</strong>新增本互動式 HTML 變更紀錄儀表板（支援篩選、搜尋與一鍵複製 Git 還原指令），並納入專案規範：往後每次升版自動追記紀錄與建立 Git Tag。</div></li>
+      </ul>
+    </article>
+
+    <!-- v0.3.2 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v0.3.2</span>
+          <span class="rel-name">經典機戰 HD 六大生態立體地磚、四角遊標＆改造超框修復</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-01</span>
+          <span class="tag-code">tag: v0.3.2 (ac7f342)</span>
+          <button class="copy-btn" onclick="copyCmd('git checkout v0.3.2', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        以經典《超級機器人大戰》戰術地圖為視覺藍本，全面重繪離線高精細 SVG 地磚藝術與六大關卡生態，並徹底修復改造按鈕文字超框問題。
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-art">🎨 戰場翻新</span><div><strong>新增 <code>terrainArt.js</code> 六大生態立體地磚：</strong>涵蓋翠綠森林原野、深湛藍斜紋海波、極寒水晶雪原、鋼鐵皇城廣場、黑核終焉魔域與紅豆湯御殿聖殿；重繪草地、暖金沙道、立體大樹冠、暖棕受光山巒、鉚釘裝甲堡壘與紅瓦外婆木屋，支援棋盤格雙紋理交錯與環境光暈。</div></li>
+        <li><span class="cat-badge cat-art">🎨 戰術介面</span><div><strong>經典機戰金屬裝甲外框與四角 L 形遊標：</strong>棋盤升級 1px 銳利戰術格線＋銀灰金屬雙層外框，Hover／選取／空地／鎖定目標皆呈現經典四角 L 形動態遊標，同步強化頂部 HUD、側欄金屬高光與棋子落地陰影。</div></li>
+        <li><span class="cat-badge cat-fix">🛠️ 超框修復</span><div><strong>修復整備室機體／武器改造按鈕超框：</strong>加寬 <code>.upgrade-row</code> 右欄至 <code>minmax(176px, auto)</code> 並調整按鈕寬度，解決 <code>⚔️ 強化武器（1,500 G）</code> 文字溢出按鈕邊緣問題。</div></li>
+      </ul>
+    </article>
+
+    <!-- v0.3.1 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v0.3.1</span>
+          <span class="rel-name">駕駛員一覽左右卡片 5 區塊平行對齊（CSS Subgrid）</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-11-30</span>
+          <span class="tag-code">tag: v0.3.1 (f979b9d)</span>
+          <button class="copy-btn" onclick="copyCmd('git checkout v0.3.1', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-art">🎨 排版優化</span><div><strong>左右卡片嚴格平行對齊：</strong>於駕駛員一覽導入 CSS <code>subgrid</code>（頭像簡介／經驗值／ACE 擊破框／六維屬性／精神力 6 格），消除不同角色文字長短造成的水平錯位，精神力欄位同步改為等高網格。</div></li>
+      </ul>
+    </article>
+
+    <!-- v0.3.0 -->
+    <article class="release-card major" data-type="major">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill major">v0.3.0</span>
+          <span class="rel-name">外婆秘密工廠、強化零件、二周目繼承、全員 ACE 與防呆精簡大更新</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-11-30</span>
+          <span class="tag-code">tag: v0.3.0 (9e3a8af)</span>
+          <button class="copy-btn" onclick="copyCmd('git checkout v0.3.0', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        補齊多項核心機戰養成系統、戰鬥演出升級、全新立繪與全平台圖示，並完成多輪細節打磨與介面防呆。
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">🚀 工廠與二周目</span><div><strong>外婆的秘密工廠（GRADE 1～4）＆ 20% 總 PP 繼承：</strong>實裝全隊共享 PP 池與 4 階 3 選 1 全體強化；多周目保留效果且每輪每階多開 1 項（第 3 輪可開滿 <strong>12/12 全體生效</strong>達成【秘密工廠完全體】成就），通關進入下一輪繼承累計總 PP 的 <strong>20%</strong>、擊破數、啟動資金並可自選 2 個強化零件帶入開局。</div></li>
+        <li><span class="cat-badge cat-feat">🚀 強化零件</span><div><strong>21 種無免死強化零件＆全 29 關掉落：</strong>每機 2 格插槽、同名防疊、兄妹共享、紅帽換乘繼承；以【無頭騎士煉獄核心】取代原草案免死麻糬；配置為第 1～5 話僅 BOSS 掉落、第 6～20 話特定小怪＋全 29 關大小王掉落（單輪 A／B 線各 50 件、全 29 關 61 處）。</div></li>
+        <li><span class="cat-badge cat-feat">🚀 核心系統</span><div><strong>全員 15 位駕駛員 50 殺 ACE、13 種精神力、Lv.30 滿等與 15 項成就：</strong>實裝 15 人專屬王牌能力、糖果兄妹共用 50 殺覺醒、13 種精神力（含祝福／信賴雙通道選友軍）、戰鬥演出等級 1（Cut-in＋12 種武器特效＋跳過按鈕），並集中 6 項測試工具於 <code>testTools.js</code>。</div></li>
+        <li><span class="cat-badge cat-art">🎨 美術圖示</span><div><strong>重繪紅帽一／二號機與敵方立繪＋候選 03 全平台圖示：</strong>定案無翼披風一號機與次世代面罩二號機立繪，補齊餓狼工程兵與債奴豬大哥立繪，並產出網頁 favicon／PWA 與 Android APK 全解析度圖示。</div></li>
+        <li><span class="cat-badge cat-fix">🛠️ 介面防呆</span><div><strong>介面精簡與防呆強化：</strong>移除玩法說明「知道了，開戰吧！」按鈕；有存檔時點選「🆕 重新開始」跳出專屬防呆確認彈窗；整備頁籤精簡為 <code>🔧 機體改造</code>，財產不足改為純反灰停用。</div></li>
+      </ul>
+    </article>
+
+    <!-- v0.3 -->
+    <article class="release-card major" data-type="major">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill major">v0.3</span>
+          <span class="rel-name">長篇戰役擴展・奧茲篇、出擊編組、修理系統與 10 改改造體系</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-11-21</span>
+          <span class="tag-code">tag: v0.3 (a1d7236)</span>
+          <button class="copy-btn" onclick="copyCmd('git checkout v0.3', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">🚀 戰役擴充</span><div>實裝奧茲三連戰、三隻小豬重逢、外婆最終話反轉劇情、出擊機體自選編組、皮諾丘相鄰修理指令、4,000 HP 機體定位分類與 10 階段機體／武器改造體系。</div></li>
+      </ul>
+    </article>
+
+    <!-- v0.2.5 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v0.2.5</span>
+          <span class="rel-name">15×15 大棋盤、原創童話機甲立繪與正式更名《童話機兵戰記》</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-11-21</span>
+          <span class="tag-code">tag: v0.2.5 (60e4702)</span>
+          <button class="copy-btn" onclick="copyCmd('git checkout v0.2.5', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-art">🎨 視覺定案</span><div>全面擴張為 15×15 戰棋棋盤、導入原創非鋼彈風格童話機甲立繪並壓縮最佳化資源，正式定名《童話機兵戰記》。</div></li>
+      </ul>
+    </article>
+
+    <!-- v0.2 -->
+    <article class="release-card major" data-type="major">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill major">v0.2</span>
+          <span class="rel-name">離線音效引擎、標題翻新、設定與敵我圖鑑系統</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-11-21</span>
+          <span class="tag-code">tag: v0.2 (8676437)</span>
+          <button class="copy-btn" onclick="copyCmd('git checkout v0.2', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">🚀 系統翻新</span><div>導入標準視口自適應、離線 Web Audio BGM／SFX 合成引擎、全新標題主畫面、設定與敵我圖鑑彈窗、玩法說明與測試跳關面板。</div></li>
+      </ul>
+    </article>
+
+    <!-- v0.1 -->
+    <article class="release-card major" data-type="major">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill major">v0.1</span>
+          <span class="rel-name">《童話機兵戰記》核心戰棋引擎基準雛形</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-11-21</span>
+          <span class="tag-code">tag: v0.1 (f3e1c3a)</span>
+          <button class="copy-btn" onclick="copyCmd('git checkout v0.1', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">🚀 初始基準</span><div>完成回合制棋盤移動、射程攻擊、精神力、敵方 AI 與反擊／防禦／迴避戰鬥核心架構（第一關可玩雛形）。</div></li>
+      </ul>
+    </article>
+
+  </div>
+
+  <footer class="footer">
+    《童話機兵戰記》版本更新紀錄儀表板 ｜ 每次升版自動同步追記並附帶 Git Tag 還原點
+  </footer>
+</div>
+
+<script>
+let currentFilter = 'all';
+
+function filterReleases(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
+  document.querySelectorAll('#release-timeline .release-card').forEach(card => {
+    const typeOk = currentFilter === 'all' || card.dataset.type === currentFilter;
+    const textOk = !q || card.textContent.toLowerCase().includes(q);
+    card.style.display = (typeOk && textOk) ? 'block' : 'none';
+  });
+}
+
+function copyCmd(cmd, btn) {
+  const done = () => {
+    const orig = btn.textContent;
+    btn.textContent = '✅ 已複製！';
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cmd).then(done).catch(() => {
+      window.prompt('請複製以下還原指令：', cmd);
+    });
+  } else {
+    window.prompt('請複製以下還原指令：', cmd);
+  }
+}
+</script>
+</body>
+</html>

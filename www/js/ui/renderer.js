@@ -2170,7 +2170,7 @@ window.SFTW.Renderer = {
               </div>
             `;
           }).join("")
-        : `<div class="parts-empty-hint">背包目前尚無閒置零件（擊破第 1～20 話特定小怪與全 29 關大小 BOSS 皆可獲得強化零件！）</div>`;
+        : `<div class="parts-empty-hint">背包目前尚無閒置零件（擊破全 29 關大小 BOSS 與第 6～20 話特定小怪皆可獲得強化零件！）</div>`;
 
       // 去重顯示（糖果兄妹共用插槽，仍列出方便查看但標註共享）
       const seenUpgradeKeys = new Set();

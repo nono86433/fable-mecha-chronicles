@@ -178,7 +178,7 @@ window.SFTW.Stage4 = {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "綠野仙蹤篇 II 開戰！本關【錫鐵人】強制出擊（超厚坦型前排，HP 高達 5,600、裝甲 182）！"
+      text: "綠野仙蹤篇 II 開戰！本關【錫鐵人】強制出擊（超厚重裝坦型前排，具備頂尖 HP 與裝甲防禦力）！"
     }
   ],
 
