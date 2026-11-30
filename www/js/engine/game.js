@@ -72,7 +72,7 @@ window.SFTW.Game = {
           this.intermissionState.selectedStageId = 1;
           R.updateContinueButton();
           R.els.titleOverlay.classList.add("hidden");
-          R.showSaveToast(`🔄 第 ${res.playthroughCount} 周目啟動！已保留工廠進度與挑選零件！`);
+          R.showSaveToast(`🔄 第 ${res.playthroughCount} 周目啟動！已繼承 ${res.carryPP.toLocaleString()} PP（總 PP 20%）、保留工廠效果與挑選零件！`);
           this.launchStage(1, false);
         });
       });
@@ -2758,26 +2758,42 @@ window.SFTW.Game = {
       }
     }
 
-    // 🏭 工廠 GRADE 1 過關結算分紅（二周目保留且持續生效！）
+    // 🏭 工廠 GRADE 1 過關結算分紅（多周目累加開放後，A／B／C 可同時觸發！）
     let factoryG1Choice = null;
     let factoryG1Name = "";
+    const factoryG1Entries = [];
     let factoryBonusGold = 0;
     let factoryBonusPP = 0;
     const stageDamageDealt = Math.max(0, Math.round(this.state.stageDamageDealt || 0));
     const stageKills = Math.max(0, Math.round(this.state.defeatedEnemies || 0));
-    if (deductRepair && window.SFTW.Campaign && window.SFTW.Campaign.getFactoryChoice) {
-      const g1 = window.SFTW.Campaign.getFactoryChoice(1);
-      if (g1) {
-        factoryG1Choice = g1;
-        const optMeta = window.SFTW.getFactoryOptionMeta ? window.SFTW.getFactoryOptionMeta(1, g1) : null;
-        factoryG1Name = optMeta ? optMeta.name : `GRADE 1-${g1}`;
-        if (g1 === "A") {
-          factoryBonusGold = Math.floor(stageDamageDealt / 20);
-        } else if (g1 === "B") {
-          factoryBonusPP = stageKills * 10;
-        } else if (g1 === "C") {
-          factoryBonusGold = Math.floor(stageDamageDealt / 40);
-          factoryBonusPP = stageKills * 5;
+    if (deductRepair && window.SFTW.Campaign) {
+      const g1List = window.SFTW.Campaign.getFactoryGradeChoices
+        ? window.SFTW.Campaign.getFactoryGradeChoices(1)
+        : (window.SFTW.Campaign.getFactoryChoice && window.SFTW.Campaign.getFactoryChoice(1) ? [window.SFTW.Campaign.getFactoryChoice(1)] : []);
+      if (g1List.length > 0) {
+        factoryG1Choice = g1List[0];
+        for (const g1 of g1List) {
+          const optMeta = window.SFTW.getFactoryOptionMeta ? window.SFTW.getFactoryOptionMeta(1, g1) : null;
+          const optName = optMeta ? optMeta.name : `GRADE 1-${g1}`;
+          if (!factoryG1Name) factoryG1Name = optName;
+          let entryGold = 0;
+          let entryPP = 0;
+          if (g1 === "A") {
+            entryGold = Math.floor(stageDamageDealt / 20);
+          } else if (g1 === "B") {
+            entryPP = stageKills * 10;
+          } else if (g1 === "C") {
+            entryGold = Math.floor(stageDamageDealt / 40);
+            entryPP = stageKills * 5;
+          }
+          factoryBonusGold += entryGold;
+          factoryBonusPP += entryPP;
+          factoryG1Entries.push({
+            key: g1,
+            name: optName,
+            gold: entryGold,
+            pp: entryPP
+          });
         }
         if (factoryBonusGold > 0) window.SFTW.Campaign.addGold(factoryBonusGold);
         if (factoryBonusPP > 0) window.SFTW.Campaign.addPP(factoryBonusPP);
@@ -2794,6 +2810,7 @@ window.SFTW.Game = {
       totalAceClearGold,
       factoryG1Choice,
       factoryG1Name,
+      factoryG1Entries,
       factoryBonusGold,
       factoryBonusPP,
       stageDamageDealt,

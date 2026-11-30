@@ -157,13 +157,13 @@ window.SFTW.Achievements = [
     id: "factory_all_grades",
     icon: "🏭",
     name: "秘密工廠完全體",
-    desc: "在《外婆的秘密工廠》完成解鎖全部 4 階段（GRADE 1～4）升級。",
+    desc: "在《外婆的秘密工廠》跨輪累計觸發全部 4 階段 × 3 選項（共 12 項）強化（第 3 周目起可搭配繼承 PP 快速達成）。",
     getProgress(camp) {
-      const req = 4;
-      const curNow = camp.getUnlockedFactoryGradeCount ? camp.getUnlockedFactoryGradeCount() : 0;
-      const best = (camp.data.achStats && camp.data.achStats.maxFactoryGrades) || 0;
-      const cur = Math.max(curNow, best);
-      return { cur: Math.min(cur, req), max: req, unit: "階" };
+      const req = 12;
+      const set = camp.getEverUnlockedFactoryOptions
+        ? camp.getEverUnlockedFactoryOptions()
+        : new Set((camp.data.achStats && Array.isArray(camp.data.achStats.unlockedFactoryOptions)) ? camp.data.achStats.unlockedFactoryOptions : []);
+      return { cur: Math.min(set.size, req), max: req, unit: "項" };
     }
   },
   {
@@ -474,7 +474,7 @@ window.SFTW.Campaign = {
     return {
       gold: 0,
       pp: 0, // 全隊共用 PP（TacP）點數池
-      factoryChoices: { 1: null, 2: null, 3: null, 4: null }, // 外婆秘密工廠 GRADE 1~4 選擇（每階 3 選 1，二周目保留且生效！）
+      factoryChoices: { 1: [], 2: [], 3: [], 4: [] }, // 外婆秘密工廠 GRADE 1~4 啟用清單（第 1 輪每階 1 項、第 2 輪 2 項、第 3 輪 3 項，二周目保留且持續生效！）
       partsInventory: {}, // 強化零件背包庫存 { [partId]: count }
       equippedParts: {}, // 各機體裝備之強化零件 { [upgradeKey]: [partId1, partId2] }（每機 2 格）
       playthroughCount: 1, // 目前周目數（1 = 第一輪，2+ = 二周目以上）
@@ -500,10 +500,12 @@ window.SFTW.Campaign = {
       achievements: [], // 已解鎖成就 ID 清單（跨輪次永久保留）
       achStats: {
         totalGoldEarned: 0,
+        totalPpEarned: 0, // 跨輪次累計獲得之總 PP（供二周目以上繼承 20% 總 PP！）
         maxSingleDamage: 0,
         maxUpgradeSlots: 0,
         maxPilotKills: 0,
         maxFactoryGrades: 0, // 跨輪次最高解鎖之工廠 GRADE 階數（0～4）
+        unlockedFactoryOptions: [], // 跨輪次累計觸發之工廠選項（"1A"~"4C"，滿 12 項達成秘密工廠完全體！）
         fullUpgradedUnits: [], // 跨輪次累計達成 50 格全改之不重複機體 key
         acePilots: [], // 跨輪次累計達成 50 殺 ACE 之不重複駕駛員 key
         bestClearTurns: 0, // 單輪完整通關 1～25 話之最佳總回合數（0 表示尚未完成完整 25 話紀錄）
@@ -591,10 +593,30 @@ window.SFTW.Campaign = {
       );
 
       const rawFactory = (saved.factoryChoices && typeof saved.factoryChoices === "object") ? saved.factoryChoices : {};
-      const normFactory = { 1: null, 2: null, 3: null, 4: null };
+      const normFactory = { 1: [], 2: [], 3: [], 4: [] };
+      const factoryOptionSet = new Set(
+        (saved.achStats && Array.isArray(saved.achStats.unlockedFactoryOptions))
+          ? saved.achStats.unlockedFactoryOptions.filter(k => /^[1-4][ABC]$/.test(String(k)))
+          : []
+      );
+      let spentFactoryPP = 0;
+      const gradeCostMap = {};
+      for (const gm of (window.SFTW.FactoryGrades || [])) {
+        gradeCostMap[gm.grade] = gm.cost || 0;
+      }
       for (const g of [1, 2, 3, 4]) {
-        const v = rawFactory[g] || rawFactory[String(g)];
-        normFactory[g] = (v === "A" || v === "B" || v === "C") ? v : null;
+        const rawVal = rawFactory[g] !== undefined ? rawFactory[g] : rawFactory[String(g)];
+        const arr = Array.isArray(rawVal) ? rawVal : (rawVal ? [rawVal] : []);
+        const validUnique = [];
+        for (const item of arr) {
+          const k = String(item || "").toUpperCase();
+          if ((k === "A" || k === "B" || k === "C") && !validUnique.includes(k)) {
+            validUnique.push(k);
+            factoryOptionSet.add(`${g}${k}`);
+            spentFactoryPP += gradeCostMap[g] || 0;
+          }
+        }
+        normFactory[g] = validUnique;
       }
       const normPartsInv = {};
       if (saved.partsInventory && typeof saved.partsInventory === "object") {
@@ -621,7 +643,16 @@ window.SFTW.Campaign = {
           }
         }
       }
-      const unlockedFactoryCnt = [1, 2, 3, 4].filter(g => !!normFactory[g]).length;
+      const unlockedFactoryCnt = [1, 2, 3, 4].filter(g => normFactory[g].length > 0).length;
+      const savedPPNum = typeof saved.pp === "number" ? Math.max(0, Math.floor(saved.pp)) : 0;
+      const inferredTotalPP = Math.max(
+        (saved.achStats && typeof saved.achStats.totalPpEarned === "number") ? Math.max(0, Math.floor(saved.achStats.totalPpEarned)) : 0,
+        savedPPNum + spentFactoryPP
+      );
+      const normUnlockedFactoryOptions = Array.from(factoryOptionSet);
+      // 校正舊版成就：若先前僅靠 4 階單選誤觸發「秘密工廠完全體」，在集滿 12/12 前先還原為未解鎖
+      const loadedAchievements = (Array.isArray(saved.achievements) ? saved.achievements.slice() : [])
+        .filter(aid => !(aid === "factory_all_grades" && normUnlockedFactoryOptions.length < 12));
       const everClearedFinal = Boolean(
         saved.everClearedCampaign
         || cleared.some(c => Number(c) === 25 || String(c) === "25")
@@ -630,7 +661,7 @@ window.SFTW.Campaign = {
 
       this.data = {
         gold: typeof saved.gold === "number" ? Math.max(0, saved.gold) : 0,
-        pp: typeof saved.pp === "number" ? Math.max(0, Math.floor(saved.pp)) : 0,
+        pp: savedPPNum,
         factoryChoices: normFactory,
         partsInventory: normPartsInv,
         equippedParts: normEquippedParts,
@@ -670,11 +701,12 @@ window.SFTW.Campaign = {
         upgrades: {},
         fullBonuses: (saved.fullBonuses && typeof saved.fullBonuses === "object") ? { ...saved.fullBonuses } : {},
         pilots: {},
-        achievements: Array.isArray(saved.achievements) ? saved.achievements.slice() : [],
+        achievements: loadedAchievements,
         achStats: {
           totalGoldEarned: (saved.achStats && typeof saved.achStats.totalGoldEarned === "number")
             ? Math.max(saved.achStats.totalGoldEarned, typeof saved.gold === "number" ? saved.gold : 0)
             : (typeof saved.gold === "number" ? saved.gold : 0),
+          totalPpEarned: inferredTotalPP,
           maxSingleDamage: (saved.achStats && typeof saved.achStats.maxSingleDamage === "number") ? saved.achStats.maxSingleDamage : 0,
           maxUpgradeSlots: (saved.achStats && typeof saved.achStats.maxUpgradeSlots === "number") ? saved.achStats.maxUpgradeSlots : 0,
           maxPilotKills: (saved.achStats && typeof saved.achStats.maxPilotKills === "number") ? saved.achStats.maxPilotKills : 0,
@@ -682,6 +714,7 @@ window.SFTW.Campaign = {
             (saved.achStats && typeof saved.achStats.maxFactoryGrades === "number") ? saved.achStats.maxFactoryGrades : 0,
             unlockedFactoryCnt
           ),
+          unlockedFactoryOptions: normUnlockedFactoryOptions,
           fullUpgradedUnits: (saved.achStats && Array.isArray(saved.achStats.fullUpgradedUnits)) ? Array.from(new Set(saved.achStats.fullUpgradedUnits)) : [],
           acePilots: (saved.achStats && Array.isArray(saved.achStats.acePilots)) ? Array.from(new Set(saved.achStats.acePilots)) : [],
           bestClearTurns: (saved.achStats && typeof saved.achStats.bestClearTurns === "number") ? Math.max(0, saved.achStats.bestClearTurns) : 0,
@@ -975,6 +1008,10 @@ window.SFTW.Campaign = {
       (this.data && this.data.achStats && this.data.achStats.maxFactoryGrades) || 0,
       this.getUnlockedFactoryGradeCount ? this.getUnlockedFactoryGradeCount() : 0
     );
+    const prevTotalPpEarned = this.getTotalPpEarned ? this.getTotalPpEarned() : ((this.data && this.data.achStats && this.data.achStats.totalPpEarned) || 0);
+    const prevUnlockedFactoryOptions = this.getEverUnlockedFactoryOptions
+      ? Array.from(this.getEverUnlockedFactoryOptions())
+      : ((this.data && this.data.achStats && Array.isArray(this.data.achStats.unlockedFactoryOptions)) ? Array.from(new Set(this.data.achStats.unlockedFactoryOptions)) : []);
 
     const fresh = this.defaultData();
     const discSet = new Set(fresh.discovered);
@@ -984,7 +1021,12 @@ window.SFTW.Campaign = {
     fresh.everClearedCampaign = prevEverClearedCampaign;
     fresh.lastClearPartsSnapshot = prevLastClearParts;
     fresh.achievements = prevAchievements;
-    fresh.achStats = { ...prevAchStats, maxFactoryGrades: prevMaxFactory };
+    fresh.achStats = {
+      ...prevAchStats,
+      totalPpEarned: prevTotalPpEarned,
+      maxFactoryGrades: prevMaxFactory,
+      unlockedFactoryOptions: prevUnlockedFactoryOptions
+    };
     fresh.hasProgress = true;
     fresh.lastStageId = 1;
     fresh.lastScene = "stage";
@@ -1013,15 +1055,20 @@ window.SFTW.Campaign = {
 
   /**
    * 開始「🔄 下一輪（二周目 NG+）」：
-   * 1. 完整保留上一輪已選擇之工廠 GRADE 1～4 項目與效果（且保留剩餘 PP 供繼續解鎖未選階級）！
-   * 2. 繼承玩家自由挑選的最多 2 個強化零件進入開局背包！
-   * 3. 繼承全員駕駛員擊破數與啟動資金（累計總金的 25% 或現有資金取較高，下限 50,000 G）！
-   * 4. 永久保留圖鑑、成就、跨輪通關紀錄，關卡進度從第 1 話展開新周目！
+   * 1. 完整保留上一輪已選擇之工廠 GRADE 1～4 項目與效果（第 2 周目起每階開放加選第 2 項、第 3 周目起開放買齊全部 3 項）！
+   * 2. 繼承累計總 PP 點數的 20% 作為新周目起始共享 PP！
+   * 3. 繼承玩家自由挑選的最多 2 個強化零件進入開局背包！
+   * 4. 繼承全員駕駛員擊破數與啟動資金（累計總金的 25% 或現有資金取較高，下限 50,000 G）！
+   * 5. 永久保留圖鑑、成就、跨輪通關紀錄，關卡進度從第 1 話展開新周目！
    */
   startNewGamePlus(selectedPartIds = []) {
     if (!this.data) this.load();
-    const prevFactory = { 1: null, 2: null, 3: null, 4: null, ...(this.data.factoryChoices || {}) };
-    const prevPP = Math.max(0, Math.floor(this.data.pp || 0));
+    const prevFactory = { 1: [], 2: [], 3: [], 4: [] };
+    for (const g of [1, 2, 3, 4]) {
+      prevFactory[g] = this.getFactoryGradeChoices ? this.getFactoryGradeChoices(g).slice() : [];
+    }
+    const totalPpEarned = this.getTotalPpEarned ? this.getTotalPpEarned() : Math.max(0, Math.floor(this.data.pp || 0));
+    const carryPP = this.getNewGamePlusCarryPP ? this.getNewGamePlusCarryPP() : Math.round(totalPpEarned * (window.SFTW.NGPLUS_PP_CARRY_RATE || 0.20));
     const prevPlaythrough = Math.max(1, Math.floor(this.data.playthroughCount || 1));
     const prevPilots = JSON.parse(JSON.stringify(this.data.pilots || {}));
     const prevGold = Math.max(0, this.data.gold || 0);
@@ -1047,12 +1094,12 @@ window.SFTW.Campaign = {
     // 先以標準重開保留圖鑑／成就／跨輪紀錄
     this.resetNewGame();
 
-    // 套用二周目繼承項目
+    // 套用二周目繼承項目（直接寫入 carryPP 不重複累加至 totalPpEarned）
     this.data.playthroughCount = prevPlaythrough + 1;
     this.data.everClearedCampaign = true;
     this.data.lastClearPartsSnapshot = { ...ownedPool };
     this.data.gold = carryGold;
-    this.data.pp = prevPP;
+    this.data.pp = carryPP;
     this.data.factoryChoices = prevFactory;
     this.data.partsInventory = carryInv;
     this.data.equippedParts = {};
@@ -1071,8 +1118,14 @@ window.SFTW.Campaign = {
     return {
       playthroughCount: this.data.playthroughCount,
       carryGold,
-      carryPP: prevPP,
-      factoryChoices: { ...prevFactory },
+      carryPP,
+      totalPpEarned,
+      factoryChoices: {
+        1: prevFactory[1].slice(),
+        2: prevFactory[2].slice(),
+        3: prevFactory[3].slice(),
+        4: prevFactory[4].slice()
+      },
       carryParts: { ...carryInv }
     };
   },
@@ -1288,51 +1341,122 @@ window.SFTW.Campaign = {
     return this.data.gold;
   },
 
-  // ==================== 🏭 外婆的秘密工廠（PP 與 GRADE 1～4） ====================
+  // ==================== 🏭 外婆的秘密工廠（PP 與 GRADE 1～4，多周目累加開放至 12/12 完全體） ====================
   getPP() {
     if (!this.data) this.load();
     return Math.max(0, Math.floor(this.data.pp || 0));
+  },
+
+  getTotalPpEarned() {
+    if (!this.data) this.load();
+    const st = this.ensureAchStats();
+    if (typeof st.totalPpEarned === "number" && st.totalPpEarned > 0) {
+      return Math.floor(st.totalPpEarned);
+    }
+    let spent = 0;
+    for (const gm of (window.SFTW.FactoryGrades || [])) {
+      const cnt = this.getFactoryGradeChoices ? this.getFactoryGradeChoices(gm.grade).length : 0;
+      spent += cnt * (gm.cost || 0);
+    }
+    return Math.max(0, this.getPP() + spent);
+  },
+
+  getNewGamePlusCarryPP() {
+    const rate = typeof window.SFTW.NGPLUS_PP_CARRY_RATE === "number" ? window.SFTW.NGPLUS_PP_CARRY_RATE : 0.20;
+    return Math.round(this.getTotalPpEarned() * rate);
   },
 
   addPP(amount) {
     if (!this.data) this.load();
     const delta = Math.round(Number(amount) || 0);
     this.data.pp = Math.max(0, Math.floor((this.data.pp || 0) + delta));
+    if (delta > 0) {
+      const st = this.ensureAchStats();
+      st.totalPpEarned = Math.max(0, Math.floor(st.totalPpEarned || 0)) + delta;
+    }
     this.save();
     return this.data.pp;
+  },
+
+  getMaxFactoryChoicesPerGrade() {
+    if (!this.data) this.load();
+    const round = Math.max(1, Math.floor((this.data && this.data.playthroughCount) || 1));
+    return Math.min(3, round);
   },
 
   getFactoryChoices() {
     if (!this.data) this.load();
     if (!this.data.factoryChoices || typeof this.data.factoryChoices !== "object") {
-      this.data.factoryChoices = { 1: null, 2: null, 3: null, 4: null };
+      this.data.factoryChoices = { 1: [], 2: [], 3: [], 4: [] };
+    }
+    for (const g of [1, 2, 3, 4]) {
+      const raw = this.data.factoryChoices[g] !== undefined ? this.data.factoryChoices[g] : this.data.factoryChoices[String(g)];
+      if (Array.isArray(raw)) {
+        this.data.factoryChoices[g] = Array.from(new Set(raw.map(v => String(v || "").toUpperCase()).filter(v => v === "A" || v === "B" || v === "C")));
+      } else if (typeof raw === "string" && (raw === "A" || raw === "B" || raw === "C")) {
+        this.data.factoryChoices[g] = [raw];
+      } else {
+        this.data.factoryChoices[g] = [];
+      }
     }
     return this.data.factoryChoices;
   },
 
-  getFactoryChoice(grade) {
+  getFactoryGradeChoices(grade) {
     const fc = this.getFactoryChoices();
-    return fc[grade] || fc[String(grade)] || null;
+    const arr = fc[Number(grade)];
+    return Array.isArray(arr) ? arr : [];
+  },
+
+  // 向下相容舊呼叫：回傳該階第一個已啟用選項（無則回傳 null）
+  getFactoryChoice(grade) {
+    const arr = this.getFactoryGradeChoices(grade);
+    return arr.length > 0 ? arr[0] : null;
   },
 
   hasFactoryOption(grade, choiceKey) {
-    return this.getFactoryChoice(grade) === String(choiceKey || "").toUpperCase();
+    const k = String(choiceKey || "").toUpperCase();
+    return this.getFactoryGradeChoices(grade).includes(k);
   },
 
   getUnlockedFactoryGradeCount() {
-    const fc = this.getFactoryChoices();
-    return [1, 2, 3, 4].filter(g => !!(fc[g] || fc[String(g)])).length;
+    return [1, 2, 3, 4].filter(g => this.getFactoryGradeChoices(g).length > 0).length;
   },
 
-  canPurchaseFactoryGrade(grade) {
+  getUnlockedFactoryOptionCount() {
+    return [1, 2, 3, 4].reduce((sum, g) => sum + this.getFactoryGradeChoices(g).length, 0);
+  },
+
+  getEverUnlockedFactoryOptions() {
+    if (!this.data) this.load();
+    const st = this.ensureAchStats();
+    const set = new Set(Array.isArray(st.unlockedFactoryOptions) ? st.unlockedFactoryOptions : []);
+    for (const g of [1, 2, 3, 4]) {
+      for (const k of this.getFactoryGradeChoices(g)) {
+        set.add(`${g}${k}`);
+      }
+    }
+    return set;
+  },
+
+  canPurchaseFactoryGrade(grade, choiceKey = null) {
     if (!this.data) this.load();
     const gNum = Number(grade);
     const meta = (window.SFTW.FactoryGrades || []).find(item => item.grade === gNum);
     if (!meta) return { ok: false, reason: "無效的工廠階段" };
-    if (this.getFactoryChoice(gNum)) {
-      return { ok: false, reason: `GRADE ${gNum} 已選定過（每階僅可選一次）` };
+    const chosenList = this.getFactoryGradeChoices(gNum);
+    const key = choiceKey ? String(choiceKey).toUpperCase() : null;
+    if (key && chosenList.includes(key)) {
+      return { ok: false, reason: `GRADE ${gNum}-${key} 已啟用！` };
     }
-    if (gNum > 1 && !this.getFactoryChoice(gNum - 1)) {
+    const maxPerGrade = this.getMaxFactoryChoicesPerGrade();
+    if (chosenList.length >= 3) {
+      return { ok: false, reason: `GRADE ${gNum} 全部 3 項皆已解鎖！` };
+    }
+    if (chosenList.length >= maxPerGrade) {
+      return { ok: false, reason: `目前第 ${this.data.playthroughCount || 1} 周目每階上限 ${maxPerGrade}/3 項（進入第 ${maxPerGrade + 1} 周目可再解鎖下 1 項）` };
+    }
+    if (gNum > 1 && this.getFactoryGradeChoices(gNum - 1).length === 0) {
       return { ok: false, reason: `請先解鎖 GRADE ${gNum - 1}` };
     }
     if (this.getPP() < meta.cost) {
@@ -1345,23 +1469,37 @@ window.SFTW.Campaign = {
     if (!this.data) this.load();
     const gNum = Number(grade);
     const key = String(choiceKey || "").toUpperCase();
-    const check = this.canPurchaseFactoryGrade(gNum);
+    const check = this.canPurchaseFactoryGrade(gNum, key);
     if (!check.ok) return check;
     const opt = window.SFTW.getFactoryOptionMeta ? window.SFTW.getFactoryOptionMeta(gNum, key) : null;
     if (!opt) return { ok: false, reason: "無效的選項" };
 
     this.data.pp = Math.max(0, this.getPP() - check.cost);
-    this.data.factoryChoices[gNum] = key;
+    const fc = this.getFactoryChoices();
+    if (!fc[gNum].includes(key)) {
+      fc[gNum].push(key);
+    }
 
     const st = this.ensureAchStats();
     const unlockedCnt = this.getUnlockedFactoryGradeCount();
     if (unlockedCnt > (st.maxFactoryGrades || 0)) {
       st.maxFactoryGrades = unlockedCnt;
     }
+    const optCode = `${gNum}${key}`;
+    if (!st.unlockedFactoryOptions.includes(optCode)) {
+      st.unlockedFactoryOptions.push(optCode);
+    }
 
     this.checkAchievements(true);
     this.save();
-    return { ok: true, grade: gNum, choiceKey: key, option: opt, remainingPP: this.data.pp };
+    return {
+      ok: true,
+      grade: gNum,
+      choiceKey: key,
+      option: opt,
+      remainingPP: this.data.pp,
+      totalUnlockedOptions: this.getEverUnlockedFactoryOptions().size
+    };
   },
 
   // ==================== 🧩 強化零件系統（每機 2 格插槽） ====================
@@ -1507,6 +1645,8 @@ window.SFTW.Campaign = {
     }
     if (typeof this.data.achStats.maxUpgradeSlots !== "number") this.data.achStats.maxUpgradeSlots = 0;
     if (typeof this.data.achStats.maxPilotKills !== "number") this.data.achStats.maxPilotKills = 0;
+    if (typeof this.data.achStats.totalPpEarned !== "number") this.data.achStats.totalPpEarned = Math.max(0, Math.floor(this.data.pp || 0));
+    if (!Array.isArray(this.data.achStats.unlockedFactoryOptions)) this.data.achStats.unlockedFactoryOptions = [];
     if (!Array.isArray(this.data.achStats.fullUpgradedUnits)) this.data.achStats.fullUpgradedUnits = [];
     if (!Array.isArray(this.data.achStats.acePilots)) this.data.achStats.acePilots = [];
     if (typeof this.data.achStats.bestClearTurns !== "number") this.data.achStats.bestClearTurns = 0;

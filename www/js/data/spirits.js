@@ -63,15 +63,16 @@ window.SFTW.getSpiritCost = function getSpiritCost(spiritOrId, unitOrId = null) 
   if (ace && ace.effects && ace.effects.spiritCostOverrides && typeof ace.effects.spiritCostOverrides[sp.id] === "number") {
     cost = ace.effects.spiritCostOverrides[sp.id];
   }
-  // 🏭 工廠 GRADE 3 精神力減耗（全隊生效，二周目保留）
+  // 🏭 工廠 GRADE 3 精神力減耗（全隊生效，多周目累加後可同時生效！）
   const camp = window.SFTW.Campaign;
-  if (camp && typeof camp.getFactoryChoice === "function") {
-    const g3 = camp.getFactoryChoice(3);
-    if (g3 === "A" && (sp.id === "hotblood" || sp.id === "soul")) {
+  if (camp && typeof camp.hasFactoryOption === "function") {
+    if (camp.hasFactoryOption(3, "A") && (sp.id === "hotblood" || sp.id === "soul")) {
       cost = Math.max(1, Math.round(cost * 0.85));
-    } else if (g3 === "B" && (sp.id === "luck" || sp.id === "bless")) {
+    }
+    if (camp.hasFactoryOption(3, "B") && (sp.id === "luck" || sp.id === "bless")) {
       cost = Math.max(1, Math.round(cost * 0.75));
-    } else if (g3 === "C" && sp.id === "focus") {
+    }
+    if (camp.hasFactoryOption(3, "C") && sp.id === "focus") {
       cost = 10;
     }
   }

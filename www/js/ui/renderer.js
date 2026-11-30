@@ -276,10 +276,11 @@ window.SFTW.Renderer = {
       this.els.btnStartNgplus.classList.toggle("hidden", !canNg);
       if (canNg && this.els.ngplusBtnSub) {
         const nextRound = ((window.SFTW.Campaign.data && window.SFTW.Campaign.data.playthroughCount) || 1) + 1;
-        const gCnt = window.SFTW.Campaign.getUnlockedFactoryGradeCount ? window.SFTW.Campaign.getUnlockedFactoryGradeCount() : 0;
+        const optCnt = window.SFTW.Campaign.getUnlockedFactoryOptionCount ? window.SFTW.Campaign.getUnlockedFactoryOptionCount() : 0;
+        const carryPP = window.SFTW.Campaign.getNewGamePlusCarryPP ? window.SFTW.Campaign.getNewGamePlusCarryPP() : 0;
         const mainSpan = this.els.btnStartNgplus.querySelector(".continue-main");
         if (mainSpan) mainSpan.textContent = `🔄 下一輪（第 ${nextRound} 周目）`;
-        this.els.ngplusBtnSub.textContent = `保留工廠 ${gCnt}/4 階效果與擊破數，並自選 2 個零件帶入開局！`;
+        this.els.ngplusBtnSub.textContent = `保留工廠 ${optCnt}/12 項、繼承 20% 總 PP（${carryPP.toLocaleString()} PP）與擊破數，並自選 2 零件！`;
       }
     }
   },
@@ -2004,21 +2005,25 @@ window.SFTW.Renderer = {
         `).join("")
       : "";
 
-    const factoryG1RowsHtml = (isVictory && factoryG1Choice)
-      ? `
-          ${factoryBonusGold > 0 ? `
+    const factoryG1Entries = (settlement && Array.isArray(settlement.factoryG1Entries))
+      ? settlement.factoryG1Entries
+      : (factoryG1Choice ? [{ key: factoryG1Choice, name: factoryG1Name, gold: factoryBonusGold, pp: factoryBonusPP }] : []);
+
+    const factoryG1RowsHtml = (isVictory && factoryG1Entries.length > 0)
+      ? factoryG1Entries.map(entry => `
+          ${entry.gold > 0 ? `
             <div class="finance-row gain" style="color:#fcd34d;">
-              <span>🏭 工廠 GRADE 1-${factoryG1Choice}【${factoryG1Name}】（傷害 ${stageDamageDealt.toLocaleString()} ÷ ${factoryG1Choice === "A" ? 20 : 40}）</span>
-              <strong>+${factoryBonusGold.toLocaleString()} G</strong>
+              <span>🏭 工廠 GRADE 1-${entry.key}【${entry.name}】（傷害 ${stageDamageDealt.toLocaleString()} ÷ ${entry.key === "A" ? 20 : 40}）</span>
+              <strong>+${entry.gold.toLocaleString()} G</strong>
             </div>
           ` : ""}
-          ${factoryBonusPP > 0 ? `
+          ${entry.pp > 0 ? `
             <div class="finance-row gain" style="color:#d8b4fe;">
-              <span>🏭 工廠 GRADE 1-${factoryG1Choice}【${factoryG1Name}】（擊墜 ${state.defeatedEnemies} × ${factoryG1Choice === "B" ? 10 : 5}）</span>
-              <strong>+${factoryBonusPP.toLocaleString()} PP</strong>
+              <span>🏭 工廠 GRADE 1-${entry.key}【${entry.name}】（擊墜 ${state.defeatedEnemies} × ${entry.key === "B" ? 10 : 5}）</span>
+              <strong>+${entry.pp.toLocaleString()} PP</strong>
             </div>
           ` : ""}
-        `
+        `).join("")
       : "";
 
     const droppedPartsHtml = stageDroppedParts.length > 0
@@ -2226,45 +2231,54 @@ window.SFTW.Renderer = {
       return;
     }
 
-    // 分頁：🏭 外婆的秘密工廠（GRADE 1～4，每階 3 選 1，二周目保留並持續生效！）
+    // 分頁：🏭 外婆的秘密工廠（GRADE 1～4，第 1 輪每階 1/3 → 第 2 輪 2/3 → 第 3 輪 3/3 共 12/12 完全體！）
     if (activeTab === "factory") {
       const grades = window.SFTW.FactoryGrades || [];
-      const unlockedCnt = Campaign.getUnlockedFactoryGradeCount ? Campaign.getUnlockedFactoryGradeCount() : 0;
+      const unlockedOptCnt = Campaign.getUnlockedFactoryOptionCount ? Campaign.getUnlockedFactoryOptionCount() : 0;
+      const everUnlockedOptCnt = Campaign.getEverUnlockedFactoryOptions ? Campaign.getEverUnlockedFactoryOptions().size : unlockedOptCnt;
       const roundNum = (Campaign.data && Campaign.data.playthroughCount) || 1;
+      const maxPerGrade = Campaign.getMaxFactoryChoicesPerGrade ? Campaign.getMaxFactoryChoicesPerGrade() : Math.min(3, roundNum);
+      const totalPpEarned = Campaign.getTotalPpEarned ? Campaign.getTotalPpEarned() : pp;
+      const nextCarryPP = Campaign.getNewGamePlusCarryPP ? Campaign.getNewGamePlusCarryPP() : Math.round(totalPpEarned * 0.20);
 
       const gradesHtml = grades.map(g => {
-        const chosenKey = Campaign.getFactoryChoice ? Campaign.getFactoryChoice(g.grade) : null;
-        const prevUnlocked = g.grade === 1 || !!(Campaign.getFactoryChoice && Campaign.getFactoryChoice(g.grade - 1));
-        const canBuy = !chosenKey && prevUnlocked && pp >= g.cost;
+        const chosenList = Campaign.getFactoryGradeChoices ? Campaign.getFactoryGradeChoices(g.grade) : [];
+        const chosenCount = chosenList.length;
+        const prevUnlocked = g.grade === 1 || (Campaign.getFactoryGradeChoices && Campaign.getFactoryGradeChoices(g.grade - 1).length > 0);
+        const canPickMoreInRound = chosenCount < maxPerGrade && chosenCount < 3;
+        const canBuyAny = canPickMoreInRound && prevUnlocked && pp >= g.cost;
 
         let statusBadge = "";
-        if (chosenKey) {
-          statusBadge = `<span class="factory-grade-badge done">✅ 已啟用分支 ${chosenKey}（二周目永久保留）</span>`;
+        if (chosenCount >= 3) {
+          statusBadge = `<span class="factory-grade-badge done">👑 全 3 項已完全解鎖（3/3 同時生效）</span>`;
         } else if (!prevUnlocked) {
           statusBadge = `<span class="factory-grade-badge locked">🔒 需先完成 GRADE ${g.grade - 1}</span>`;
+        } else if (chosenCount >= maxPerGrade) {
+          statusBadge = `<span class="factory-grade-badge done">✅ 本輪已啟用 ${chosenList.join("／")}（${chosenCount}/3・第 ${maxPerGrade + 1} 周目可再選下 1 項）</span>`;
         } else if (pp >= g.cost) {
-          statusBadge = `<span class="factory-grade-badge ready">🔓 可解鎖（消耗 ${g.cost.toLocaleString()} PP・3 選 1）</span>`;
+          statusBadge = `<span class="factory-grade-badge ready">🔓 可解鎖（${chosenCount}/${maxPerGrade}・消耗 ${g.cost.toLocaleString()} PP）</span>`;
         } else {
           statusBadge = `<span class="factory-grade-badge need-pp">🧪 PP 不足（需要 ${g.cost.toLocaleString()} PP，尚缺 ${(g.cost - pp).toLocaleString()} PP）</span>`;
         }
 
         const optionsHtml = g.options.map(opt => {
-          const isPicked = chosenKey === opt.key;
-          const isOtherLocked = !!chosenKey && !isPicked;
+          const isPicked = chosenList.includes(opt.key);
+          const isRoundCapLocked = !isPicked && chosenCount >= maxPerGrade;
+          const canBuyThis = !isPicked && canBuyAny;
           const cardCls = isPicked
             ? "factory-opt-card picked"
-            : isOtherLocked
+            : isRoundCapLocked
               ? "factory-opt-card other-locked"
-              : canBuy
+              : canBuyThis
                 ? "factory-opt-card buyable"
                 : "factory-opt-card disabled";
           const btnText = isPicked
             ? "✅ 生效中"
-            : isOtherLocked
-              ? "已選其他分支"
+            : isRoundCapLocked
+              ? `🔒 第 ${maxPerGrade + 1} 周目開放加選`
               : !prevUnlocked
                 ? `🔒 需先開 GRADE ${g.grade - 1}`
-                : canBuy
+                : canBuyThis
                   ? `🏭 選擇 ${opt.key}（-${g.cost.toLocaleString()} PP）`
                   : `PP 不足（${g.cost.toLocaleString()} PP）`;
 
@@ -2276,7 +2290,7 @@ window.SFTW.Renderer = {
               </div>
               <div class="factory-opt-short">${opt.shortDesc}</div>
               <div class="factory-opt-desc">${opt.desc}</div>
-              <button type="button" class="factory-buy-btn" data-grade="${g.grade}" data-key="${opt.key}" ${canBuy ? "" : "disabled"}>
+              <button type="button" class="factory-buy-btn" data-grade="${g.grade}" data-key="${opt.key}" ${canBuyThis ? "" : "disabled"}>
                 ${btnText}
               </button>
             </div>
@@ -2284,7 +2298,7 @@ window.SFTW.Renderer = {
         }).join("");
 
         return `
-          <div class="factory-grade-block ${chosenKey ? "grade-done" : (prevUnlocked ? "grade-open" : "grade-locked")}">
+          <div class="factory-grade-block ${chosenCount >= maxPerGrade ? "grade-done" : (prevUnlocked ? "grade-open" : "grade-locked")}">
             <div class="factory-grade-head">
               <div>
                 <div class="factory-grade-title">${g.title}</div>
@@ -2301,8 +2315,8 @@ window.SFTW.Renderer = {
         <div class="factory-shell">
           <div class="factory-banner">
             <div>
-              <div class="factory-banner-title">🏭 外婆的秘密工廠（目前第 ${roundNum} 周目・已解鎖 ${unlockedCnt} / 4 階）</div>
-              <div class="factory-banner-sub">每個 GRADE 階段僅能從 A／B／C 中選擇 1 項永久啟用；<strong>進入二周目（下一輪）時會完整保留已選擇的 GRADE 與實際效果</strong>！擊破小兵 +10 PP、小王 +40 PP、大王 +80 PP、最終外婆 P2 +150 PP。</div>
+              <div class="factory-banner-title">🏭 外婆的秘密工廠（第 ${roundNum} 周目・每階可啟用 ${maxPerGrade}/3 項・跨輪成就進度 ${everUnlockedOptCnt}/12 項）</div>
+              <div class="factory-banner-sub">第 1 周目每階 3 選 1；<strong>進入下一輪會完整保留已選項目且生效，並每輪多開放 1 格（第 2 輪 2/3、第 3 輪 3/3 全開達成【秘密工廠完全體】）</strong>，且通關後可繼承累計總 PP 的 <strong>20%</strong>（目前累計 ${totalPpEarned.toLocaleString()} PP → 下輪預計繼承 ${nextCarryPP.toLocaleString()} PP）！</div>
             </div>
             <div class="factory-pp-pill">🧪 目前共享 PP：<strong>${pp.toLocaleString()} PP</strong></div>
           </div>
@@ -2776,14 +2790,19 @@ window.SFTW.Renderer = {
     const prevGold = Math.max(0, Campaign.getGold());
     const totalEarned = Math.max((Campaign.data.achStats && Campaign.data.achStats.totalGoldEarned) || 0, prevGold);
     const estCarryGold = Math.max(50000, prevGold, Math.round(totalEarned * 0.25));
-    const carryPP = Campaign.getPP ? Campaign.getPP() : 0;
+    const totalPpEarned = Campaign.getTotalPpEarned ? Campaign.getTotalPpEarned() : 0;
+    const carryPP = Campaign.getNewGamePlusCarryPP ? Campaign.getNewGamePlusCarryPP() : Math.round(totalPpEarned * 0.20);
+    const nextMaxPerGrade = Math.min(3, nextRound);
 
-    // 整理保留的工廠 GRADE 清單
+    // 整理保留的工廠 GRADE 清單（支援多周目累加之多項啟用顯示）
     const factoryListHtml = [1, 2, 3, 4].map(g => {
-      const ch = Campaign.getFactoryChoice ? Campaign.getFactoryChoice(g) : null;
-      if (!ch) return `<span class="ngplus-grade-pill off">GRADE ${g}：未解鎖（二周目可續開）</span>`;
-      const meta = window.SFTW.getFactoryOptionMeta ? window.SFTW.getFactoryOptionMeta(g, ch) : null;
-      return `<span class="ngplus-grade-pill on">✅ GRADE ${g}-${ch}：${meta ? `${meta.icon} ${meta.name}（${meta.shortDesc}）` : ch}</span>`;
+      const list = Campaign.getFactoryGradeChoices ? Campaign.getFactoryGradeChoices(g) : [];
+      if (list.length === 0) return `<span class="ngplus-grade-pill off">GRADE ${g}：未解鎖（下輪可開至 ${nextMaxPerGrade}/3）</span>`;
+      const labels = list.map(ch => {
+        const meta = window.SFTW.getFactoryOptionMeta ? window.SFTW.getFactoryOptionMeta(g, ch) : null;
+        return meta ? `${ch} ${meta.icon}${meta.name}` : ch;
+      }).join(" ＋ ");
+      return `<span class="ngplus-grade-pill on">✅ GRADE ${g}（${list.length}/3）：${labels}</span>`;
     }).join("");
 
     if (this.els.ngplusModalTitle) {
@@ -2791,8 +2810,8 @@ window.SFTW.Renderer = {
     }
     if (this.els.ngplusSummary) {
       this.els.ngplusSummary.innerHTML = `
-        <div class="ngplus-info-row"><strong>🏭 外婆工廠 GRADE（完整保留並持續生效）：</strong><div class="ngplus-grade-list">${factoryListHtml}</div></div>
-        <div class="ngplus-info-row"><strong>💰 啟動資金：</strong>${estCarryGold.toLocaleString()} G ｜ <strong>🧪 保留共享 PP：</strong>${carryPP.toLocaleString()} PP ｜ <strong>💀 全員駕駛員擊破數：</strong>100% 繼承</div>
+        <div class="ngplus-info-row"><strong>🏭 外婆工廠 GRADE（完整保留生效，第 ${nextRound} 周目每階開放選至 ${nextMaxPerGrade}/3 項）：</strong><div class="ngplus-grade-list">${factoryListHtml}</div></div>
+        <div class="ngplus-info-row"><strong>💰 啟動資金：</strong>${estCarryGold.toLocaleString()} G ｜ <strong>🧪 繼承 20% 總 PP：</strong>${carryPP.toLocaleString()} PP（累計 ${totalPpEarned.toLocaleString()} × 20%）｜ <strong>💀 全員擊破數：</strong>100% 繼承</div>
       `;
     }
 

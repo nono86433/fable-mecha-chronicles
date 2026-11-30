@@ -3,19 +3,21 @@
  * ------------------------------------------------------------
  * 工廠規則：
  * - 全隊共用 PP 池（擊破敵軍獲得：小兵 +10、小王 +40、大王 +80、第 25 話外婆 P2 +150）
- * - 每個 GRADE 階段僅能 3 選 1（須依序解鎖 GRADE 1 → 2 → 3 → 4）
- * - 二周目（下一輪 NG+）保留已選擇之 GRADE 項目且持續生效！
+ * - 第 1 周目每個 GRADE 階段 3 選 1（須依序解鎖 GRADE 1 → 2 → 3 → 4）
+ * - 二周目（下一輪 NG+）保留已選擇之 GRADE 項目且持續生效，同時繼承累計總 PP 的 20%！
+ * - 每多 1 周目，每個 GRADE 階段開放多解鎖 1 個選項（第 2 周目可選 2/3、第 3 周目以上可買滿 3/3 共 12/12 全體生效！）
  *
  * 強化零件規則：
  * - 每台機體擁有 2 個強化零件插槽（整備室自由裝卸；同機不可裝兩顆同名零件）
  * - 糖果兄妹（hansel / gretel）共享插槽；小紅帽一號機→二號機自動繼承
- * - 1～10 話小怪追加基礎零件掉落、11～20 話小怪追加進階零件掉落，加上全 29 關大小王掉落，單輪產出充裕！
+ * - 第 1～5 話僅由 BOSS（大王／小王）掉落基礎零件；第 6～10 話小怪追加基礎零件、11～20 話小怪追加進階零件，加上全 29 關大小王掉落（單輪 A／B 線各 50 件，全 29 關共 61 處）
  * - 通關一輪後開啟二周目時，可挑選最多 2 個強化零件帶入下一輪開局！
  */
 window.SFTW = window.SFTW || {};
 
 window.SFTW.MAX_PART_SLOTS = 2;
 window.SFTW.NGPLUS_CARRY_PARTS_LIMIT = 2;
+window.SFTW.NGPLUS_PP_CARRY_RATE = 0.20; // 二周目以上繼承累計總 PP 的 20%
 
 window.SFTW.PPConfig = {
   gruntKill: 10,
@@ -385,29 +387,25 @@ window.SFTW.PartsOrder = Object.keys(window.SFTW.PartsCatalog);
 
 /**
  * 全 29 關敵機強化零件掉落表（stageKey -> { [enemyUnitId]: partId }）
- * - 1～10 話：除 BOSS 掉落外，每話皆有 1 隻小怪攜帶【🟢 基礎零件】
+ * - 1～5 話：僅由 BOSS（大王／小王）掉落【🟢 基礎零件】（小怪不掉落）
+ * - 6～10 話：除 BOSS 掉落外，每話皆有 1 隻小怪攜帶【🟢 基礎零件】
  * - 11～20 話：除 BOSS 掉落外，每話皆有 1 隻小怪攜帶【🔵 進階零件】
  * - 21～25 話：大王／小王掉落【🟣 稀有】與【🟡 傳說】零件（二階段 BOSS 僅於 Phase 2 掉落）
  */
 window.SFTW.StagePartDrops = {
   "1": {
-    u_wolf_b: "granny_thermos",
     u_wolf_boss: "granny_thermos"
   },
   "2": {
-    u2_demo_1: "hunter_scope",
     u2_boss: "steel_patch"
   },
   "3": {
-    u3_w3: "steel_patch",
     u3_subboss_witch: "hunter_scope"
   },
   "4": {
-    u4_c1: "slip_insole",
     u4_boss_wolf: "cocoa_can"
   },
   "5": {
-    u5_w2: "cocoa_can",
     u5_subboss_witch: "hunter_scope",
     u5_mainboss_wolf: "turbo_broom"
   },
