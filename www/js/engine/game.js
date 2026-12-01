@@ -3470,9 +3470,19 @@ window.SFTW.Game = {
             window.SFTW.Renderer.els.intermissionContent.scrollTop = 0;
           }
         },
+        onOpenPilotTraining: (uid) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.tab = "factory";
+          this.intermissionState.factorySubTab = "training";
+          if (uid) this.intermissionState.selectedSkillPilotId = uid;
+          this.renderIntermissionView();
+          if (window.SFTW.Renderer.els.intermissionContent) {
+            window.SFTW.Renderer.els.intermissionContent.scrollTop = 0;
+          }
+        },
         onSelectFactorySubTab: (sub) => {
           window.SFTW.AudioAdapter.playClick();
-          this.intermissionState.factorySubTab = (sub === "skills") ? "skills" : "grades";
+          this.intermissionState.factorySubTab = (sub === "skills" || sub === "training") ? sub : "grades";
           this.renderIntermissionView();
         },
         onSelectSkillPilot: (uid) => {
@@ -3490,6 +3500,21 @@ window.SFTW.Game = {
           window.SFTW.AudioAdapter.playClick();
           this.intermissionState.skillCategoryFilter = cat || "all";
           this.renderIntermissionView();
+        },
+        onTrainPilotStat: (pilotId, statKey) => {
+          const contentEl = window.SFTW.Renderer.els.intermissionContent;
+          const prevScroll = contentEl ? contentEl.scrollTop : 0;
+          const res = window.SFTW.Campaign.trainPilotStat(pilotId, statKey);
+          if (res && res.ok) {
+            window.SFTW.AudioAdapter.playUpgrade();
+            const tpl = window.SFTW.getActiveTemplate ? window.SFTW.getActiveTemplate(pilotId) : (window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[pilotId]);
+            const pName = tpl ? tpl.pilotName : pilotId;
+            window.SFTW.Renderer.showSaveToast(`💪 【${pName}】${res.statIcon} ${res.statLabel} +${res.gained}（${res.before} → ${res.after}）！剩餘 ${res.remainingPP.toLocaleString()} PP`);
+            this.renderIntermissionView();
+            if (contentEl) contentEl.scrollTop = prevScroll;
+          } else if (res && res.reason) {
+            window.SFTW.Renderer.showSaveToast(`⚠️ ${res.reason}`);
+          }
         },
         onBuyCommonSkill: (pilotId, skillId, replaceSlotIdx) => {
           const res = window.SFTW.Campaign.buyCommonSkill(pilotId, skillId, replaceSlotIdx);

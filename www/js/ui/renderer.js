@@ -2357,12 +2357,15 @@ window.SFTW.Renderer = {
       return;
     }
 
-    // 分頁：🏭 外婆的秘密工廠（雙子分頁：① 系統 GRADE 提升 1～4 ｜ ② ⭐ PP 技能研習，同消耗共享 PP）
+    // 分頁：🏭 外婆的秘密工廠（三子分頁：① 系統 GRADE 提升 1～4 ｜ ② ⭐ PP 技能研習 ｜ ③ 💪 駕駛員能力養成，同消耗共享 PP）
     if (activeTab === "factory") {
-      const factorySubTab = (factoryState && factoryState.subTab === "skills") ? "skills" : "grades";
+      const factorySubTab = (factoryState && (factoryState.subTab === "skills" || factoryState.subTab === "training"))
+        ? factoryState.subTab
+        : "grades";
       const unlockedOptCnt = Campaign.getUnlockedFactoryOptionCount ? Campaign.getUnlockedFactoryOptionCount() : 0;
       const everUnlockedOptCnt = Campaign.getEverUnlockedFactoryOptions ? Campaign.getEverUnlockedFactoryOptions().size : unlockedOptCnt;
       const commonSkillTotal = (window.SFTW.CommonSkillsOrder || Object.keys(window.SFTW.CommonSkills || {})).length;
+      const trainCfg = window.SFTW.PilotTrainingConfig || { cost: 100, gain: 5, maxStat: window.SFTW.MAX_PILOT_STAT || 400 };
 
       const subTabsBarHtml = `
         <div class="factory-subtabs-bar">
@@ -2374,6 +2377,10 @@ window.SFTW.Renderer = {
             <button type="button" class="factory-subtab-btn ${factorySubTab === "skills" ? "active" : ""}" data-fsub="skills" role="tab" aria-selected="${factorySubTab === "skills"}">
               <span>⭐ PP 技能研習</span>
               <span class="factory-subtab-meta">${commonSkillTotal} 種共通技能｜每人 6 格</span>
+            </button>
+            <button type="button" class="factory-subtab-btn ${factorySubTab === "training" ? "active" : ""}" data-fsub="training" role="tab" aria-selected="${factorySubTab === "training"}">
+              <span>💪 駕駛員能力養成</span>
+              <span class="factory-subtab-meta">${trainCfg.cost} PP → 六維 +${trainCfg.gain}</span>
             </button>
           </div>
           <div class="factory-pp-pill">🧪 目前共享 PP：<strong>${pp.toLocaleString()} PP</strong></div>
@@ -2389,6 +2396,151 @@ window.SFTW.Renderer = {
           });
         });
       };
+
+      // 子分頁 3：💪 駕駛員能力養成（消耗 100 PP → 指定六維屬性 +5，上限 400）
+      if (factorySubTab === "training") {
+        const activePilotId = (factoryState && factoryState.selectedPilotId && roster.includes(factoryState.selectedPilotId))
+          ? factoryState.selectedPilotId
+          : (roster[0] || "redhood");
+        const activeTpl = window.SFTW.getActiveTemplate(activePilotId);
+        const activeEff = Campaign.getEffectiveStats(activePilotId);
+        const statMetaList = window.SFTW.PilotStatMeta || [];
+        const activeStats = activeEff.pilotStats || {};
+        const activeTrained = activeEff.trainedStats || (Campaign.getPilotTrainedStats ? Campaign.getPilotTrainedStats(activePilotId) : {});
+        const totalTrainedPts = Object.values(activeTrained).reduce((s, v) => s + (Number(v) || 0), 0);
+        const totalStatSum = statMetaList.reduce((s, m) => s + (Number(activeStats[m.key]) || 0), 0);
+        const maxStat = trainCfg.maxStat || window.SFTW.MAX_PILOT_STAT || 400;
+
+        // 左欄：選擇駕駛員清單
+        const pilotListHtml = roster.map(id => {
+          const t = window.SFTW.getActiveTemplate(id);
+          if (!t) return "";
+          const e = Campaign.getEffectiveStats(id);
+          const tr = e.trainedStats || {};
+          const trSum = Object.values(tr).reduce((s, v) => s + (Number(v) || 0), 0);
+          const aceTag = e.isAce ? ` <span class="fskill-ace-tag">👑</span>` : "";
+          return `
+            <button type="button" class="factory-pilot-btn ${id === activePilotId ? "active" : ""}" data-skill-pilot="${id}">
+              <div class="factory-pilot-thumb">${window.SFTW.getPilotSvg(t.spriteId)}</div>
+              <div class="factory-pilot-meta">
+                <div class="factory-pilot-name">${t.pilotName}${aceTag}</div>
+                <div class="factory-pilot-sub">Lv.${e.level}｜${t.mechName}</div>
+              </div>
+              <span class="factory-pilot-count ${trSum > 0 ? "some" : ""}">${trSum > 0 ? `+${trSum}` : "+0"}</span>
+            </button>
+          `;
+        }).join("");
+
+        // 右欄：6 條六維屬性養成列
+        const statRowsHtml = statMetaList.map(m => {
+          const curVal = Math.floor(activeStats[m.key] || 100);
+          const trainedVal = Math.floor(activeTrained[m.key] || 0);
+          const baseVal = Math.max(0, curVal - trainedVal);
+          const isMax = curVal >= maxStat;
+          const gainAmt = Math.min(trainCfg.gain, Math.max(0, maxStat - curVal));
+          const nextVal = curVal + gainAmt;
+          const canTrain = !isMax && pp >= trainCfg.cost;
+          const basePct = Math.min(100, (baseVal / maxStat) * 100);
+          const trainedPct = Math.min(100 - basePct, (trainedVal / maxStat) * 100);
+          const btnText = isMax
+            ? `★ 已達上限 ${maxStat}`
+            : (!canTrain
+              ? `🧪 PP 不足（${trainCfg.cost} PP）`
+              : `💪 提升 +${gainAmt}（${trainCfg.cost} PP）`);
+
+          return `
+            <div class="ftrain-stat-row ${isMax ? "is-max" : ""}">
+              <div class="ftrain-stat-head">
+                <div class="ftrain-stat-name">${m.icon || "💪"} ${m.label}</div>
+                <div class="ftrain-stat-desc">${m.desc}</div>
+              </div>
+              <div class="ftrain-stat-mid">
+                <div class="ftrain-stat-nums">
+                  <span class="ftrain-cur-val">${curVal}${isMax ? ` <span class="ftrain-max-tag">MAX</span>` : ` <span class="ftrain-next-arrow">→ ${nextVal}</span>`}</span>
+                  <span class="ftrain-sub-meta">上限 ${maxStat}${trainedVal > 0 ? ` ｜ <strong class="ftrain-bonus-tag">PP 養成 +${trainedVal}</strong>` : ""}</span>
+                </div>
+                <div class="ftrain-bar-track" aria-label="${m.label} ${curVal}/${maxStat}">
+                  <div class="ftrain-bar-base" style="width:${basePct.toFixed(1)}%"></div>
+                  <div class="ftrain-bar-trained" style="left:${basePct.toFixed(1)}%;width:${trainedPct.toFixed(1)}%"></div>
+                </div>
+              </div>
+              <button type="button" class="ftrain-buy-btn" data-train-stat="${m.key}" ${canTrain ? "" : "disabled"}>
+                ${btnText}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        const twinStatNote = (activeTpl && activeTpl.transformPair)
+          ? `<div class="fskill-twin-banner">🔄 糖果屋兄妹（漢賽爾／葛蕾特）保有各自獨立的六維數值，可分別針對哥哥（防禦／格鬥）與妹妹（迴避／射擊）精準強化！</div>`
+          : "";
+
+        container.innerHTML = `
+          <div class="factory-shell">
+            ${subTabsBarHtml}
+            <div class="factory-banner factory-train-banner">
+              <div>
+                <div class="factory-banner-title">💪 駕駛員能力養成（與系統 GRADE、技能研習共用共享 PP・每次 ${trainCfg.cost} PP → 六維 +${trainCfg.gain}）</div>
+                <div class="factory-banner-sub">消耗全隊共享 PP 自由鍛鍊任一駕駛員的 <strong>格鬥／射擊／迴避／命中／防禦／技量</strong> 六項屬性（單項上限 <strong>${maxStat}</strong>），強化結果立即生效於全場戰鬥！進入下一周目時屬性與等級將重置並透過滾雪球繼承總 PP 重新配點。</div>
+              </div>
+            </div>
+            <div class="factory-skill-layout">
+              <div class="factory-pilot-list">
+                <div class="inspect-section-title" style="margin-top:0;">選擇要養成的駕駛員</div>
+                ${pilotListHtml}
+              </div>
+              <div class="factory-skill-detail">
+                <div class="fskill-pilot-header">
+                  <div class="inspect-avatar pilot zoomable-thumb" data-zoom-title="${activeTpl ? activeTpl.pilotName : activePilotId}" data-zoom-src="${activeTpl ? window.SFTW.getPilotImagePath(activeTpl.spriteId) : ""}" title="點擊放大駕駛員立繪">
+                    ${activeTpl ? window.SFTW.getPilotSvg(activeTpl.spriteId) : ""}
+                    <span class="zoom-badge-corner">🔍</span>
+                  </div>
+                  <div class="fskill-pilot-header-info">
+                    <div class="fskill-pilot-header-name">
+                      ${activeTpl ? activeTpl.pilotName : activePilotId}
+                      <span class="fskill-pilot-lv">Lv.${activeEff.level}</span>
+                      ${activeEff.isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}
+                      <span class="ftrain-summary-pill">PP 養成累計 +${totalTrainedPts}</span>
+                    </div>
+                    <div class="fskill-pilot-header-sub">搭乘機體：${activeTpl ? activeTpl.mechName : ""} ｜ 六維總和 <strong>${totalStatSum}</strong> / ${maxStat * 6} ｜ 單次強化：<strong>${trainCfg.cost} PP → +${trainCfg.gain}</strong></div>
+                    <div class="ftrain-legend-row">
+                      <span><i class="ftrain-dot base"></i> 基礎＋升級屬性</span>
+                      <span><i class="ftrain-dot trained"></i> PP 能力養成加成</span>
+                    </div>
+                  </div>
+                </div>
+                ${twinStatNote}
+                <div class="inspect-section-title" style="margin:4px 0 4px;">📊 六維能力強化面板（單項上限 ${maxStat}）</div>
+                <div class="ftrain-stats-list">${statRowsHtml}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        bindSubTabClicks();
+        container.querySelectorAll("[data-skill-pilot]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (handlers && handlers.onSelectSkillPilot) {
+              handlers.onSelectSkillPilot(btn.dataset.skillPilot);
+            }
+          });
+        });
+        container.querySelectorAll("[data-train-stat]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (btn.disabled) return;
+            if (handlers && handlers.onTrainPilotStat) {
+              handlers.onTrainPilotStat(activePilotId, btn.dataset.trainStat);
+            }
+          });
+        });
+        container.querySelectorAll(".zoomable-thumb").forEach(el => {
+          el.addEventListener("click", () => {
+            window.SFTW.AudioAdapter.playClick();
+            this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+          });
+        });
+        return;
+      }
 
       // 子分頁 2：⭐ PP 技能研習（與系統 GRADE 共用共享 PP，內嵌左右兩欄直接購買／覆蓋取代）
       if (factorySubTab === "skills") {
@@ -2906,7 +3058,10 @@ window.SFTW.Renderer = {
               <div class="pilot-common-skills-note">※ 共通技能裝上後不可拆除；點擊任一技能格或上方按鈕可直達【🏭 外婆工廠 → PP 技能研習】進行習得或覆蓋取代（跨周目重置）。</div>
             </div>
             <div class="pilot-stats-section">
-              <div class="inspect-section-title" style="margin:0 0 6px;">駕駛員六維屬性（上限 400）</div>
+              <div class="pilot-skills-head" style="margin-bottom:6px;">
+                <div class="inspect-section-title" style="margin:0;">駕駛員六維屬性（上限 400）</div>
+                <button type="button" class="btn-open-skill-shop btn-open-train-shop" data-train-uid="${id}" title="前往外婆工廠【駕駛員能力養成】分頁消耗 PP 提升六維">💪 前往工廠養成六維</button>
+              </div>
               ${this.buildPilotSixStatsHtml(eff.pilotStats)}
             </div>
             <div class="pilot-spirits-section">
@@ -2954,6 +3109,13 @@ window.SFTW.Renderer = {
             const slotRaw = btn.dataset.skillSlot;
             const slotIdx = (slotRaw !== undefined && slotRaw !== "") ? Number(slotRaw) : null;
             handlers.onOpenCommonSkillShop(btn.dataset.skillUid, slotIdx);
+          }
+        });
+      });
+      container.querySelectorAll("[data-train-uid]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (handlers && handlers.onOpenPilotTraining) {
+            handlers.onOpenPilotTraining(btn.dataset.trainUid);
           }
         });
       });

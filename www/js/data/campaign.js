@@ -6,14 +6,19 @@ window.SFTW = window.SFTW || {};
 window.SFTW.MAX_PILOT_STAT = 400;
 window.SFTW.MAX_PILOT_LEVEL = 30;
 window.SFTW.EXP_PER_LEVEL = 500;
+window.SFTW.PilotTrainingConfig = {
+  cost: 100,
+  gain: 5,
+  maxStat: 400
+};
 
 window.SFTW.PilotStatMeta = [
-  { key: "melee",    label: "格鬥", desc: "提高近戰武器的攻擊效益" },
-  { key: "shooting", label: "射擊", desc: "提高遠程武器的攻擊效益" },
-  { key: "evasion",  label: "迴避", desc: "與機體運動性合併，提高迴避率" },
-  { key: "accuracy", label: "命中", desc: "與機體命中合併，提高命中率" },
-  { key: "defense",  label: "防禦", desc: "受攻擊時減輕傷害" },
-  { key: "skill",    label: "技量", desc: "高於敵方技量時提高爆擊率" }
+  { key: "melee",    icon: "⚔️", label: "格鬥", desc: "提高近戰武器的攻擊效益" },
+  { key: "shooting", icon: "🔫", label: "射擊", desc: "提高遠程武器的攻擊效益" },
+  { key: "evasion",  icon: "💨", label: "迴避", desc: "與機體運動性合併，提高迴避率" },
+  { key: "accuracy", icon: "🎯", label: "命中", desc: "與機體命中合併，提高命中率" },
+  { key: "defense",  icon: "🛡️", label: "防禦", desc: "受攻擊時減輕傷害" },
+  { key: "skill",    icon: "⚡", label: "技量", desc: "高於敵方技量時提高爆擊率" }
 ];
 
 window.SFTW.TOTAL_CAMPAIGN_STAGES = 26; // 全長篇戰役：一周目 1～25 話（含 11～14 話 A/B 分支），二周目以上解鎖第 26 話真結局（賣火柴的小女孩）！
@@ -487,6 +492,9 @@ window.SFTW.Campaign = {
       maxSp: tpl ? tpl.maxSp : 60,
       stats: tpl && tpl.pilotStats ? { ...tpl.pilotStats } : {
         melee: 120, shooting: 120, evasion: 120, accuracy: 120, defense: 120, skill: 120
+      },
+      trainedStats: {
+        melee: 0, shooting: 0, evasion: 0, accuracy: 0, defense: 0, skill: 0
       }
     };
   },
@@ -825,7 +833,8 @@ window.SFTW.Campaign = {
             exp: clampedLv >= maxLv ? 0 : (oldP.exp || 0),
             kills: typeof oldP.kills === "number" ? Math.max(0, oldP.kills) : 0,
             maxSp: oldP.maxSp || defP.maxSp,
-            stats: { ...defP.stats, ...oldP.stats }
+            stats: { ...defP.stats, ...oldP.stats },
+            trainedStats: { ...defP.trainedStats, ...(oldP.trainedStats && typeof oldP.trainedStats === "object" ? oldP.trainedStats : {}) }
           };
         } else {
           this.data.pilots[id] = defP;
@@ -1613,6 +1622,67 @@ window.SFTW.Campaign = {
       cost,
       remainingPP: this.getPP(),
       slots: slots.slice()
+    };
+  },
+
+  // ==================== 💪 駕駛員六維屬性 PP 養成（100 PP → 指定六維 +5，上限 400） ====================
+  getPilotTrainedStats(templateId) {
+    if (!this.data) this.load();
+    const key = String(templateId || "").startsWith("redhood") ? "redhood" : templateId;
+    const p = this.getPilotProgress(key);
+    const base = { melee: 0, shooting: 0, evasion: 0, accuracy: 0, defense: 0, skill: 0 };
+    if (!p.trainedStats || typeof p.trainedStats !== "object") {
+      p.trainedStats = { ...base };
+    }
+    return { ...base, ...p.trainedStats };
+  },
+
+  trainPilotStat(templateId, statKey) {
+    if (!this.data) this.load();
+    const meta = (window.SFTW.PilotStatMeta || []).find(m => m.key === statKey);
+    if (!meta) return { ok: false, reason: "無效的屬性項目！" };
+    const key = String(templateId || "").startsWith("redhood") ? "redhood" : templateId;
+    const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[key];
+    if (!tpl || tpl.faction !== "player") return { ok: false, reason: "找不到該我方駕駛員！" };
+
+    const cfg = window.SFTW.PilotTrainingConfig || { cost: 100, gain: 5, maxStat: window.SFTW.MAX_PILOT_STAT || 400 };
+    const cost = Math.max(1, Math.floor(cfg.cost || 100));
+    const gain = Math.max(1, Math.floor(cfg.gain || 5));
+    const maxStat = Math.max(1, Math.floor(cfg.maxStat || window.SFTW.MAX_PILOT_STAT || 400));
+
+    const p = this.getPilotProgress(key);
+    if (!p.stats) p.stats = this.buildDefaultPilotState(key).stats;
+    if (!p.trainedStats || typeof p.trainedStats !== "object") {
+      p.trainedStats = { melee: 0, shooting: 0, evasion: 0, accuracy: 0, defense: 0, skill: 0 };
+    }
+
+    const before = Math.floor(p.stats[statKey] || 100);
+    if (before >= maxStat) {
+      return { ok: false, reason: `【${meta.label}】已達上限 ${maxStat}！` };
+    }
+    if (this.getPP() < cost) {
+      return { ok: false, reason: `PP 不足！（需要 ${cost} PP，目前僅有 ${this.getPP()} PP）` };
+    }
+
+    const after = Math.min(maxStat, before + gain);
+    const actualGain = after - before;
+    p.stats[statKey] = after;
+    p.trainedStats[statKey] = (p.trainedStats[statKey] || 0) + actualGain;
+    this.data.pp = Math.max(0, this.getPP() - cost);
+    this.save();
+
+    return {
+      ok: true,
+      pilotId: key,
+      statKey,
+      statLabel: meta.label,
+      statIcon: meta.icon || "💪",
+      before,
+      after,
+      gained: actualGain,
+      cost,
+      remainingPP: this.getPP(),
+      trainedStats: { ...p.trainedStats }
     };
   },
 
@@ -2456,6 +2526,10 @@ window.SFTW.Campaign = {
       critBonusPct,
       fullBonusId,
       pilotStats: { ...pilot.stats },
+      trainedStats: {
+        melee: 0, shooting: 0, evasion: 0, accuracy: 0, defense: 0, skill: 0,
+        ...(pilot.trainedStats && typeof pilot.trainedStats === "object" ? pilot.trainedStats : {})
+      },
       upgrades: { ...up }
     };
   },
