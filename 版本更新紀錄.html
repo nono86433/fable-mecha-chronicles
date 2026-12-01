@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v5.2</strong>（2026-12-01） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v6.0</strong>（2026-12-01） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 A 路線全 25 話通關報告</a>
     </p>
@@ -320,18 +320,18 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v5.2</span>
-      <div class="k-sub">2026-12-01 第 26 話平衡調校</div>
+      <span class="k-num" style="color: var(--gold-light);">v6.0</span>
+      <div class="k-sub">2026-12-01 角色特技＆PP共通技能大改版</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">13 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v5.2 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">14 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.0 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
-      <span class="k-num" style="color: var(--green-light);">30 關 / 16 駕駛員</span>
-      <div class="k-sub">7 大生態 HD 地磚・15改神匠・二周目真結局</div>
+      <span class="k-num" style="color: var(--green-light);">30 關 / 16 專屬技 / 12 共通技</span>
+      <div class="k-sub">24 種零件・6格技能槽・滾雪球多周目</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--purple);">
       <span class="k-label">一鍵安全復原機制</span>
@@ -343,14 +343,38 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (13)</button>
-      <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (6)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (14)</button>
+      <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (7)</button>
       <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (7)</button>
     </div>
-    <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：真結局、賣火柴、15改、外婆、神匠）..." oninput="applyFilters()" />
+    <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v6.0 -->
+    <article class="release-card major" data-type="major">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill major">v6.0</span>
+          <span class="rel-name">16 位主角固有專屬特技・6 格 PP 共通技能系統・嚴格加法 PP 經濟與 3 件資源神裝・滾雪球多周目與階梯零件繼承</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-01</span>
+          <span class="tag-code">Tag: v6.0</span>
+          <button class="copy-btn" onclick="copyRollback('v6.0', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        全新大版本里程碑（與 <code>v5.2</code> 乾淨切割以便隨時還原）！全面開啟駕駛員「<strong>1 格固有專屬特殊技能 ＋ 6 格 PP 共通技能槽</strong>」深度養成體系，導入援護防禦、先制反擊、玻璃殘影、打帶跑、底力等正統機戰被動機制；同步上調基礎 PP 獲取量、新增零損通關 +50 PP、3 件資金／PP 資源強化零件與 3 位角色 ACE 擴充（嚴格採加法疊加防爆脹），並將多周目全面升級為「正統機戰滾雪球（20%→50%→80%）＋階梯零件攜帶上限（2→4→6→8→10 件）」！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">專屬特技</span><div>新增 <code>www/js/data/pilotSkills.js</code>，為全 <strong>16 位我方主角</strong>配置獨有天生特殊技能：包含小紅帽【紅蓮意志】、皮諾丘【誠實木工魂】、豬三弟【耐震壁壘 350 固定護盾】、稻草人【智慧弱點解析＋PP+15%】、錫鐵人【炙熱援護心・援護防禦】、膽小獅【覺醒獅吼】、灰姑娘【午夜幻影步・18% 玻璃殘影】、豬大哥【還債求生術＋資金+15%】、睡美人【淺眠再生】、豬二哥【森林狂斧】、白雪【魔鏡折射盾＋PP+15%】、愛麗絲【懷錶先機・35% 先制反擊】、人魚【治癒潮汐曲光環】、漢賽爾／葛蕾特雙核變形專屬特技，以及外婆【百年宗師威】。</div></li>
+        <li><span class="cat-badge cat-feat">6格共通技</span><div>開啟每位駕駛員 <strong>6 格 PP 共通技能槽</strong>（糖果屋兄妹共用、小紅帽換乘共用），上架 <strong>12 項實用共通技能</strong>（賞金獵人、戰術採集、王牌速成 50→40 殺、底力、破甲打擊、打帶跑、衝刺、見切、堅壁防護、反擊專家、集中力、SP 上限提升）；比照正統機戰規則<strong>裝上後不可拆除、但可隨時以新技能覆蓋取代</strong>，並於整備室實作專屬「⭐ PP 共通技能研習彈窗」與戰場資訊卡同步顯示。</div></li>
+        <li><span class="cat-badge cat-feat">PP＆零件＆ACE</span><div>基礎擊破 PP 全面上調 +50%（小兵 <code>15</code>／小王 <code>60</code>／大王 <code>120</code>／外婆P2 <code>250</code>／賣火柴P2 <code>350</code>），新增<strong>單關零損機通關獎勵 +50 PP</strong>（取消宿敵 PP）；強化零件擴充至 <strong>24 種</strong>（新增 🔵 <code>戰術黑盒記錄器</code> PP+25%、🟣 <code>格林皇家商會徽章</code> 資金+25%/PP+20%、🟡 <code>紅豆湯帝國特許狀</code> 全傷+6%/資金+30%/PP+30%）；擴充稻草人（+30% PP）、錫鐵人（通關 +80 PP）、豬大哥（+20% PP）三位 ACE 能力，所有擊破資金與 PP 嚴格採<strong>加法疊加</strong>（極限封頂 2.25× 不暴衝）。</div></li>
+        <li><span class="cat-badge cat-feat">滾雪球多周目</span><div>升級多周目繼承規則：共通技能<strong>不跨周目保留</strong>（每輪重置重新配裝），資金與 PP 改採正統機戰<strong>滾雪球繼承上一輪總可用</strong>——<strong>2 周目 20% → 3 周目 50% → 4 周目以上 80%</strong>；強化零件攜帶上限改採<strong>每多一周目 +2 件階梯遞增</strong>（1→2周目 <strong>2 件</strong>、2→3周目 <strong>4 件</strong>、3→4周目 <strong>6 件</strong>、4→5周目 <strong>8 件</strong>、5→6周目以上封頂 <strong>10 件</strong>）！</div></li>
+      </ul>
+    </article>
 
     <!-- v5.2 -->
     <article class="release-card" data-type="patch">

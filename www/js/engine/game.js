@@ -1280,7 +1280,18 @@ window.SFTW.Game = {
     unit.spiritQuotes = { ...fresh.spiritQuotes };
     unit.weapons = fresh.weapons.map(w => ({ ...w }));
     unit.defeatQuote = fresh.defeatQuote;
+    unit.personalSkill = fresh.personalSkill || null;
+    unit.commonSkills = Array.isArray(fresh.commonSkills) ? fresh.commonSkills.slice() : (unit.commonSkills || []);
     unit.justSpawned = true;
+
+    // 🍪🍬 漢賽爾 ⇄ 葛蕾特固有專屬特技：雙核變形切換觸發當回合增益！
+    if (nextId === "gretel") {
+      unit.tempEvadeBonus = Math.max(unit.tempEvadeBonus || 0, 10);
+      R.addLog(`🍪 【焦糖裝甲層】切換為葛蕾特：本回合迴避率 +10%！`, false);
+    } else if (nextId === "hansel") {
+      unit.tempDmgTakenPct = Math.min(unit.tempDmgTakenPct || 0, -0.10);
+      R.addLog(`🍬 【糖分疾走】切換為漢賽爾：本回合所受傷害 -10%！`, false);
+    }
 
     if (window.SFTW.Campaign) {
       window.SFTW.Campaign.discoverUnit(nextId);
@@ -1296,10 +1307,33 @@ window.SFTW.Game = {
   },
 
   enterMoveMode(unit) {
-    const reachable = window.SFTW.Grid.getReachableTiles(this.state.stage, this.state.units, unit);
+    let reachable = window.SFTW.Grid.getReachableTiles(this.state.stage, this.state.units, unit);
+    if (unit.hitAndAwayPending && unit.hitAndAwayMoveCap > 0) {
+      const origMove = unit.move;
+      unit.move = Math.min(origMove, unit.hitAndAwayMoveCap);
+      reachable = window.SFTW.Grid.getReachableTiles(this.state.stage, this.state.units, unit);
+      unit.move = origMove;
+    }
     this.state.mode = "moving";
     this.state.highlights = { move: reachable, enemyMove: [], attack: [], targets: [], threat: [] };
     this.refreshUI();
+
+    if (unit.hitAndAwayPending) {
+      const capTxt = unit.hitAndAwayMoveCap > 0 ? `（最多 ${unit.hitAndAwayMoveCap} 格）` : "";
+      window.SFTW.Renderer.renderCommands(`🏃 打帶跑！點擊藍格再移動${capTxt}或直接待機`, [
+        {
+          label: "⏸️ 不再移動・結束行動",
+          cls: "cancel-btn",
+          onClick: () => {
+            window.SFTW.AudioAdapter.playClick();
+            unit.hitAndAwayPending = false;
+            unit.hitAndAwayMoveCap = 0;
+            this.finishUnitTurn(unit);
+          }
+        }
+      ]);
+      return;
+    }
 
     window.SFTW.Renderer.renderCommands("請點擊藍色格子移動", [
       {
@@ -1313,18 +1347,55 @@ window.SFTW.Game = {
     ]);
   },
 
+  /**
+   * 檢查是否可觸發【🏃 打帶跑】或【🍬 糖分疾走】（未移動即攻擊／修理後再移動一次）
+   */
+  tryEnterHitAndAway(unit, actionType = "attack") {
+    if (!unit || unit.faction !== "player" || unit.hp <= 0) return false;
+    if (unit.movedThisTurn || unit.usedHitAndAwayThisTurn) return false;
+    const spProf = window.SFTW.getUnitSkillProfile ? window.SFTW.getUnitSkillProfile(unit) : null;
+    if (!spProf || !spProf.eff) return false;
+    let canTrigger = false;
+    let moveCap = 0;
+    let skillTitle = "";
+    if (spProf.eff.hitAndAway && (actionType === "attack" || actionType === "repair")) {
+      canTrigger = true;
+      moveCap = 0; // 全額移動力
+      skillTitle = "🏃 打帶跑";
+    } else if (spProf.eff.hitAndAwayMaxSteps > 0 && actionType === "attack") {
+      canTrigger = true;
+      moveCap = spProf.eff.hitAndAwayMaxSteps;
+      skillTitle = "🍬 糖分疾走";
+    }
+    if (!canTrigger) return false;
+    unit.usedHitAndAwayThisTurn = true;
+    unit.hitAndAwayPending = true;
+    unit.hitAndAwayMoveCap = moveCap;
+    this.state.selectedUnitId = unit.id;
+    window.SFTW.Renderer.addLog(`${skillTitle}發動！【${unit.pilotName}】可於行動後再移動一次！`, true);
+    this.enterMoveMode(unit);
+    return true;
+  },
+
   async executeMove(unit, x, y) {
+    const isHitAndAwayMove = !!unit.hitAndAwayPending;
     if (x === unit.x && y === unit.y) {
+      if (isHitAndAwayMove) {
+        unit.hitAndAwayPending = false;
+        unit.hitAndAwayMoveCap = 0;
+        this.finishUnitTurn(unit);
+        return;
+      }
       this.openUnitMenu(unit);
       return;
     }
-    this.state.moveBackup = { x: unit.x, y: unit.y };
+    this.state.moveBackup = isHitAndAwayMove ? null : { x: unit.x, y: unit.y };
     unit.x = x;
     unit.y = y;
     unit.hasMoved = true;
     unit.movedThisTurn = true;
     window.SFTW.AudioAdapter.playMove();
-    window.SFTW.Renderer.addLog(`${unit.pilotName} 移動至 (${x + 1}, ${y + 1})。`);
+    window.SFTW.Renderer.addLog(`${unit.pilotName}${isHitAndAwayMove ? "（打帶跑）" : ""} 移動至 (${x + 1}, ${y + 1})。`);
 
     // 檢查是否踏入特定區域觸發增援或換乘事件（觸發後鎖定本次移動不可撤銷）
     const triggered = await this.checkReinforcements("onEnterArea", { unit, x, y });
@@ -1335,6 +1406,12 @@ window.SFTW.Game = {
       const selectedNow = this.state.units.find(u => u.id === this.state.selectedUnitId && u.hp > 0);
       nextActive = aliveCurrent || selectedNow || unit;
       this.state.selectedUnitId = nextActive.id;
+    }
+    if (isHitAndAwayMove) {
+      unit.hitAndAwayPending = false;
+      unit.hitAndAwayMoveCap = 0;
+      this.finishUnitTurn(nextActive);
+      return;
     }
     this.openUnitMenu(nextActive);
   },
@@ -1403,6 +1480,22 @@ window.SFTW.Game = {
     R.addLog(`🔧 ${healer.pilotName}（Lv.${healer.level}）使用【現場應急木工修理】為 ${target.pilotName} 恢復 ${actualHeal} HP（${target.hp}/${target.maxHp}）！`, true);
     if (window.SFTW.Campaign) window.SFTW.Campaign.recordRepairAction();
 
+    // 🔧 皮諾丘【誠實木工魂】＆ 🎵 人魚公主【治癒潮汐曲】修理後觸發
+    const healerSk = (window.SFTW.getUnitSkillProfile ? window.SFTW.getUnitSkillProfile(healer) : null);
+    if (healerSk && healerSk.eff) {
+      if (healerSk.eff.repairArmorBuffPct > 0) {
+        target.tempArmorBuffPct = Math.max(target.tempArmorBuffPct || 0, healerSk.eff.repairArmorBuffPct);
+        R.addLog(`🔧 【誠實木工魂】為 ${target.pilotName} 額外強化裝甲 +${Math.round(healerSk.eff.repairArmorBuffPct * 100)}%（1 回合）！`, false);
+      }
+      if (healerSk.eff.supportActionSpGain > 0 && healer.sp < healer.maxSp) {
+        const beforeSp = healer.sp;
+        healer.sp = Math.min(healer.maxSp, healer.sp + healerSk.eff.supportActionSpGain);
+        if (healer.sp > beforeSp) {
+          R.addLog(`🎵 【治癒潮汐曲】${healer.pilotName} 修理後自身回復 +${healer.sp - beforeSp} SP！`, false);
+        }
+      }
+    }
+
     // 修理支援經驗值：依【被修理友機等級 − 修理機等級】動態計算，並像戰鬥結算一樣彈出經驗值視窗！
     const expGained = window.SFTW.Combat.calculateRepairExpGain(healer, target);
     const expRes = window.SFTW.Campaign.addPilotExp(healer.templateId, expGained);
@@ -1445,6 +1538,7 @@ window.SFTW.Game = {
     }
 
     this.state.busy = false;
+    if (this.tryEnterHitAndAway(healer, "repair")) return;
     this.finishUnitTurn(healer);
   },
 
@@ -1772,6 +1866,17 @@ window.SFTW.Game = {
       window.SFTW.AudioAdapter.playSpirit();
     }
     window.SFTW.Renderer.addLog(msg, true);
+    // 🎵 人魚公主【治癒潮汐曲】：施放祝福／信賴後自身回復 +5 SP
+    if ((spiritId === "bless" || spiritId === "trust") && window.SFTW.getUnitSkillProfile) {
+      const cSk = window.SFTW.getUnitSkillProfile(caster);
+      if (cSk && cSk.eff && cSk.eff.supportActionSpGain > 0 && caster.sp < caster.maxSp) {
+        const beforeSp = caster.sp;
+        caster.sp = Math.min(caster.maxSp, caster.sp + cSk.eff.supportActionSpGain);
+        if (caster.sp > beforeSp) {
+          window.SFTW.Renderer.addLog(`🎵 【治癒潮汐曲】${caster.pilotName} 施放支援精神後回復 +${caster.sp - beforeSp} SP！`, false);
+        }
+      }
+    }
     window.SFTW.Renderer.showSpiritToast(caster, sp, caster.spiritQuotes[spiritId] || msg);
     this.openUnitMenu(caster);
   },
@@ -1935,65 +2040,143 @@ window.SFTW.Game = {
     await this.playBattleDialogueIfNeeded(attacker, defender);
 
     const halfHpTriggeredTargets = [];
+    const counterWeaponPlanned = (defenseMode === "counter")
+      ? (explicitCounterWeapon || Grid.getBestCounterWeapon(defender, attacker))
+      : null;
 
-    // 第一段：攻擊方出招（先攻）
-    const defBeforeHp = defender.hp;
-    const strike1 = Combat.resolveStrike(this.state.stage, attacker, defender, weapon, defenseMode, { isCounter: false });
-    await R.playStrikeAnimation(attacker, defender, weapon, strike1, defBeforeHp);
-
-    if (strike1.hit) {
-      if (strike1.isPersuadeShielded) {
-        const curP = strike1.persuadeProgress ? strike1.persuadeProgress.cur : 0;
-        const reqP = strike1.persuadeProgress ? strike1.persuadeProgress.req : 4;
-        R.addLog(`🕯️ ${attacker.pilotName} 的攻擊被【孤獨心防結界】溫柔彈開！（0 傷害｜需說得 ${curP}/${reqP} 解除結界）`, true);
-      } else {
-        const critTag = strike1.isCrit ? "⚡爆擊！" : "";
-        R.addLog(`${attacker.pilotName} 以【${weapon.name}】${critTag}對 ${defender.pilotName} 造成 ${strike1.actualDamage} 傷害！`, strike1.isCrit || strike1.isHotblood || strike1.destroyed);
-        if (attacker.faction === "player" && defender.faction === "enemy") {
-          this.state.stageDamageDealt = (this.state.stageDamageDealt || 0) + (strike1.actualDamage || 0);
+    // ⏱️ 愛麗絲【懷錶先機】：敵方攻來且我方選擇反擊時，35% 機率發動「先制反擊」搶在敵人出手前先打！
+    let attackerStoppedByFirstStrike = false;
+    let didFirstStrikeCounter = false;
+    if (attacker.faction === "enemy" && defender.faction === "player" && defenseMode === "counter" && counterWeaponPlanned && window.SFTW.getUnitSkillProfile) {
+      const defSkProf = window.SFTW.getUnitSkillProfile(defender);
+      const fsChance = (defSkProf && defSkProf.eff && defSkProf.eff.firstStrikeCounterChance) || 0;
+      if (fsChance > 0 && Math.random() < fsChance) {
+        didFirstStrikeCounter = true;
+        R.addLog(`⏱️ 【${defender.pilotName}】發動【懷錶先機・先制反擊】搶在敵軍出手前率先反擊！`, true);
+        const attBeforeHp = attacker.hp;
+        const strikeFs = Combat.resolveStrike(this.state.stage, defender, attacker, counterWeaponPlanned, "counter", { isCounter: true, units: this.state.units });
+        await R.playStrikeAnimation(defender, attacker, counterWeaponPlanned, strikeFs, attBeforeHp);
+        if (strikeFs.hit) {
+          if (strikeFs.isPersuadeShielded) {
+            const curP = strikeFs.persuadeProgress ? strikeFs.persuadeProgress.cur : 0;
+            const reqP = strikeFs.persuadeProgress ? strikeFs.persuadeProgress.req : 4;
+            R.addLog(`🕯️ ${defender.pilotName} 的先制反擊被【孤獨心防結界】溫柔彈開！（0 傷害｜需說得 ${curP}/${reqP} 解除結界）`, true);
+          } else {
+            const critTag = strikeFs.isCrit ? "⚡爆擊！" : "";
+            R.addLog(`${defender.pilotName} 先制反擊【${counterWeaponPlanned.name}】${critTag}造成 ${strikeFs.actualDamage} 傷害！`, true);
+            this.state.stageDamageDealt = (this.state.stageDamageDealt || 0) + (strikeFs.actualDamage || 0);
+            if (window.SFTW.Campaign) window.SFTW.Campaign.recordSingleDamage(strikeFs.actualDamage);
+            if (strikeFs.triggeredHalfHpNow) {
+              attacker.halfHpTriggered = true;
+              halfHpTriggeredTargets.push(attacker);
+            }
+            if (strikeFs.clampedByFinisherRule) {
+              R.addLog(`👵 【${attacker.pilotName}】保留 1 HP 等待最後安撫——請由【外婆・格林老奶奶】給予最後溫柔一擊！`, true);
+            }
+          }
+        } else {
+          R.addLog(`${defender.pilotName} 的先制反擊落空了！`);
         }
-        if (attacker.faction === "player" && window.SFTW.Campaign) {
-          window.SFTW.Campaign.recordSingleDamage(strike1.actualDamage);
+        if (strikeFs.destroyed) {
+          destroyedUnits.push(attacker);
+          const res = this.handleUnitDestroyed(attacker, defender);
+          enemyKilled = true;
+          goldReward = res;
+          attackerStoppedByFirstStrike = true;
+        } else if (this.shouldUnitRetreat(attacker)) {
+          attacker.retreated = true;
+          attacker.hp = 0;
+          retreatedUnits.push(attacker);
+          R.addLog(`💨 ${attacker.pilotName}（${attacker.mechName}）HP 低於 ${Math.round(attacker.retreatHpRatio * 100)}%，啟動緊急撤退！`, true);
+          attackerStoppedByFirstStrike = true;
         }
-        if (strike1.triggeredHalfHpNow) {
-          defender.halfHpTriggered = true;
-          halfHpTriggeredTargets.push(defender);
-        }
-        if (strike1.clampedByFinisherRule) {
-          R.addLog(`👵 【${defender.pilotName}】保留 1 HP 等待最後安撫——請由【外婆・格林老奶奶】給予最後溫柔一擊！`, true);
-        }
-      }
-    } else {
-      R.addLog(`${attacker.pilotName} 的【${weapon.name}】被 ${defender.pilotName} 閃開了！`);
-      if (defender.faction === "player" && window.SFTW.Campaign && window.SFTW.Campaign.recordEvadeAction) {
-        window.SFTW.Campaign.recordEvadeAction();
+        this.refreshUI();
       }
     }
 
+    // ❤️ 錫鐵人【炙熱援護心】：當相鄰 1 格我方友軍遭敵軍攻擊且自身存活未使用援護，自動代為承傷並強制防禦減半！
+    let strike1Target = defender;
+    let strike1DefMode = defenseMode;
+    if (!attackerStoppedByFirstStrike && attacker.faction === "enemy" && defender.faction === "player" && window.SFTW.getUnitSkillProfile) {
+      const protector = this.state.units.find(u => {
+        if (!u || u.faction !== "player" || u.hp <= 0 || u.id === defender.id || u.usedSupportDefendThisTurn) return false;
+        if (Grid.distance(u.x, u.y, defender.x, defender.y) !== 1) return false;
+        const p = window.SFTW.getUnitSkillProfile(u);
+        return !!(p && p.eff && p.eff.supportDefend);
+      });
+      if (protector) {
+        protector.usedSupportDefendThisTurn = true;
+        strike1Target = protector;
+        strike1DefMode = "guard";
+        R.addLog(`❤️ 【${protector.pilotName}】發動【炙熱援護心】衝上前為 ${defender.pilotName} 擋下攻擊（強制防禦減傷）！`, true);
+      }
+    }
+
+    // 第一段：攻擊方出招（若未遭先制反擊擊倒）
+    let strike1 = { destroyed: false };
     let defenderRetreated = false;
-    if (strike1.destroyed) {
-      destroyedUnits.push(defender);
-      const res = this.handleUnitDestroyed(defender, attacker);
-      if (defender.faction === "enemy") {
-        enemyKilled = true;
-        goldReward = res;
+    if (!attackerStoppedByFirstStrike) {
+      const defBeforeHp = strike1Target.hp;
+      strike1 = Combat.resolveStrike(this.state.stage, attacker, strike1Target, weapon, strike1DefMode, { isCounter: false, units: this.state.units });
+      await R.playStrikeAnimation(attacker, strike1Target, weapon, strike1, defBeforeHp);
+
+      if (strike1.hit) {
+        if (strike1.isPersuadeShielded) {
+          const curP = strike1.persuadeProgress ? strike1.persuadeProgress.cur : 0;
+          const reqP = strike1.persuadeProgress ? strike1.persuadeProgress.req : 4;
+          R.addLog(`🕯️ ${attacker.pilotName} 的攻擊被【孤獨心防結界】溫柔彈開！（0 傷害｜需說得 ${curP}/${reqP} 解除結界）`, true);
+        } else {
+          const critTag = strike1.isCrit ? "⚡爆擊！" : "";
+          R.addLog(`${attacker.pilotName} 以【${weapon.name}】${critTag}對 ${strike1Target.pilotName} 造成 ${strike1.actualDamage} 傷害！`, strike1.isCrit || strike1.isHotblood || strike1.destroyed);
+          if (attacker.faction === "player" && strike1Target.faction === "enemy") {
+            this.state.stageDamageDealt = (this.state.stageDamageDealt || 0) + (strike1.actualDamage || 0);
+          }
+          if (attacker.faction === "player" && window.SFTW.Campaign) {
+            window.SFTW.Campaign.recordSingleDamage(strike1.actualDamage);
+          }
+          if (strike1.triggeredHalfHpNow) {
+            strike1Target.halfHpTriggered = true;
+            halfHpTriggeredTargets.push(strike1Target);
+          }
+          if (strike1.clampedByFinisherRule) {
+            R.addLog(`👵 【${strike1Target.pilotName}】保留 1 HP 等待最後安撫——請由【外婆・格林老奶奶】給予最後溫柔一擊！`, true);
+          }
+        }
+      } else {
+        if (strike1.mirageEvaded) {
+          R.addLog(`👠 【${strike1Target.pilotName}】發動【午夜幻影步】玻璃殘影完全迴避了攻擊！`, true);
+        } else {
+          R.addLog(`${attacker.pilotName} 的【${weapon.name}】被 ${strike1Target.pilotName} 閃開了！`);
+        }
+        if (strike1Target.faction === "player" && window.SFTW.Campaign && window.SFTW.Campaign.recordEvadeAction) {
+          window.SFTW.Campaign.recordEvadeAction();
+        }
       }
-    } else if (this.shouldUnitRetreat(defender)) {
-      defenderRetreated = true;
-      defender.retreated = true;
-      defender.hp = 0;
-      retreatedUnits.push(defender);
-      R.addLog(`💨 ${defender.pilotName}（${defender.mechName}）HP 低於 ${Math.round(defender.retreatHpRatio * 100)}%，啟動緊急撤退！`, true);
+
+      if (strike1.destroyed) {
+        destroyedUnits.push(strike1Target);
+        const res = this.handleUnitDestroyed(strike1Target, attacker);
+        if (strike1Target.faction === "enemy") {
+          enemyKilled = true;
+          goldReward = res;
+        }
+      } else if (this.shouldUnitRetreat(strike1Target)) {
+        defenderRetreated = true;
+        strike1Target.retreated = true;
+        strike1Target.hp = 0;
+        retreatedUnits.push(strike1Target);
+        R.addLog(`💨 ${strike1Target.pilotName}（${strike1Target.mechName}）HP 低於 ${Math.round(strike1Target.retreatHpRatio * 100)}%，啟動緊急撤退！`, true);
+      }
+
+      this.refreshUI();
     }
 
-    this.refreshUI();
-
-    // 第二段：反擊（若防禦方存活且未撤退）
-    if (!strike1.destroyed && !defenderRetreated && defenseMode === "counter") {
-      const counterWeapon = explicitCounterWeapon || Grid.getBestCounterWeapon(defender, attacker);
+    // 第二段：反擊（若未執行過先制反擊、且原防禦方存活未撤退、且攻擊方仍存活）
+    if (!didFirstStrikeCounter && !attackerStoppedByFirstStrike && defender.hp > 0 && !(strike1Target.id === defender.id && (strike1.destroyed || defenderRetreated)) && defenseMode === "counter") {
+      const counterWeapon = counterWeaponPlanned || Grid.getBestCounterWeapon(defender, attacker);
       if (counterWeapon) {
         const attBeforeHp = attacker.hp;
-        const strike2 = Combat.resolveStrike(this.state.stage, defender, attacker, counterWeapon, "counter", { isCounter: true });
+        const strike2 = Combat.resolveStrike(this.state.stage, defender, attacker, counterWeapon, "counter", { isCounter: true, units: this.state.units });
         await R.playStrikeAnimation(defender, attacker, counterWeapon, strike2, attBeforeHp);
 
         if (strike2.hit) {
@@ -2019,7 +2202,11 @@ window.SFTW.Game = {
             }
           }
         } else {
-          R.addLog(`${defender.pilotName} 的反擊落空了！`);
+          if (strike2.mirageEvaded) {
+            R.addLog(`👠 【${attacker.pilotName}】發動【午夜幻影步】玻璃殘影完全迴避了反擊！`, true);
+          } else {
+            R.addLog(`${defender.pilotName} 的反擊落空了！`);
+          }
           if (attacker.faction === "player" && window.SFTW.Campaign && window.SFTW.Campaign.recordEvadeAction) {
             window.SFTW.Campaign.recordEvadeAction();
           }
@@ -2094,6 +2281,7 @@ window.SFTW.Game = {
     if (finished) return;
 
     if (this.state.phase === "player" && attacker.faction === "player") {
+      if (attacker.hp > 0 && this.tryEnterHitAndAway(attacker, "attack")) return;
       this.finishUnitTurn(attacker);
     }
   },
@@ -2373,15 +2561,53 @@ window.SFTW.Game = {
     // 重置敵我雙方行動狀態，並清除我方回合型精神力（熱血保留至下次攻擊；鐵壁維持至下一我方回合開始）
     for (const u of this.state.units) {
       if (u.hp > 0) {
+        u.movedLastTurn = !!u.movedThisTurn;
         u.hasMoved = false;
         u.movedThisTurn = false;
         u.hasActed = false;
+        u.usedSupportDefendThisTurn = false;
+        u.usedHitAndAwayThisTurn = false;
+        u.hitAndAwayPending = false;
+        u.hitAndAwayMoveCap = 0;
+        u.tempArmorBuffPct = 0;
+        u.tempEvadeBonus = 0;
+        u.tempDmgTakenPct = 0;
+        u.lionRoarShieldPct = 0;
         if (u.faction === "player") {
           u.buffs.surehit = false;
           u.buffs.accel = false;
           u.buffs.ironwall = false;
           u.buffs.focus = false;
           u.buffs.snipe = false;
+        }
+      }
+    }
+
+    // ⭐ 我方回合開始「固有專屬特殊技能」回復觸發（皮諾丘 +3 SP、睡美人 8% HP＆未移動 +6 SP、外婆 10% HP／+5 SP）
+    if (window.SFTW.getUnitSkillProfile) {
+      for (const u of this.state.units) {
+        if (u.faction !== "player" || u.hp <= 0) continue;
+        const spProf = window.SFTW.getUnitSkillProfile(u);
+        const sk = spProf && spProf.eff ? spProf.eff : null;
+        if (!sk) continue;
+        const pName = spProf.personal ? spProf.personal.name : "專屬特技";
+        if (sk.hpRegenPct > 0 && u.hp < u.maxHp) {
+          const prev = u.hp;
+          u.hp = Math.min(u.maxHp, u.hp + Math.max(1, Math.round(u.maxHp * sk.hpRegenPct)));
+          if (u.hp > prev) {
+            R.addLog(`⭐ 【${u.pilotName}】專屬《${pName}》回復 +${u.hp - prev} HP（${u.hp}/${u.maxHp}）！`, false);
+          }
+        }
+        let spAdd = sk.spRegenPerTurn || 0;
+        if (sk.stationaryEndSpGain > 0 && !u.movedLastTurn) {
+          spAdd += sk.stationaryEndSpGain;
+        }
+        if (spAdd > 0 && u.sp < u.maxSp) {
+          const prev = u.sp;
+          u.sp = Math.min(u.maxSp, u.sp + spAdd);
+          if (u.sp > prev) {
+            R.addLog(`⭐ 【${u.pilotName}】專屬《${pName}》回復 +${u.sp - prev} SP（${u.sp}/${u.maxSp}）！`, false);
+          }
         }
       }
     }
@@ -2848,6 +3074,7 @@ window.SFTW.Game = {
     if (unit.faction === "enemy") {
       this.state.defeatedEnemies++;
       const baseBounty = unit.bounty || 0;
+      const isBossEnemy = !!(unit.isBoss || unit.bossTier === "sub" || unit.bossTier === "main");
       const isLuck = !!(killer && killer.faction === "player" && killer.buffs && killer.buffs.luck);
       const killerAce = (killer && killer.faction === "player" && window.SFTW.getActiveAceBonus)
         ? window.SFTW.getActiveAceBonus(killer)
@@ -2858,8 +3085,17 @@ window.SFTW.Game = {
       const partGoldBonusPct = (killer && killer.faction === "player" && killer.partsEffects && killer.partsEffects.goldBonusPct)
         ? killer.partsEffects.goldBonusPct
         : 0;
-      // 資金加成採「相加制」：基礎 1.0 + 幸運(+1.0) + ACE(+0.15 / +0.20) + 強化零件(海盜羅盤 +0.15)
-      const totalGoldMult = 1 + (isLuck ? 1 : 0) + aceGoldBonusPct + partGoldBonusPct;
+      const killerSkillProf = (killer && killer.faction === "player" && window.SFTW.getUnitSkillProfile)
+        ? window.SFTW.getUnitSkillProfile(killer)
+        : null;
+      const killerSk = killerSkillProf && killerSkillProf.eff ? killerSkillProf.eff : null;
+      let skillGoldBonusPct = 0;
+      if (killerSk) {
+        if (killerSk.goldBonusPct > 0) skillGoldBonusPct += killerSk.goldBonusPct;
+        if (isBossEnemy && killerSk.bossGoldBonusPct > 0) skillGoldBonusPct += killerSk.bossGoldBonusPct;
+      }
+      // 資金加成嚴格採「加法疊加」：基礎 1.0 + 幸運(+1.0) + ACE + 強化零件 + 固有/共通技能
+      const totalGoldMult = 1 + (isLuck ? 1 : 0) + aceGoldBonusPct + partGoldBonusPct + skillGoldBonusPct;
       const bounty = Math.round(baseBounty * totalGoldMult);
       if (isLuck) {
         killer.buffs.luck = false;
@@ -2867,12 +3103,29 @@ window.SFTW.Game = {
       this.state.stageGoldEarned += bounty;
       const newTotalGold = window.SFTW.Campaign.addGold(bounty);
 
-      // 🧪 擊破獲得全隊共用 PP（小兵 +10、小王 +40、大王 +80、最終外婆 P2 +150）
-      const ppGain = window.SFTW.getEnemyKillPP
-        ? window.SFTW.getEnemyKillPP(unit, this.state.stage ? this.state.stage.id : null)
-        : 10;
+      // 🧪 擊破獲得全隊共用 PP（嚴格採「加法疊加」：基礎 × (1 + 雙零件 + 共通技能 + 固有特技 + ACE)）
+      const ppRes = window.SFTW.getEffectiveKillPP
+        ? window.SFTW.getEffectiveKillPP(killer, unit, this.state.stage ? this.state.stage.id : null)
+        : { basePP: 15, finalPP: 15, bonusPct: 0, breakdown: [] };
+      const ppGain = ppRes.finalPP;
       this.state.stagePpEarned = (this.state.stagePpEarned || 0) + ppGain;
       const newTotalPP = window.SFTW.Campaign.addPP ? window.SFTW.Campaign.addPP(ppGain) : 0;
+
+      // 🦁 膽小獅【覺醒獅吼】：擊墜後本回合下次受擊 -15%，本關首次擊墜回復 +8 SP
+      if (killer && killer.faction === "player" && killerSk) {
+        if (killerSk.postKillShieldPct > 0) {
+          killer.lionRoarShieldPct = killerSk.postKillShieldPct;
+          R.addLog(`🦁 【${killer.pilotName}】發動【覺醒獅吼】！本回合下一次受擊傷害 -${Math.round(killerSk.postKillShieldPct * 100)}%！`, false);
+        }
+        if (killerSk.firstKillSpGain > 0 && !killer.usedFirstKillSpThisStage) {
+          killer.usedFirstKillSpThisStage = true;
+          const prevSp = killer.sp;
+          killer.sp = Math.min(killer.maxSp, killer.sp + killerSk.firstKillSpGain);
+          if (killer.sp > prevSp) {
+            R.addLog(`🦁 【${killer.pilotName}】本關首次擊墜觸發【覺醒獅吼】：回復 +${killer.sp - prevSp} SP！`, true);
+          }
+        }
+      }
 
       // 🎁 擊破強化零件掉落（小怪／小王／大王）
       let droppedPart = null;
@@ -2889,10 +3142,12 @@ window.SFTW.Game = {
       const bonusTags = [];
       if (isLuck) bonusTags.push("🍀 幸運 +100%");
       if (aceGoldBonusPct > 0) bonusTags.push(`👑 ${killerAce.name} +${Math.round(aceGoldBonusPct * 100)}%`);
-      if (partGoldBonusPct > 0) bonusTags.push(`🧩 海盜羅盤 +${Math.round(partGoldBonusPct * 100)}%`);
+      if (partGoldBonusPct > 0) bonusTags.push(`🧩 零件 +${Math.round(partGoldBonusPct * 100)}%`);
+      if (skillGoldBonusPct > 0) bonusTags.push(`⭐ 技能 +${Math.round(skillGoldBonusPct * 100)}%`);
       const luckTag = bonusTags.length > 0 ? ` 【${bonusTags.join(" ＋ ")} ＝ ×${totalGoldMult.toFixed(2).replace(/\.00$/, "")}】` : "";
+      const ppBonusTag = ppRes.bonusPct > 0 ? `（${ppRes.breakdown.join("＋")}＝×${(1 + ppRes.bonusPct).toFixed(2).replace(/\.00$/, "")}）` : "";
       const partLog = droppedPart ? ` 🎁 獲得零件【${droppedPart.icon} ${droppedPart.name}】！` : "";
-      R.addLog(`💥 ${unit.pilotName}（${unit.mechName}）被擊墜！${luckTag}💰 +${bounty.toLocaleString()} G ｜ 🧪 +${ppGain} PP（總 PP ${newTotalPP.toLocaleString()}）！${partLog}`, true);
+      R.addLog(`💥 ${unit.pilotName}（${unit.mechName}）被擊墜！${luckTag}💰 +${bounty.toLocaleString()} G ｜ 🧪 +${ppGain} PP${ppBonusTag}（總 PP ${newTotalPP.toLocaleString()}）！${partLog}`, true);
       return {
         bounty,
         baseBounty,
@@ -2900,9 +3155,12 @@ window.SFTW.Game = {
         aceGoldBonusPct,
         aceGoldName: aceGoldBonusPct > 0 ? killerAce.name : null,
         partGoldBonusPct,
+        skillGoldBonusPct,
         totalGoldMult,
         newTotalGold,
         ppGain,
+        ppBase: ppRes.basePP,
+        ppBonusPct: ppRes.bonusPct,
         newTotalPP,
         droppedPart
       };
@@ -2988,9 +3246,10 @@ window.SFTW.Game = {
     const totalRepairCost = destroyedAllies.reduce((sum, u) => sum + (u.repairCost || 0), 0);
     const repairCharged = deductRepair ? totalRepairCost : 0;
 
-    // 👑 通關專屬 ACE 獎金（例：錫鐵人【鋼鐵紅心】出擊並通關即額外獲得 +10,000 G！）
+    // 👑 通關專屬 ACE 獎金＆PP（例：錫鐵人【鋼鐵紅心】出擊並通關額外獲得 +10,000 G 與 +80 PP！）
     const aceClearBonuses = [];
     let totalAceClearGold = 0;
+    let totalAceClearPP = 0;
     if (deductRepair && window.SFTW.Campaign) {
       const deployedSet = new Set(this.state.deployedTemplateIds || []);
       for (const u of (this.state.units || [])) {
@@ -3000,17 +3259,35 @@ window.SFTW.Game = {
       }
       for (const tid of deployedSet) {
         const ace = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(tid) : null;
-        if (ace && ace.effects && ace.effects.stageClearGoldBonus > 0) {
-          const bonusAmt = ace.effects.stageClearGoldBonus;
+        const goldAmt = (ace && ace.effects && ace.effects.stageClearGoldBonus > 0) ? ace.effects.stageClearGoldBonus : 0;
+        const ppAmt = (ace && ace.effects && ace.effects.stageClearPpBonus > 0) ? ace.effects.stageClearPpBonus : 0;
+        if (goldAmt > 0 || ppAmt > 0) {
           const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[tid];
           const pilotName = tpl ? tpl.pilotName : tid;
-          window.SFTW.Campaign.addGold(bonusAmt);
-          totalAceClearGold += bonusAmt;
-          aceClearBonuses.push({ templateId: tid, pilotName, aceName: ace.name, amount: bonusAmt });
+          if (goldAmt > 0) {
+            window.SFTW.Campaign.addGold(goldAmt);
+            totalAceClearGold += goldAmt;
+          }
+          if (ppAmt > 0 && window.SFTW.Campaign.addPP) {
+            window.SFTW.Campaign.addPP(ppAmt);
+            totalAceClearPP += ppAmt;
+          }
+          aceClearBonuses.push({ templateId: tid, pilotName, aceName: ace.name, amount: goldAmt, ppAmount: ppAmt });
           if (window.SFTW.Renderer && window.SFTW.Renderer.addLog) {
-            window.SFTW.Renderer.addLog(`👑 【${pilotName}】王牌《${ace.name}》出擊通關獎金：+${bonusAmt.toLocaleString()} G！`, true);
+            const ppTxt = ppAmt > 0 ? `、+${ppAmt} PP` : "";
+            window.SFTW.Renderer.addLog(`👑 【${pilotName}】王牌《${ace.name}》出擊通關獎勵：+${goldAmt.toLocaleString()} G${ppTxt}！`, true);
           }
         }
+      }
+    }
+
+    // 🛡️ 零損機通關操作獎勵：+50 PP（無我方機體被擊墜並勝利通關）
+    let zeroLossPpBonus = 0;
+    if (deductRepair && destroyedAllies.length === 0 && window.SFTW.Campaign && window.SFTW.Campaign.addPP) {
+      zeroLossPpBonus = window.SFTW.ZERO_LOSS_PP_BONUS || 50;
+      window.SFTW.Campaign.addPP(zeroLossPpBonus);
+      if (window.SFTW.Renderer && window.SFTW.Renderer.addLog) {
+        window.SFTW.Renderer.addLog(`🛡️ 零損機完美通關獎勵：🧪 +${zeroLossPpBonus} PP！`, true);
       }
     }
 
@@ -3064,6 +3341,8 @@ window.SFTW.Game = {
       goldEarned,
       aceClearBonuses,
       totalAceClearGold,
+      totalAceClearPP,
+      zeroLossPpBonus,
       factoryG1Choice,
       factoryG1Name,
       factoryG1Entries,
@@ -3173,6 +3452,22 @@ window.SFTW.Game = {
           }
           window.SFTW.Renderer.showSaveToast(`🧪 全隊擊破數已統一設為 ${next} 台${next >= 50 ? "（👑 全員 ACE！）" : ""}`);
           this.renderIntermissionView();
+        },
+        onOpenCommonSkillShop: (uid, slotIdx = null) => {
+          window.SFTW.AudioAdapter.playClick();
+          const handleBuy = (pilotId, skillId, replaceSlotIdx) => {
+            const res = window.SFTW.Campaign.buyCommonSkill(pilotId, skillId, replaceSlotIdx);
+            if (res && res.ok) {
+              window.SFTW.AudioAdapter.playLevelUp();
+              const repTxt = res.replacedSkill ? `（已覆蓋取代【${res.replacedSkill.name}】）` : "";
+              window.SFTW.Renderer.showSaveToast(`⭐ 已習得【${res.skill.icon} ${res.skill.name}】${repTxt}！剩餘 ${res.remainingPP.toLocaleString()} PP`);
+              this.renderIntermissionView();
+              window.SFTW.Renderer.openCommonSkillModal(pilotId, null, handleBuy);
+            } else if (res && res.reason) {
+              window.SFTW.Renderer.showSaveToast(`⚠️ ${res.reason}`);
+            }
+          };
+          window.SFTW.Renderer.openCommonSkillModal(uid, slotIdx, handleBuy);
         },
         onPurchaseFactoryGrade: (grade, choiceKey) => {
           const res = window.SFTW.Campaign.purchaseFactoryGrade(grade, choiceKey);

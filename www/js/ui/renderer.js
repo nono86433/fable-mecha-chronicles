@@ -154,6 +154,10 @@ window.SFTW.Renderer = {
       fullBonusModal: document.getElementById("full-bonus-modal"),
       fullBonusSubtitle: document.getElementById("full-bonus-subtitle"),
       fullBonusGrid: document.getElementById("full-bonus-grid"),
+      commonSkillModal: document.getElementById("common-skill-modal"),
+      commonSkillModalTitle: document.getElementById("common-skill-modal-title"),
+      commonSkillModalBody: document.getElementById("common-skill-modal-body"),
+      btnCloseCommonSkill: document.getElementById("btn-close-common-skill"),
       sortieModal: document.getElementById("sortie-modal"),
       sortieModalTitle: document.getElementById("sortie-modal-title"),
       sortieStageDesc: document.getElementById("sortie-stage-desc"),
@@ -892,7 +896,18 @@ window.SFTW.Renderer = {
       const eqLine = eqParts.length > 0
         ? `<div class="summary-parts-tag">🧩 裝備零件：${eqParts.map(p => `${p.icon}${p.name}`).join("、")}</div>`
         : "";
-      this.els.summaryTerrain.innerHTML = `所在地形：${terrain.icon || ""} ${terrain.name}${bonusTxt}${dropLine}${eqLine}`;
+      let skillLine = "";
+      if (unit.faction === "player" && window.SFTW.getUnitSkillProfile) {
+        const prof = window.SFTW.getUnitSkillProfile(unit);
+        const pTxt = prof && prof.personal ? `🌟 固有：${prof.personal.icon}${prof.personal.name}` : "";
+        const cTxt = (prof && prof.commons && prof.commons.length > 0)
+          ? ` ｜ ⭐ 共通(${prof.commons.length}/6)：${prof.commons.map(c => `${c.icon}${c.name}`).join("、")}`
+          : "";
+        if (pTxt || cTxt) {
+          skillLine = `<div class="summary-skills-tag">${pTxt}${cTxt}</div>`;
+        }
+      }
+      this.els.summaryTerrain.innerHTML = `所在地形：${terrain.icon || ""} ${terrain.name}${bonusTxt}${dropLine}${eqLine}${skillLine}`;
       return;
     }
 
@@ -2096,10 +2111,20 @@ window.SFTW.Renderer = {
     const aceClearBonusHtml = aceClearBonuses.length > 0
       ? aceClearBonuses.map(b => `
           <div class="finance-row gain" style="color:#fde047;">
-            <span>👑 ${b.pilotName} 王牌【${b.aceName}】出擊通關獎金</span>
-            <strong>+${b.amount.toLocaleString()} G</strong>
+            <span>👑 ${b.pilotName} 王牌【${b.aceName}】出擊通關獎勵</span>
+            <strong>${b.amount > 0 ? `+${b.amount.toLocaleString()} G` : ""}${b.amount > 0 && b.ppAmount > 0 ? " ／ " : ""}${b.ppAmount > 0 ? `+${b.ppAmount.toLocaleString()} PP` : ""}</strong>
           </div>
         `).join("")
+      : "";
+
+    const zeroLossPpBonus = (isVictory && settlement && settlement.zeroLossPpBonus > 0) ? settlement.zeroLossPpBonus : 0;
+    const zeroLossBonusHtml = zeroLossPpBonus > 0
+      ? `
+          <div class="finance-row gain" style="color:#4ade80;">
+            <span>🛡️ 零損機完美通關操作獎勵</span>
+            <strong>+${zeroLossPpBonus.toLocaleString()} PP</strong>
+          </div>
+        `
       : "";
 
     const factoryG1Entries = (settlement && Array.isArray(settlement.factoryG1Entries))
@@ -2155,6 +2180,7 @@ window.SFTW.Renderer = {
         <div style="font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:4px;">💰 戰後資金、PP 與戰利品結算</div>
         <div class="finance-row gain"><span>本關擊墜獲得金幣（已即時入帳）</span><strong>+${earned.toLocaleString()} G</strong></div>
         <div class="finance-row gain" style="color:#d8b4fe;"><span>本關擊墜獲得共享 PP（已即時入帳）</span><strong>+${stagePpEarned.toLocaleString()} PP</strong></div>
+        ${zeroLossBonusHtml}
         ${aceClearBonusHtml}
         ${factoryG1RowsHtml}
         <div class="finance-row loss"><span>機體修理費合計（${repairList.length} 台損毀）</span><strong>${repairCharged > 0 ? `-${repairCharged.toLocaleString()} G` : `${totalRepair > 0 ? `0 G（原 ${totalRepair.toLocaleString()} G 免收）` : "0 G"}`}</strong></div>
@@ -2551,16 +2577,51 @@ window.SFTW.Renderer = {
         const isMaxLv = eff.level >= maxPilotLv;
         const expPct = isMaxLv ? 100 : Math.min(100, Math.round((eff.exp / expPerLv) * 100));
         const kills = eff.kills || 0;
+        const pilotAceReq = eff.aceThreshold || aceReq;
         const isAce = !!eff.isAce;
         const aceInfo = eff.aceBonus || Campaign.getPilotAceBonus(id);
-        const killPct = Math.min(100, Math.round((kills / aceReq) * 100));
+        const killPct = Math.min(100, Math.round((kills / pilotAceReq) * 100));
         const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(id, targetStage.id) : { away: false, label: "" };
         const injuredTag = (id === "redhood" && Campaign.isRedhoodInjured())
           ? `<span style="font-size:11px;color:#fb7185;font-weight:800;margin-left:6px;">🩹 負傷休養中</span>`
           : (awayInfo.away ? `<span class="away-route-pill">🛫 ${awayInfo.otherRoute}線出勤中</span>` : "");
         const twinShareNote = tpl.transformPair
-          ? `<div style="font-size:11px;color:#38bdf8;margin-top:3px;">🔄 糖果屋兄妹共用擊破數：合計達 ${aceReq} 殺即雙人同時覺醒 ACE！</div>`
+          ? `<div style="font-size:11px;color:#38bdf8;margin-top:3px;">🔄 糖果屋兄妹共用擊破數與 6 格共通技能槽：合計達 ${pilotAceReq} 殺即雙人同時覺醒 ACE！</div>`
           : "";
+
+        // 🌟 固有專屬特殊技能（天生 1 格；兄妹雙核額外附註搭檔固有特技）
+        const personalSkill = eff.personalSkill || (window.SFTW.getPersonalSkill ? window.SFTW.getPersonalSkill(id) : null);
+        const pairPersonal = (tpl.transformPair && window.SFTW.getPersonalSkill) ? window.SFTW.getPersonalSkill(tpl.transformPair) : null;
+        const personalHtml = personalSkill ? `
+          <div class="pilot-personal-skill-box">
+            <div class="pilot-personal-skill-title">🌟 固有專屬特技：<strong>${personalSkill.icon} ${personalSkill.name}</strong></div>
+            <div class="pilot-personal-skill-desc">${personalSkill.desc}</div>
+            ${pairPersonal ? `<div class="pilot-personal-skill-pair">🔄 搭檔形態固有特技：<strong>${pairPersonal.icon} ${pairPersonal.name}</strong>（${pairPersonal.shortDesc}）</div>` : ""}
+          </div>
+        ` : "";
+
+        // ⭐ 6 格 PP 共通技能槽（不可拆除・可覆蓋取代・跨周目重置）
+        const commonSlots = Array.isArray(eff.commonSkillSlots) ? eff.commonSkillSlots : (Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(id) : [null, null, null, null, null, null]);
+        const equippedCommonCount = commonSlots.filter(Boolean).length;
+        const commonSlotsHtml = commonSlots.map((sid, idx) => {
+          const sk = sid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(sid) : null;
+          if (sk) {
+            return `
+              <button type="button" class="common-skill-slot filled" data-skill-uid="${id}" data-skill-slot="${idx}" title="${sk.desc}（點擊可花費 PP 以新技能覆蓋取代）">
+                <span class="cs-slot-num">#${idx + 1}</span>
+                <span class="cs-slot-name">${sk.icon} ${sk.name}</span>
+                <span class="cs-slot-sub">${sk.shortDesc}</span>
+              </button>
+            `;
+          }
+          return `
+            <button type="button" class="common-skill-slot empty" data-skill-uid="${id}" data-skill-slot="${idx}" title="點擊開啟 PP 共通技能研習">
+              <span class="cs-slot-num">#${idx + 1}</span>
+              <span class="cs-slot-name">＋ 空技能槽</span>
+              <span class="cs-slot-sub">點擊消耗 PP 習得</span>
+            </button>
+          `;
+        }).join("");
 
         return `
           <div class="roster-card pilot-card ${awayInfo.away ? "away-route" : ""}">
@@ -2584,22 +2645,31 @@ window.SFTW.Renderer = {
             </div>
             <div class="ace-kill-box pilot-ace-box ${isAce ? "ace-active" : ""}">
               <div class="ace-kill-head">
-                <span>💀 擊破數統計：<strong>${kills} / ${aceReq}</strong></span>
-                <span>${isAce ? "👑 王牌能力已覺醒！" : `還差 ${aceReq - kills} 台解鎖王牌`}</span>
+                <span>💀 擊破數統計：<strong>${kills} / ${pilotAceReq}</strong>${pilotAceReq < aceReq ? ` <span style="color:#4ade80;">(👑王牌速成)</span>` : ""}</span>
+                <span>${isAce ? "👑 王牌能力已覺醒！" : `還差 ${Math.max(0, pilotAceReq - kills)} 台解鎖王牌`}</span>
               </div>
               <div class="ace-kill-track"><div class="ace-kill-fill" style="width:${killPct}%"></div></div>
-              <div class="ace-ability-row"><strong>${isAce ? "✨ ACE 能力：" : "🔒 50 擊破能力："}</strong>${aceInfo.name}（${aceInfo.desc}）</div>
+              <div class="ace-ability-row"><strong>${isAce ? "✨ ACE 能力：" : `🔒 ${pilotAceReq} 擊破能力：`}</strong>${aceInfo.name}（${aceInfo.desc}）</div>
               ${twinShareNote}
               ${showKillTools ? `
               <div class="pilot-kill-test-row">
                 <span class="pilot-kill-test-tag">🧪 調整擊破：</span>
                 <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="${Math.max(0, kills - 10)}">-10</button>
                 <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="${Math.min(999, kills + 10)}">+10</button>
-                <button type="button" class="ace-test-btn mini gold" data-kill-uid="${id}" data-kill-val="${aceReq}">👑 設為${aceReq}</button>
+                <button type="button" class="ace-test-btn mini gold" data-kill-uid="${id}" data-kill-val="${pilotAceReq}">👑 設為${pilotAceReq}</button>
                 <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="0">歸零</button>
                 <input type="number" class="pilot-kill-input" min="0" max="999" value="${kills}" data-kill-input="${id}" />
                 <button type="button" class="ace-test-btn mini" data-kill-apply="${id}">套用</button>
               </div>` : ""}
+            </div>
+            <div class="pilot-skills-section">
+              <div class="pilot-skills-head">
+                <div class="inspect-section-title" style="margin:0;">⭐ 特殊技能欄位（固有 1 格 ＋ PP 共通 ${equippedCommonCount}/6 格）</div>
+                <button type="button" class="btn-open-skill-shop" data-skill-uid="${id}">🧪 PP 技能研習</button>
+              </div>
+              ${personalHtml}
+              <div class="pilot-common-skills-grid">${commonSlotsHtml}</div>
+              <div class="pilot-common-skills-note">※ 共通技能裝上後不可拆除，但點擊已裝格位可花費 PP 以新技能覆蓋取代；跨周目重置。</div>
             </div>
             <div class="pilot-stats-section">
               <div class="inspect-section-title" style="margin:0 0 6px;">駕駛員六維屬性（上限 400）</div>
@@ -2641,6 +2711,15 @@ window.SFTW.Renderer = {
           const inp = container.querySelector(`[data-kill-input="${uid}"]`);
           if (inp && handlers && handlers.onSetPilotKills) {
             handlers.onSetPilotKills(uid, Number(inp.value));
+          }
+        });
+      });
+      container.querySelectorAll("[data-skill-uid]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (handlers && handlers.onOpenCommonSkillShop) {
+            const slotRaw = btn.dataset.skillSlot;
+            const slotIdx = (slotRaw !== undefined && slotRaw !== "") ? Number(slotRaw) : null;
+            handlers.onOpenCommonSkillShop(btn.dataset.skillUid, slotIdx);
           }
         });
       });
@@ -2915,18 +2994,121 @@ window.SFTW.Renderer = {
   },
 
   /**
-   * 🔄 開啟二周目（下一輪 NG+）繼承確認與「挑選 2 個強化零件帶入下輪」彈窗
+   * ⭐ 開啟駕駛員「PP 共通技能研習／覆蓋取代」彈窗（6 格・不可拆除可取代）
+   */
+  openCommonSkillModal(pilotId, initialSlotIdx = null, onBuy = null) {
+    if (!this.els.commonSkillModal || !window.SFTW.Campaign) return;
+    const Campaign = window.SFTW.Campaign;
+    const tpl = window.SFTW.getActiveTemplate ? window.SFTW.getActiveTemplate(pilotId) : (window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[pilotId]);
+    const pilotName = tpl ? tpl.pilotName : pilotId;
+    const slots = Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(pilotId) : [null, null, null, null, null, null];
+    const firstEmpty = slots.findIndex(s => !s);
+    let selectedSlotIdx = (initialSlotIdx !== null && initialSlotIdx !== undefined && initialSlotIdx >= 0 && initialSlotIdx < 6)
+      ? initialSlotIdx
+      : (firstEmpty >= 0 ? firstEmpty : 0);
+
+    const renderBody = () => {
+      const curPP = Campaign.getPP ? Campaign.getPP() : 0;
+      const curSlots = Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(pilotId) : slots;
+      const equippedSet = new Set(curSlots.filter(Boolean));
+      const targetCurrentSid = curSlots[selectedSlotIdx] || null;
+      const targetCurrentSk = targetCurrentSid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(targetCurrentSid) : null;
+
+      if (this.els.commonSkillModalTitle) {
+        this.els.commonSkillModalTitle.textContent = `⭐ ${pilotName} — PP 共通技能研習（可用 ${curPP.toLocaleString()} PP）`;
+      }
+
+      const slotBarHtml = curSlots.map((sid, idx) => {
+        const sk = sid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(sid) : null;
+        const active = idx === selectedSlotIdx;
+        return `
+          <button type="button" class="cs-modal-slot-btn ${sk ? "filled" : "empty"} ${active ? "selected" : ""}" data-pick-slot="${idx}">
+            <div style="font-size:10px;opacity:0.8;">第 ${idx + 1} 格${active ? "（目前目標）" : ""}</div>
+            <div style="font-weight:800;font-size:12px;">${sk ? `${sk.icon} ${sk.name}` : "＋ 空槽位"}</div>
+          </button>
+        `;
+      }).join("");
+
+      const actionHint = targetCurrentSk
+        ? `<div class="cs-modal-warn">⚠️ 第 ${selectedSlotIdx + 1} 格目前已裝備【${targetCurrentSk.icon} ${targetCurrentSk.name}】：點擊下方新技能將消耗 PP <strong>直接覆蓋取代</strong>（原技能不可拆回、不退 PP）。</div>`
+        : `<div class="cs-modal-hint">✅ 將裝備至 <strong>第 ${selectedSlotIdx + 1} 格空槽</strong>（點上方任一格可切換欲裝備或欲覆蓋的格位）。</div>`;
+
+      const order = window.SFTW.CommonSkillsOrder || Object.keys(window.SFTW.CommonSkills || {});
+      const cardsHtml = order.map(sid => {
+        const sk = window.SFTW.CommonSkills[sid];
+        if (!sk) return "";
+        const already = equippedSet.has(sid);
+        const canAfford = curPP >= sk.cost;
+        const disabled = already || !canAfford;
+        const btnLabel = already
+          ? "✅ 已裝備"
+          : (!canAfford
+            ? `PP 不足 (${sk.cost} PP)`
+            : (targetCurrentSk ? `⚠️ 覆蓋第 ${selectedSlotIdx + 1} 格 (${sk.cost} PP)` : `🛒 習得裝備 (${sk.cost} PP)`));
+        return `
+          <div class="skill-shop-card cat-${sk.category} ${already ? "owned" : ""}">
+            <div class="skill-shop-top">
+              <span class="skill-cat-pill">${sk.categoryLabel}</span>
+              <span class="skill-cost-pill">🧪 ${sk.cost} PP</span>
+            </div>
+            <div class="skill-shop-name">${sk.icon} ${sk.name}</div>
+            <div class="skill-shop-desc">${sk.desc}</div>
+            <button type="button" class="skill-buy-btn ${targetCurrentSk && !already ? "replace" : ""}" data-buy-skill="${sid}" ${disabled ? "disabled" : ""}>${btnLabel}</button>
+          </div>
+        `;
+      }).join("");
+
+      this.els.commonSkillModalBody.innerHTML = `
+        <div class="cs-modal-slots-row">${slotBarHtml}</div>
+        ${actionHint}
+        <div class="skill-shop-grid">${cardsHtml}</div>
+      `;
+
+      this.els.commonSkillModalBody.querySelectorAll("[data-pick-slot]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          window.SFTW.AudioAdapter.playClick();
+          selectedSlotIdx = Number(btn.dataset.pickSlot);
+          renderBody();
+        });
+      });
+      this.els.commonSkillModalBody.querySelectorAll("[data-buy-skill]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (typeof onBuy === "function") {
+            onBuy(pilotId, btn.dataset.buySkill, selectedSlotIdx);
+          }
+        });
+      });
+    };
+
+    renderBody();
+    if (this.els.btnCloseCommonSkill) {
+      this.els.btnCloseCommonSkill.onclick = () => {
+        window.SFTW.AudioAdapter.playClick();
+        this.closeCommonSkillModal();
+      };
+    }
+    this.els.commonSkillModal.classList.remove("hidden");
+  },
+
+  closeCommonSkillModal() {
+    if (!this.els.commonSkillModal) return;
+    this.els.commonSkillModal.classList.add("hidden");
+  },
+
+  /**
+   * 🔄 開啟多周目（下一輪 NG+）滾雪球繼承確認與「挑選 2/4/6/8/10 個強化零件帶入下輪」彈窗
    */
   openNewGamePlusModal(onConfirm) {
     if (!this.els.ngplusModal || !window.SFTW.Campaign) return;
     const Campaign = window.SFTW.Campaign;
     const nextRound = ((Campaign.data && Campaign.data.playthroughCount) || 1) + 1;
-    const limit = window.SFTW.NGPLUS_CARRY_PARTS_LIMIT || 2;
-    const prevGold = Math.max(0, Campaign.getGold());
-    const totalEarned = Math.max((Campaign.data.achStats && Campaign.data.achStats.totalGoldEarned) || 0, prevGold);
-    const estCarryGold = Math.max(50000, prevGold, Math.round(totalEarned * 0.25));
-    const totalPpEarned = Campaign.getTotalPpEarned ? Campaign.getTotalPpEarned() : 0;
-    const carryPP = Campaign.getNewGamePlusCarryPP ? Campaign.getNewGamePlusCarryPP() : Math.round(totalPpEarned * 0.20);
+    const limit = Campaign.getNewGamePlusCarryPartsLimit ? Campaign.getNewGamePlusCarryPartsLimit() : Math.min(10, Math.max(1, nextRound - 1) * 2);
+    const carryRate = Campaign.getNewGamePlusCarryRateForNext ? Campaign.getNewGamePlusCarryRateForNext() : (nextRound === 2 ? 0.20 : nextRound === 3 ? 0.50 : 0.80);
+    const carryRatePct = Math.round(carryRate * 100);
+    const estCarryGold = Campaign.getNewGamePlusCarryGold ? Campaign.getNewGamePlusCarryGold() : 50000;
+    const carryPP = Campaign.getNewGamePlusCarryPP ? Campaign.getNewGamePlusCarryPP() : 0;
+    const runGoldAvail = Campaign.getRunGoldAvailable ? Campaign.getRunGoldAvailable() : estCarryGold;
+    const runPpAvail = Campaign.getRunPpAvailable ? Campaign.getRunPpAvailable() : carryPP;
     const nextMaxPerGrade = Math.min(3, nextRound);
 
     // 整理保留的工廠 GRADE 清單（支援多周目累加之多項啟用顯示）
@@ -2941,7 +3123,7 @@ window.SFTW.Renderer = {
     }).join("");
 
     if (this.els.ngplusModalTitle) {
-      this.els.ngplusModalTitle.textContent = `🔄 啟動第 ${nextRound} 周目（繼承設定）`;
+      this.els.ngplusModalTitle.textContent = `🔄 啟動第 ${nextRound} 周目（繼承 ${carryRatePct}% 資源・可帶 ${limit} 件零件）`;
     }
     if (this.els.ngplusSummary) {
       const nextFeatureHtml = nextRound === 2
@@ -2951,7 +3133,8 @@ window.SFTW.Renderer = {
             : `<div class="ngplus-info-row" style="color:#fed7aa;"><strong>🕯️ 多周目真結局特權：</strong>開放【15 改神匠（75 格全武裝 +500）】，通關第 25 話即可挑戰第 26 話真結局！</div>`);
       this.els.ngplusSummary.innerHTML = `
         <div class="ngplus-info-row"><strong>🏭 外婆工廠 GRADE（完整保留生效，第 ${nextRound} 周目每階開放選至 ${nextMaxPerGrade}/3 項）：</strong><div class="ngplus-grade-list">${factoryListHtml}</div></div>
-        <div class="ngplus-info-row"><strong>💰 啟動資金：</strong>${estCarryGold.toLocaleString()} G ｜ <strong>🧪 繼承 20% 總 PP：</strong>${carryPP.toLocaleString()} PP（累計 ${totalPpEarned.toLocaleString()} × 20%）｜ <strong>💀 全員擊破數：</strong>100% 繼承</div>
+        <div class="ngplus-info-row"><strong>💰 滾雪球繼承資金（${carryRatePct}%）：</strong>${estCarryGold.toLocaleString()} G（上輪總可用 ${runGoldAvail.toLocaleString()} × ${carryRatePct}%）｜ <strong>🧪 滾雪球繼承 PP（${carryRatePct}%）：</strong>${carryPP.toLocaleString()} PP（上輪總可用 ${runPpAvail.toLocaleString()} × ${carryRatePct}%）</div>
+        <div class="ngplus-info-row"><strong>🧩 強化零件攜帶上限：</strong>最多 <strong>${limit} 件</strong>（每增一周目 +2 件，最高 10 件）｜ <strong>💀 全員擊破數：</strong>100% 繼承 ｜ <strong>⭐ 共通技能：</strong>新周目重置為 6 格空槽自由重配</div>
         ${nextFeatureHtml}
       `;
     }

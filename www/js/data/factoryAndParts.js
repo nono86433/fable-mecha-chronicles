@@ -17,13 +17,39 @@ window.SFTW = window.SFTW || {};
 
 window.SFTW.MAX_PART_SLOTS = 2;
 window.SFTW.NGPLUS_CARRY_PARTS_LIMIT = 2;
-window.SFTW.NGPLUS_PP_CARRY_RATE = 0.20; // 二周目以上繼承累計總 PP 的 20%
+window.SFTW.NGPLUS_CARRY_PARTS_MAX = 10;
+window.SFTW.NGPLUS_PP_CARRY_RATE = 0.20;
+window.SFTW.ZERO_LOSS_PP_BONUS = 50; // 單關零損機通關獎勵 +50 PP
+
+/**
+ * 依目標周目次取得「資金＆PP 滾雪球繼承比例」：
+ * - 第 2 周目：20%
+ * - 第 3 周目：50%
+ * - 第 4 周目以上：80%
+ */
+window.SFTW.getNewGamePlusCarryRate = function getNewGamePlusCarryRate(nextPlaythrough) {
+  const pt = Math.max(1, Math.floor(Number(nextPlaythrough) || 1));
+  if (pt <= 1) return 0;
+  if (pt === 2) return 0.20;
+  if (pt === 3) return 0.50;
+  return 0.80;
+};
+
+/**
+ * 依通關周目次取得可攜帶強化零件上限：
+ * 1→2周目 2件、2→3周目 4件、3→4周目 6件、4→5周目 8件、5→6周目以上最多 10件
+ */
+window.SFTW.getNewGamePlusCarryPartsLimit = function getNewGamePlusCarryPartsLimit(prevPlaythrough) {
+  const prev = Math.max(1, Math.floor(Number(prevPlaythrough) || 1));
+  return Math.min(window.SFTW.NGPLUS_CARRY_PARTS_MAX || 10, prev * 2);
+};
 
 window.SFTW.PPConfig = {
-  gruntKill: 10,
-  subBossKill: 40,
-  mainBossKill: 80,
-  finalBossP2Kill: 150
+  gruntKill: 15,
+  subBossKill: 60,
+  mainBossKill: 120,
+  finalBossP2Kill: 250,
+  trueEndP2Kill: 350
 };
 
 /**
@@ -34,7 +60,7 @@ window.SFTW.getEnemyKillPP = function getEnemyKillPP(enemy, stageId = null) {
   const cfg = window.SFTW.PPConfig;
   const stNum = window.SFTW.getStageOrderNum ? window.SFTW.getStageOrderNum(stageId) : Number(stageId || 0);
   if (stNum === 26 && (enemy.id === "u26_boss_matchgirl_p2" || enemy.templateId === "matchgirl_p2")) {
-    return 200;
+    return cfg.trueEndP2Kill || 350;
   }
   if (stNum === 25 && (enemy.id === "u25_boss_grandma_p2" || (enemy.isBoss && enemy.statBuff))) {
     return cfg.finalBossP2Kill;
@@ -42,6 +68,45 @@ window.SFTW.getEnemyKillPP = function getEnemyKillPP(enemy, stageId = null) {
   if (enemy.bossTier === "main") return cfg.mainBossKill;
   if (enemy.bossTier === "sub" || enemy.isBoss) return cfg.subBossKill;
   return cfg.gruntKill;
+};
+
+/**
+ * 計算擊破敵機最終實得 PP（嚴格採用「加法疊加」：基礎 × (1 + 零件 + 共通技能 + 固有特技 + ACE)）
+ */
+window.SFTW.getEffectiveKillPP = function getEffectiveKillPP(killerUnit, enemy, stageId = null) {
+  const basePP = window.SFTW.getEnemyKillPP(enemy, stageId);
+  if (basePP <= 0) return { basePP: 0, finalPP: 0, bonusPct: 0, breakdown: [] };
+  let bonusPct = 0;
+  const breakdown = [];
+  if (killerUnit && killerUnit.faction === "player") {
+    const isBossEnemy = !!(enemy && (enemy.isBoss || enemy.bossTier === "sub" || enemy.bossTier === "main"));
+    // 1. 強化零件（雙格各自相加）
+    const pEff = killerUnit.partEffects || (window.SFTW.aggregatePartsEffects && window.SFTW.aggregatePartsEffects(killerUnit.equippedParts || []));
+    if (pEff && pEff.ppBonusPct > 0) {
+      bonusPct += pEff.ppBonusPct;
+      breakdown.push(`零件+${Math.round(pEff.ppBonusPct * 100)}%`);
+    }
+    // 2. 固有專屬特技 ＋ PP 共通技能（嚴格加法）
+    const sp = window.SFTW.getUnitSkillProfile ? window.SFTW.getUnitSkillProfile(killerUnit) : null;
+    if (sp && sp.eff) {
+      if (sp.eff.ppBonusPct > 0) {
+        bonusPct += sp.eff.ppBonusPct;
+        breakdown.push(`技能+${Math.round(sp.eff.ppBonusPct * 100)}%`);
+      }
+      if (isBossEnemy && sp.eff.bossPpBonusPct > 0) {
+        bonusPct += sp.eff.bossPpBonusPct;
+        breakdown.push(`宗師討王+${Math.round(sp.eff.bossPpBonusPct * 100)}%`);
+      }
+    }
+    // 3. ACE 王牌技能（嚴格加法）
+    const ace = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(killerUnit) : null;
+    if (ace && ace.effects && ace.effects.ppBonusPct > 0) {
+      bonusPct += ace.effects.ppBonusPct;
+      breakdown.push(`ACE+${Math.round(ace.effects.ppBonusPct * 100)}%`);
+    }
+  }
+  const finalPP = Math.round(basePP * (1 + bonusPct));
+  return { basePP, finalPP, bonusPct, breakdown };
 };
 
 /**
@@ -373,8 +438,26 @@ window.SFTW.PartsCatalog = {
     desc: "最大 SP +25、每回合回復 SP +5",
     effects: { maxSp: 25, spRegen: 5 }
   },
+  tactical_blackbox: {
+    id: "tactical_blackbox",
+    tier: "advanced",
+    tierLabel: "🔵 進階",
+    icon: "🧪",
+    name: "戰術黑盒記錄器",
+    desc: "擊破敵機獲得 PP +25%（嚴格加法疊加）",
+    effects: { ppBonusPct: 0.25 }
+  },
+  grimm_guild_crest: {
+    id: "grimm_guild_crest",
+    tier: "rare",
+    tierLabel: "🟣 稀有",
+    icon: "💎",
+    name: "格林皇家商會徽章",
+    desc: "擊破敵機資金 +25%、獲得 PP +20%（嚴格加法疊加）",
+    effects: { goldBonusPct: 0.25, ppBonusPct: 0.20 }
+  },
 
-  // ===== 🟡 傳說品階（1 種） =====
+  // ===== 🟡 傳說品階（2 種） =====
   grandma_grand_seal: {
     id: "grandma_grand_seal",
     tier: "legendary",
@@ -383,6 +466,15 @@ window.SFTW.PartsCatalog = {
     name: "百年大鍋皇宗師印",
     desc: "HP +1,500、裝甲 +30、移動 +1、全武裝傷害 +10%",
     effects: { hp: 1500, armor: 30, move: 1, allDmgPct: 0.10 }
+  },
+  redbean_imperial_charter: {
+    id: "redbean_imperial_charter",
+    tier: "legendary",
+    tierLabel: "🟡 傳說",
+    icon: "📜",
+    name: "紅豆湯帝國特許狀",
+    desc: "全武裝傷害 +6%、擊破資金 +30%、擊破 PP +30%（嚴格加法疊加）",
+    effects: { allDmgPct: 0.06, goldBonusPct: 0.30, ppBonusPct: 0.30 }
   }
 };
 
@@ -413,7 +505,7 @@ window.SFTW.StagePartDrops = {
     u5_mainboss_wolf: "turbo_broom"
   },
   "6": {
-    u3_clock_4: "granny_thermos",
+    u3_clock_4: "tactical_blackbox",
     u3_boss: "slip_insole"
   },
   "7": {
@@ -447,7 +539,7 @@ window.SFTW.StagePartDrops = {
     u12a_boss_step: "pirate_compass"
   },
   "13A": {
-    u13a_apple_6: "wonderland_gear",
+    u13a_apple_6: "tactical_blackbox",
     u13a_boss_queen: "golden_sniper"
   },
   "14A": {
@@ -467,7 +559,7 @@ window.SFTW.StagePartDrops = {
     u12b_boss_seawitch: "geppetto_wrench"
   },
   "13B": {
-    u13b_apple_3: "golden_sniper",
+    u13b_apple_3: "tactical_blackbox",
     u13b_subboss_witch: "overclock_core",
     u13b_mainboss_queen: "fairy_tea"
   },
@@ -480,7 +572,7 @@ window.SFTW.StagePartDrops = {
   // ===== 合流篇（15～20 話） =====
   "15": {
     u15_e1: "fairy_tea",
-    u15_sub_witch: "turbo_broom",
+    u15_sub_witch: "grimm_guild_crest",
     u15_boss_giant: "turbo_broom"
   },
   "16": {
@@ -501,7 +593,7 @@ window.SFTW.StagePartDrops = {
     u19_boss_dragon: "dragon_scale_crest"
   },
   "20": {
-    u20_e3: "dwarf_crystal",
+    u20_e3: "grimm_guild_crest",
     u20_boss_headless: "headless_flame_core"
   },
 
@@ -518,7 +610,7 @@ window.SFTW.StagePartDrops = {
     u23_boss_wolf_p2: "blackcore_thruster"
   },
   "24": {
-    u24_boss_fortress: "dragon_scale_crest"
+    u24_boss_fortress: "redbean_imperial_charter"
   },
   "25": {
     u25_boss_grandma_p2: "grandma_grand_seal"
@@ -554,6 +646,7 @@ window.SFTW.aggregatePartsEffects = function aggregatePartsEffects(partIds) {
     allDmgPct: 0,
     damageTakenPct: 0,
     goldBonusPct: 0,
+    ppBonusPct: 0,
     repairHealPct: 0,
     hpRegenPct: 0,
     spRegen: 0

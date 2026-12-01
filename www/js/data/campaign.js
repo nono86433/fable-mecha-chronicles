@@ -294,18 +294,18 @@ window.SFTW.PilotAceBonuses = {
   },
   scarecrow: {
     name: "超智戰術",
-    desc: "遠程武器命中率 +15%、爆擊率 +15%。",
-    effects: { rangedHitBonus: 15, rangedCritBonus: 15 }
+    desc: "遠程武器命中率 +15%、爆擊率 +15%，且擊破敵機獲得 PP +30%（加法疊加）。",
+    effects: { rangedHitBonus: 15, rangedCritBonus: 15, ppBonusPct: 0.30 }
   },
   tinman: {
     name: "鋼鐵紅心",
-    desc: "只要本關出擊並通關，過關結算額外獲得 +10,000 G 獎金。",
-    effects: { stageClearGoldBonus: 10000 }
+    desc: "只要本關出擊並通關，過關結算額外獲得 +10,000 G 獎金與 +80 PP。",
+    effects: { stageClearGoldBonus: 10000, stageClearPpBonus: 80 }
   },
   lion: {
     name: "百獸霸氣",
     desc: "主動攻擊（先攻）時傷害 +12%、爆擊率 +10%。",
-    effects: { initiateDmgPct: 0.12, initiateCritBonus: 10 }
+    effects: { initiateDmgPct: 12 / 100, initiateCritBonus: 10 }
   },
   cinderella: {
     name: "午夜舞者",
@@ -314,8 +314,8 @@ window.SFTW.PilotAceBonuses = {
   },
   strawpig: {
     name: "極速草屋",
-    desc: "機體移動力永久 +1，且擊破敵機獲得資金 +20%（與幸運相加計算）。",
-    effects: { moveBonus: 1, goldBonusPct: 0.20 }
+    desc: "機體移動力永久 +1，擊破敵機獲得資金 +20%、PP +20%（皆採加法疊加）。",
+    effects: { moveBonus: 1, goldBonusPct: 0.20, ppBonusPct: 0.20 }
   },
   sleepingbeauty: {
     name: "深眠領域",
@@ -372,8 +372,13 @@ window.SFTW.getActiveAceBonus = function getActiveAceBonus(unitOrId) {
   } else {
     if (unitOrId.faction && unitOrId.faction !== "player") return null;
     id = unitOrId.templateId || unitOrId.spriteId || null;
+    const req = (id && window.SFTW.Campaign && window.SFTW.Campaign.getPilotAceThreshold)
+      ? window.SFTW.Campaign.getPilotAceThreshold(id)
+      : (window.SFTW.ACE_KILL_THRESHOLD || 50);
     if (typeof unitOrId.isAce === "boolean") {
-      isAce = unitOrId.isAce;
+      isAce = unitOrId.isAce || (typeof unitOrId.kills === "number" && unitOrId.kills >= req);
+    } else if (typeof unitOrId.kills === "number") {
+      isAce = unitOrId.kills >= req;
     } else if (id && window.SFTW.Campaign) {
       isAce = window.SFTW.Campaign.isPilotAce(id);
     }
@@ -497,6 +502,9 @@ window.SFTW.Campaign = {
     return {
       gold: 0,
       pp: 0, // 全隊共用 PP（TacP）點數池
+      runGoldAvailable: 0, // 本輪總可用資金（開場繼承＋本輪實賺，供下輪滾雪球繼承 20%/50%/80%）
+      runPpAvailable: 0, // 本輪總可用 PP（開場繼承＋本輪實賺，供下輪滾雪球繼承 20%/50%/80%）
+      pilotCommonSkills: {}, // 各駕駛員裝備之 6 格 PP 共通技能 { [skillKey]: [id|null x6] }（不可拆除可取代，跨周目重置）
       factoryChoices: { 1: [], 2: [], 3: [], 4: [] }, // 外婆秘密工廠 GRADE 1~4 啟用清單（第 1 輪每階 1 項、第 2 輪 2 項、第 3 輪 3 項，二周目保留且持續生效！）
       partsInventory: {}, // 強化零件背包庫存 { [partId]: count }
       equippedParts: {}, // 各機體裝備之強化零件 { [upgradeKey]: [partId1, partId2] }（每機 2 格）
@@ -695,6 +703,28 @@ window.SFTW.Campaign = {
       this.data = {
         gold: typeof saved.gold === "number" ? Math.max(0, saved.gold) : 0,
         pp: savedPPNum,
+        runGoldAvailable: typeof saved.runGoldAvailable === "number"
+          ? Math.max(saved.runGoldAvailable, typeof saved.gold === "number" ? Math.max(0, saved.gold) : 0)
+          : Math.max(typeof saved.gold === "number" ? Math.max(0, saved.gold) : 0, (saved.achStats && typeof saved.achStats.totalGoldEarned === "number") ? saved.achStats.totalGoldEarned : 0),
+        runPpAvailable: typeof saved.runPpAvailable === "number"
+          ? Math.max(saved.runPpAvailable, savedPPNum)
+          : Math.max(savedPPNum, inferredTotalPP),
+        pilotCommonSkills: (() => {
+          const out = {};
+          const maxS = window.SFTW.MAX_COMMON_SKILL_SLOTS || 6;
+          if (saved.pilotCommonSkills && typeof saved.pilotCommonSkills === "object") {
+            for (const [k, arr] of Object.entries(saved.pilotCommonSkills)) {
+              if (!Array.isArray(arr)) continue;
+              const norm = [];
+              for (let i = 0; i < maxS; i++) {
+                const sid = arr[i];
+                norm.push((sid && window.SFTW.CommonSkills && window.SFTW.CommonSkills[sid]) ? sid : null);
+              }
+              out[k] = norm;
+            }
+          }
+          return out;
+        })(),
         factoryChoices: normFactory,
         partsInventory: normPartsInv,
         equippedParts: normEquippedParts,
@@ -1107,12 +1137,61 @@ window.SFTW.Campaign = {
   },
 
   /**
-   * 開始「🔄 下一輪（二周目 NG+）」：
-   * 1. 完整保留上一輪已選擇之工廠 GRADE 1～4 項目與效果（第 2 周目起每階開放加選第 2 項、第 3 周目起開放買齊全部 3 項）！
-   * 2. 繼承累計總 PP 點數的 20% 作為新周目起始共享 PP！
-   * 3. 繼承玩家自由挑選的最多 2 個強化零件進入開局背包！
-   * 4. 繼承全員駕駛員擊破數與啟動資金（累計總金的 25% 或現有資金取較高，下限 50,000 G）！
-   * 5. 永久保留圖鑑、成就、跨輪通關紀錄，關卡進度從第 1 話展開新周目！
+   * 取得進入下一周目時的完整繼承預覽（v6.0 正統機戰滾雪球方案 1）：
+   * - 第 2 周目繼承上一輪總可用資金與 PP 的 20%、可帶 2 件零件
+   * - 第 3 周目繼承 50%、可帶 4 件零件
+   * - 第 4 周目以上繼承 80%、零件依周目 +2 件遞增（6 → 8 → 最高 10 件）
+   * - 共通技能不跨周目保留（每輪重置重新配裝）
+   */
+  getNewGamePlusCarryPartsLimit() {
+    if (!this.data) this.load();
+    const prevPlaythrough = Math.max(1, Math.floor(this.data.playthroughCount || 1));
+    return window.SFTW.getNewGamePlusCarryPartsLimit
+      ? window.SFTW.getNewGamePlusCarryPartsLimit(prevPlaythrough)
+      : Math.min(10, prevPlaythrough * 2);
+  },
+
+  getNewGamePlusCarryRateForNext() {
+    if (!this.data) this.load();
+    const nextPlaythrough = Math.max(1, Math.floor(this.data.playthroughCount || 1)) + 1;
+    return window.SFTW.getNewGamePlusCarryRate
+      ? window.SFTW.getNewGamePlusCarryRate(nextPlaythrough)
+      : (nextPlaythrough === 2 ? 0.20 : nextPlaythrough === 3 ? 0.50 : 0.80);
+  },
+
+  getRunGoldAvailable() {
+    if (!this.data) this.load();
+    const g = Math.max(0, Math.floor(this.data.gold || 0));
+    const runG = Math.max(0, Math.floor(this.data.runGoldAvailable || 0));
+    if (runG > 0) return Math.max(runG, g);
+    const achG = (this.data.achStats && this.data.achStats.totalGoldEarned) || 0;
+    return Math.max(g, achG);
+  },
+
+  getRunPpAvailable() {
+    if (!this.data) this.load();
+    const p = this.getPP();
+    const runP = Math.max(0, Math.floor(this.data.runPpAvailable || 0));
+    if (runP > 0) return Math.max(runP, p);
+    return Math.max(p, this.getTotalPpEarned());
+  },
+
+  getNewGamePlusCarryGold() {
+    const rate = this.getNewGamePlusCarryRateForNext();
+    return Math.max(50000, Math.round(this.getRunGoldAvailable() * rate));
+  },
+
+  getNewGamePlusCarryPP() {
+    const rate = this.getNewGamePlusCarryRateForNext();
+    return Math.round(this.getRunPpAvailable() * rate);
+  },
+
+  /**
+   * 開始「🔄 下一輪（多周目 NG+）」：
+   * 1. 保留工廠 GRADE 1～4 已解鎖項目（第 2 輪 2/3、第 3 輪起 3/3 共 12/12）
+   * 2. 正統機戰滾雪球繼承上一輪總可用資金與 PP：2 周目 20%、3 周目 50%、4 周目以上 80%（資金保底 50,000 G）
+   * 3. 階梯遞增零件攜帶上限：1→2周目 2 件、2→3周目 4 件、3→4周目 6 件、4→5周目 8 件、5→6周目以上最多 10 件
+   * 4. 共通技能不跨周目保留（重置為 6 格空槽），全員擊破數、圖鑑與成就永久保留！
    */
   startNewGamePlus(selectedPartIds = []) {
     if (!this.data) this.load();
@@ -1120,21 +1199,23 @@ window.SFTW.Campaign = {
     for (const g of [1, 2, 3, 4]) {
       prevFactory[g] = this.getFactoryGradeChoices ? this.getFactoryGradeChoices(g).slice() : [];
     }
-    const totalPpEarned = this.getTotalPpEarned ? this.getTotalPpEarned() : Math.max(0, Math.floor(this.data.pp || 0));
-    const carryPP = this.getNewGamePlusCarryPP ? this.getNewGamePlusCarryPP() : Math.round(totalPpEarned * (window.SFTW.NGPLUS_PP_CARRY_RATE || 0.20));
     const prevPlaythrough = Math.max(1, Math.floor(this.data.playthroughCount || 1));
+    const nextPlaythrough = prevPlaythrough + 1;
+    const carryRate = this.getNewGamePlusCarryRateForNext();
+    const prevRunGoldAvailable = this.getRunGoldAvailable();
+    const prevRunPpAvailable = this.getRunPpAvailable();
+    const totalPpEarned = this.getTotalPpEarned ? this.getTotalPpEarned() : Math.max(0, Math.floor(this.data.pp || 0));
+    const carryGold = this.getNewGamePlusCarryGold();
+    const carryPP = this.getNewGamePlusCarryPP();
     const prevSelectedRoute = this.data.selectedRoute || null;
     const prevFirstClearRoute = this.data.firstClearRoute || prevSelectedRoute || "A";
     const prevTrueEndingCleared = !!this.data.trueEndingCleared;
     const prevGrandmaUnlocked = !!(this.data.grandmaAllyUnlocked || prevTrueEndingCleared);
     const prevPilots = JSON.parse(JSON.stringify(this.data.pilots || {}));
-    const prevGold = Math.max(0, this.data.gold || 0);
-    const totalEarned = Math.max((this.data.achStats && this.data.achStats.totalGoldEarned) || 0, prevGold);
-    const carryGold = Math.max(50000, prevGold, Math.round(totalEarned * 0.25));
 
-    // 驗證挑選之繼承零件（最多 2 件，不可超出實際擁有數量）
+    // 驗證挑選之繼承零件（2/4/6/8/10 件階梯上限，不可超出實際擁有數量）
     const ownedPool = this.getNewGamePlusSelectableParts();
-    const limit = window.SFTW.NGPLUS_CARRY_PARTS_LIMIT || 2;
+    const limit = this.getNewGamePlusCarryPartsLimit();
     const carryInv = {};
     let pickedTotal = 0;
     for (const pid of (Array.isArray(selectedPartIds) ? selectedPartIds : [])) {
@@ -1151,8 +1232,8 @@ window.SFTW.Campaign = {
     // 先以標準重開保留圖鑑／成就／跨輪紀錄
     this.resetNewGame();
 
-    // 套用二周目繼承項目（直接寫入 carryPP 不重複累加至 totalPpEarned）
-    this.data.playthroughCount = prevPlaythrough + 1;
+    // 套用多周目滾雪球繼承（直接寫入 carryGold/carryPP，並以此作為本輪 runAvailable 起點；共通技能清空不保留！）
+    this.data.playthroughCount = nextPlaythrough;
     this.data.everClearedCampaign = true;
     this.data.firstClearRoute = prevFirstClearRoute;
     this.data.trueEndingCleared = prevTrueEndingCleared;
@@ -1160,6 +1241,9 @@ window.SFTW.Campaign = {
     this.data.lastClearPartsSnapshot = { ...ownedPool };
     this.data.gold = carryGold;
     this.data.pp = carryPP;
+    this.data.runGoldAvailable = carryGold;
+    this.data.runPpAvailable = carryPP;
+    this.data.pilotCommonSkills = {};
     this.data.factoryChoices = prevFactory;
     this.data.partsInventory = carryInv;
     this.data.equippedParts = {};
@@ -1177,6 +1261,10 @@ window.SFTW.Campaign = {
     this.save();
     return {
       playthroughCount: this.data.playthroughCount,
+      carryRate,
+      carryPartsLimit: limit,
+      prevRunGoldAvailable,
+      prevRunPpAvailable,
       carryGold,
       carryPP,
       totalPpEarned,
@@ -1400,6 +1488,7 @@ window.SFTW.Campaign = {
     if (!this.data) this.load();
     this.data.gold = Math.max(0, this.data.gold + amount);
     if (amount > 0) {
+      this.data.runGoldAvailable = Math.max(0, Math.floor(this.data.runGoldAvailable || 0)) + Math.round(amount);
       if (!this.data.achStats) this.data.achStats = { totalGoldEarned: 0, maxSingleDamage: 0, totalRepairs: 0, totalTransforms: 0, persuadedStrawpig: false };
       this.data.achStats.totalGoldEarned = (this.data.achStats.totalGoldEarned || 0) + amount;
     }
@@ -1428,21 +1517,103 @@ window.SFTW.Campaign = {
     return Math.max(0, this.getPP() + spent);
   },
 
-  getNewGamePlusCarryPP() {
-    const rate = typeof window.SFTW.NGPLUS_PP_CARRY_RATE === "number" ? window.SFTW.NGPLUS_PP_CARRY_RATE : 0.20;
-    return Math.round(this.getTotalPpEarned() * rate);
-  },
-
   addPP(amount) {
     if (!this.data) this.load();
     const delta = Math.round(Number(amount) || 0);
     this.data.pp = Math.max(0, Math.floor((this.data.pp || 0) + delta));
     if (delta > 0) {
+      this.data.runPpAvailable = Math.max(0, Math.floor(this.data.runPpAvailable || 0)) + delta;
       const st = this.ensureAchStats();
       st.totalPpEarned = Math.max(0, Math.floor(st.totalPpEarned || 0)) + delta;
     }
     this.save();
     return this.data.pp;
+  },
+
+  // ==================== ⭐ PP 共通技能（每人 6 格・不可拆除可取代・跨周目重置） ====================
+  getPilotCommonSkillSlots(templateId) {
+    if (!this.data) this.load();
+    if (!this.data.pilotCommonSkills || typeof this.data.pilotCommonSkills !== "object") {
+      this.data.pilotCommonSkills = {};
+    }
+    const key = window.SFTW.getCommonSkillStorageKey
+      ? window.SFTW.getCommonSkillStorageKey(templateId)
+      : (String(templateId || "").startsWith("redhood") ? "redhood" : (templateId === "gretel" ? "hansel" : templateId));
+    const maxS = window.SFTW.MAX_COMMON_SKILL_SLOTS || 6;
+    const raw = Array.isArray(this.data.pilotCommonSkills[key]) ? this.data.pilotCommonSkills[key] : [];
+    const slots = [];
+    for (let i = 0; i < maxS; i++) {
+      const sid = raw[i];
+      slots.push((sid && window.SFTW.CommonSkills && window.SFTW.CommonSkills[sid]) ? sid : null);
+    }
+    this.data.pilotCommonSkills[key] = slots;
+    return slots.slice();
+  },
+
+  getPilotCommonSkills(templateId) {
+    return this.getPilotCommonSkillSlots(templateId).filter(Boolean);
+  },
+
+  /**
+   * 以全隊共享 PP 購買並裝備共通技能至指定角色（裝上不可拆除，但可用新技能覆蓋取代指定格位）
+   */
+  buyCommonSkill(templateId, skillId, replaceSlotIndex = null) {
+    if (!this.data) this.load();
+    const skill = window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(skillId) : null;
+    if (!skill) return { ok: false, reason: "找不到該共通技能！" };
+    const key = window.SFTW.getCommonSkillStorageKey
+      ? window.SFTW.getCommonSkillStorageKey(templateId)
+      : (String(templateId || "").startsWith("redhood") ? "redhood" : (templateId === "gretel" ? "hansel" : templateId));
+    const maxS = window.SFTW.MAX_COMMON_SKILL_SLOTS || 6;
+    const slots = this.getPilotCommonSkillSlots(key);
+    if (slots.includes(skillId)) {
+      return { ok: false, reason: `已裝備【${skill.name}】，同一駕駛員不可重複裝備相同技能！` };
+    }
+    let targetIdx = null;
+    if (replaceSlotIndex !== null && replaceSlotIndex !== undefined) {
+      const idx = Math.floor(Number(replaceSlotIndex));
+      if (idx < 0 || idx >= maxS) return { ok: false, reason: "指定的技能槽位無效！" };
+      targetIdx = idx;
+    } else {
+      targetIdx = slots.findIndex(s => !s);
+      if (targetIdx < 0) {
+        return { ok: false, reason: "6 格共通技能槽已滿！請先選擇一個現有技能槽進行覆蓋取代。" };
+      }
+    }
+    const cost = Math.max(0, Math.floor(skill.cost || 0));
+    if (this.getPP() < cost) {
+      return { ok: false, reason: `PP 不足！（需要 ${cost} PP，目前僅有 ${this.getPP()} PP）` };
+    }
+    const replacedSkillId = slots[targetIdx] || null;
+    slots[targetIdx] = skillId;
+    this.data.pilotCommonSkills[key] = slots;
+    this.data.pp = Math.max(0, this.getPP() - cost);
+
+    // 若剛裝備【王牌速成】，立即檢查是否已達 40 殺解鎖 ACE 成就！
+    if (skillId === "ace_prodigy") {
+      const req = this.getPilotAceThreshold(key);
+      const p = this.getPilotProgress(key);
+      const achSt = this.ensureAchStats();
+      if ((p.kills || 0) >= req) {
+        if (!achSt.acePilots.includes(key)) achSt.acePilots.push(key);
+        const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[key];
+        if (tpl && tpl.transformPair && !achSt.acePilots.includes(tpl.transformPair)) {
+          achSt.acePilots.push(tpl.transformPair);
+        }
+      }
+      this.checkAchievements(true);
+    }
+    this.save();
+    return {
+      ok: true,
+      slotIndex: targetIdx,
+      replacedSkillId,
+      replacedSkill: replacedSkillId ? window.SFTW.getCommonSkill(replacedSkillId) : null,
+      skill,
+      cost,
+      remainingPP: this.getPP(),
+      slots: slots.slice()
+    };
   },
 
   getMaxFactoryChoicesPerGrade() {
@@ -2081,10 +2252,18 @@ window.SFTW.Campaign = {
     return map[key] || { name: "王牌駕駛員", desc: "累計擊破 50 台敵機覺醒！", effects: {} };
   },
 
+  getPilotAceThreshold(templateId) {
+    const base = window.SFTW.ACE_KILL_THRESHOLD || 50;
+    if (!templateId) return base;
+    const commons = this.getPilotCommonSkills ? this.getPilotCommonSkills(templateId) : [];
+    if (commons.includes("ace_prodigy")) return 40;
+    return base;
+  },
+
   isPilotAce(templateId) {
     const key = String(templateId || "").startsWith("redhood") ? "redhood" : templateId;
     const p = this.getPilotProgress(key);
-    return (p.kills || 0) >= (window.SFTW.ACE_KILL_THRESHOLD || 50);
+    return (p.kills || 0) >= this.getPilotAceThreshold(key);
   },
 
   addPilotKill(templateId, count = 1) {
@@ -2095,7 +2274,7 @@ window.SFTW.Campaign = {
     const p = this.getPilotProgress(key);
     const pairId = (tpl.transformPair && window.SFTW.UnitTemplates[tpl.transformPair]) ? tpl.transformPair : null;
     const pairPilot = pairId ? this.getPilotProgress(pairId) : null;
-    const threshold = window.SFTW.ACE_KILL_THRESHOLD || 50;
+    const threshold = this.getPilotAceThreshold(key);
     const before = Math.max(p.kills || 0, pairPilot ? (pairPilot.kills || 0) : 0);
     const nextKills = before + count;
     p.kills = nextKills;
@@ -2140,7 +2319,7 @@ window.SFTW.Campaign = {
     p.kills = nextKills;
     if (pairPilot) pairPilot.kills = nextKills;
 
-    const threshold = window.SFTW.ACE_KILL_THRESHOLD || 50;
+    const threshold = this.getPilotAceThreshold(key);
     const achSt = this.ensureAchStats();
     if (nextKills > (achSt.maxPilotKills || 0)) {
       achSt.maxPilotKills = nextKills;
@@ -2227,11 +2406,24 @@ window.SFTW.Campaign = {
       critBonusPct += partsEffects.critBonus || 0;
     }
 
-    const isAceNow = isPlayer && (pilot.kills || 0) >= (window.SFTW.ACE_KILL_THRESHOLD || 50);
+    const aceThreshold = isPlayer ? this.getPilotAceThreshold(keyId) : (window.SFTW.ACE_KILL_THRESHOLD || 50);
+    const isAceNow = isPlayer && (pilot.kills || 0) >= aceThreshold;
     const aceBonusObj = this.getPilotAceBonus(keyId);
     // ACE 永久屬性加成（例：豬大哥移動力 +1）
     if (isAceNow && aceBonusObj && aceBonusObj.effects && aceBonusObj.effects.moveBonus) {
       move += aceBonusObj.effects.moveBonus;
+    }
+
+    // ⭐ 角色固有專屬特技 ＋ 6 格 PP 共通技能（衝刺 moveBonus / SP上限提升 maxSpBonus）
+    const personalSkill = (isPlayer && window.SFTW.getPersonalSkill) ? window.SFTW.getPersonalSkill(keyId) : null;
+    const commonSkillSlots = isPlayer ? this.getPilotCommonSkillSlots(keyId) : [];
+    const commonSkills = commonSkillSlots.filter(Boolean);
+    if (isPlayer && window.SFTW.getUnitSkillProfile) {
+      const spProf = window.SFTW.getUnitSkillProfile({ faction: "player", templateId: keyId, commonSkills });
+      if (spProf && spProf.eff) {
+        move += spProf.eff.moveBonus || 0;
+        maxSp += spProf.eff.maxSpBonus || 0;
+      }
     }
 
     const isMasterSmith = applyMechUp && this.isMasterSmithUpgraded(keyId);
@@ -2248,8 +2440,12 @@ window.SFTW.Campaign = {
       isMaxLevel: pilot.level >= (window.SFTW.MAX_PILOT_LEVEL || 30),
       exp: pilot.level >= (window.SFTW.MAX_PILOT_LEVEL || 30) ? 0 : pilot.exp,
       kills: pilot.kills || 0,
+      aceThreshold,
       isAce: isAceNow,
       aceBonus: aceBonusObj,
+      personalSkill,
+      commonSkills,
+      commonSkillSlots,
       equippedParts,
       partsEffects,
       weaponLevel: weaponLv,

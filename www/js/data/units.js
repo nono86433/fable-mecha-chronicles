@@ -2013,6 +2013,18 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     requireFinisherTemplateId: overrides.requireFinisherTemplateId || null,
     equippedParts: finalFaction === "player" ? (eff.equippedParts || [null, null]).slice() : [],
     partsEffects: finalFaction === "player" ? (eff.partsEffects || {}) : {},
+    personalSkill: finalFaction === "player" ? (eff.personalSkill || (window.SFTW.getPersonalSkill ? window.SFTW.getPersonalSkill(tpl.templateId) : null)) : null,
+    commonSkills: finalFaction === "player" ? (eff.commonSkills || []).slice() : [],
+    tempArmorBuffPct: 0,
+    tempEvadeBonus: 0,
+    tempDmgTakenPct: 0,
+    lionRoarShieldPct: 0,
+    usedSupportDefendThisTurn: false,
+    usedHitAndAwayThisTurn: false,
+    hitAndAwayPending: false,
+    hitAndAwayMoveCap: 0,
+    usedFirstKillSpThisStage: false,
+    movedLastTurn: false,
     dropPartId: finalFaction === "enemy"
       ? (overrides.dropPartId || (window.SFTW.getPartDropForUnit ? window.SFTW.getPartDropForUnit(activeStageId, instanceId) : null))
       : null,

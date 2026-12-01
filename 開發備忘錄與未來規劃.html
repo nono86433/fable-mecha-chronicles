@@ -348,7 +348,7 @@
     <h1>《童話機兵戰記》開發備忘錄與未來規劃</h1>
     <p class="header-sub">
       全面掌握核心機器人大戰系統落實現況、離線長線留存機制規劃、後續版本開發排程與歷次設計草案（原始討論與拍板草案皆完整保留供對照）。
-      <br>最後校準更新：<strong>2026-12-01（v5.2）</strong> ｜ 關聯文件：<a href="版本更新紀錄.html" class="nav-link">📜 版本更新紀錄（Changelog）</a> ｜ <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關報告（雙周目＆第 26 話）</a>
+      <br>最後校準更新：<strong>2026-12-01（v6.0）</strong> ｜ 關聯文件：<a href="版本更新紀錄.html" class="nav-link">📜 版本更新紀錄（Changelog）</a> ｜ <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關報告（雙周目＆第 26 話）</a>
     </p>
   </header>
 
@@ -356,23 +356,23 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">核心系統已實裝</span>
-      <span class="k-num" style="color: var(--green-light);">6 / 10 項</span>
-      <span class="k-tag status-done">60% 完成</span>
+      <span class="k-num" style="color: var(--green-light);">8 / 10 項</span>
+      <span class="k-tag status-done">80% 完成</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">部分實裝待擴展</span>
-      <span class="k-num" style="color: var(--gold-light);">1 項</span>
-      <span class="k-tag status-wip">工廠完工／共通技能待補</span>
+      <span class="k-num" style="color: var(--gold-light);">0 項</span>
+      <span class="k-tag status-done">PP技能與特技已全完工</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">後續核心待開發</span>
-      <span class="k-num" style="color: var(--cyan-light);">3 項</span>
-      <span class="k-tag status-todo">換裝／專屬特技／氣力</span>
+      <span class="k-num" style="color: var(--cyan-light);">2 項</span>
+      <span class="k-tag status-todo">換裝／氣力</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--purple);">
       <span class="k-label">長線留存 5 大機制</span>
       <span class="k-num" style="color: var(--purple-light);">1 完工 ＋ 2 大幅推進</span>
-      <span class="k-tag" style="background:rgba(139,92,246,0.15);color:var(--purple-light);">零件/15改/外婆/第26話已上線</span>
+      <span class="k-tag" style="background:rgba(139,92,246,0.15);color:var(--purple-light);">24零件/滾雪球NG+/第26話已上線</span>
     </div>
   </div>
 
@@ -380,9 +380,9 @@
   <div class="filter-bar">
     <span class="filter-label">🔍 篩選核心項目：</span>
     <button class="filter-btn active" onclick="filterItems('all', this)">全部項目 (10)</button>
-    <button class="filter-btn" onclick="filterItems('done', this)">✅ 已實裝完成 (6)</button>
-    <button class="filter-btn" onclick="filterItems('wip', this)">🟡 部分實裝待補 (1)</button>
-    <button class="filter-btn" onclick="filterItems('todo', this)">⬜ 規劃待開發 (3)</button>
+    <button class="filter-btn" onclick="filterItems('done', this)">✅ 已實裝完成 (8)</button>
+    <button class="filter-btn" onclick="filterItems('wip', this)">🟡 部分實裝待補 (0)</button>
+    <button class="filter-btn" onclick="filterItems('todo', this)">⬜ 規劃待開發 (2)</button>
   </div>
 
   <!-- 核心 10 大項目進度總覽 -->
@@ -411,16 +411,15 @@
       <div>
         <div class="item-head">
           <span class="item-idx"># 02</span>
-          <span class="status-badge status-done">✅ 已實裝（21 種・擬擴充）</span>
+          <span class="status-badge status-done">✅ 已實裝（24 種含資源神裝）</span>
         </div>
         <div class="item-title">強化零件（晶片插槽）系統</div>
         <div class="item-desc">
-          已實裝每機 2 格強化零件插槽（整備室自由裝卸、同名防疊、糖果兄妹共用、小紅帽換乘繼承），現有 21 種無免死實戰零件（單輪 A／B 線各 50 件，二周目可自選 2 件帶入開局）。<br>
-          <strong>🆕 2026-12-01 新建議待補：</strong>於既有【海盜黃金羅盤（資金 +15%）】之外，新增專精「<strong>擊破獲得 PP 點數加成</strong>」與「<strong>資金＋PP 雙加成</strong>」之新型強化零件（詳見第六節草案）。
+          已實裝每機 2 格強化零件插槽與 <strong>24 種無免死實戰零件</strong>（<code>v6.0</code> 新增 🔵 戰術黑盒記錄器 PP+25%、🟣 格林皇家商會徽章 資金+25%/PP+20%、🟡 紅豆湯帝國特許狀 全傷+6%/資金+30%/PP+30%，皆採嚴格加法疊加），多周目零件攜帶上限依周目階梯遞增（<strong>2 → 4 → 6 → 8 → 最高 10 件</strong>）！
         </div>
       </div>
       <div class="item-footer">
-        📌 狀態：基礎 21 種完工｜待擴充 PP／資金增益零件
+        📌 狀態：100% 完工（24 種零件＆多周目階梯上限已於 v6.0 實裝）
       </div>
     </div>
 
@@ -450,29 +449,28 @@
         </div>
         <div class="item-title">擊破數累計與 ACE 王牌機制</div>
         <div class="item-desc">
-          已實裝全員 <strong>16 位駕駛員</strong>（含 v5.0 外婆【百年溫火】）50 殺專屬王牌能力：包含糖果屋兄妹共用 50 殺雙人覺醒、錫鐵人出擊通關 +10,000 G 獎金、豬大哥/白雪擊破資金與幸運相加制等，並內建整備室擊破數測試工具。<br>
-          <strong>🆕 2026-12-01 新建議待補：</strong>評估為部分角色 ACE 技能追加「<strong>擊破／通關 PP 點數加成</strong>」或強化資金獲取，讓資源型角色定位更鮮明（詳見第六節）。
+          已實裝全員 <strong>16 位駕駛員</strong>（含外婆【百年溫火】）專屬王牌能力，並於 <code>v6.0</code> 擴充稻草人（追加擊破 PP +30%）、錫鐵人（出擊通關追加 +80 PP）與豬大哥（追加擊破 PP +20%），搭配共通技能【王牌速成】可將門檻由 50 殺降至 <strong>40 殺</strong>！
         </div>
       </div>
       <div class="item-footer">
-        📌 狀態：全員 16 人完工｜待評估追加 PP／資金類 ACE 擴充
+        📌 狀態：100% 完工（全員 16 人＋PP／資金 ACE 擴充已於 v6.0 實裝）
       </div>
     </div>
 
     <!-- 5 -->
-    <div class="item-card" data-status="todo">
+    <div class="item-card" data-status="done">
       <div>
         <div class="item-head">
           <span class="item-idx"># 05</span>
-          <span class="status-badge status-todo">⬜ 規劃升級待開發</span>
+          <span class="status-badge status-done">✅ 已實裝（v6.0）</span>
         </div>
         <div class="item-title">角色專屬特殊技能欄位 ＆ 特殊能力機制</div>
         <div class="item-desc">
-          <strong>🆕 2026-12-01 升級方向：</strong>為每位駕駛員開啟專屬「特殊技能欄位」，包含 <strong>16 位主角每人 1 項獨有天生特殊技能</strong>（融合底力、糖霜護盾、玻璃殘影分身、援護防禦、先制反擊、資源採集等經典機戰被動），並與下方 #07「PP 共通技能槽」整合顯示於整備室與戰場資訊卡（詳見第六節草案）。
+          已於 <code>v6.0</code> 完整實裝 <code>pilotSkills.js</code>！為全員 <strong>16 位主角</strong>開啟天生 1 格固有專屬特殊技能，完整落地底力、350/300 固定護盾、18% 玻璃殘影完全迴避、相鄰 1 格【援護防禦】、35%【先制反擊】、人魚光環、覺醒獅吼、雙核變形增益、打帶跑等正統機戰被動機制！
         </div>
       </div>
       <div class="item-footer">
-        📌 規劃：強化 16 位主角差異化定位與戰棋策略深度
+        📌 狀態：100% 完工（16 人固有特技＋戰鬥預測＆日誌即時標示）
       </div>
     </div>
 
@@ -485,7 +483,7 @@
         </div>
         <div class="item-title">精神力系統深度擴展</div>
         <div class="item-desc">
-          已擴充至 <strong>13 種經典精神力</strong>（熱血、魂、毅力、大根性、必中、集中、加速、狙擊、鐵壁、必閃、幸運、祝福、信賴）；小紅帽特權 35 SP 熱血；皮諾丘全圖祝福/信賴；全員 <strong>16 人</strong>（含外婆）Lv.1~30 六階平滑等級解鎖與升級流光動畫。
+          已擴充至 <strong>13 種經典精神力</strong>（熱血、魂、毅力、大根性、必中、集中、加速、狙擊、鐵壁、必閃、幸運、祝福、信賴）；小紅帽特權 35 SP 熱血；皮諾丘全圖祝福/信賴；全員 <strong>16 人</strong>（含外婆）Lv.1~30 六階平滑等級解鎖，並支援【集中力】全精神 SP -15%！
         </div>
       </div>
       <div class="item-footer">
@@ -494,20 +492,19 @@
     </div>
 
     <!-- 7 -->
-    <div class="item-card" data-status="wip">
+    <div class="item-card" data-status="done">
       <div>
         <div class="item-head">
           <span class="item-idx"># 07</span>
-          <span class="status-badge status-wip">🟡 工廠已實裝／PP共通技能待補</span>
+          <span class="status-badge status-done">✅ 已實裝（工廠＋12項共通技）</span>
         </div>
         <div class="item-title">PP 共通技能系統與工廠系統</div>
         <div class="item-desc">
-          已實裝全隊共享 PP 池與<strong>《外婆的秘密工廠》GRADE 1～4</strong>（第 1～3 輪依序開滿 12/12）。<br>
-          <strong>🆕 2026-12-01 新定調待開發：</strong>下半部以「<strong>使用 PP 購買共通技能裝備至角色特殊技能欄位</strong>」為核心，並同步<strong>全面調高整體 PP 點數獲取量</strong>、搭配加 PP／資金強化零件與 ACE 技能，解決二周目後期 PP 溢流並深化自由養成（詳見第五、六節）。
+          已全面完工《外婆的秘密工廠》GRADE 1～4（12/12）與 <code>v6.0</code> <strong>每人 6 格 PP 共通技能系統</strong>（12 項共通技能、裝上不可拆除但可覆蓋取代、跨周目重置）；基礎擊破 PP 上調 +50%＋零損通關 +50 PP，嚴格採加法疊加（極限 2.25× 不爆衝）！
         </div>
       </div>
       <div class="item-footer">
-        📌 狀態：工廠 GRADE 1～4 完工｜PP 共通技能與 PP 產量上調待開發
+        📌 狀態：100% 完工（整備室 PP 技能研習彈窗＋全自動化測試通過）
       </div>
     </div>
 
@@ -590,7 +587,7 @@
       </div>
       <h3 style="margin-top:10px;">🔁 2. 二週目繼承（New Game+）＋ 困難模式</h3>
       <ul>
-        <li><strong>✅ 已實裝基礎繼承（v0.4.0）：</strong>通關第 25 話開放「🔄 下一輪」，保留工廠 GRADE 效果並每輪多開放 1 項（第 3 輪 12/12）、繼承 20% 累計總 PP、自選 2 件強化零件、擊破數、啟動資金與圖鑑／成就。</li>
+        <li><strong>✅ 已實裝滾雪球階梯繼承＆階梯零件（v6.0）：</strong>資金與 PP 改採正統機戰滾雪球繼承上一輪總可用（<strong>2周目 20% → 3周目 50% → 4周目以上 80%</strong>）；強化零件攜帶上限每增一周目 +2 件（<strong>2 → 4 → 6 → 8 → 最高 10 件</strong>）；共通技能跨周目重置以便每輪自由重配，工廠效果與擊破數永久保留！</li>
         <li><strong>✅ 已實裝 15 改神匠＆強制雙線＆外婆入隊（v5.0～v5.1）：</strong>二周目開放 <strong>15 改（75 格，滿格覺醒神匠全武裝 +500）</strong>、強制選擇與首輪相反分支、第 25 話後<strong>外婆【紅豆湯武神】Lv.30 全滿改入隊</strong>；三周目起外婆固定第 8 話永久參戰、第 25 話改為寒冬幻火複製體！</li>
         <li><strong>⬜ 困難／惡夢難度 AI（待開發）：</strong>後續可擴充獨立難度選單（困難／惡夢敵軍 AI 與獎勵倍率）。</li>
       </ul>
@@ -710,23 +707,19 @@
       </div>
     </div>
 
-    <div style="font-size: 13.5px; font-weight: 800; color: #38bdf8; margin: 18px 0 6px;">⬜ 待開發與合版收尾清單</div>
-
     <div class="todo-item">
-      <span class="todo-badge status-wip">🔥 最新優先</span>
+      <span class="todo-badge status-done">✅ 12/01 v6.0</span>
       <div class="todo-txt">
-        <strong>角色專屬特殊技能欄位 ＋ PP 共通技能系統 ＋ PP／資金經濟擴充（2026-12-01 新提案，詳見第六節）：</strong><br>
-        ① 為 16 位主角開啟特殊技能欄位，每人配置 <strong>1 項獨有天生特殊技能</strong>（#05）；<br>
-        ② 以 <strong>PP 購買共通技能</strong>裝備至角色技能槽（#07 下半部）；<br>
-        ③ <strong>整體調高 PP 點數獲取量</strong>（擊破基礎 PP 上調＋宿敵／無損加給）；<br>
-        ④ 新增「<strong>增加擊破資金／PP 點數</strong>」新型強化零件，並評估為部分角色 <strong>ACE 王牌技能追加 PP／資金加成</strong>！
+        <strong>16 人固有專屬特技・6 格 PP 共通技能・24 種強化零件・滾雪球多周目大改版：</strong>全新實裝 <code>pilotSkills.js</code>（16 位主角獨有被動＋12 項 PP 共通技能，裝上不可拆可覆蓋取代、跨周目重置）；基礎 PP 上調 +50%＋零損通關 +50 PP；新增 3 件資金／PP 強化零件與稻草人／錫鐵人／豬大哥 ACE 擴充（嚴格加法疊加封頂 2.25×）；升級多周目滾雪球繼承（20%→50%→80%）與階梯零件上限（2→4→6→8→最高 10 件），全套自動化驗證 100% 通過！
       </div>
     </div>
+
+    <div style="font-size: 13.5px; font-weight: 800; color: #38bdf8; margin: 18px 0 6px;">⬜ 待開發與合版收尾清單</div>
 
     <div class="todo-item">
       <span class="todo-badge status-todo">⬜ 核心待做</span>
       <div class="todo-txt">
-        <strong>其餘核心機戰系統 2 大未完項目：</strong>① <strong>機體換裝／換乘系統（#3）</strong>（格納室自由換乘 UI）；② <strong>氣力系統與必殺技門檻（#8）</strong>（氣力 100～150 連動大招解放與攻防係數）。
+        <strong>核心機戰系統最後 2 大未完項目：</strong>① <strong>機體換裝／換乘系統（#3）</strong>（格納室自由換乘 UI）；② <strong>氣力系統與必殺技門檻（#8）</strong>（氣力 100～150 連動大招解放與攻防係數）。
       </div>
     </div>
 
@@ -912,16 +905,15 @@
     </div>
   </div>
 
-  <!-- 六、角色專屬特殊技能 ＆ PP 共通技能／經濟擴充規劃草案（2026-12-01 新提案） -->
-  <h2 class="section-title">六、🌟 角色專屬特殊技能欄位 ＆ PP 共通技能／資源擴充規劃草案（2026-12-01 🆕 預計升版 v6.0・待最終確認）</h2>
+  <!-- 六、角色專屬特殊技能 ＆ PP 共通技能／經濟擴充規劃草案（✅ 已於 v6.0 拍板實裝） -->
+  <h2 class="section-title">六、🌟 角色專屬特殊技能欄位 ＆ PP 共通技能／資源擴充規格（✅ 已於 v6.0 拍板實裝）</h2>
   <div class="todo-box" style="padding: 18px 20px;">
-    <div style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; color: #e0f2fe; line-height: 1.75;">
-      <strong>🎯 2026-12-01 開發者已確認架構規則（等經濟精算確認完畢即開工升版 <code>v6.0</code>）：</strong><br>
-      ① <strong>特殊技能欄位規格</strong>：每位角色擁有 <strong>1 格固有專屬特殊技能</strong>（16 人各自獨有），並額外開啟 <strong>6 格 PP 共通技能槽</strong>；共通技能比照正統機戰，<strong>裝上後不可拆除、但可用新技能覆蓋取代</strong>。<br>
-      ② <strong>多周目繼承新規則（共通技能不跨輪保留）</strong>：進入下一周目時<strong>不保留已裝備的共通技能</strong>（每輪皆可重新配裝並提供持續 PP 消耗），改採階梯式資金／PP 繼承——<strong>第 1 周目正常遊玩 → 第 2 周目繼承上一輪 20% 資金＆PP → 第 3 周目繼承 50% → 第 4 周目以上繼承 80%</strong>！<br>
-      ③ <strong>PP 來源與零損激勵</strong>：基礎擊破 PP 上調（小兵 15／小王 60／大王 120／外婆P2 250／賣火柴P2 350），<strong>不採宿敵對話加 PP</strong>，改以<strong>單關零損機通關 +50 PP</strong> 獎勵玩家精準操作。<br>
-      ④ <strong>嚴格加法疊加防爆脹</strong>：所有擊破 PP 加成（雙強化零件、共通技能、固有特技、ACE）一律採<strong>加法疊加</strong>（<code>基礎 × (1 + 各項加成總和)</code>），嚴禁乘法疊加；工廠結算分紅與錫鐵人通關 PP 採定額另計，最高理論單體疊加封頂為 <strong>2.25×</strong>（對比乘法 3.04×）。<br>
-      ⑤ <strong>版本規劃</strong>：確認全部細項後直接提升大版本至 <strong><code>v6.0</code></strong>，與 <code>v5.2</code> 乾淨切割。
+    <div style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.42); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; color: #d1fae5; line-height: 1.75;">
+      <strong>✅ 2026-12-01 <code>v6.0</code> 正式拍板實裝總覽（下方設計細表完整保留供對照）：</strong><br>
+      ① <strong>特殊技能欄位規格</strong>：每位角色擁有 <strong>1 格固有專屬特殊技能</strong>（16 人各自獨有），並額外開啟 <strong>6 格 PP 共通技能槽</strong>；共通技能<strong>裝上後不可拆除、但可用新技能覆蓋取代</strong>。<br>
+      ② <strong>方案 1 正統機戰滾雪球多周目（共通技能不跨輪保留）</strong>：進入下一周目時<strong>重置共通技能</strong>，改以滾雪球階梯繼承上一輪總可用資金與 PP——<strong>2 周目 20% → 3 周目 50% → 4 周目以上 80%</strong>；強化零件攜帶上限同步升級為每增一周目 +2 件（<strong>1→2周目 2 件、2→3周目 4 件、3→4周目 6 件、4→5周目 8 件、5→6周目以上最多 10 件</strong>）！<br>
+      ③ <strong>PP 來源與零損激勵</strong>：基礎擊破 PP 上調（小兵 15／小王 60／大王 120／外婆P2 250／賣火柴P2 350），<strong>不採宿敵對話加 PP</strong>，新增<strong>單關零損機通關 +50 PP</strong> 獎勵玩家精準操作。<br>
+      ④ <strong>嚴格加法疊加防爆脹</strong>：所有擊破 PP 與資金加成（雙強化零件、共通技能、固有特技、ACE）一律採<strong>加法疊加</strong>（<code>基礎 × (1 + 各項加成總和)</code>），最高理論單體疊加封頂 <strong>2.25×</strong>，經自動化測試 100% 通過。
     </div>
 
     <div style="font-size: 14px; font-weight: 800; color: #fde047; margin: 10px 0 8px;">✨ 1. 16 位主角「固有專屬特殊技能」建議清單（天生 1 格，與 50 殺 ACE 互補）</div>

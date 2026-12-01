@@ -76,6 +76,13 @@ window.SFTW.getSpiritCost = function getSpiritCost(spiritOrId, unitOrId = null) 
       cost = 10;
     }
   }
+  // ⭐ 共通技能【集中力】：全精神力 SP 消耗 -15%
+  if (unitOrId && window.SFTW.getUnitSkillProfile) {
+    const spProf = window.SFTW.getUnitSkillProfile(unitOrId);
+    if (spProf && spProf.eff && spProf.eff.allSpiritCostPct) {
+      cost = Math.max(1, Math.round(cost * (1 + spProf.eff.allSpiritCostPct)));
+    }
+  }
   return cost;
 };
 
