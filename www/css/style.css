@@ -3478,6 +3478,51 @@ html, body {
   align-items: center;
 }
 
+/* 🤖 機體一覽：左右卡片各區塊嚴格平行對齊（頭像與改造狀態／6格機體數值／搭載武裝） */
+.roster-grid.mechs-grid {
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  column-gap: 14px;
+  row-gap: 10px;
+  align-items: stretch;
+}
+.roster-card.mech-card {
+  gap: 10px;
+}
+.mech-card-head {
+  align-items: flex-start;
+  min-height: 92px;
+}
+.mech-head-info {
+  flex: 1;
+  min-width: 0;
+}
+.mech-stats-row {
+  align-self: stretch;
+  align-content: start;
+}
+.mech-weapons-section {
+  display: flex;
+  flex-direction: column;
+}
+.mech-weapons-list {
+  display: flex;
+  flex-direction: column;
+}
+@supports (grid-template-rows: subgrid) {
+  .roster-card.mech-card {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 10px;
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 920px) {
+  .roster-grid.mechs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* 🧑‍✈️ 駕駛員一覽：左右卡片各區塊嚴格平行對齊（頭像簡介／經驗值／ACE 擊破／六維屬性／精神力） */
 .roster-grid.pilots-grid {
   grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));

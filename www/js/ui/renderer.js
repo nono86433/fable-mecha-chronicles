@@ -1340,7 +1340,10 @@ window.SFTW.Renderer = {
             ? `<div class="hold-status-banner">⏸ <strong>後方待命守備中</strong>：在擊破副指揮（黑魔女）前不會主動移動。</div>`
             : ""));
 
-      const weaponsHtml = unit.weapons.map(w => {
+      const sortedUnitWeapons = window.SFTW.sortWeaponsByPower
+        ? window.SFTW.sortWeaponsByPower(unit.weapons)
+        : unit.weapons;
+      const weaponsHtml = sortedUnitWeapons.map(w => {
         const icon = window.SFTW.getWeaponIcon(w);
         const typeLabel = window.SFTW.getWeaponTypeLabel(w);
         const scaleAttr = w.type === "ranged" ? "射擊" : "格鬥";
@@ -2895,13 +2898,13 @@ window.SFTW.Renderer = {
         const maxLv = Campaign.getMaxUpgradeLevel ? Campaign.getMaxUpgradeLevel() : (UpCfg.maxLevel || 10);
         const roleTag = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(tpl.roleType) : "";
         return `
-          <div class="roster-card ${awayInfo.away ? "away-route" : ""}" style="${isInjuredRed ? "border-color:#e11d48;opacity:0.86;" : ""}">
-            <div class="roster-card-head">
+          <div class="roster-card mech-card ${awayInfo.away ? "away-route" : ""}" style="${isInjuredRed ? "border-color:#e11d48;opacity:0.86;" : ""}">
+            <div class="roster-card-head mech-card-head">
               <div class="roster-thumb zoomable-thumb" data-zoom-title="${tpl.mechName}" data-zoom-src="${window.SFTW.getMechImagePath(tpl.spriteId)}" title="點擊放大機體立繪">
                 ${window.SFTW.getSpriteSvg(tpl.spriteId)}
                 <span class="zoom-badge-corner">🔍</span>
               </div>
-              <div>
+              <div class="mech-head-info">
                 <div style="font-size:17px;font-weight:900;color:#f8fafc;">${tpl.mechName} <span class="role-type-badge ${tpl.roleType || "balanced"}">${roleTag}</span></div>
                 <div style="font-size:12px;color:#93c5fd;">駕駛員：${tpl.pilotName}（Lv.${eff.level}）</div>
                 <div style="font-size:11px;color:#9db0d6;margin-top:2px;">${tpl.role}</div>
@@ -2916,7 +2919,7 @@ window.SFTW.Renderer = {
                 </div>
               </div>
             </div>
-            <div class="roster-mini-stats">
+            <div class="roster-mini-stats mech-stats-row">
               <div class="stat-box"><div class="stat-box-label">HP</div><div class="stat-box-val">${eff.maxHp}</div></div>
               <div class="stat-box"><div class="stat-box-label">裝甲值</div><div class="stat-box-val">${eff.armor}</div></div>
               <div class="stat-box"><div class="stat-box-label">移動力</div><div class="stat-box-val">${eff.move}${(eff.isAce && eff.aceBonus && eff.aceBonus.effects && eff.aceBonus.effects.moveBonus) ? ` <span style="font-size:11px;color:#fde047;">(+${eff.aceBonus.effects.moveBonus} ACE)</span>` : ""}</div></div>
@@ -2924,13 +2927,15 @@ window.SFTW.Renderer = {
               <div class="stat-box"><div class="stat-box-label">運動性</div><div class="stat-box-val" style="color:#7dd3fc;">${eff.mobility}</div></div>
               <div class="stat-box"><div class="stat-box-label">修理費</div><div class="stat-box-val" style="font-size:13px;color:#fda4af;">${tpl.repairCost.toLocaleString()} G</div></div>
             </div>
-            <div class="inspect-section-title" style="margin:2px 0 0;">搭載武裝（🗡️近戰 / 🔫遠程）</div>
-            <div>${weaponsHtml}</div>
+            <div class="mech-weapons-section">
+              <div class="inspect-section-title" style="margin:2px 0 6px;">搭載武裝（🗡️近戰 / 🔫遠程・依威力由低至高）</div>
+              <div class="mech-weapons-list">${weaponsHtml}</div>
+            </div>
           </div>
         `;
       }).join("");
 
-      container.innerHTML = `<div class="roster-grid">${cardsHtml}</div>`;
+      container.innerHTML = `<div class="roster-grid mechs-grid">${cardsHtml}</div>`;
       container.querySelectorAll(".zoomable-thumb").forEach(el => {
         el.addEventListener("click", () => {
           window.SFTW.AudioAdapter.playClick();
@@ -3216,7 +3221,10 @@ window.SFTW.Renderer = {
       ? `★ 武器 ${curMaxLv} 改上限`
       : `⚔️ 強化武器（${wCost.toLocaleString()} G）`;
 
-    const weaponPreviewChips = tpl.weapons.map(w => {
+    const previewWeapons = window.SFTW.getUnlockedWeaponsForTemplate
+      ? window.SFTW.getUnlockedWeaponsForTemplate(tpl)
+      : (window.SFTW.sortWeaponsByPower ? window.SFTW.sortWeaponsByPower(tpl.weapons) : tpl.weapons);
+    const weaponPreviewChips = previewWeapons.map(w => {
       const icon = window.SFTW.getWeaponIcon(w);
       const curP = w.power + curWBonus + smithExtra;
       const nextP = curP + UpCfg.weaponStep;
@@ -3798,7 +3806,10 @@ window.SFTW.Renderer = {
           : "";
 
       if (isMechSub) {
-        const weaponSummary = tpl.weapons.map(w => `${window.SFTW.getWeaponIcon(w)}${w.name}`).join(" ／ ");
+        const sortedCodexWeapons = window.SFTW.sortWeaponsByPower
+          ? window.SFTW.sortWeaponsByPower(tpl.weapons)
+          : tpl.weapons;
+        const weaponSummary = sortedCodexWeapons.map(w => `${window.SFTW.getWeaponIcon(w)}${w.name}`).join(" ／ ");
         return `
           <div class="codex-card ${isEnemy ? "enemy-entry" : ""}">
             <div class="roster-card-head">

@@ -149,8 +149,9 @@ window.SFTW.UnitTemplates = {
       soul: "外婆祕傳赤紅魂全開——接下我最強的一擊吧！！"
     },
     weapons: [
+      { id: "basket_beam", type: "ranged", name: "餐籃光束砲", minRange: 2, maxRange: 3, power: 1060, hitBonus: 8, critBonus: 8, quote: "小心燙口！高熱量紅豆粒子砲，發射！" },
       { id: "heat_axe", type: "melee", name: "伐木熱能斧", minRange: 1, maxRange: 1, power: 1180, hitBonus: 12, critBonus: 15, quote: "這招是跟獵人叔叔學的——吃我一斧啦！" },
-      { id: "basket_beam", type: "ranged", name: "餐籃光束砲", minRange: 2, maxRange: 3, power: 1060, hitBonus: 8, critBonus: 8, quote: "小心燙口！高熱量紅豆粒子砲，發射！" }
+      { id: "red_hood_cyclone", type: "melee", name: "赤紅旋風・熱能投斧", minRange: 1, maxRange: 2, power: 1280, hitBonus: 14, critBonus: 18, quote: "斗篷展開迴旋加速——吃我這記赤紅旋風投斧！" }
     ],
     defeatQuote: "嗚啊……紅豆湯灑出來了……外婆對不起……"
   },
@@ -192,8 +193,9 @@ window.SFTW.UnitTemplates = {
       soul: "赤紅鬥魂全開，為了二號機拼了！！"
     },
     weapons: [
+      { id: "cmd_evasive_ram", type: "melee", name: "高速擦身衝撞", minRange: 1, maxRange: 1, power: 560, hitBonus: 5, critBonus: 5, quote: "借過借過——別擋住我衝去開二號機的路！" },
       { id: "cmd_signal_laser", type: "ranged", name: "緊急信號牽制雷射", minRange: 1, maxRange: 2, power: 640, hitBonus: 6, critBonus: 5, quote: "指揮艇的防衛雷射威力不大，但牽制你們夠用了！" },
-      { id: "cmd_evasive_ram", type: "melee", name: "高速擦身衝撞", minRange: 1, maxRange: 1, power: 560, hitBonus: 5, critBonus: 5, quote: "借過借過——別擋住我衝去開二號機的路！" }
+      { id: "cmd_flare_salvo", type: "ranged", name: "緊急信號彈齊射", minRange: 1, maxRange: 3, power: 720, hitBonus: 10, critBonus: 8, quote: "閃光信號彈全彈發射！幫大家爭取突圍空隙！" }
     ],
     defeatQuote: "嗚啊！指揮艇裝甲撐不住了……大家快幫我掩護……！"
   },
@@ -233,8 +235,8 @@ window.SFTW.UnitTemplates = {
       soul: "赤紅之魂完全解放——見識外婆祕傳的極限出力吧！！"
     },
     weapons: [
-      { id: "crimson_twin_axe", type: "melee", name: "緋紅裂空雙熱能斧", minRange: 1, maxRange: 1, power: 1420, hitBonus: 16, critBonus: 22, quote: "二號機出力全開——吃我這記緋紅裂空雙熱能斧！" },
       { id: "ultimate_bean_cannon", type: "ranged", name: "究極紅豆高能加農砲", minRange: 1, maxRange: 3, power: 1320, hitBonus: 14, critBonus: 15, quote: "外婆祕傳高壓粒子爐解放！究極紅豆高能加農砲，發射！" },
+      { id: "crimson_twin_axe", type: "melee", name: "緋紅裂空雙熱能斧", minRange: 1, maxRange: 1, power: 1420, hitBonus: 16, critBonus: 22, quote: "二號機出力全開——吃我這記緋紅裂空雙熱能斧！" },
       { id: "crimson_blaze_slash", type: "melee", name: "紅蓮爆炎斬（外婆祕傳）", minRange: 1, maxRange: 2, power: 1580, hitBonus: 15, critBonus: 28, quote: "赤紅光翼全開！見識外婆留下來的最終奧義——紅蓮爆炎斬！！" },
       { id: "crimson_starburst", type: "melee", name: "紅蓮星爆・雙斧連斬", minRange: 1, maxRange: 2, power: 1980, hitBonus: 22, critBonus: 35, unlockStage: 24, quote: "為迎戰外婆而覺醒的終極奧義！紅蓮光翼全開——星爆雙斧連斬！！" }
     ],
@@ -277,8 +279,9 @@ window.SFTW.UnitTemplates = {
       bless: "把好運全分給你——這隻 BOSS 的賞金就靠你翻倍啦！"
     },
     weapons: [
-      { id: "nose_pierce", type: "melee", name: "說謊伸長鼻", minRange: 1, maxRange: 2, power: 1020, hitBonus: 14, critBonus: 20, quote: "我完全沒有說謊喔——（卡擦！鼻子暴衝五公尺！）" },
       { id: "wood_cannon", type: "ranged", name: "木工釘槍連射", minRange: 1, maxRange: 3, power: 980, hitBonus: 10, critBonus: 12, quote: "免費幫你的機甲多釘幾根防震木釘！" },
+      { id: "nose_pierce", type: "melee", name: "說謊伸長鼻", minRange: 1, maxRange: 2, power: 1020, hitBonus: 14, critBonus: 20, quote: "我完全沒有說謊喔——（卡擦！鼻子暴衝五公尺！）" },
+      { id: "puppet_saw_combo", type: "melee", name: "木工圓鋸・誠實連擊", minRange: 1, maxRange: 1, power: 1140, hitBonus: 16, critBonus: 22, quote: "傑佩托老木匠特訓班結業招——高速圓鋸連擊！" },
       { id: "honest_rail_nose", type: "ranged", name: "誠實極限・萬米電磁長鼻砲", minRange: 2, maxRange: 4, power: 1620, hitBonus: 20, critBonus: 24, unlockStage: 19, quote: "我發誓這發絕對不痛喔——！！（超電磁長鼻全出力貫穿！）" }
     ],
     defeatQuote: "啊！木頭裂開了，傑佩托爺爺救命啊！"
@@ -319,8 +322,9 @@ window.SFTW.UnitTemplates = {
       superguts: "九級耐震結構完全重築！磚屋王滿血再戰！！"
     },
     weapons: [
-      { id: "brick_knuckle", type: "melee", name: "鋼筋水泥鐵拳", minRange: 1, maxRange: 1, power: 1180, hitBonus: 10, critBonus: 14, quote: "吃我這記經過結構技師認證的鋼筋水泥鐵拳！" },
       { id: "cement_cannon", type: "ranged", name: "高壓水泥攪拌砲", minRange: 1, maxRange: 2, power: 1080, hitBonus: 6, critBonus: 8, quote: "幫你的機甲免費做一組防風灌漿加固！" },
+      { id: "brick_knuckle", type: "melee", name: "鋼筋水泥鐵拳", minRange: 1, maxRange: 1, power: 1180, hitBonus: 10, critBonus: 14, quote: "吃我這記經過結構技師認證的鋼筋水泥鐵拳！" },
+      { id: "rebar_pile_bunker", type: "melee", name: "國標抗震・鋼筋打樁砲", minRange: 1, maxRange: 2, power: 1280, hitBonus: 12, critBonus: 16, quote: "地基打樁作業開始！抗震鋼筋打樁砲，貫穿！！" },
       { id: "fortress_mega_mortar", type: "ranged", name: "超鋼筋・城堡重砲", minRange: 2, maxRange: 4, power: 1680, hitBonus: 14, critBonus: 20, unlockStage: 17, quote: "違章建築終結者出動！超鋼筋城堡重砲，全彈轟炸！！" }
     ],
     defeatQuote: "不、不可能……這明明是抗九級強震的鋼筋水泥啊……！"
@@ -363,7 +367,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "straw_staff_hit", type: "melee", name: "邏輯電擊權杖", minRange: 1, maxRange: 1, power: 1040, hitBonus: 16, critBonus: 14, quote: "讓我用高壓邏輯電流幫你醒醒腦！" },
-      { id: "wisdom_beam", type: "ranged", name: "智慧演算光束狙擊", minRange: 2, maxRange: 4, power: 1220, hitBonus: 18, critBonus: 18, quote: "敵機破綻分析完成——精準狙擊發射！" }
+      { id: "wisdom_beam", type: "ranged", name: "智慧演算光束狙擊", minRange: 2, maxRange: 4, power: 1220, hitBonus: 18, critBonus: 18, quote: "敵機破綻分析完成——精準狙擊發射！" },
+      { id: "neural_arc_array", type: "ranged", name: "全域演算・高壓電磁狙擊", minRange: 2, maxRange: 4, power: 1340, hitBonus: 20, critBonus: 22, quote: "戰場矩陣完全解算！高壓電磁陣列狙擊，全彈命中！" }
     ],
     defeatQuote: "糟糕……智慧晶片過熱重開機了……先幫我散熱一下……！"
   },
@@ -403,8 +408,9 @@ window.SFTW.UnitTemplates = {
       superguts: "只要夥伴還在身邊，這副鋼鐵之軀就能無限重燃！"
     },
     weapons: [
+      { id: "heart_steam_blast", type: "ranged", name: "炙熱蒸汽波動砲", minRange: 1, maxRange: 2, power: 1100, hitBonus: 8, critBonus: 10, quote: "胸口紅心爐高壓釋放！蒸汽波動砲！" },
       { id: "tin_giant_axe", type: "melee", name: "紅心重鋼巨斧", minRange: 1, maxRange: 1, power: 1240, hitBonus: 10, critBonus: 16, quote: "上好潤滑油，帶著熾熱之心斬裂敵陣！" },
-      { id: "heart_steam_blast", type: "ranged", name: "炙熱蒸汽波動砲", minRange: 1, maxRange: 2, power: 1100, hitBonus: 8, critBonus: 10, quote: "胸口紅心爐高壓釋放！蒸汽波動砲！" }
+      { id: "boiler_overdrive_smash", type: "melee", name: "赤心鍋爐・超壓重斧碎擊", minRange: 1, maxRange: 2, power: 1360, hitBonus: 12, critBonus: 18, quote: "感情爐壓突破臨界點！超壓重斧碎擊，守護大家！！" }
     ],
     defeatQuote: "嗚……關節又有點卡油了……大家要平安無事啊……！"
   },
@@ -437,8 +443,9 @@ window.SFTW.UnitTemplates = {
     spirits: ["flash", "guts", "focus", "hotblood", "superguts", "soul"],
     spiritQuotes: {},
     weapons: [
+      { id: "roar_shockwave", type: "ranged", name: "百獸咆哮衝擊波（弱化）", minRange: 1, maxRange: 3, power: 590, hitBonus: 12, critBonus: 14, quote: "拜託不要靠近我……！" },
       { id: "lion_flame_claw", type: "melee", name: "黃金烈焰獅爪裂斬（弱化）", minRange: 1, maxRange: 1, power: 670, hitBonus: 14, critBonus: 22, quote: "嗚哇、別過來啊……！" },
-      { id: "roar_shockwave", type: "ranged", name: "百獸咆哮衝擊波（弱化）", minRange: 1, maxRange: 3, power: 590, hitBonus: 12, critBonus: 14, quote: "拜託不要靠近我……！" }
+      { id: "coward_tail_sweep", type: "melee", name: "驚慌甩尾連擊（弱化）", minRange: 1, maxRange: 2, power: 720, hitBonus: 14, critBonus: 18, quote: "別、別再逼我啦——（胡亂狂揮！）" }
     ],
     defeatQuote: "嗚哇啊……我果然還是辦不到嗎……"
   },
@@ -475,8 +482,9 @@ window.SFTW.UnitTemplates = {
       flash: "百獸的直覺全開！這一擊絕對碰不到我！！"
     },
     weapons: [
-      { id: "lion_flame_claw", type: "melee", name: "黃金烈焰獅爪裂斬", minRange: 1, maxRange: 1, power: 1340, hitBonus: 14, critBonus: 22, quote: "聽見我的咆哮了嗎？！勇氣烈焰獅爪——！" },
       { id: "roar_shockwave", type: "ranged", name: "百獸咆哮衝擊波", minRange: 1, maxRange: 3, power: 1180, hitBonus: 12, critBonus: 14, quote: "獅王胸口共鳴砲！把膽怯與敵軍一起震飛！" },
+      { id: "lion_flame_claw", type: "melee", name: "黃金烈焰獅爪裂斬", minRange: 1, maxRange: 1, power: 1340, hitBonus: 14, critBonus: 22, quote: "聽見我的咆哮了嗎？！勇氣烈焰獅爪——！" },
+      { id: "courage_fang_rush", type: "melee", name: "勇氣突進・熾炎連爪", minRange: 1, maxRange: 2, power: 1440, hitBonus: 16, critBonus: 24, quote: "黃金獅鬃全開！正面突破——熾炎猛獅連爪！！" },
       { id: "king_golden_roar", type: "ranged", name: "百獸霸王・黃金咆哮砲", minRange: 1, maxRange: 4, power: 1760, hitBonus: 16, critBonus: 26, unlockStage: 19, quote: "連黃金魔龍都壓不住我的勇氣！百獸霸王黃金咆哮砲，解放！！" }
     ],
     defeatQuote: "唔喔……剛找回勇氣還不能這麼快退場啊……！"
@@ -517,6 +525,7 @@ window.SFTW.UnitTemplates = {
     weapons: [
       { id: "glass_kick", type: "melee", name: "玻璃高跟光束飛踢", minRange: 1, maxRange: 1, power: 1140, hitBonus: 16, critBonus: 20, quote: "這雙強化玻璃舞鞋可是 300 噸鈦晶打造的喔！" },
       { id: "pumpkin_beam", type: "ranged", name: "南瓜馬車光束砲", minRange: 1, maxRange: 3, power: 1200, hitBonus: 14, critBonus: 16, quote: "午夜十二點前電力全開！南瓜能量光束砲！" },
+      { id: "crystal_waltz_slash", type: "melee", name: "水晶舞步・幻影連踢", minRange: 1, maxRange: 2, power: 1320, hitBonus: 20, critBonus: 24, quote: "跟得上我的華爾滋舞步嗎？水晶殘影連踢！" },
       { id: "midnight_stardust", type: "melee", name: "午夜星塵・高跟光束斬", minRange: 1, maxRange: 2, power: 1720, hitBonus: 22, critBonus: 28, unlockStage: 18, quote: "極冰結晶化為舞會星光！午夜星塵・高跟光束斬！！" }
     ],
     defeatQuote: "呀啊！電池剩 1% 了，快要變回普通南瓜啦……！"
@@ -554,8 +563,9 @@ window.SFTW.UnitTemplates = {
       flash: "超輕量化稻草閃避步！打不中我吧！"
     },
     weapons: [
+      { id: "bale_rifle", type: "ranged", name: "高壓打包釘槍", minRange: 1, maxRange: 3, power: 1100, hitBonus: 12, critBonus: 12, quote: "看我把你們通通打包裝箱！" },
       { id: "straw_spear", type: "melee", name: "稻草叉熱能長槍", minRange: 1, maxRange: 1, power: 1150, hitBonus: 14, critBonus: 16, quote: "別小看稻草合金！戳下去一樣會冒火花喔！" },
-      { id: "bale_rifle", type: "ranged", name: "高壓打包釘槍", minRange: 1, maxRange: 3, power: 1100, hitBonus: 12, critBonus: 12, quote: "看我把你們通通打包裝箱！" }
+      { id: "haystack_missile_barrage", type: "ranged", name: "還債必達・稻草集束飛彈", minRange: 2, maxRange: 4, power: 1300, hitBonus: 14, critBonus: 18, quote: "這波業績收割我全包了！稻草集束飛彈齊射！" }
     ],
     defeatQuote: "痛痛痛！三弟快幫我撐一下，我先閃了！"
   },
@@ -594,6 +604,7 @@ window.SFTW.UnitTemplates = {
     weapons: [
       { id: "blanket_slam", type: "melee", name: "棉被泰山壓頂", minRange: 1, maxRange: 1, power: 1120, hitBonus: 10, critBonus: 10, quote: "不要吵……全部給我一起乖乖蓋被子！" },
       { id: "alarm_cannon", type: "ranged", name: "雙聯裝貪睡鬧鐘砲", minRange: 2, maxRange: 4, power: 1260, hitBonus: 12, critBonus: 16, quote: "叮鈴鈴鈴——！讓你們體驗最恐怖的起床氣波動砲！" },
+      { id: "lullaby_gravity_beam", type: "ranged", name: "貪睡結界・催眠重力砲", minRange: 2, maxRange: 4, power: 1380, hitBonus: 14, critBonus: 20, quote: "通通乖乖去睡回籠覺吧……高壓催眠重力砲！" },
       { id: "deep_dream_nova", type: "ranged", name: "深層夢境・超重力枕頭星爆", minRange: 2, maxRange: 5, power: 1760, hitBonus: 16, critBonus: 24, unlockStage: 17, quote: "藍鬍子禁庫改裝完成！全部給我沉進十億噸記憶棉星爆裡吧！！" }
     ],
     defeatQuote: "嗚嗚……我的頂級記憶床墊破洞了，先回去補眠……"
@@ -706,8 +717,9 @@ window.SFTW.UnitTemplates = {
       hotblood: "這根千年紅檜凝聚了我們三兄弟的怒火——給我飛出去吧！"
     },
     weapons: [
+      { id: "pinecone_saw", type: "ranged", name: "連鎖松果圓鋸砲", minRange: 1, maxRange: 3, power: 1180, hitBonus: 10, critBonus: 14, quote: "吃我這組全自動旋轉圓鋸加爆裂松果！" },
       { id: "timber_ram", type: "melee", name: "攻城千年紅檜撞角", minRange: 1, maxRange: 1, power: 1300, hitBonus: 12, critBonus: 18, quote: "深山修行奧義——千年紅檜攻城撞擊！！" },
-      { id: "pinecone_saw", type: "ranged", name: "連鎖松果圓鋸砲", minRange: 1, maxRange: 3, power: 1180, hitBonus: 10, critBonus: 14, quote: "吃我這組全自動旋轉圓鋸加爆裂松果！" }
+      { id: "redwood_cleaver", type: "melee", name: "紅檜伐木・狂暴雙斧斬", minRange: 1, maxRange: 2, power: 1420, hitBonus: 14, critBonus: 22, quote: "見識森林木工的真本事！狂暴紅檜雙斧連斬！！" }
     ],
     defeatQuote: "唔啊……剛拋光好的紅檜木漆被刮花了啦……！"
   },
@@ -746,6 +758,7 @@ window.SFTW.UnitTemplates = {
     weapons: [
       { id: "mirror_shield_bash", type: "melee", name: "水晶稜鏡衝擊盾", minRange: 1, maxRange: 1, power: 1160, hitBonus: 14, critBonus: 14, quote: "近距離也別小看七矮人打造的純晶重盾！" },
       { id: "prism_beam_rifle", type: "ranged", name: "魔鏡折射高能光束槍", minRange: 2, maxRange: 4, power: 1300, hitBonus: 18, critBonus: 20, quote: "告訴我誰是最準的狙擊手？水晶光束，發射！" },
+      { id: "mirror_refraction_ray", type: "ranged", name: "極光折射・雙重魔鏡砲", minRange: 2, maxRange: 4, power: 1420, hitBonus: 20, critBonus: 22, quote: "雙面極光魔鏡聚焦完畢！雙重折射砲，精準貫穿！" },
       { id: "aurora_seven_prism", type: "ranged", name: "極光菱鏡・七彩齊射", minRange: 2, maxRange: 5, power: 1740, hitBonus: 22, critBonus: 26, unlockStage: 18, quote: "七矮人水晶與極光稜鏡共鳴！七彩折射齊射，貫穿全場！！" }
     ],
     defeatQuote: "呀啊！鏡面塗層刮花了……矮人們會唸我一整個星期啦……"
@@ -783,8 +796,9 @@ window.SFTW.UnitTemplates = {
       hotblood: "敢打翻我的紅茶跟點心，就準備吃我這記全力秒針斬！"
     },
     weapons: [
-      { id: "second_hand_saber", type: "melee", name: "量子秒針光束劍", minRange: 1, maxRange: 1, power: 1340, hitBonus: 16, critBonus: 26, quote: "滴答、滴答——時間到囉，量子秒針斬！" },
       { id: "teacup_pulse_cannon", type: "ranged", name: "超時空茶杯脈衝砲", minRange: 1, maxRange: 3, power: 1220, hitBonus: 14, critBonus: 18, quote: "請享用滾燙的伯爵紅茶粒子砲！" },
+      { id: "second_hand_saber", type: "melee", name: "量子秒針光束劍", minRange: 1, maxRange: 1, power: 1340, hitBonus: 16, critBonus: 26, quote: "滴答、滴答——時間到囉，量子秒針斬！" },
+      { id: "rabbit_hole_blink", type: "melee", name: "兔洞躍遷・雙針閃擊", minRange: 1, maxRange: 2, power: 1480, hitBonus: 20, critBonus: 30, quote: "穿過兔子洞繞到你背後囉！時空雙針閃擊！" },
       { id: "chrono_stop_finale", type: "melee", name: "量子時停・懷錶終焉斬", minRange: 1, maxRange: 2, power: 1840, hitBonus: 24, critBonus: 36, unlockStage: 20, quote: "三點鐘茶會宣告結束！時間靜止——量子懷錶終焉斬！！" }
     ],
     defeatQuote: "嗚哇！懷錶指針卡住了……下午茶要趕不上了啦……"
@@ -1190,7 +1204,8 @@ window.SFTW.UnitTemplates = {
     },
     weapons: [
       { id: "coral_buckler_wave", type: "melee", name: "珊瑚音浪震擊盾", minRange: 1, maxRange: 1, power: 1220, hitBonus: 14, critBonus: 16, quote: "近距離也別小看深海珊瑚震盪波！" },
-      { id: "siren_harp_cannon", type: "ranged", name: "人魚豎琴聲納光束砲", minRange: 2, maxRange: 4, power: 1380, hitBonus: 18, critBonus: 22, quote: "聆聽大海的怒濤吧！人魚豎琴高頻音波砲，發射！" }
+      { id: "siren_harp_cannon", type: "ranged", name: "人魚豎琴聲納光束砲", minRange: 2, maxRange: 4, power: 1380, hitBonus: 18, critBonus: 22, quote: "聆聽大海的怒濤吧！人魚豎琴高頻音波砲，發射！" },
+      { id: "abyssal_tide_symphony", type: "ranged", name: "深海狂潮・共鳴重奏砲", minRange: 2, maxRange: 5, power: 1520, hitBonus: 20, critBonus: 24, quote: "潮汐共鳴全出力——深海重奏波，沖散敵陣吧！" }
     ],
     defeatQuote: "嗚……聲納音叉過熱了，先下潛冷卻一下……！"
   },
@@ -1231,8 +1246,9 @@ window.SFTW.UnitTemplates = {
       hotblood: "敢欺負我妹妹的傢伙，準備吃下全火力重裝猛擊吧！"
     },
     weapons: [
-      { id: "caramel_warhammer", type: "melee", name: "焦糖高熱重裝戰錘", minRange: 1, maxRange: 1, power: 1520, hitBonus: 14, critBonus: 20, quote: "吃我這記十噸重的焦糖高熱戰錘——！" },
       { id: "biscuit_mortar", type: "ranged", name: "威化堡壘雙聯重砲", minRange: 2, maxRange: 4, power: 1400, hitBonus: 12, critBonus: 14, quote: "雙肩餅乾砲塔裝填完畢，全彈轟炸！" },
+      { id: "caramel_warhammer", type: "melee", name: "焦糖高熱重裝戰錘", minRange: 1, maxRange: 1, power: 1520, hitBonus: 14, critBonus: 20, quote: "吃我這記十噸重的焦糖高熱戰錘——！" },
+      { id: "nougat_buster_slam", type: "melee", name: "牛軋糖裝甲・重壓裂地錘", minRange: 1, maxRange: 2, power: 1640, hitBonus: 16, critBonus: 22, quote: "哥哥全力出擊！高密度牛軋糖重壓裂地錘！！" },
       { id: "ginger_fortress_breaker", type: "melee", name: "焦糖重裝・薑餅城牆爆裂擊", minRange: 1, maxRange: 2, power: 1840, hitBonus: 18, critBonus: 26, unlockStage: 20, quote: "兄妹雙核覺醒！十萬卡路里焦糖重裝——薑餅城牆爆裂擊！！" }
     ],
     defeatQuote: "可惡……葛蕾特快拉彈射桿，哥哥撐不住啦……！"
@@ -1274,8 +1290,9 @@ window.SFTW.UnitTemplates = {
       hotblood: "哼，別把我們兄妹當軟糖捏喔！雙刃全速連斬！！"
     },
     weapons: [
-      { id: "mint_twin_daggers", type: "melee", name: "薄荷結晶雙刃亂舞", minRange: 1, maxRange: 1, power: 1480, hitBonus: 20, critBonus: 32, quote: "唰唰唰——薄荷雙刃把你切成方糖塊！" },
       { id: "frosting_needle_burst", type: "ranged", name: "極速糖霜飛針連射", minRange: 1, maxRange: 3, power: 1360, hitBonus: 18, critBonus: 24, quote: "一邊高速飄移一邊射擊，這才是妹妹的風格！" },
+      { id: "mint_twin_daggers", type: "melee", name: "薄荷結晶雙刃亂舞", minRange: 1, maxRange: 1, power: 1480, hitBonus: 20, critBonus: 32, quote: "唰唰唰——薄荷雙刃把你切成方糖塊！" },
+      { id: "sugar_rush_flurry", type: "melee", name: "糖分超載・高速幻影斬", minRange: 1, maxRange: 2, power: 1620, hitBonus: 22, critBonus: 34, quote: "糖分補給 200%！妹妹的高速幻影連斬來囉！" },
       { id: "peppermint_blade_storm", type: "melee", name: "極速糖霜・千刃薄荷風暴", minRange: 1, maxRange: 2, power: 1820, hitBonus: 24, critBonus: 36, unlockStage: 20, quote: "糖霜引擎突破音速！極速千刃薄荷風暴，把你切成碎冰！！" }
     ],
     defeatQuote: "呀啊！哥哥快切換重甲回來救場啦……！"
@@ -1658,8 +1675,8 @@ window.SFTW.UnitTemplates = {
       soul: "百年火候・慈愛武神之魂完全解放！！接下外婆最強最溫暖的一擊吧！！"
     },
     weapons: [
-      { id: "grandma_ladle_smash", type: "melee", name: "黃金大湯勺・武神斷空斬", minRange: 1, maxRange: 2, power: 1560, hitBonus: 20, critBonus: 22, quote: "接接看外婆這招百年火候黃金湯勺斬！" },
       { id: "grandma_bean_stream", type: "ranged", name: "百年火候・銀河紅豆海嘯", minRange: 1, maxRange: 3, power: 1480, hitBonus: 18, critBonus: 16, quote: "糖分爐火全開！滾燙紅豆粒子海嘯，發射！" },
+      { id: "grandma_ladle_smash", type: "melee", name: "黃金大湯勺・武神斷空斬", minRange: 1, maxRange: 2, power: 1560, hitBonus: 20, critBonus: 22, quote: "接接看外婆這招百年火候黃金湯勺斬！" },
       { id: "grandma_hearth_embrace", type: "melee", name: "暖心百年火候・終極慈愛一擊", minRange: 1, maxRange: 2, power: 2050, hitBonus: 26, critBonus: 32, quote: "別怕，這不是為了傷害誰的火焰——這是能融化寒冬的溫熱懷抱！！" }
     ],
     defeatQuote: "哎呀……閃到腰了……乖孫女，剩下的就交給妳和夥伴們了……"
@@ -1883,17 +1900,34 @@ window.SFTW.applyStatBuff = function applyStatBuff(unit, config = {}) {
 };
 
 /**
- * 依模板過濾已解鎖武裝（支援第 17～20 話劇情覺醒武器 `unlockStage`！）
+ * 依武裝基礎威力由低到高穩定排序（確保新武裝解鎖或任意畫面顯示時順序固定不跳動）
+ */
+window.SFTW.sortWeaponsByPower = function sortWeaponsByPower(weapons) {
+  if (!Array.isArray(weapons)) return [];
+  return weapons
+    .map((w, idx) => ({ w, idx }))
+    .sort((a, b) => {
+      const pa = Number(a.w && a.w.power) || 0;
+      const pb = Number(b.w && b.w.power) || 0;
+      if (pa !== pb) return pa - pb;
+      return a.idx - b.idx;
+    })
+    .map(item => item.w);
+};
+
+/**
+ * 依模板過濾已解鎖武裝（支援第 17～24 話劇情覺醒武器 `unlockStage`！並固定依威力由低到高排序）
  */
 window.SFTW.getUnlockedWeaponsForTemplate = function getUnlockedWeaponsForTemplate(tpl, stageIdOverride = null) {
   if (!tpl || !Array.isArray(tpl.weapons)) return [];
   const Camp = window.SFTW.Campaign;
-  return tpl.weapons.filter(w => {
+  const unlocked = tpl.weapons.filter(w => {
     if (!w.unlockStage) return true;
     if (typeof stageIdOverride === "number" && stageIdOverride > w.unlockStage) return true;
     if (Camp && Camp.hasClearedStage && Camp.hasClearedStage(w.unlockStage)) return true;
     return false;
   });
+  return window.SFTW.sortWeaponsByPower(unlocked);
 };
 
 /**
@@ -1963,7 +1997,7 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
   const finalShortTag = overrides.shortTag || (finalBossTier === "main" ? "王" : finalBossTier === "sub" ? "副" : tpl.shortTag);
   const unlockedWeapons = finalFaction === "player"
     ? window.SFTW.getUnlockedWeaponsForTemplate(tpl, activeStageId)
-    : tpl.weapons;
+    : window.SFTW.sortWeaponsByPower(tpl.weapons);
 
   const initSp = finalFaction === "player" ? eff.maxSp : 0;
   const twinSpMap = tpl.transformPair ? { [tpl.templateId]: initSp } : null;
