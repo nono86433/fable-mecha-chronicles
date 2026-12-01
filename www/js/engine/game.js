@@ -3210,12 +3210,13 @@ window.SFTW.Game = {
   async checkWinLoss() {
     const R = window.SFTW.Renderer;
     const hero = this.state.units.find(u => u.templateId === "redhood");
-    const forcedProtectedIds = []
-      .concat(this.state.stage.forcedUnits || [], this.state.stage.stageGuestUnits || [])
-      .filter(uid => {
-        if (uid === "redhood" && this.state.stage.allowRedhoodDefeat) return false;
-        return true;
-      });
+    const rawProtected = Array.isArray(this.state.stage.protectedUnits)
+      ? this.state.stage.protectedUnits
+      : [].concat(this.state.stage.forcedUnits || [], this.state.stage.stageGuestUnits || []);
+    const forcedProtectedIds = rawProtected.filter(uid => {
+      if (uid === "redhood" && this.state.stage.allowRedhoodDefeat) return false;
+      return true;
+    });
     const requiredHeroDead = forcedProtectedIds.some(uid => {
       const u = this.state.units.find(unit => unit.templateId === uid && unit.faction === "player");
       return u && u.hp <= 0;
@@ -3225,8 +3226,29 @@ window.SFTW.Game = {
 
     // 敗北條件判定：
     // - 誤擊墜本關規定「不可擊墜（須說得）」的敵軍目標（如第 6 話敵對狀態豬大哥）
+    // - 若本關規定「完成 4 人說得前我方存活不可少於指定機數」（第 26 話防卡關條件），少於門檻立即敗北
     // - 全滅一定敗北
-    // - 若非允許紅帽退場的關卡（第 8 話），且小紅帽或本關強制出擊主線角色被擊墜則敗北
+    // - 若非允許紅帽退場的關卡（第 8 話），且小紅帽或本關強制保護主線角色被擊墜則敗北
+    const minBeforePersuade = this.state.stage.minAliveBeforePersuade || 0;
+    if (minBeforePersuade > 0) {
+      const multiTargetId = this.state.stage.multiPersuadeTargetId;
+      const multiReq = this.state.stage.multiPersuadeRequired || 4;
+      const mTarget = multiTargetId ? this.state.units.find(u => u.id === multiTargetId) : null;
+      const persuadeCompleted = !!(mTarget && Array.isArray(mTarget.persuadedByIds) && mTarget.persuadedByIds.length >= multiReq);
+      if (!persuadeCompleted && aliveAllies.length < minBeforePersuade) {
+        this.state.ended = true;
+        this.state.busy = true;
+        window.SFTW.AudioAdapter.playDefeat();
+        const failMsg = {
+          title: `💥 作戰失敗：說得前存活機體少於 ${minBeforePersuade} 架！`,
+          desc: `在完成【${multiReq} 人溫柔說得】瓦解孤獨心防結界前，我方存活機體少於 ${minBeforePersuade} 架，無法達成說得條件，請重整陣容再次挑戰！`
+        };
+        R.addLog(`任務失敗：${failMsg.title}`, true);
+        const settlement = this.buildSettlement(false);
+        R.showResultModal(false, this.state, settlement, failMsg);
+        return true;
+      }
+    }
     const forbidIds = this.state.stage.forbidDefeatEnemyIds || [];
     const forbiddenEnemyDead = forbidIds.length > 0 && this.state.units.some(
       u => forbidIds.includes(u.id) && u.faction === "enemy" && u.hp <= 0

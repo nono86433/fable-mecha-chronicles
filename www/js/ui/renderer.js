@@ -432,11 +432,51 @@ window.SFTW.Renderer = {
       });
     }
 
+    if (stage.thirdRunClonePrologue && stage.thirdRunClonePrologue.length) {
+      sections.push({
+        title: "🎬 三周目序章（幻火複製體外婆登場）",
+        lines: stage.thirdRunClonePrologue
+      });
+    }
+
+    if (stage.thirdRunGrandmaDialogue && stage.thirdRunGrandmaDialogue.length) {
+      sections.push({
+        title: "👑 三周目限定（外婆親臨第 8 話永久入隊）",
+        lines: stage.thirdRunGrandmaDialogue
+      });
+    }
+
     for (const p of stage.persuasions || []) {
       if (!p.dialogue || !p.dialogue.length) continue;
       sections.push({
         title: `💬 說得劇情（${p.newPilotName || p.targetUnitId}）`,
         lines: p.dialogue
+      });
+    }
+
+    if (stage.multiPersuadeLines && typeof stage.multiPersuadeLines === "object") {
+      for (const [uid, lines] of Object.entries(stage.multiPersuadeLines)) {
+        if (!Array.isArray(lines) || !lines.length) continue;
+        const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[uid];
+        const name = tpl ? tpl.pilotName : (lines[0].speaker || uid);
+        sections.push({
+          title: `💬 溫柔說得專屬台詞（${name}）`,
+          lines
+        });
+      }
+    }
+
+    if (stage.persuadeCompleteDialogue && stage.persuadeCompleteDialogue.length) {
+      sections.push({
+        title: "✨ 4 人說得達成（孤獨心防結界瓦解）",
+        lines: stage.persuadeCompleteDialogue
+      });
+    }
+
+    if (stage.halfHpDialogue && stage.halfHpDialogue.length) {
+      sections.push({
+        title: "🕯️ P2 半血 50% 劇情（好想奶奶……外婆接手收尾）",
+        lines: stage.halfHpDialogue
       });
     }
 
@@ -479,6 +519,13 @@ window.SFTW.Renderer = {
           ? "🏆 關卡結束後（帝國大軍包圍演出＆撤退劇情）"
           : "🏆 關卡結束後（過關與入隊劇情）",
         lines: combinedVictory
+      });
+    }
+
+    if (stage.ngPlusVictoryDialogue && stage.ngPlusVictoryDialogue.length) {
+      sections.push({
+        title: "🕯️ 二周目戰後專屬劇情（真結局伏筆／銜接第 26 話）",
+        lines: stage.ngPlusVictoryDialogue
       });
     }
 
@@ -569,7 +616,7 @@ window.SFTW.Renderer = {
     this.els.rivalHintBody.innerHTML = rows.join("");
   },
 
-  formatStageObjectives(stage) {
+  formatStageObjectives(stage, state = null) {
     const raw = (stage && stage.objectiveText) ? String(stage.objectiveText) : "全滅敵軍";
     // 清理勝利條件文字（移除前綴與括號內敗北說明）
     let winText = raw
@@ -582,6 +629,7 @@ window.SFTW.Renderer = {
     // 依 game.js checkWinLoss 實際規則組合精準的失敗條件，避免玩家誤判！
     const shortNameMap = {
       redhood: "小紅帽",
+      grandma_ally: "外婆",
       pinocchio: "皮諾丘",
       brickpig: "豬三弟",
       strawpig: "豬大哥",
@@ -599,7 +647,10 @@ window.SFTW.Renderer = {
     };
     const protectedIds = [];
     if (!stage.allowRedhoodDefeat) protectedIds.push("redhood");
-    for (const uid of [].concat(stage.forcedUnits || [], stage.stageGuestUnits || [])) {
+    const protectSource = Array.isArray(stage.protectedUnits)
+      ? stage.protectedUnits
+      : [].concat(stage.forcedUnits || [], stage.stageGuestUnits || []);
+    for (const uid of protectSource) {
       if (uid === "redhood" && stage.allowRedhoodDefeat) continue;
       if (!protectedIds.includes(uid)) protectedIds.push(uid);
     }
@@ -618,13 +669,23 @@ window.SFTW.Renderer = {
     if (Array.isArray(stage.forbidDefeatEnemyIds) && stage.forbidDefeatEnemyIds.length > 0) {
       loseText += "，或誤將敵對豬大哥擊墜";
     }
+    if (stage.minAliveBeforePersuade > 0) {
+      const mTarget = state && state.units && stage.multiPersuadeTargetId
+        ? state.units.find(u => u.id === stage.multiPersuadeTargetId)
+        : null;
+      const reqCnt = stage.multiPersuadeRequired || 4;
+      const persuadeDone = !!(mTarget && Array.isArray(mTarget.persuadedByIds) && mTarget.persuadedByIds.length >= reqCnt);
+      if (!persuadeDone) {
+        loseText += `，或完成 ${reqCnt} 人說得前存活少於 ${stage.minAliveBeforePersuade} 架`;
+      }
+    }
     return { winText, loseText };
   },
 
   renderHud(state) {
     this.els.hudStageName.textContent = state.stage.shortTitle;
     this.els.hudTurn.textContent = `TURN ${state.turn}`;
-    const objParts = this.formatStageObjectives(state.stage);
+    const objParts = this.formatStageObjectives(state.stage, state);
     if (this.els.hudObjectiveWin && this.els.hudObjectiveLose) {
       this.els.hudObjectiveWin.textContent = state.dynamicObjectiveText
         ? state.dynamicObjectiveText
@@ -2138,7 +2199,10 @@ window.SFTW.Renderer = {
     }
     if (this.els.intermissionTurns) {
       const runMap = (Campaign.data && Campaign.data.runStageTurns && typeof Campaign.data.runStageTurns === "object") ? Campaign.data.runStageTurns : {};
-      const totalRunTurns = Object.values(runMap).reduce((acc, v) => acc + (Number(v) || 0), 0);
+      // 與「閃電戰指揮官」成就一致：僅計算 1～25 話主線回合數（排除第 26 話真結局）
+      const totalRunTurns = Object.entries(runMap)
+        .filter(([k]) => String(k) !== "26")
+        .reduce((acc, [, v]) => acc + (Number(v) || 0), 0);
       this.els.intermissionTurns.textContent = `${totalRunTurns} 回合`;
     }
     document.querySelectorAll(".intermission-tab").forEach(tab => {
@@ -2704,6 +2768,9 @@ window.SFTW.Renderer = {
     `;
 
     const totalActiveUp = Campaign.getTotalUpgradeCount(activeId);
+    const isFull50Reached = Campaign.isFullUpgraded ? Campaign.isFullUpgraded(activeId) : (totalActiveUp >= full50Req);
+    const isMaster75Reached = Campaign.isMasterSmithUpgraded ? Campaign.isMasterSmithUpgraded(activeId) : (totalActiveUp >= master75Req);
+    const statsAt10Count = Campaign.getStatsAtMinLevelCount ? Campaign.getStatsAtMinLevelCount(activeId, 10) : 0;
     const activeFullBonusId = Campaign.getFullUpgradeBonus(activeId);
     const activeFullBonusInfo = activeFullBonusId ? window.SFTW.getFullBonusInfo(activeFullBonusId) : null;
 
@@ -2712,16 +2779,16 @@ window.SFTW.Renderer = {
       fullBonusBannerHtml = `
         <div class="full-bonus-banner locked">
           <div>
-            <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 ${full50Req} 格全改造 BONUS（已永久鎖定）</div>
+            <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 全項目 10 改（50 格）BONUS（已永久鎖定）</div>
             <div style="font-size:12px;color:#fef9c3;margin-top:2px;">${activeFullBonusInfo.icon} <strong>${activeFullBonusInfo.label}</strong> — ${activeFullBonusInfo.desc}</div>
           </div>
         </div>
       `;
-    } else if (totalActiveUp >= full50Req) {
+    } else if (isFull50Reached) {
       fullBonusBannerHtml = `
         <div class="full-bonus-banner ready">
           <div>
-            <div style="font-size:14px;font-weight:900;color:#fde047;">🌟 ${full50Req} 格全改造達成！尚未選擇 6 選 1 專屬 BONUS！</div>
+            <div style="font-size:14px;font-weight:900;color:#fde047;">🌟 四屬性＋武器皆達 10 改！尚未選擇 6 選 1 專屬 BONUS！</div>
             <div style="font-size:11px;color:#dbeafe;margin-top:2px;">從 6 項強力永久獎勵中任選 1 項（選定後不可更改）</div>
           </div>
           <button type="button" class="big-btn primary" id="btn-claim-full-bonus" style="min-height:38px;font-size:13px;padding:6px 14px;">🎁 立即選擇 BONUS</button>
@@ -2730,7 +2797,7 @@ window.SFTW.Renderer = {
     } else {
       fullBonusBannerHtml = `
         <div class="full-bonus-banner progress">
-          <span>🌟 50 格全改造 BONUS 進度：<strong>${totalActiveUp} / ${full50Req} 格</strong>（滿 ${full50Req} 格即可 6 選 1 解鎖永久強化獎勵！）</span>
+          <span>🌟 50 格全改 BONUS 進度：<strong>${statsAt10Count} / 5 項已達 10/${curMaxLv} 改</strong>（四屬性＋武器全部完成 10 改即解鎖 6 選 1 永久獎勵！）</span>
         </div>
       `;
     }
@@ -2738,7 +2805,7 @@ window.SFTW.Renderer = {
     // 二周目以上：追加顯示「75 格神匠 BONUS（全武裝傷害 +500）」進度／覺醒橫幅！
     let masterSmithBannerHtml = "";
     if (isNgPlusCap) {
-      if (totalActiveUp >= master75Req) {
+      if (isMaster75Reached) {
         masterSmithBannerHtml = `
           <div class="full-bonus-banner master-smith">
             <div>
@@ -2750,7 +2817,7 @@ window.SFTW.Renderer = {
       } else {
         masterSmithBannerHtml = `
           <div class="full-bonus-banner progress" style="border-color:rgba(192,132,252,0.5);">
-            <span>🔥 二周目超限【15 改神匠 BONUS】進度：<strong>${totalActiveUp} / ${master75Req} 格</strong>（滿 75 格自動覺醒【全武裝傷害 +${masterSmithBonusAmt}】！）</span>
+            <span>🔥 二周目超限【15 改神匠 BONUS】進度：<strong>${totalActiveUp} / ${master75Req} 格</strong>（四屬性＋武器皆達 15/15 改自動覺醒【全武裝傷害 +${masterSmithBonusAmt}】！）</span>
           </div>
         `;
       }
@@ -3378,7 +3445,7 @@ window.SFTW.Renderer = {
     const yMid = 128;
     const yTop = 58;
     const yBot = 198;
-    const totalW = colX(25) + 64;
+    const totalW = colX(25) + 96;
     const totalH = 256;
 
     const hexPts = (cx, cy, r = 22) => {
@@ -3468,7 +3535,7 @@ window.SFTW.Renderer = {
         <text x="${colX(10) - 8}" y="20" font-size="12" font-weight="900" fill="#fbbf24">🅰️ A路線：三隻小豬完結＆白雪公主上下篇（11A～14A）</text>
         <text x="${colX(10) - 8}" y="244" font-size="12" font-weight="900" fill="#38bdf8">🅱️ B路線：人魚公主＆愛麗絲奇境篇（11B～14B）</text>
         <text x="${colX(20) - 10}" y="80" font-size="12" font-weight="900" fill="#fb7185">🔥 最終章五連戰（10機出擊｜21～25話）</text>
-        <text x="${colX(25) - 24}" y="180" font-size="11" font-weight="900" fill="#fb923c">🕯️ 真結局（二周目）</text>
+        <text x="${colX(25)}" y="180" text-anchor="middle" font-size="11" font-weight="900" fill="#fb923c">🕯️ 真結局（二周目）</text>
         <text x="${colX(14) - 8}" y="80" font-size="11" font-weight="800" fill="#4ade80">🤝 第14話合流</text>
         ${lines.join("")}
         ${nodeSvgs}

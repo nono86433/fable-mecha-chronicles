@@ -13,7 +13,9 @@ window.SFTW.Stage26 = {
   id: 26,
   isTrueEndingStage: true,
   maxDeploy: 12,
-  forcedUnits: ["redhood", "grandma_ally"],
+  forcedUnits: ["redhood", "grandma_ally", "cinderella", "snowwhite", "sleepingbeauty"],
+  protectedUnits: ["redhood", "grandma_ally"],
+  minAliveBeforePersuade: 4,
   stageGuestUnits: [],
   unitOverrides: {
     redhood: { forceTemplateKey: "redhood_mk2" }
@@ -24,7 +26,7 @@ window.SFTW.Stage26 = {
   ],
   title: "第 26 話（真結局最終話）：寒冬中不滅的微光！最後一根火柴",
   shortTitle: "第 26 話：真結局・賣火柴的小女孩",
-  objectiveText: "勝利條件：突破歷代強化 BOSS 幻影軍團，擊敗【賣火柴的小女孩】（敗北：小紅帽或外婆被擊墜，或我方全滅）",
+  objectiveText: "勝利條件：突破歷代強化 BOSS 幻影軍團，擊敗【賣火柴的小女孩】（敗北：小紅帽或外婆被擊墜，或完成 4 人說得前我方存活少於 4 架）",
   allowRedhoodDefeat: false,
   width: 17,
   height: 17,

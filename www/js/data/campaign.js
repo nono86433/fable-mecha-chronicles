@@ -26,7 +26,7 @@ window.SFTW.ACE_KILL_THRESHOLD = 50; // 擊破數達 50 台即覺醒王牌（ACE
 window.SFTW.ALL_PLAYABLE_STAGE_KEYS = [
   "1","2","3","4","5","6","7","8","9","10",
   "11A","12A","13A","14A","11B","12B","13B","14B",
-  "15","16","17","18","19","20","21","22","23","24","25","26"
+  "15","16","17","18","19","20","21","22","23","24","25"
 ];
 
 /**
@@ -49,13 +49,12 @@ window.SFTW.Achievements = [
     id: "first_full_upgrade",
     icon: "🔧",
     name: "究極匠魂",
-    desc: "跨輪次累計完成 5 台不同我方機體的 50 格全改造上限。",
+    desc: "跨輪次累計完成 5 台不同我方機體的四屬性與武器皆達 10 改（50 格全改造）。",
     getProgress(camp) {
       const req = 5;
       const set = new Set((camp.data.achStats && Array.isArray(camp.data.achStats.fullUpgradedUnits)) ? camp.data.achStats.fullUpgradedUnits : []);
-      const maxSlots = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
       for (const id of (camp.data.roster || [])) {
-        if (camp.getTotalUpgradeCount(id) >= maxSlots) {
+        if (camp.isFullUpgraded(id)) {
           set.add(camp.getUpgradeKey(id));
         }
       }
@@ -85,7 +84,7 @@ window.SFTW.Achievements = [
     id: "all_stages_cleared",
     icon: "🗺️",
     name: "童話大陸完全制霸",
-    desc: "全部 30 關卡全破（包含第 11～14 話 A／B 雙分支與二周目第 26 話真結局！）。",
+    desc: "全部 29 關卡全破（主線 1～25 話＋第 11～14 話 A／B 雙分支全數通關！）。",
     getProgress(camp) {
       const all = window.SFTW.ALL_PLAYABLE_STAGE_KEYS;
       const cleared = camp.getEverClearedSet ? camp.getEverClearedSet() : new Set((camp.data.clearedStages || []).map(c => String(window.SFTW.normalizeStageId(c))));
@@ -1934,8 +1933,8 @@ window.SFTW.Campaign = {
 
   isMasterSmithUpgraded(templateId) {
     const cfg = window.SFTW.UpgradeConfig || {};
-    const req = cfg.ngPlusTotalMaxSlots || 75;
-    return this.getTotalUpgradeCount(templateId) >= req;
+    const reqLv = cfg.ngPlusMaxLevel || 15;
+    return this.getStatsAtMinLevelCount(templateId, reqLv) >= 5;
   },
 
   /**
@@ -1998,9 +1997,20 @@ window.SFTW.Campaign = {
     return (up.hp || 0) + (up.armor || 0) + (up.accuracy || 0) + (up.mobility || 0) + (up.weapon || 0);
   },
 
+  getStatsAtMinLevelCount(templateId, minLv = 10) {
+    const up = this.getUnitUpgrades(templateId);
+    let cnt = 0;
+    if ((up.hp || 0) >= minLv) cnt++;
+    if ((up.armor || 0) >= minLv) cnt++;
+    if ((up.accuracy || 0) >= minLv) cnt++;
+    if ((up.mobility || 0) >= minLv) cnt++;
+    if ((up.weapon || 0) >= minLv) cnt++;
+    return cnt;
+  },
+
   isFullUpgraded(templateId) {
-    const req = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
-    return this.getTotalUpgradeCount(templateId) >= req;
+    const reqLv = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.maxLevel) || 10;
+    return this.getStatsAtMinLevelCount(templateId, reqLv) >= 5;
   },
 
   getFullUpgradeBonus(templateId) {
@@ -2018,7 +2028,7 @@ window.SFTW.Campaign = {
       return { ok: false, reason: "全改造獎勵選定後無法更改！" };
     }
     if (!this.isFullUpgraded(templateId)) {
-      return { ok: false, reason: "尚未達成 50 格全改造！" };
+      return { ok: false, reason: "需四屬性與武器皆達 10 改（50 格）才可選擇全改造獎勵！" };
     }
     if (!window.SFTW.getFullBonusInfo(bonusId)) {
       return { ok: false, reason: "無效的獎勵項目！" };
@@ -2332,16 +2342,19 @@ window.SFTW.Campaign = {
     if (cost === null) return { ok: false, reason: `已達目前最高 ${maxLv} 改上限！` };
     if (this.data.gold < cost) return { ok: false, reason: "資金不足！" };
 
+    const wasFull50 = this.isFullUpgraded(templateId);
+    const wasMaster75 = this.isMasterSmithUpgraded(templateId);
+
     this.data.gold -= cost;
     up[statKey] = lv + 1;
     const totalNow = this.getTotalUpgradeCount(templateId);
+    const isNowFull50 = this.isFullUpgraded(templateId);
+    const isNowMaster75 = this.isMasterSmithUpgraded(templateId);
     const achSt = this.ensureAchStats();
     if (totalNow > (achSt.maxUpgradeSlots || 0)) {
       achSt.maxUpgradeSlots = totalNow;
     }
-    const baseFullSlots = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
-    const masterSlots = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.ngPlusTotalMaxSlots) || 75;
-    if (totalNow >= baseFullSlots) {
+    if (isNowFull50) {
       const upKey = this.getUpgradeKey(templateId);
       if (!achSt.fullUpgradedUnits.includes(upKey)) {
         achSt.fullUpgradedUnits.push(upKey);
@@ -2349,8 +2362,8 @@ window.SFTW.Campaign = {
     }
     this.checkAchievements(true);
     this.save();
-    const justCompletedFull = totalNow >= baseFullSlots && !this.getFullUpgradeBonus(templateId);
-    const justCompletedMaster75 = totalNow === masterSlots;
+    const justCompletedFull = !wasFull50 && isNowFull50 && !this.getFullUpgradeBonus(templateId);
+    const justCompletedMaster75 = !wasMaster75 && isNowMaster75;
     return {
       ok: true,
       newLevel: up[statKey],
