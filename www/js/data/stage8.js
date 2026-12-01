@@ -533,6 +533,85 @@ window.SFTW.Stage8 = {
       side: "none",
       text: "STAGE 8 CLEAR！【紅帽一號機 RED-01】已大破，小紅帽暫時改搭高機動的【紅帽緊急指揮艇 RED-CMD】！整備後進入第 9 話！"
     }
+  ],
+
+  // 二周目以上專屬戰後劇情（小紅帽仍被大破，但外婆揭示黑核背後另有「寒冬幻火真兇」的伏筆；三周目起外婆更親自駕駛武神機固定於本關永久加入！）
+  ngPlusVictoryDialogue: [
+    {
+      scene: "🚨 緊急警報！黑童話帝國主力大軍合圍外婆家！（二周目真結局分支伏筆）",
+      clearPortraits: true,
+      speaker: "旁白",
+      faction: "neutral",
+      side: "none",
+      text: "（嗶——嗶——嗶——！！黑童話帝國主力從四周合圍，但就在濃煙散去之際，眾人赫然察覺空氣中飄落著詭異的雪花與淡淡的硫磺火柴氣味……）"
+    },
+    {
+      speaker: "神秘老奶奶（外婆）",
+      faction: "player",
+      side: "left",
+      sprite: "grandma_ally",
+      text: "（加密無線電切入！）乖孫女、還有孩子們，聽好了！別硬拚，立刻從地下隧道撤退！外婆沒事，但這回的事情沒那麼單純！"
+    },
+    {
+      speaker: "小紅帽",
+      faction: "player",
+      side: "left",
+      sprite: "redhood",
+      text: "外婆？！妳不是被黑魔女抓走了嗎？怎麼會——而且剛才大野狼開砲那一瞬間，我好像看見了火柴燃燒的幻影……！"
+    },
+    {
+      speaker: "神秘老奶奶（外婆）",
+      faction: "player",
+      side: "left",
+      sprite: "grandma_ally",
+      text: "沒錯！大野狼跟帝國高層的狂暴背後，藏著一股讓人沉溺於執念與幻覺的『寒冬幻火』！外婆正在循著那股火柴餘燼的氣息，親自去揪出幕後真兇！"
+    },
+    {
+      speaker: "神秘老奶奶（外婆）",
+      faction: "player",
+      side: "left",
+      sprite: "grandma_ally",
+      text: "一號機壞了別難過，去老磨坊底下的《奶奶紅豆湯實驗室》開出【紅帽二號機】！接下來分兵時記得走上次沒去過的另一條路線，把童話大陸所有角落的真相都拼起來！"
+    },
+    {
+      speaker: "皮諾丘",
+      faction: "player",
+      side: "left",
+      sprite: "pinocchio",
+      text: "原來如此……這場戰爭背後還有真正的黑手在操縱幻覺！走吧小紅帽，我們先撤退，去開出二號機把幕後真兇找出來！"
+    },
+    {
+      speaker: "系統提示",
+      faction: "neutral",
+      side: "none",
+      text: "🕯️【二周目真結局伏筆啟動】外婆揭示了『寒冬幻火真兇』的線索！小紅帽暫時改搭【紅帽緊急指揮艇 RED-CMD】，整備後進入第 9 話！"
+    }
+  ],
+
+  // 三周目以上（已通關真結局）專屬：外婆固定於本關現身掩護並永久加入格納庫！
+  thirdRunGrandmaDialogue: [
+    {
+      scene: "🥣 三周目傳說回歸！外婆親駕【紅豆湯武神・百年大鍋皇】強勢現身！！",
+      clearPortraits: true,
+      speaker: "外婆・格林老奶奶",
+      faction: "player",
+      side: "left",
+      sprite: "grandma_ally",
+      text: "哈哈哈哈！乖孫女，外婆這次可不躲在暗處寫紙條啦！這場撤退戰就由外婆的【百年大鍋皇】親自替你們殿後開路——從今天起，外婆直接歸隊跟大家並肩打到最後！"
+    },
+    {
+      speaker: "小紅帽",
+      faction: "player",
+      side: "left",
+      sprite: "redhood",
+      text: "太好啦外婆！！有妳這台傳說武神在，就算再面對幻覺真兇我們也絕不會輸！"
+    },
+    {
+      speaker: "系統提示",
+      faction: "neutral",
+      side: "none",
+      text: "👑【三周目專屬加入】外婆・格林老奶奶（紅豆湯武神・百年大鍋皇）已正式永久加入格納庫，後續關卡可自由編隊出擊！"
+    }
   ]
 };
 

@@ -25,16 +25,19 @@ window.SFTW = window.SFTW || {};
     // 🌑 無頭騎士／黑核狼皇王座／終焉黑暗要塞
     "20": "dark", "23": "dark", "24": "dark",
     // 🥣 最終話・外婆紅豆湯聖殿
-    "25": "grandma"
+    "25": "grandma",
+    // 🕯️ 第 26 話真結局・極寒雪夜幻火
+    "26": "matchnight"
   };
 
   window.SFTW.BIOME_META = {
-    forest:  { id: "forest",  label: "🌲 翠綠童話原野", accent: "#4ade80" },
-    ocean:   { id: "ocean",   label: "🌊 糖霜深藍海域", accent: "#38bdf8" },
-    ice:     { id: "ice",     label: "❄️ 極寒水晶雪原", accent: "#7dd3fc" },
-    castle:  { id: "castle",  label: "🏰 鋼鐵皇城要塞", accent: "#fbbf24" },
-    dark:    { id: "dark",    label: "🌑 黑核終焉魔域", accent: "#c084fc" },
-    grandma: { id: "grandma", label: "🥣 百年紅豆湯聖殿", accent: "#f59e0b" }
+    forest:     { id: "forest",     label: "🌲 翠綠童話原野", accent: "#4ade80" },
+    ocean:      { id: "ocean",      label: "🌊 糖霜深藍海域", accent: "#38bdf8" },
+    ice:        { id: "ice",        label: "❄️ 極寒水晶雪原", accent: "#7dd3fc" },
+    castle:     { id: "castle",     label: "🏰 鋼鐵皇城要塞", accent: "#fbbf24" },
+    dark:       { id: "dark",       label: "🌑 黑核終焉魔域", accent: "#c084fc" },
+    grandma:    { id: "grandma",    label: "🥣 百年紅豆湯聖殿", accent: "#f59e0b" },
+    matchnight: { id: "matchnight", label: "🕯️ 極寒雪夜幻火", accent: "#fb923c" }
   };
 
   window.SFTW.getStageBiome = function getStageBiome(stageId) {
@@ -334,6 +337,36 @@ window.SFTW = window.SFTW || {};
     `);
   }
 
+  function svgMatchNightFloor(alt) {
+    return toSvgUri(`
+      <defs>
+        <linearGradient id="mnf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${alt ? "#162447" : "#1b2c54"}"/>
+          <stop offset="100%" stop-color="${alt ? "#0b132b" : "#0f172a"}"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" fill="url(#mnf)"/>
+      <rect x="0.5" y="0.5" width="63" height="63" fill="none" stroke="rgba(147,197,253,0.16)" stroke-width="1"/>
+      <circle cx="${alt ? 16 : 46}" cy="${alt ? 18 : 22}" r="1.4" fill="#e0f2fe" opacity="0.7"/>
+      <circle cx="${alt ? 48 : 20}" cy="${alt ? 48 : 44}" r="1.2" fill="#fde68a" opacity="0.6"/>
+      <circle cx="${alt ? 34 : 30}" cy="${alt ? 12 : 52}" r="1" fill="#fb923c" opacity="0.55"/>
+    `);
+  }
+
+  function svgMatchNightRoad(alt) {
+    return toSvgUri(`
+      <defs>
+        <linearGradient id="mnr" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${alt ? "#592b24" : "#663228"}"/>
+          <stop offset="100%" stop-color="${alt ? "#30161c" : "#3a1b22"}"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" fill="url(#mnr)"/>
+      <rect x="3" y="3" width="58" height="58" fill="none" stroke="rgba(251,146,60,0.45)" stroke-width="1.4"/>
+      <path d="M18 32 L32 18 L46 32 L32 46 Z" fill="rgba(253,224,71,0.14)" stroke="rgba(251,146,60,0.45)" stroke-width="1.2"/>
+    `);
+  }
+
   function buildBiomeRules() {
     const tiles = {
       forest: {
@@ -382,6 +415,14 @@ window.SFTW = window.SFTW || {};
         forest:   [svgForestTrees(false), svgForestTrees(true)],
         rock:     [svgMountain({ bg: "#3b2012", hi: "#fde047", mid: "#d97706", shade: "#92400e", deep: "#451a03", ridge: "#fef9c3" })],
         fortress: [svgFortress({ base: "#451a03", plate1: "#fde68a", plate2: "#d97706", trim: "#fef08a", core: "#ef4444", dark: "#451a03" })],
+        house:    [svgGrandmaHouse(true)]
+      },
+      matchnight: {
+        plain:    [svgMatchNightFloor(false), svgMatchNightFloor(true)],
+        road:     [svgMatchNightRoad(false), svgMatchNightRoad(true)],
+        forest:   [svgForestTrees(false), svgForestTrees(true)],
+        rock:     [svgMountain({ bg: "#0f172a", hi: "#e0f2fe", mid: "#38bdf8", shade: "#1e3a8a", deep: "#090d1f", ridge: "#fde68a" })],
+        fortress: [svgFortress({ base: "#172554", plate1: "#fde68a", plate2: "#fb923c", trim: "#f8fafc", core: "#f97316", dark: "#0f172a" })],
         house:    [svgGrandmaHouse(true)]
       }
     };

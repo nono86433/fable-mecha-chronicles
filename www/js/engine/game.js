@@ -192,15 +192,41 @@ window.SFTW.Game = {
       });
     });
 
-    // 測試跳關浮動視窗內的所有跳關／整備捷徑（含 11A–14A 與 11B–14B 分支！）
-    const jumpStageKeys = [2,3,4,5,6,7,8,9,10,"11A","12A","13A","14A","11B","12B","13B","14B",15,16,17,18,19,20,21,22,23,24,25];
+    // 測試跳關浮動視窗內的所有跳關／整備捷徑（含 11A–14A、11B–14B 與真結局第 26 話！）
+    const jumpStageKeys = [2,3,4,5,6,7,8,9,10,"11A","12A","13A","14A","11B","12B","13B","14B",15,16,17,18,19,20,21,22,23,24,25,26];
     for (const sid of jumpStageKeys) {
       const jumpBtn = document.getElementById(`btn-start-stage${sid}`);
       if (jumpBtn) {
         jumpBtn.addEventListener("click", () => {
           A.unlock(); A.playClick();
+          if (sid === 26 && window.SFTW.Campaign) {
+            if (window.SFTW.Campaign.getPlaythroughCount() < 2) {
+              window.SFTW.Campaign.setPlaythroughForTest(2);
+            }
+            window.SFTW.Campaign.unlockGrandmaAtMaxForStage26();
+          }
           R.els.titleOverlay.classList.add("hidden");
           this.launchStage(sid, false);
+        });
+      }
+    }
+
+    // 測試工具：1 / 2 / 3 周目快速切換（受 testTools.js 集中開關控制）
+    for (const ptNum of [1, 2, 3]) {
+      const ptBtn = document.getElementById(`btn-debug-pt-${ptNum}`);
+      if (ptBtn) {
+        ptBtn.addEventListener("click", () => {
+          if (window.SFTW.isTestToolEnabled && !window.SFTW.isTestToolEnabled("titleDebugPanel")) return;
+          A.unlock(); A.playClick();
+          window.SFTW.Campaign.setPlaythroughForTest(ptNum);
+          R.updateContinueButton();
+          R.renderTitleFlowchartPreview();
+          const descMap = {
+            1: "第 1 周目（10改上限／自由路線）",
+            2: "第 2 周目（15改神匠／強制走另一路線／第26話真結局）",
+            3: "第 3 周目（15改神匠／第8話外婆固定加入／第25話複製體外婆）"
+          };
+          R.showSaveToast(`🧪 已切換測試周目：${descMap[ptNum]}`);
         });
       }
     }
@@ -442,6 +468,18 @@ window.SFTW.Game = {
 
     const guestSet = new Set(stage.stageGuestUnits || []);
 
+    // 若進入第 26 話真結局，確保外婆機以 Lv.30 滿改狀態解鎖就緒！
+    if (stage.id === 26 && window.SFTW.Campaign && window.SFTW.Campaign.unlockGrandmaAtMaxForStage26) {
+      if (!(window.SFTW.Campaign.data.roster || []).includes("grandma_ally")) {
+        window.SFTW.Campaign.unlockGrandmaAtMaxForStage26();
+      }
+    }
+    // 三周目以上（已破真結局）從第 8 話起外婆固定常駐解鎖
+    if (window.SFTW.Campaign && window.SFTW.Campaign.getPlaythroughCount && window.SFTW.Campaign.getPlaythroughCount() >= 3 && window.SFTW.Campaign.data && window.SFTW.Campaign.data.grandmaAllyUnlocked) {
+      const ord = window.SFTW.getStageOrderNum ? window.SFTW.getStageOrderNum(stage.id) : 1;
+      if (ord >= 8) window.SFTW.Campaign.unlockUnit("grandma_ally");
+    }
+
     // 僅確保「前置既有機體」與「格納庫內強制出擊角色」已解鎖，絕不提前把本關新角色放進格納庫！
     if (Array.isArray(stage.unlockOnStart)) {
       for (const uid of stage.unlockOnStart) {
@@ -533,6 +571,11 @@ window.SFTW.Game = {
   launchStage(stageId, skipPrologue, selectedRosterIds = null) {
     const stage = window.SFTW.getStage(stageId);
     const guestSet = new Set(stage.stageGuestUnits || []);
+    if (stage.id === 26 && window.SFTW.Campaign && window.SFTW.Campaign.unlockGrandmaAtMaxForStage26) {
+      if (!(window.SFTW.Campaign.data.roster || []).includes("grandma_ally")) {
+        window.SFTW.Campaign.unlockGrandmaAtMaxForStage26();
+      }
+    }
     // 僅登錄前置既有機體與格納庫強制角色；本關新加入機體維持在過關後才入庫
     if (Array.isArray(stage.unlockOnStart)) {
       for (const uid of stage.unlockOnStart) {
@@ -602,6 +645,7 @@ window.SFTW.Game = {
           : units.filter(u => u.faction === "player").map(u => u.templateId)
       ),
       destroyedAllies: JSON.parse(JSON.stringify(snap.destroyedAllies || [])),
+      dynamicObjectiveText: snap.dynamicObjectiveText || null,
       busy: false,
       ended: false
     };
@@ -720,6 +764,37 @@ window.SFTW.Game = {
         });
     }
 
+    // 多周目劇情特化：
+    // 1) 三周目以上且已通關真結局 → 第 8 話外婆固定親臨登場並永久加入格納庫！
+    // 2) 三周目以上且已通關真結局 → 第 25 話敵方外婆改為「寒冬幻火複製體」，避免兩個真外婆同台互打！
+    const campRef = window.SFTW.Campaign;
+    const isThirdPlusGrandma = !!(
+      campRef &&
+      campRef.getPlaythroughCount &&
+      campRef.getPlaythroughCount() >= 3 &&
+      campRef.data &&
+      campRef.data.grandmaAllyUnlocked
+    );
+    if (stage.id === 8 && isThirdPlusGrandma) {
+      campRef.unlockUnit("grandma_ally");
+      const hasGrandma = units.some(u => u.faction === "player" && u.templateId === "grandma_ally");
+      if (!hasGrandma) {
+        const anchor = units.find(u => u.faction === "player" && u.templateId === "redhood") || { x: 2, y: 10 };
+        const gPos = Grid.findNearestOpenTile(stage, units, Math.max(0, anchor.x - 1), anchor.y);
+        campRef.discoverUnit("grandma_ally");
+        const gUnit = window.SFTW.createUnitInstance("u8_grandma_3rd", "grandma_ally", gPos.x, gPos.y, null, { _stageId: stage.id });
+        units.unshift(gUnit);
+      }
+    }
+    if (stage.id === 25 && isThirdPlusGrandma) {
+      for (const u of units) {
+        if (u.faction === "enemy" && (u.id === "u25_boss_grandma_p1" || u.templateId === "grandma_boss")) {
+          u.pilotName = "神秘老奶奶（寒冬幻火複製體）";
+          u.mechName = "外婆廚皇機・幻火複製型";
+        }
+      }
+    }
+
     this.state = {
       stage,
       units,
@@ -743,6 +818,7 @@ window.SFTW.Game = {
       stageDroppedParts: [],
       deployedTemplateIds: new Set(units.filter(u => u.faction === "player").map(u => u.templateId)),
       destroyedAllies: [],
+      dynamicObjectiveText: null,
       busy: false,
       ended: false
     };
@@ -759,11 +835,27 @@ window.SFTW.Game = {
 
   async startStage(skipPrologue) {
     const R = window.SFTW.Renderer;
+    const camp = window.SFTW.Campaign;
+    const isThirdPlusGrandma = !!(
+      camp &&
+      camp.getPlaythroughCount &&
+      camp.getPlaythroughCount() >= 3 &&
+      camp.data &&
+      camp.data.grandmaAllyUnlocked
+    );
     this.state.busy = true;
     this.refreshUI();
 
     if (!skipPrologue) {
-      await R.playDialogue(this.state.stage.prologueDialogue);
+      if (this.state.stage.id === 25 && isThirdPlusGrandma && this.state.stage.thirdRunClonePrologue) {
+        await R.playDialogue(this.state.stage.thirdRunClonePrologue);
+      } else {
+        await R.playDialogue(this.state.stage.prologueDialogue);
+      }
+      if (this.state.stage.id === 8 && isThirdPlusGrandma && this.state.stage.thirdRunGrandmaDialogue) {
+        await R.playDialogue(this.state.stage.thirdRunGrandmaDialogue);
+        R.addLog("👑 【三周目專屬】外婆・格林老奶奶於第 8 話親臨戰場並永久加入隊伍！", true);
+      }
     }
 
     R.addLog(`【${this.state.stage.title}】作戰開始！`, true);
@@ -942,11 +1034,22 @@ window.SFTW.Game = {
         const holdHint = unit.holdPosition
           ? `<div style="font-size:11px;color:#fde68a;margin-top:3px;">⏸ <strong>後方待命中</strong>：副指揮被擊破前不會主動移動</div>`
           : "";
+        const wakeHint = (unit.wakeUpTurn && this.state.turn < unit.wakeUpTurn)
+          ? `<div style="font-size:11px;color:#fde68a;margin-top:3px;">🕯️ <strong>第 ${unit.wakeUpTurn} 回合開始主動行動</strong>：本回合先觀望幻影軍團進攻</div>`
+          : "";
+        const pCur = Array.isArray(unit.persuadedByIds) ? unit.persuadedByIds.length : 0;
+        const pReq = unit.requirePersuadeCount || 0;
+        const persuadeHint = (pReq > 0 && pCur < pReq)
+          ? `<div style="font-size:11px;color:#f9a8d4;margin-top:3px;">💬 <strong>孤獨心防結界（${pCur}/${pReq}）</strong>：需 ${pReq} 位不同我方角色相鄰執行【說得】後才可造成傷害！</div>`
+          : "";
+        const finisherHint = (unit.halfHpTriggered && unit.requireFinisherTemplateId === "grandma_ally")
+          ? `<div style="font-size:11px;color:#fde047;margin-top:3px;">👵 <strong>最終溫柔收尾</strong>：請由【外婆・格林老奶奶】給予最後一擊（其他人最低打至 1 HP）</div>`
+          : "";
         extraLegend = `
           <div class="enemy-range-legend">
             <div><strong style="color:#fde047;">🦶 敵機移動力：${effMove} 格</strong>（橘黃斜紋為可移動範圍）</div>
             <div style="font-size:11px;color:#fda4af;">🟥 紅色虛線格：移動後武器射程可及區域</div>
-            ${holdHint}
+            ${holdHint}${wakeHint}${persuadeHint}${finisherHint}
           </div>
         `;
       }
@@ -1037,12 +1140,12 @@ window.SFTW.Game = {
       });
     }
 
-    // 經典機戰【💬 說得】指令：當特定駕駛員與劇情敵機相鄰 1 格時出現！
+    // 經典機戰【💬 說得】指令：支援單人劇情說得＆第 26 話多人安撫破盾說得！
     const persuasions = this.getAvailablePersuasions(unit);
     for (const item of persuasions) {
       buttons.push({
-        label: `💬 說得（${item.target.pilotName}）`,
-        sub: "勸降轉為我方友軍！",
+        label: item.label || `💬 說得（${item.target.pilotName}）`,
+        sub: item.sub || "勸降轉為我方友軍！",
         cls: "persuade-highlight",
         onClick: () => {
           window.SFTW.AudioAdapter.playClick();
@@ -1346,7 +1449,7 @@ window.SFTW.Game = {
   },
 
   /**
-   * 查詢機體目前相鄰 1 格內是否有可執行【說得】的劇情對象
+   * 查詢機體目前相鄰 1 格內是否有可執行【說得】的劇情對象（含第 26 話 4 人安撫破盾說得！）
    */
   getAvailablePersuasions(unit) {
     const list = this.state.stage.persuasions || [];
@@ -1362,11 +1465,41 @@ window.SFTW.Game = {
         results.push({ persuasion: p, target });
       }
     }
+
+    // 🕯️ 第 26 話真結局專屬：任意 4 位不同角色相鄰安撫【賣火柴的小女孩（真身）】解除心防結界！
+    const multiTargetId = this.state.stage.multiPersuadeTargetId;
+    const multiReq = this.state.stage.multiPersuadeRequired || 4;
+    if (multiTargetId && unit.faction === "player") {
+      const mTarget = this.state.units.find(
+        u => u.id === multiTargetId && u.hp > 0 && u.faction === "enemy"
+      );
+      if (mTarget) {
+        const already = Array.isArray(mTarget.persuadedByIds) ? mTarget.persuadedByIds : [];
+        const speakerKey = String(unit.templateId || "").startsWith("redhood") ? "redhood" : unit.templateId;
+        if (
+          already.length < multiReq &&
+          !already.includes(speakerKey) &&
+          window.SFTW.Grid.distance(unit.x, unit.y, mTarget.x, mTarget.y) === 1
+        ) {
+          results.push({
+            label: `💬 溫柔說得（${already.length}/${multiReq}）`,
+            sub: `傳達 ${unit.pilotName} 的心意，瓦解孤獨心防！`,
+            persuasion: {
+              id: `multi_persuade_${speakerKey}`,
+              isMultiPersuade: true,
+              speakerKey,
+              requiredCount: multiReq
+            },
+            target: mTarget
+          });
+        }
+      }
+    }
     return results;
   },
 
   /**
-   * 執行【💬 說得】：播放兄弟／劇情對話並將目標從敵軍轉為我方友軍！
+   * 執行【💬 說得】：支援單人勸降轉友軍，以及第 26 話多人溫柔安撫破除孤獨心防結界！
    */
   async executePersuasion(speaker, persuasion, target) {
     const R = window.SFTW.Renderer;
@@ -1376,6 +1509,40 @@ window.SFTW.Game = {
     this.refreshUI();
 
     window.SFTW.AudioAdapter.playPersuade();
+
+    // 🕯️ 第 26 話多人安撫說得流程（方案 A：全員 16 人專屬安慰台詞，滿 4 位解除心防結界！）
+    if (persuasion.isMultiPersuade) {
+      const linesMap = this.state.stage.multiPersuadeLines || {};
+      const lines = linesMap[persuasion.speakerKey] || linesMap.redhood || [];
+      if (lines.length > 0) {
+        await R.playDialogue(lines);
+      }
+      if (!Array.isArray(target.persuadedByIds)) target.persuadedByIds = [];
+      if (!target.persuadedByIds.includes(persuasion.speakerKey)) {
+        target.persuadedByIds.push(persuasion.speakerKey);
+      }
+      const cur = target.persuadedByIds.length;
+      const req = persuasion.requiredCount || target.requirePersuadeCount || 4;
+      R.addLog(`💬 【${speaker.pilotName}】溫柔安撫了賣火柴的小女孩！（孤獨心防瓦解進度：${cur} / ${req}）`, true);
+
+      if (cur >= req) {
+        window.SFTW.AudioAdapter.playLevelUp();
+        this.state.dynamicObjectiveText = "✨ 孤獨心防已瓦解！削弱【賣火柴的小女孩（真身）】的失控幻火（HP 降至 50% 將觸發最終劇情）！";
+        this.refreshUI();
+        if (this.state.stage.persuadeCompleteDialogue && this.state.stage.persuadeCompleteDialogue.length) {
+          await R.playDialogue(this.state.stage.persuadeCompleteDialogue);
+        }
+        R.addLog("✨ 【說得 4 / 4 達成！】孤獨心防結界徹底解除，現在可以對賣火柴的小女孩造成傷害！", true);
+      } else {
+        this.state.dynamicObjectiveText = `🕯️ 心防結界展開中：請操作其他未說得角色相鄰執行【💬 說得】（進度 ${cur} / ${req}）！`;
+      }
+
+      this.refreshUI();
+      this.state.busy = false;
+      this.finishUnitTurn(speaker);
+      return;
+    }
+
     await R.playDialogue(persuasion.dialogue);
 
     // 解鎖並將該機體從敵軍切換為我方友軍
@@ -1679,15 +1846,30 @@ window.SFTW.Game = {
       // 永遠固定【左側＝敵方、右側＝我方】，不因先攻方交換左右！
       const forbidWarn = this.isForbiddenDefeatEnemy(defender);
       const lethalRisk = forbidWarn && (myCalc.damage >= defender.hp || myCalc.critDamage >= defender.hp);
-      const dangerBannerHtml = forbidWarn
-        ? `
+      let dangerBannerHtml = "";
+      if (forbidWarn) {
+        dangerBannerHtml = `
           <div class="forecast-danger-banner ${lethalRisk ? "critical" : ""}">
             ${lethalRisk
               ? `🚨【嚴重防呆警告】此擊（含爆擊可能）會直接擊墜【${defender.pilotName}】導致作戰失敗！請立刻按取消，改讓【豬三弟・布里克】移動至相鄰 1 格執行【💬 說得】！`
               : `⚠️【不可擊墜目標】若擊墜【${defender.pilotName}】將立刻作戰失敗！請改讓【豬三弟・布里克】移動至相鄰 1 格執行【💬 說得】勸降！`}
           </div>
-        `
-        : "";
+        `;
+      } else if (myCalc.isPersuadeShielded) {
+        const curP = myCalc.persuadeProgress ? myCalc.persuadeProgress.cur : 0;
+        const reqP = myCalc.persuadeProgress ? myCalc.persuadeProgress.req : 4;
+        dangerBannerHtml = `
+          <div class="forecast-danger-banner critical">
+            🕯️【孤獨心防結界生效中（說得 ${curP}/${reqP}）】目前所有攻擊傷害均為 0！請按取消並操作【${reqP - curP} 位尚未說得的角色】移動至相鄰 1 格執行【💬 溫柔說得】解除結界！
+          </div>
+        `;
+      } else if (myCalc.requiresOtherFinisher) {
+        dangerBannerHtml = `
+          <div class="forecast-safe-banner">
+            👵【最終溫柔安撫階段】此擊最低只會將【${defender.pilotName}】降至 1 HP 絕不誤殺；削弱後請由【外婆・格林老奶奶】給予最後的溫柔一擊！
+          </div>
+        `;
+      }
 
       const html = `
         ${dangerBannerHtml}
@@ -1752,19 +1934,34 @@ window.SFTW.Game = {
     // 死對頭／特定角色首次交戰前觸發專屬嘴砲對話！
     await this.playBattleDialogueIfNeeded(attacker, defender);
 
+    const halfHpTriggeredTargets = [];
+
     // 第一段：攻擊方出招（先攻）
     const defBeforeHp = defender.hp;
     const strike1 = Combat.resolveStrike(this.state.stage, attacker, defender, weapon, defenseMode, { isCounter: false });
     await R.playStrikeAnimation(attacker, defender, weapon, strike1, defBeforeHp);
 
     if (strike1.hit) {
-      const critTag = strike1.isCrit ? "⚡爆擊！" : "";
-      R.addLog(`${attacker.pilotName} 以【${weapon.name}】${critTag}對 ${defender.pilotName} 造成 ${strike1.actualDamage} 傷害！`, strike1.isCrit || strike1.isHotblood || strike1.destroyed);
-      if (attacker.faction === "player" && defender.faction === "enemy") {
-        this.state.stageDamageDealt = (this.state.stageDamageDealt || 0) + (strike1.actualDamage || 0);
-      }
-      if (attacker.faction === "player" && window.SFTW.Campaign) {
-        window.SFTW.Campaign.recordSingleDamage(strike1.actualDamage);
+      if (strike1.isPersuadeShielded) {
+        const curP = strike1.persuadeProgress ? strike1.persuadeProgress.cur : 0;
+        const reqP = strike1.persuadeProgress ? strike1.persuadeProgress.req : 4;
+        R.addLog(`🕯️ ${attacker.pilotName} 的攻擊被【孤獨心防結界】溫柔彈開！（0 傷害｜需說得 ${curP}/${reqP} 解除結界）`, true);
+      } else {
+        const critTag = strike1.isCrit ? "⚡爆擊！" : "";
+        R.addLog(`${attacker.pilotName} 以【${weapon.name}】${critTag}對 ${defender.pilotName} 造成 ${strike1.actualDamage} 傷害！`, strike1.isCrit || strike1.isHotblood || strike1.destroyed);
+        if (attacker.faction === "player" && defender.faction === "enemy") {
+          this.state.stageDamageDealt = (this.state.stageDamageDealt || 0) + (strike1.actualDamage || 0);
+        }
+        if (attacker.faction === "player" && window.SFTW.Campaign) {
+          window.SFTW.Campaign.recordSingleDamage(strike1.actualDamage);
+        }
+        if (strike1.triggeredHalfHpNow) {
+          defender.halfHpTriggered = true;
+          halfHpTriggeredTargets.push(defender);
+        }
+        if (strike1.clampedByFinisherRule) {
+          R.addLog(`👵 【${defender.pilotName}】保留 1 HP 等待最後安撫——請由【外婆・格林老奶奶】給予最後溫柔一擊！`, true);
+        }
       }
     } else {
       R.addLog(`${attacker.pilotName} 的【${weapon.name}】被 ${defender.pilotName} 閃開了！`);
@@ -1800,13 +1997,26 @@ window.SFTW.Game = {
         await R.playStrikeAnimation(defender, attacker, counterWeapon, strike2, attBeforeHp);
 
         if (strike2.hit) {
-          const critTag = strike2.isCrit ? "⚡爆擊！" : "";
-          R.addLog(`${defender.pilotName} 反擊【${counterWeapon.name}】${critTag}造成 ${strike2.actualDamage} 傷害！`, strike2.isCrit || strike2.destroyed);
-          if (defender.faction === "player" && attacker.faction === "enemy") {
-            this.state.stageDamageDealt = (this.state.stageDamageDealt || 0) + (strike2.actualDamage || 0);
-          }
-          if (defender.faction === "player" && window.SFTW.Campaign) {
-            window.SFTW.Campaign.recordSingleDamage(strike2.actualDamage);
+          if (strike2.isPersuadeShielded) {
+            const curP = strike2.persuadeProgress ? strike2.persuadeProgress.cur : 0;
+            const reqP = strike2.persuadeProgress ? strike2.persuadeProgress.req : 4;
+            R.addLog(`🕯️ ${defender.pilotName} 的反擊被【孤獨心防結界】溫柔彈開！（0 傷害｜需說得 ${curP}/${reqP} 解除結界）`, true);
+          } else {
+            const critTag = strike2.isCrit ? "⚡爆擊！" : "";
+            R.addLog(`${defender.pilotName} 反擊【${counterWeapon.name}】${critTag}造成 ${strike2.actualDamage} 傷害！`, strike2.isCrit || strike2.destroyed);
+            if (defender.faction === "player" && attacker.faction === "enemy") {
+              this.state.stageDamageDealt = (this.state.stageDamageDealt || 0) + (strike2.actualDamage || 0);
+            }
+            if (defender.faction === "player" && window.SFTW.Campaign) {
+              window.SFTW.Campaign.recordSingleDamage(strike2.actualDamage);
+            }
+            if (strike2.triggeredHalfHpNow) {
+              attacker.halfHpTriggered = true;
+              halfHpTriggeredTargets.push(attacker);
+            }
+            if (strike2.clampedByFinisherRule) {
+              R.addLog(`👵 【${attacker.pilotName}】保留 1 HP 等待最後安撫——請由【外婆・格林老奶奶】給予最後溫柔一擊！`, true);
+            }
           }
         } else {
           R.addLog(`${defender.pilotName} 的反擊落空了！`);
@@ -1853,6 +2063,16 @@ window.SFTW.Game = {
         allyUnit,
         enemyKilled
       });
+    }
+
+    // 🕯️ 第 26 話二階段 50% 血量劇情觸發：「好想奶奶……」＋勝利條件切換為由外婆給予最後溫柔一擊！
+    for (const halfUnit of halfHpTriggeredTargets) {
+      this.state.dynamicObjectiveText = "👵 勝利條件變更：由【外婆・格林老奶奶】給予賣火柴的小女孩最後溫柔一擊！（非外婆攻擊最低保留 1 HP）";
+      R.addLog(`🕯️ 【${halfUnit.pilotName}】HP 降至 50%！勝利條件變更：請由【外婆・格林老奶奶】給予最後的溫柔安撫一擊！`, true);
+      this.refreshUI();
+      if (this.state.stage.halfHpDialogue && this.state.stage.halfHpDialogue.length) {
+        await R.playDialogue(this.state.stage.halfHpDialogue);
+      }
     }
 
     // 半血撤退單位：播放緊急推進撤退音效與撤退對話！
@@ -2407,17 +2627,32 @@ window.SFTW.Game = {
     const list = this.state.stage.reinforcements || [];
     let anyTriggered = false;
 
+    let earlyWaveTriggered = false;
     for (let i = 0; i < list.length; i++) {
       const reinf = list[i];
       const rid = reinf.id || `reinf_${i}`;
       if (this.state.triggeredReinforcements.has(rid)) continue;
 
       const rTrigger = reinf.trigger || (reinf.faction === "enemy" ? "enemyPhaseStart" : "playerPhaseStart");
-      if (rTrigger !== triggerType) continue;
+      const isNoEscortCheck = triggerType === "checkNoEscorts" && reinf.triggerOnNoEscorts;
+      if (!isNoEscortCheck && rTrigger !== triggerType) continue;
 
       let matched = false;
       if (triggerType === "playerPhaseStart" || triggerType === "enemyPhaseStart") {
         matched = reinf.turn === (ctx.turn || this.state.turn);
+        // 第 26 話護衛 BOSS 提前清光時，於敵方階段開頭自動提前召喚下一波（單次最多提前 1 波避免同回合堆疊）
+        if (!matched && triggerType === "enemyPhaseStart" && reinf.triggerOnNoEscorts && !earlyWaveTriggered) {
+          const hasAliveEscort = this.state.units.some(
+            u => u.faction === "enemy" && u.hp > 0 && u.templateId !== "matchgirl_p1" && u.templateId !== "matchgirl_p2"
+          );
+          if (!hasAliveEscort) {
+            matched = true;
+            earlyWaveTriggered = true;
+          }
+        }
+      } else if (isNoEscortCheck && !earlyWaveTriggered) {
+        matched = true;
+        earlyWaveTriggered = true;
       } else if (triggerType === "onUnitDefeated" && ctx.unit) {
         matched = (reinf.targetUnitId && reinf.targetUnitId === ctx.unit.id)
           || (reinf.targetTemplateId && reinf.targetTemplateId === ctx.unit.templateId);
@@ -2514,6 +2749,24 @@ window.SFTW.Game = {
           uDef.customName,
           { ...(uDef.overrides || {}), _stageId: this.state.stage.id }
         );
+        // 三周目第 25 話二階段外婆同樣改名為「寒冬幻火複製體」
+        if (
+          this.state.stage.id === 25 &&
+          newUnit.faction === "enemy" &&
+          (newUnit.id === "u25_boss_grandma_p2" || newUnit.templateId === "grandma_boss_p2") &&
+          window.SFTW.Campaign &&
+          window.SFTW.Campaign.getPlaythroughCount &&
+          window.SFTW.Campaign.getPlaythroughCount() >= 3 &&
+          window.SFTW.Campaign.data &&
+          window.SFTW.Campaign.data.grandmaAllyUnlocked
+        ) {
+          newUnit.pilotName = "格林老奶奶（寒冬幻火複製體・覺醒）";
+          newUnit.mechName = "百年大鍋皇・幻火複製型";
+        }
+        // 第 26 話二階段登場時更新即時目標文字，清楚指引 4 人說得破盾！
+        if (newUnit.id === "u26_boss_matchgirl_p2") {
+          this.state.dynamicObjectiveText = "🕯️ 心防結界展開：請操作 4 位不同角色相鄰執行【💬 溫柔說得】（0 / 4）解除結界！";
+        }
         newUnit.justSpawned = true;
         if (window.SFTW.Campaign) {
           window.SFTW.Campaign.discoverUnit((uDef.overrides && (uDef.overrides.codexId || uDef.overrides.forceTemplateKey)) || uDef.templateId);
@@ -2877,7 +3130,12 @@ window.SFTW.Game = {
           if (res.ok) {
             window.SFTW.AudioAdapter.playUpgrade();
             this.renderIntermissionView();
-            if (res.justCompletedFull || res.justCompletedFull25) {
+            if (res.justCompletedMaster75) {
+              window.SFTW.AudioAdapter.playLevelUp();
+              const tpl = window.SFTW.getActiveTemplate ? window.SFTW.getActiveTemplate(uid) : (window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[uid]);
+              const mName = tpl ? tpl.mechName : uid;
+              window.SFTW.Renderer.showSaveToast(`🌟 【${mName}】達成 75 格滿改！神匠 BONUS 覺醒：全武裝傷害 +500！！`);
+            } else if (res.justCompletedFull || res.justCompletedFull25) {
               window.SFTW.AudioAdapter.playLevelUp();
               this.openFullBonusSelector(uid);
             }
@@ -2998,8 +3256,22 @@ window.SFTW.Game = {
       return true;
     }
 
-    // 勝利條件：敵軍全滅（若有關卡必經事件未完成，如第 7 話尚未進入外婆家開出二號機，不提早判勝並提示玩家！）
+    // 勝利條件：敵軍全滅（若有關卡必經事件未完成，如第 7 話尚未進入外婆家開出二號機、第 26 話尚有歷代 BOSS 波次未登場，不提早判勝！）
     if (aliveEnemies.length === 0) {
+      if (this.state.stage.id === 26) {
+        const pendingWave = (this.state.stage.reinforcements || []).find(
+          (r, idx) => r.triggerOnNoEscorts && !this.state.triggeredReinforcements.has(r.id || `reinf_${idx}`)
+        );
+        if (pendingWave) {
+          await this.checkReinforcements("checkNoEscorts", { turn: this.state.turn });
+          const afterWaveEnemies = this.state.units.filter(u => u.faction === "enemy" && u.hp > 0);
+          if (afterWaveEnemies.length > 0) return false;
+        }
+        if (!this.state.triggeredReinforcements.has("s26_matchgirl_phase2")) {
+          return false;
+        }
+      }
+
       if (this.state.stage.requireEventBeforeVictory && !this.state.triggeredReinforcements.has(this.state.stage.requireEventBeforeVictory)) {
         const obj = this.state.stage.objectiveTile;
         const coordHint = obj ? `(${obj.x + 1}, ${obj.y + 1})` : "目標地點";
@@ -3022,6 +3294,16 @@ window.SFTW.Game = {
       this.state.ended = true;
       this.state.busy = true;
       R.addLog(`🎉 先遣敵軍清光！STAGE ${this.state.stage.id} 進入戰後劇情！`, true);
+
+      const stIdForDlg = this.state.stage.id;
+      const isNgPlusRun = !!(window.SFTW.Campaign && window.SFTW.Campaign.isNgPlus && window.SFTW.Campaign.isNgPlus());
+      const isTrueEndPath = !!(window.SFTW.Campaign && window.SFTW.Campaign.isTrueEndingEligible && window.SFTW.Campaign.isTrueEndingEligible());
+      let resolvedVictoryDialogue = this.state.stage.victoryDialogue;
+      if (stIdForDlg === 8 && isNgPlusRun && this.state.stage.ngPlusVictoryDialogue) {
+        resolvedVictoryDialogue = this.state.stage.ngPlusVictoryDialogue;
+      } else if (stIdForDlg === 25 && isTrueEndPath && this.state.stage.ngPlusVictoryDialogue) {
+        resolvedVictoryDialogue = this.state.stage.ngPlusVictoryDialogue;
+      }
 
       // 若本話有戰後「盤面即時包圍增援演出」（如第 5 話帝國大軍圍滿棋盤四周）
       const vc = this.state.stage.victoryCutscene;
@@ -3066,13 +3348,13 @@ window.SFTW.Game = {
           await this.sleep(780);
           for (const u of this.state.units) u.justSpawned = false;
         }
-        await R.playDialogue(this.state.stage.victoryDialogue);
+        await R.playDialogue(resolvedVictoryDialogue);
         window.SFTW.AudioAdapter.playVictory();
         window.SFTW.AudioAdapter.playBgm("victory");
       } else {
         window.SFTW.AudioAdapter.playVictory();
         window.SFTW.AudioAdapter.playBgm("victory");
-        await R.playDialogue(this.state.stage.victoryDialogue);
+        await R.playDialogue(resolvedVictoryDialogue);
       }
       const settlement = this.buildSettlement(true);
       const stId = this.state.stage.id;
@@ -3090,12 +3372,20 @@ window.SFTW.Game = {
         window.SFTW.Campaign.unlockUnit("strawpig");
       } else if (stId === 7) {
         window.SFTW.Campaign.unlockUnit("sleepingbeauty");
-      } else if (stId === 8 && !window.SFTW.Campaign.isRedhoodMk2()) {
-        window.SFTW.Campaign.setRedhoodState("injured");
+      } else if (stId === 8) {
+        if (!window.SFTW.Campaign.isRedhoodMk2()) {
+          window.SFTW.Campaign.setRedhoodState("injured");
+        }
+        if (window.SFTW.Campaign.getPlaythroughCount && window.SFTW.Campaign.getPlaythroughCount() >= 3 && window.SFTW.Campaign.data && window.SFTW.Campaign.data.grandmaAllyUnlocked) {
+          window.SFTW.Campaign.unlockUnit("grandma_ally");
+        }
       } else if (stId === 10) {
         window.SFTW.Campaign.setRedhoodState("mk2");
-        // 第 10 話結束：彈出 A／B 分支路線選擇視窗！
-        const chosenRoute = await R.promptRouteChoice();
+        // 第 10 話結束：彈出 A／B 分支路線選擇視窗（二周目強制選擇與第一輪相反的另一條路線以開啟真結局！）
+        const forcedRoute = window.SFTW.Campaign.getForcedRouteForCurrentRun
+          ? window.SFTW.Campaign.getForcedRouteForCurrentRun()
+          : null;
+        const chosenRoute = await R.promptRouteChoice(forcedRoute);
         window.SFTW.Campaign.setSelectedRoute(chosenRoute);
         R.addLog(`🧭 已選擇【${chosenRoute === "B" ? "B 路線：深海＆奇境篇（人魚公主＆愛麗絲）" : "A 路線：森林＆雪山篇（三隻小豬完結＆白雪上下篇）"}】！`, true);
       } else if (stId === "11A") {
@@ -3125,6 +3415,14 @@ window.SFTW.Game = {
         R.addLog("⏰ 新武裝覺醒！【懷錶量子機】習得《量子時停・懷錶終焉斬》、【糖果屋兄妹雙形態】覺醒終極必殺！最終五連戰正式開放 10 機出擊！", true);
       } else if (stId === 24) {
         R.addLog("🔥 最終奧義覺醒！【紅帽二號機 RED-02】習得《紅蓮星爆・雙斧連斬》，準備迎戰最終第 25 話外婆！", true);
+      } else if (stId === 25 && isTrueEndPath) {
+        // 二周目以上通關第 25 話：外婆 Lv.30 全滿改正式加入，開啟第 26 話真結局！
+        if (window.SFTW.Campaign.unlockGrandmaAtMaxForStage26) {
+          window.SFTW.Campaign.unlockGrandmaAtMaxForStage26();
+        }
+        R.addLog("🕯️【真結局第 26 話開放！】外婆・格林老奶奶（Lv.30 全滿改）正式加入隊伍，整備後立即迎戰賣火柴的小女孩！", true);
+      } else if (stId === 26) {
+        R.addLog("🌅【TRUE ENDING CLEAR!!】已解鎖隱藏成就【🕯️ 寒冬中不滅的微光】並永久解鎖外婆於第 3 周目起第 8 話固定參戰！", true);
       }
       window.SFTW.Campaign.clearBattleSnapshot();
       window.SFTW.Campaign.recordLastPlayed(window.SFTW.Campaign.data.currentStageId || stId, "intermission");

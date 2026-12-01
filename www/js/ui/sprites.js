@@ -244,7 +244,10 @@ window.SFTW.MechImagePaths = {
   headless_boss: "assets/mechs/headless_boss_mech.jpg",
   hook_boss: "assets/mechs/hook_boss_mech.jpg",
   dark_fortress_boss: "assets/mechs/dark_fortress_boss_mech.jpg",
-  grandma_boss: "assets/mechs/grandma_boss_mech.jpg"
+  grandma_boss: "assets/mechs/grandma_boss_mech.jpg",
+  grandma_ally: "assets/mechs/grandma_boss_mech.jpg",
+  matchgirl_p1: "assets/mechs/matchgirl_p1_mech.jpg",
+  matchgirl_p2: "assets/mechs/matchgirl_p2_mech.jpg"
 };
 
 window.SFTW.PilotImagePaths = {
@@ -287,7 +290,10 @@ window.SFTW.PilotImagePaths = {
   headless_boss: "assets/pilots/headless_boss_pilot.jpg",
   hook_boss: "assets/pilots/hook_boss_pilot.jpg",
   dark_fortress_boss: "assets/pilots/dark_fortress_boss_pilot.jpg",
-  grandma_boss: "assets/pilots/grandma_boss_pilot.jpg"
+  grandma_boss: "assets/pilots/grandma_boss_pilot.jpg",
+  grandma_ally: "assets/pilots/grandma_boss_pilot.jpg",
+  matchgirl_p1: "assets/pilots/matchgirl_p1_pilot.jpg",
+  matchgirl_p2: "assets/pilots/matchgirl_p2_pilot.jpg"
 };
 
 window.SFTW.getMechImagePath = function getMechImagePath(spriteId) {

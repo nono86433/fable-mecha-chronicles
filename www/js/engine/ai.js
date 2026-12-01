@@ -8,8 +8,9 @@ window.SFTW.AI = {
    * 決定單台敵機的移動目標與攻擊計畫
    */
   decideAction(stage, units, enemy) {
-    // 若此敵機處於劇情「後方待命守備」狀態（例如第 5 話副指揮擊破前的大野狼與親衛狼），本回合原地待命不動
-    if (enemy.holdPosition) {
+    const currentTurn = (window.SFTW.Game && window.SFTW.Game.state && window.SFTW.Game.state.turn) || 1;
+    // 若此敵機處於劇情「後方待命守備」或「尚未開始行動回合（wakeUpTurn）」狀態，本回合原地待命不動
+    if (enemy.holdPosition || (enemy.wakeUpTurn && currentTurn < enemy.wakeUpTurn)) {
       return { moveTo: { x: enemy.x, y: enemy.y }, target: null, weapon: null };
     }
 

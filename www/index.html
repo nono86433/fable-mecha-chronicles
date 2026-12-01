@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>童話機兵戰記 v0.4.2</title>
+  <title>童話機兵戰記 v5.0</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png" />
@@ -122,7 +122,7 @@
     <div id="title-overlay" class="modal-overlay">
       <div class="title-card">
         <button type="button" class="title-info-btn" id="btn-title-info" title="玩法說明與基本指令" aria-label="玩法說明">i</button>
-        <div class="title-tag">FABLE MECHA CHRONICLES // v0.4.2</div>
+        <div class="title-tag">FABLE MECHA CHRONICLES // v5.0</div>
         <h1 class="title-main">童話機兵戰記</h1>
         <p class="title-desc">
           童話機工曆 3026 年，反派集體點滿重工業科技樹！<br />
@@ -182,6 +182,12 @@
           <button type="button" class="debug-jump-btn" id="btn-start-stage23">🐺 第 23 話（最終章 III・黑核狼皇）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage24">🌑 第 24 話（最終章 IV・終焉黑暗要塞）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage25">🥣 第 25 話（最終話・外婆紅豆湯武神！）</button>
+          <button type="button" class="debug-jump-btn" id="btn-start-stage26" style="border-color:rgba(251,146,60,0.65);color:#fed7aa;">🕯️ 第 26 話（二周目真結局・賣火柴的小女孩！）</button>
+          <div style="display:flex;gap:4px;margin:4px 0;">
+            <button type="button" class="debug-jump-btn" id="btn-debug-pt-1" style="flex:1;text-align:center;padding:5px 4px;font-size:11px;">1周目</button>
+            <button type="button" class="debug-jump-btn" id="btn-debug-pt-2" style="flex:1;text-align:center;padding:5px 4px;font-size:11px;border-color:rgba(250,204,21,0.5);color:#fde047;">2周目</button>
+            <button type="button" class="debug-jump-btn" id="btn-debug-pt-3" style="flex:1;text-align:center;padding:5px 4px;font-size:11px;border-color:rgba(192,132,252,0.5);color:#e9d5ff;">3周目</button>
+          </div>
           <button type="button" class="debug-jump-btn accent" id="btn-open-intermission-title">🔧 直接進入整備畫面</button>
         </div>
       </div>
@@ -532,8 +538,9 @@
             <button type="button" class="stage-pick-btn" id="btn-pick-stage23" data-stage="23">第 23 話</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage24" data-stage="24">第 24 話</button>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage25" data-stage="25">第 25 話</button>
+            <button type="button" class="stage-pick-btn" id="btn-pick-stage26" data-stage="26" style="border-color:rgba(251,146,60,0.65);color:#fed7aa;">🕯️ 26 話</button>
           </div>
-          <span>全長 25 話完整戰役（最終五連戰第 21～25 話開放 10 機出擊！）</span>
+          <span>全長 25 話完整戰役＋二周目隱藏第 26 話真結局（15改神匠開放！）</span>
         </footer>
       </div>
     </div>
@@ -616,6 +623,7 @@
             <div>🟡 <strong>琥珀色六角</strong>：A 路線（11A～14A｜三隻小豬＆白雪）</div>
             <div>🔵 <strong>水藍色六角</strong>：B 路線（11B～14B｜人魚＆愛麗絲）</div>
             <div>🔴 <strong>赤紅六角</strong>：最終章五連戰（21～25 話｜10 機出擊）</div>
+            <div>🕯️ <strong>熾金六角</strong>：二周目真結局（第 26 話｜12 機＋外婆參戰）</div>
             <div>✓ <strong>金色打勾</strong>：已通關關卡</div>
             <div>⭕ <strong>雙金環（NOW）</strong>：目前所在關卡進度</div>
           </div>
@@ -709,6 +717,7 @@
   <script src="js/data/stage23.js"></script>
   <script src="js/data/stage24.js"></script>
   <script src="js/data/stage25.js"></script>
+  <script src="js/data/stage26.js"></script>
   <script src="js/ui/sprites.js"></script>
   <script src="js/ui/terrainArt.js"></script>
   <script src="js/engine/grid.js"></script>

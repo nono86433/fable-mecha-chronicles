@@ -33,6 +33,9 @@ window.SFTW.getEnemyKillPP = function getEnemyKillPP(enemy, stageId = null) {
   if (!enemy || enemy.faction !== "enemy") return 0;
   const cfg = window.SFTW.PPConfig;
   const stNum = window.SFTW.getStageOrderNum ? window.SFTW.getStageOrderNum(stageId) : Number(stageId || 0);
+  if (stNum === 26 && (enemy.id === "u26_boss_matchgirl_p2" || enemy.templateId === "matchgirl_p2")) {
+    return 200;
+  }
   if (stNum === 25 && (enemy.id === "u25_boss_grandma_p2" || (enemy.isBoss && enemy.statBuff))) {
     return cfg.finalBossP2Kill;
   }

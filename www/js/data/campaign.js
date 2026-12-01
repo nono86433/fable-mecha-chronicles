@@ -16,8 +16,8 @@ window.SFTW.PilotStatMeta = [
   { key: "skill",    label: "技量", desc: "高於敵方技量時提高爆擊率" }
 ];
 
-window.SFTW.TOTAL_CAMPAIGN_STAGES = 25; // 全長篇戰役共 25 話（含第 11～14 話 A／B 分支路線，最終第 25 話迎戰外婆・紅豆湯武神！）
-window.SFTW.IMPLEMENTED_MAX_STAGE = 25; // 全 25 話（含 A／B 分支共 29 關）完整實裝！
+window.SFTW.TOTAL_CAMPAIGN_STAGES = 26; // 全長篇戰役：一周目 1～25 話（含 11～14 話 A/B 分支），二周目以上解鎖第 26 話真結局（賣火柴的小女孩）！
+window.SFTW.IMPLEMENTED_MAX_STAGE = 26; // 全 26 話（含 A／B 分支與真結局共 30 關）完整實裝！
 // 注意：測試工具集中開關（含圖鑑全開 TEST_UNLOCK_ALL_CODEX）已統一集中於 www/js/data/testTools.js 管理！
 if (typeof window.SFTW.isTestToolEnabled !== "function") {
   window.SFTW.TEST_UNLOCK_ALL_CODEX = true;
@@ -26,7 +26,7 @@ window.SFTW.ACE_KILL_THRESHOLD = 50; // 擊破數達 50 台即覺醒王牌（ACE
 window.SFTW.ALL_PLAYABLE_STAGE_KEYS = [
   "1","2","3","4","5","6","7","8","9","10",
   "11A","12A","13A","14A","11B","12B","13B","14B",
-  "15","16","17","18","19","20","21","22","23","24","25"
+  "15","16","17","18","19","20","21","22","23","24","25","26"
 ];
 
 /**
@@ -85,7 +85,7 @@ window.SFTW.Achievements = [
     id: "all_stages_cleared",
     icon: "🗺️",
     name: "童話大陸完全制霸",
-    desc: "全部 29 關卡全破（包含第 11～14 話 A 路線與 B 路線雙分支！）。",
+    desc: "全部 30 關卡全破（包含第 11～14 話 A／B 雙分支與二周目第 26 話真結局！）。",
     getProgress(camp) {
       const all = window.SFTW.ALL_PLAYABLE_STAGE_KEYS;
       const cleared = camp.getEverClearedSet ? camp.getEverClearedSet() : new Set((camp.data.clearedStages || []).map(c => String(window.SFTW.normalizeStageId(c))));
@@ -97,13 +97,14 @@ window.SFTW.Achievements = [
     id: "blitz_commander",
     icon: "⚡",
     name: "閃電戰指揮官",
-    desc: "單輪完整通關 1～25 話的總回合數 ≤ 125 回合。",
+    desc: "單輪完整通關 1～25 話主線的總回合數 ≤ 140 回合。",
     getProgress(camp) {
-      const targetTurns = 125;
+      const targetTurns = 140;
       const best = (camp.data.achStats && camp.data.achStats.bestClearTurns) || 0;
       const runMap = (camp.data && camp.data.runStageTurns && typeof camp.data.runStageTurns === "object") ? camp.data.runStageTurns : {};
-      const clearedInRun = Object.keys(runMap).length;
-      const runSum = Object.values(runMap).reduce((acc, v) => acc + (Number(v) || 0), 0);
+      const mainEntries = Object.entries(runMap).filter(([k]) => String(k) !== "26");
+      const clearedInRun = mainEntries.length;
+      const runSum = mainEntries.reduce((acc, [, v]) => acc + (Number(v) || 0), 0);
       if (best > 0 && best <= targetTurns) {
         return {
           cur: 1,
@@ -184,10 +185,10 @@ window.SFTW.Achievements = [
     id: "full_codex",
     icon: "📘",
     name: "童話機甲全圖鑑",
-    desc: "正式收集全部 40 筆敵我機體與駕駛員圖鑑（需實際遭遇或入隊）。",
+    desc: "正式收集全部 43 筆敵我機體與駕駛員圖鑑（含外婆武神機與真結局賣火柴的小女孩雙型態）。",
     getProgress(camp) {
       const all = window.SFTW.CodexIds || [];
-      const req = all.length || 40;
+      const req = all.length || 43;
       const discSet = new Set(Array.isArray(camp.data.discovered) ? camp.data.discovered : []);
       const found = all.filter(id => discSet.has(id)).length;
       return { cur: Math.min(found, req), max: req, unit: "筆" };
@@ -251,11 +252,22 @@ window.SFTW.Achievements = [
     id: "grandma_graduate",
     icon: "🥣",
     name: "百年火候滿分畢業",
-    desc: "通關最終第 25 話，通過外婆【紅豆湯武神・百年大鍋皇】的最終畢業考！",
+    desc: "通關第 25 話，通過外婆【紅豆湯武神・百年大鍋皇】的最終畢業考！",
     hidden: true,
     getProgress(camp) {
       const cleared = camp.getEverClearedSet ? camp.getEverClearedSet() : new Set((camp.data.clearedStages || []).map(c => String(c)));
       return { cur: cleared.has("25") ? 1 : 0, max: 1, unit: "次" };
+    }
+  },
+  {
+    id: "true_ending_matchgirl",
+    icon: "🕯️",
+    name: "寒冬中不滅的微光",
+    desc: "於二周目走完雙線並通關第 26 話真結局，讓賣火柴的小女孩在外婆溫暖的懷抱中安心成佛！",
+    hidden: true,
+    getProgress(camp) {
+      const cleared = camp.getEverClearedSet ? camp.getEverClearedSet() : new Set((camp.data.clearedStages || []).map(c => String(c)));
+      return { cur: cleared.has("26") ? 1 : 0, max: 1, unit: "次" };
     }
   }
 ];
@@ -340,6 +352,11 @@ window.SFTW.PilotAceBonuses = {
     name: "糖霜疾風",
     desc: "爆擊率 +15%，且爆擊傷害倍率由 1.5× 提升至 1.6×。（與漢賽爾共用 50 殺雙人覺醒）",
     effects: { critBonus: 15, critMultiplier: 1.6 }
+  },
+  grandma_ally: {
+    name: "百年溫火",
+    desc: "主動攻擊傷害 +10%，且每回合開始周圍 2 格內友軍回復 10% HP。",
+    effects: { initiateDmgPct: 0.10, auraHealRange: 2, auraHealPct: 0.10 }
   }
 };
 
@@ -414,7 +431,11 @@ window.SFTW.getNextStageId = function getNextStageId(stageKey, routeOverride = n
   if (norm === "13B") return "14B";
   if (norm === "14B") return 15;
   const num = window.SFTW.getStageOrderNum(norm);
-  return Math.min(window.SFTW.IMPLEMENTED_MAX_STAGE || 25, num + 1);
+  if (num === 25) {
+    const canTrue = window.SFTW.Campaign && window.SFTW.Campaign.isTrueEndingEligible && window.SFTW.Campaign.isTrueEndingEligible();
+    return canTrue ? 26 : 25;
+  }
+  return Math.min(window.SFTW.IMPLEMENTED_MAX_STAGE || 26, num + 1);
 };
 
 /**
@@ -435,9 +456,12 @@ window.SFTW.getFullBonusInfo = function getFullBonusInfo(bonusId) {
 
 window.SFTW.UpgradeConfig = {
   maxLevel: 10,
+  ngPlusMaxLevel: 15,
   totalMaxSlots: 50,
-  costs:       [1000, 1500, 2200, 3000, 4000, 5200, 6600, 8200, 10000, 12500],
-  weaponCosts: [1500, 2200, 3000, 4200, 5500, 7000, 8800, 10800, 13000, 16000],
+  ngPlusTotalMaxSlots: 75,
+  masterSmithWeaponBonus: 500,
+  costs:       [1000, 1500, 2200, 3000, 4000, 5200, 6600, 8200, 10000, 12500, 15000, 18000, 21500, 25500, 30000],
+  weaponCosts: [1500, 2200, 3000, 4200, 5500, 7000, 8800, 10800, 13000, 16000, 19000, 22500, 26500, 31000, 36000],
   weaponStep: 110,
   stats: [
     { key: "hp",       label: "HP 上限", step: 220, unit: "", desc: "每改 +220 HP" },
@@ -477,8 +501,11 @@ window.SFTW.Campaign = {
       factoryChoices: { 1: [], 2: [], 3: [], 4: [] }, // 外婆秘密工廠 GRADE 1~4 啟用清單（第 1 輪每階 1 項、第 2 輪 2 項、第 3 輪 3 項，二周目保留且持續生效！）
       partsInventory: {}, // 強化零件背包庫存 { [partId]: count }
       equippedParts: {}, // 各機體裝備之強化零件 { [upgradeKey]: [partId1, partId2] }（每機 2 格）
-      playthroughCount: 1, // 目前周目數（1 = 第一輪，2+ = 二周目以上）
+      playthroughCount: 1, // 目前周目數（1 = 第一輪，2+ = 二周目以上，開放 15 改與真結局！）
       everClearedCampaign: false, // 是否曾通關第 25 話（解鎖主畫面「🔄 下一輪」二周目按鈕）
+      firstClearRoute: null, // 第一周目通關之路線（"A" | "B"），二周目強制走另一路線觸發真結局！
+      trueEndingCleared: false, // 是否已通關第 26 話真結局
+      grandmaAllyUnlocked: false, // 通關第 26 話後永久解鎖：第 3 周目起第 8 話固定入隊永久可用！
       lastClearPartsSnapshot: {}, // 通關時保有的全部零件清單快照（供開啟二周目挑選 2 件帶入！）
       selectedRoute: null, // null | "A" | "B"（第 10 話通關後選擇！）
       currentStageId: 1,
@@ -574,6 +601,13 @@ window.SFTW.Campaign = {
         if (id === "hansel" || id === "gretel") {
           return clearedNums.includes(16) || maxCleared >= 16 || effectiveProgressStage > 16;
         }
+        if (id === "grandma_ally") {
+          const pCount = typeof saved.playthroughCount === "number" ? Math.max(1, Math.floor(saved.playthroughCount)) : 1;
+          const grandmaPerm = !!(saved.grandmaAllyUnlocked || saved.trueEndingCleared || clearedStrSet.has("26"));
+          if (pCount >= 2 && (clearedNums.includes(25) || maxCleared >= 25 || effectiveProgressStage >= 26)) return true;
+          if (pCount >= 3 && grandmaPerm && (clearedNums.includes(8) || maxCleared >= 8 || effectiveProgressStage > 8)) return true;
+          return false;
+        }
         return true;
       };
       const rawRoster = Array.isArray(saved.roster) && saved.roster.length ? saved.roster.slice() : base.roster;
@@ -667,6 +701,20 @@ window.SFTW.Campaign = {
         equippedParts: normEquippedParts,
         playthroughCount: typeof saved.playthroughCount === "number" ? Math.max(1, Math.floor(saved.playthroughCount)) : 1,
         everClearedCampaign: everClearedFinal,
+        firstClearRoute: (saved.firstClearRoute === "A" || saved.firstClearRoute === "B")
+          ? saved.firstClearRoute
+          : (everClearedFinal ? (selectedRoute || (cleared.some(c => String(c).toUpperCase().endsWith("B")) ? "B" : "A")) : null),
+        trueEndingCleared: Boolean(
+          saved.trueEndingCleared
+          || cleared.some(c => Number(c) === 26 || String(c) === "26")
+          || (Array.isArray(saved.everClearedStages) && saved.everClearedStages.some(c => Number(c) === 26 || String(c) === "26"))
+        ),
+        grandmaAllyUnlocked: Boolean(
+          saved.grandmaAllyUnlocked
+          || saved.trueEndingCleared
+          || cleared.some(c => Number(c) === 26 || String(c) === "26")
+          || (Array.isArray(saved.everClearedStages) && saved.everClearedStages.some(c => Number(c) === 26 || String(c) === "26"))
+        ),
         lastClearPartsSnapshot: normLastClearParts,
         selectedRoute,
         currentStageId: curStageId,
@@ -1003,6 +1051,9 @@ window.SFTW.Campaign = {
         };
 
     const prevEverClearedCampaign = !!(this.data && (this.data.everClearedCampaign || prevEverCleared.some(c => String(c) === "25")));
+    const prevFirstClearRoute = (this.data && (this.data.firstClearRoute === "A" || this.data.firstClearRoute === "B")) ? this.data.firstClearRoute : null;
+    const prevTrueEndingCleared = !!(this.data && (this.data.trueEndingCleared || prevEverCleared.some(c => String(c) === "26")));
+    const prevGrandmaUnlocked = !!(this.data && (this.data.grandmaAllyUnlocked || prevTrueEndingCleared));
     const prevLastClearParts = (this.data && this.data.lastClearPartsSnapshot) ? { ...this.data.lastClearPartsSnapshot } : {};
     const prevMaxFactory = Math.max(
       (this.data && this.data.achStats && this.data.achStats.maxFactoryGrades) || 0,
@@ -1019,6 +1070,9 @@ window.SFTW.Campaign = {
     fresh.discovered = Array.from(discSet);
     fresh.everClearedStages = prevEverCleared;
     fresh.everClearedCampaign = prevEverClearedCampaign;
+    fresh.firstClearRoute = prevFirstClearRoute;
+    fresh.trueEndingCleared = prevTrueEndingCleared;
+    fresh.grandmaAllyUnlocked = prevGrandmaUnlocked;
     fresh.lastClearPartsSnapshot = prevLastClearParts;
     fresh.achievements = prevAchievements;
     fresh.achStats = {
@@ -1070,6 +1124,10 @@ window.SFTW.Campaign = {
     const totalPpEarned = this.getTotalPpEarned ? this.getTotalPpEarned() : Math.max(0, Math.floor(this.data.pp || 0));
     const carryPP = this.getNewGamePlusCarryPP ? this.getNewGamePlusCarryPP() : Math.round(totalPpEarned * (window.SFTW.NGPLUS_PP_CARRY_RATE || 0.20));
     const prevPlaythrough = Math.max(1, Math.floor(this.data.playthroughCount || 1));
+    const prevSelectedRoute = this.data.selectedRoute || null;
+    const prevFirstClearRoute = this.data.firstClearRoute || prevSelectedRoute || "A";
+    const prevTrueEndingCleared = !!this.data.trueEndingCleared;
+    const prevGrandmaUnlocked = !!(this.data.grandmaAllyUnlocked || prevTrueEndingCleared);
     const prevPilots = JSON.parse(JSON.stringify(this.data.pilots || {}));
     const prevGold = Math.max(0, this.data.gold || 0);
     const totalEarned = Math.max((this.data.achStats && this.data.achStats.totalGoldEarned) || 0, prevGold);
@@ -1097,6 +1155,9 @@ window.SFTW.Campaign = {
     // 套用二周目繼承項目（直接寫入 carryPP 不重複累加至 totalPpEarned）
     this.data.playthroughCount = prevPlaythrough + 1;
     this.data.everClearedCampaign = true;
+    this.data.firstClearRoute = prevFirstClearRoute;
+    this.data.trueEndingCleared = prevTrueEndingCleared;
+    this.data.grandmaAllyUnlocked = prevGrandmaUnlocked;
     this.data.lastClearPartsSnapshot = { ...ownedPool };
     this.data.gold = carryGold;
     this.data.pp = carryPP;
@@ -1284,6 +1345,13 @@ window.SFTW.Campaign = {
       }
       if (id === "hansel" || id === "gretel") {
         return clearedNums.includes(16) || maxCleared >= 16 || effectiveStage > 16;
+      }
+      if (id === "grandma_ally") {
+        const pCount = Math.max(1, Math.floor((this.data && this.data.playthroughCount) || 1));
+        const grandmaPerm = !!(this.data && (this.data.grandmaAllyUnlocked || this.data.trueEndingCleared || clearedStrSet.has("26")));
+        if (pCount >= 2 && (clearedNums.includes(25) || maxCleared >= 25 || effectiveStage >= 26)) return true;
+        if (pCount >= 3 && grandmaPerm && (clearedNums.includes(8) || maxCleared >= 8 || effectiveStage >= 8)) return true;
+        return false;
       }
       return true;
     };
@@ -1802,25 +1870,127 @@ window.SFTW.Campaign = {
       this.data.runStageTurns[normKey] = Math.round(turnsTaken);
     }
     const clearedOrder = window.SFTW.getStageOrderNum(norm);
-    if (clearedOrder === (window.SFTW.IMPLEMENTED_MAX_STAGE || 25)) {
+    if (clearedOrder === 25) {
       this.data.everClearedCampaign = true;
+      if (!this.data.firstClearRoute) {
+        this.data.firstClearRoute = this.data.selectedRoute || "A";
+      }
       this.data.lastClearPartsSnapshot = this.getAllOwnedPartsSummary();
-      const runEntries = Object.values(this.data.runStageTurns || {});
-      if (runEntries.length >= 25) {
-        const totalRunTurns = runEntries.reduce((acc, v) => acc + (Number(v) || 0), 0);
+      const mainEntries = Object.entries(this.data.runStageTurns || {}).filter(([k]) => String(k) !== "26");
+      if (mainEntries.length >= 25) {
+        const totalRunTurns = mainEntries.reduce((acc, [, v]) => acc + (Number(v) || 0), 0);
         if (totalRunTurns > 0 && (!st.bestClearTurns || totalRunTurns < st.bestClearTurns)) {
           st.bestClearTurns = totalRunTurns;
         }
       }
     }
+    if (clearedOrder === 26) {
+      this.data.everClearedCampaign = true;
+      this.data.trueEndingCleared = true;
+      this.data.grandmaAllyUnlocked = true;
+      this.data.lastClearPartsSnapshot = this.getAllOwnedPartsSummary();
+    }
 
     const nextId = window.SFTW.getNextStageId(norm);
     const curOrder = window.SFTW.getStageOrderNum(this.data.currentStageId);
-    if (clearedOrder < (window.SFTW.IMPLEMENTED_MAX_STAGE || 25) && curOrder <= clearedOrder) {
+    const maxStageThisRun = this.isTrueEndingEligible() ? 26 : 25;
+    if (clearedOrder < maxStageThisRun && curOrder <= clearedOrder) {
       this.data.currentStageId = nextId;
     }
     this.checkAchievements(true);
     this.save();
+  },
+
+  // ==================== 🕯️ 二周目以上：真結局、強制換線、15改神匠＆外婆入隊 ====================
+  getPlaythroughCount() {
+    if (!this.data) this.load();
+    return Math.max(1, Math.floor((this.data && this.data.playthroughCount) || 1));
+  },
+
+  isNgPlus() {
+    return this.getPlaythroughCount() >= 2;
+  },
+
+  isTrueEndingEligible() {
+    return this.getPlaythroughCount() >= 2;
+  },
+
+  getForcedRouteForCurrentRun() {
+    if (!this.data) this.load();
+    if (this.getPlaythroughCount() !== 2) return null;
+    if (this.data.firstClearRoute === "A") return "B";
+    if (this.data.firstClearRoute === "B") return "A";
+    return null;
+  },
+
+  getMaxUpgradeLevel() {
+    const cfg = window.SFTW.UpgradeConfig || {};
+    return this.isNgPlus() ? (cfg.ngPlusMaxLevel || 15) : (cfg.maxLevel || 10);
+  },
+
+  getMaxTotalUpgradeSlots() {
+    return this.getMaxUpgradeLevel() * 5;
+  },
+
+  isMasterSmithUpgraded(templateId) {
+    const cfg = window.SFTW.UpgradeConfig || {};
+    const req = cfg.ngPlusTotalMaxSlots || 75;
+    return this.getTotalUpgradeCount(templateId) >= req;
+  },
+
+  /**
+   * 第 25 話結束（二周目以上）迎戰第 26 話真結局：外婆以 Lv.30 且直接改滿（75 格滿 15 改＋神匠 +500）狀態華麗加入！
+   */
+  unlockGrandmaAtMaxForStage26() {
+    if (!this.data) this.load();
+    this.unlockUnit("grandma_ally");
+    const maxLv = window.SFTW.MAX_PILOT_LEVEL || 30;
+    const tpl = window.SFTW.UnitTemplates.grandma_ally;
+    const p = this.getPilotProgress("grandma_ally");
+    if (p.level < maxLv) {
+      const diff = maxLv - p.level;
+      p.level = maxLv;
+      p.exp = 0;
+      p.maxSp = (tpl ? tpl.maxSp : 80) + (maxLv - 1) * 3;
+      const growth = (tpl && tpl.growth) || { melee: 5, shooting: 5, evasion: 4, accuracy: 5, defense: 5, skill: 5 };
+      const baseStats = (tpl && tpl.pilotStats) || { melee: 152, shooting: 148, evasion: 132, accuracy: 146, defense: 148, skill: 150 };
+      for (const k of Object.keys(baseStats)) {
+        p.stats[k] = Math.min(window.SFTW.MAX_PILOT_STAT || 400, baseStats[k] + (maxLv - 1) * (growth[k] || 4));
+      }
+      if ((p.kills || 0) < 50) p.kills = 50; // 傳說初代王牌自帶 ACE 資格！
+    }
+    const maxUpLv = this.getMaxUpgradeLevel();
+    const up = this.getUnitUpgrades("grandma_ally");
+    up.hp = Math.max(up.hp || 0, maxUpLv);
+    up.armor = Math.max(up.armor || 0, maxUpLv);
+    up.accuracy = Math.max(up.accuracy || 0, maxUpLv);
+    up.mobility = Math.max(up.mobility || 0, maxUpLv);
+    up.weapon = Math.max(up.weapon || 0, maxUpLv);
+    if (!this.getFullUpgradeBonus("grandma_ally")) {
+      this.data.fullBonuses["grandma_ally"] = "hp_plus_10pct";
+    }
+    this.discoverUnit("grandma_ally");
+    this.checkAchievements(true);
+    this.save();
+  },
+
+  /**
+   * 測試工具專用：快速切換目前周目數（1 / 2 / 3 周目）方便驗收 15 改、強制換線、第 8 話外婆與第 26 話真結局！
+   */
+  setPlaythroughForTest(roundNum) {
+    if (!this.data) this.load();
+    const r = Math.max(1, Math.min(5, Math.floor(Number(roundNum) || 1)));
+    this.data.playthroughCount = r;
+    if (r >= 2) {
+      this.data.everClearedCampaign = true;
+      if (!this.data.firstClearRoute) this.data.firstClearRoute = "A";
+    }
+    if (r >= 3) {
+      this.data.trueEndingCleared = true;
+      this.data.grandmaAllyUnlocked = true;
+    }
+    this.save();
+    return r;
   },
 
   getTotalUpgradeCount(templateId) {
@@ -2054,6 +2224,9 @@ window.SFTW.Campaign = {
       move += aceBonusObj.effects.moveBonus;
     }
 
+    const isMasterSmith = applyMechUp && this.isMasterSmithUpgraded(keyId);
+    const masterSmithWeaponBonus = isMasterSmith ? (cfg.masterSmithWeaponBonus || 500) : 0;
+
     return {
       maxHp,
       armor,
@@ -2071,6 +2244,8 @@ window.SFTW.Campaign = {
       partsEffects,
       weaponLevel: weaponLv,
       weaponBonus: weaponLv * cfg.weaponStep,
+      isMasterSmith,
+      masterSmithWeaponBonus,
       weaponRangeBonus,
       critBonusPct,
       fullBonusId,
@@ -2142,7 +2317,8 @@ window.SFTW.Campaign = {
 
   getNextUpgradeCost(currentLevel, isWeapon = false) {
     const cfg = window.SFTW.UpgradeConfig;
-    if (currentLevel >= cfg.maxLevel) return null;
+    const maxLv = this.getMaxUpgradeLevel();
+    if (currentLevel >= maxLv) return null;
     return isWeapon ? cfg.weaponCosts[currentLevel] : cfg.costs[currentLevel];
   },
 
@@ -2151,8 +2327,9 @@ window.SFTW.Campaign = {
     const up = this.getUnitUpgrades(templateId);
     const isWeapon = statKey === "weapon";
     const lv = up[statKey] || 0;
+    const maxLv = this.getMaxUpgradeLevel();
     const cost = this.getNextUpgradeCost(lv, isWeapon);
-    if (cost === null) return { ok: false, reason: `已達最高 ${window.SFTW.UpgradeConfig.maxLevel} 改上限！` };
+    if (cost === null) return { ok: false, reason: `已達目前最高 ${maxLv} 改上限！` };
     if (this.data.gold < cost) return { ok: false, reason: "資金不足！" };
 
     this.data.gold -= cost;
@@ -2162,8 +2339,9 @@ window.SFTW.Campaign = {
     if (totalNow > (achSt.maxUpgradeSlots || 0)) {
       achSt.maxUpgradeSlots = totalNow;
     }
-    const maxSlots = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
-    if (totalNow >= maxSlots) {
+    const baseFullSlots = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.totalMaxSlots) || 50;
+    const masterSlots = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.ngPlusTotalMaxSlots) || 75;
+    if (totalNow >= baseFullSlots) {
       const upKey = this.getUpgradeKey(templateId);
       if (!achSt.fullUpgradedUnits.includes(upKey)) {
         achSt.fullUpgradedUnits.push(upKey);
@@ -2171,7 +2349,8 @@ window.SFTW.Campaign = {
     }
     this.checkAchievements(true);
     this.save();
-    const justCompletedFull = totalNow >= maxSlots && !this.getFullUpgradeBonus(templateId);
+    const justCompletedFull = totalNow >= baseFullSlots && !this.getFullUpgradeBonus(templateId);
+    const justCompletedMaster75 = totalNow === masterSlots;
     return {
       ok: true,
       newLevel: up[statKey],
@@ -2179,7 +2358,8 @@ window.SFTW.Campaign = {
       remainingGold: this.data.gold,
       totalUpgrades: totalNow,
       justCompletedFull25: justCompletedFull,
-      justCompletedFull
+      justCompletedFull,
+      justCompletedMaster75
     };
   }
 };

@@ -3674,6 +3674,30 @@ html, body {
   box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
 }
 
+.upgrade-pip.overlimit {
+  min-width: 6px;
+  background: rgba(88, 28, 135, 0.35);
+  border-color: rgba(192, 132, 252, 0.55);
+}
+
+.upgrade-pip.overlimit.filled {
+  background: linear-gradient(90deg, #c084fc, #f97316, #fde047);
+  border-color: #f5d0fe;
+  box-shadow: 0 0 9px rgba(249, 115, 22, 0.72);
+}
+
+.full-bonus-badge.master-smith {
+  margin-top: 4px;
+  border-color: rgba(249, 115, 22, 0.75);
+  background: linear-gradient(90deg, rgba(124, 45, 18, 0.72), rgba(88, 28, 135, 0.65));
+  color: #fed7aa;
+}
+
+.full-bonus-banner.master-smith {
+  border-color: rgba(249, 115, 22, 0.8);
+  background: linear-gradient(135deg, rgba(124, 45, 18, 0.55), rgba(88, 28, 135, 0.55));
+}
+
 .upgrade-lv-text {
   font-size: 11px;
   color: var(--text-muted);
@@ -4905,6 +4929,27 @@ html, body {
   font-weight: 900;
   color: #fde047;
   text-align: right;
+}
+
+.route-card.route-locked,
+.route-card:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.75);
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.route-ngplus-banner {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(251, 146, 60, 0.72);
+  background: linear-gradient(135deg, rgba(124, 45, 18, 0.55), rgba(30, 27, 75, 0.65));
+  color: #fed7aa;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.55;
 }
 
 .ace-kill-box {

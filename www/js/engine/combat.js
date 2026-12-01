@@ -194,6 +194,31 @@ window.SFTW.Combat = {
       damage = Math.max(50, Math.round(damage * 0.95));
       defAceTags.push("🏭 工廠 G4-B：受傷-5%");
     }
+    // 🕯️ BOSS 專屬特殊減傷結界（例：第 26 話賣火柴的小女孩；正負皆視為減傷百分比）
+    if (defender.specialDamageReductionPct) {
+      const redPct = Math.abs(defender.specialDamageReductionPct);
+      damage = Math.max(50, Math.round(damage * Math.max(0.1, 1 - redPct)));
+      defAceTags.push(`🕯️ 寒冬幻火結界：受傷-${Math.round(redPct * 100)}%`);
+    }
+
+    // 🕯️ 第 26 話二階段「四人說得護盾」：集滿規定說得人數前傷害完全無效
+    const persuadeCur = Array.isArray(defender.persuadedByIds) ? defender.persuadedByIds.length : 0;
+    const persuadeReq = defender.requirePersuadeCount || 0;
+    const isPersuadeShielded = persuadeReq > 0 && persuadeCur < persuadeReq;
+    if (isPersuadeShielded) {
+      damage = 0;
+      defAceTags.push(`🕯️ 孤獨心防結界（說得 ${persuadeCur}/${persuadeReq} 前傷害無效）`);
+    }
+
+    // 👵 第 26 話 50% 血量劇情後「指定角色（外婆）收尾」提示
+    const requiresOtherFinisher = !!(
+      defender.halfHpTriggered &&
+      defender.requireFinisherTemplateId &&
+      attacker.templateId !== defender.requireFinisherTemplateId
+    );
+    if (requiresOtherFinisher) {
+      defAceTags.push("👵 需由【外婆・格林老奶奶】給予最後安撫一擊（最低保留 1 HP）");
+    }
 
     let critMult = (attEff && attEff.critMultiplier) ? attEff.critMultiplier : this.CRIT_MULTIPLIER;
     if (attEff && attEff.critMultiplier && attEff.critMultiplier !== this.CRIT_MULTIPLIER) {
@@ -206,7 +231,7 @@ window.SFTW.Combat = {
       critMult = Math.round((critMult + attParts.critMultBonus) * 100) / 100;
       aceTags.push(`🧩 強化零件：爆擊倍率+${attParts.critMultBonus.toFixed(2)}×`);
     }
-    const critDamage = Math.round(damage * critMult);
+    const critDamage = isPersuadeShielded ? 0 : Math.round(damage * critMult);
 
     return {
       hitRate,
@@ -221,6 +246,9 @@ window.SFTW.Combat = {
       isFocus,
       isDefFocus,
       isSurehit: !!(attacker.buffs && attacker.buffs.surehit),
+      isPersuadeShielded,
+      persuadeProgress: persuadeReq > 0 ? { cur: persuadeCur, req: persuadeReq } : null,
+      requiresOtherFinisher,
       terrainName: defTerrain.name,
       terrainDefBonus: ignoreTerrainDef ? 0 : defTerrain.defBonus,
       terrainEvaBonus: defTerrain.evaBonus,
@@ -239,18 +267,42 @@ window.SFTW.Combat = {
 
     let isCrit = false;
     let actualDamage = 0;
+    let triggeredHalfHpNow = false;
+    let clampedByFinisherRule = false;
 
     if (hit) {
-      const critRoll = Math.random() * 100;
-      isCrit = critRoll < calc.critRate;
-      actualDamage = isCrit ? calc.critDamage : calc.damage;
-      defender.hp = Math.max(0, defender.hp - actualDamage);
+      if (calc.isPersuadeShielded) {
+        actualDamage = 0;
+      } else {
+        const critRoll = Math.random() * 100;
+        isCrit = critRoll < calc.critRate;
+        actualDamage = isCrit ? calc.critDamage : calc.damage;
+        let nextHp = Math.max(0, defender.hp - actualDamage);
+
+        // 血量到達 50% 劇情鎖血觸發（第 26 話二階段「好想奶奶」）
+        if (defender.halfHpTriggerRatio > 0 && !defender.halfHpTriggered) {
+          const halfThreshold = Math.ceil(defender.maxHp * defender.halfHpTriggerRatio);
+          if (nextHp <= halfThreshold) {
+            nextHp = Math.max(1, halfThreshold);
+            triggeredHalfHpNow = true;
+          }
+        } else if (calc.requiresOtherFinisher && nextHp <= 0) {
+          // 需由外婆給予最後一擊時，非外婆攻擊最低保留 1 HP，防止意外卡關
+          nextHp = 1;
+          clampedByFinisherRule = true;
+        }
+
+        actualDamage = Math.max(0, defender.hp - nextHp);
+        defender.hp = nextHp;
+      }
     }
 
-    if (attacker.buffs && attacker.buffs.soul) {
-      attacker.buffs.soul = false;
-    } else if (attacker.buffs && attacker.buffs.hotblood) {
-      attacker.buffs.hotblood = false;
+    if (!calc.isPersuadeShielded) {
+      if (attacker.buffs && attacker.buffs.soul) {
+        attacker.buffs.soul = false;
+      } else if (attacker.buffs && attacker.buffs.hotblood) {
+        attacker.buffs.hotblood = false;
+      }
     }
     // 防禦方的【閃身】在遭攻擊一次後消耗
     if (defender.buffs && defender.buffs.flash) {
@@ -262,6 +314,8 @@ window.SFTW.Combat = {
       hit,
       isCrit,
       actualDamage,
+      triggeredHalfHpNow,
+      clampedByFinisherRule,
       destroyed: defender.hp <= 0
     };
   },

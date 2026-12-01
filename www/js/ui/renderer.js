@@ -626,10 +626,12 @@ window.SFTW.Renderer = {
     this.els.hudTurn.textContent = `TURN ${state.turn}`;
     const objParts = this.formatStageObjectives(state.stage);
     if (this.els.hudObjectiveWin && this.els.hudObjectiveLose) {
-      this.els.hudObjectiveWin.textContent = `🏆 勝利條件：${objParts.winText}`;
+      this.els.hudObjectiveWin.textContent = state.dynamicObjectiveText
+        ? state.dynamicObjectiveText
+        : `🏆 勝利條件：${objParts.winText}`;
       this.els.hudObjectiveLose.textContent = `💀 失敗條件：${objParts.loseText}`;
     } else if (this.els.hudObjective) {
-      this.els.hudObjective.textContent = state.stage.objectiveText;
+      this.els.hudObjective.textContent = state.dynamicObjectiveText || state.stage.objectiveText;
     }
     this.els.hudPhase.textContent = state.phase === "player" ? "我方階段" : "敵方階段";
     this.els.hudPhase.className = `phase-badge ${state.phase}`;
@@ -2387,30 +2389,34 @@ window.SFTW.Renderer = {
                   ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#f59e0b;">🔄 雙核變形機（戰場可切換形態・兄妹改造 100% 同步・出擊由哥哥代表）</div>`
                   : "")));
         const fullBonusObj = eff.fullBonusId ? window.SFTW.getFullBonusInfo(eff.fullBonusId) : null;
-        const fullBonusBadge = fullBonusObj
+        const fullBonusBadge = (fullBonusObj
           ? `<div class="full-bonus-badge">🏆 50格全改 BONUS：${fullBonusObj.icon} ${fullBonusObj.label}</div>`
-          : "";
+          : "")
+          + (eff.isMasterSmith
+            ? `<div class="full-bonus-badge master-smith">🔥 75格神匠 BONUS：全武裝傷害 +${eff.masterSmithWeaponBonus || 500}</div>`
+            : "");
+        const totalWBonus = wBonus + (eff.masterSmithWeaponBonus || 0);
         const activeWeapons = window.SFTW.getUnlockedWeaponsForTemplate
           ? window.SFTW.getUnlockedWeaponsForTemplate(tpl)
           : tpl.weapons;
         const weaponsHtml = activeWeapons.map(w => {
           const icon = window.SFTW.getWeaponIcon(w);
           const typeLabel = window.SFTW.getWeaponTypeLabel(w);
-          const curPow = w.power + wBonus;
+          const curPow = w.power + totalWBonus;
           const effMaxRange = (eff.weaponRangeBonus > 0 && w.maxRange > 1) ? (w.maxRange + eff.weaponRangeBonus) : w.maxRange;
           const rangeUpTag = effMaxRange > w.maxRange ? ` <span style="color:#4ade80;">(+${effMaxRange - w.maxRange})</span>` : "";
           return `
             <div class="weapon-item">
               <div class="weapon-item-head">
                 <span>${icon} ${w.name} <span style="font-size:11px;color:#93c5fd;">[${typeLabel}]</span></span>
-                <span>威力 ${curPow}${wBonus > 0 ? ` <span style="color:#4ade80;">(+${wBonus})</span>` : ""}</span>
+                <span>威力 ${curPow}${totalWBonus > 0 ? ` <span style="color:#4ade80;">(+${totalWBonus})</span>` : ""}</span>
               </div>
               <div class="weapon-item-sub">射程 ${w.minRange}–${effMaxRange}${rangeUpTag} ｜ 命中 +${w.hitBonus || 0}% ｜ 爆擊 +${(w.critBonus || 0) + (eff.critBonusPct || 0)}%</div>
             </div>
           `;
         }).join("");
 
-        const maxLv = UpCfg.maxLevel || 10;
+        const maxLv = Campaign.getMaxUpgradeLevel ? Campaign.getMaxUpgradeLevel() : (UpCfg.maxLevel || 10);
         const roleTag = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(tpl.roleType) : "";
         return `
           <div class="roster-card ${awayInfo.away ? "away-route" : ""}" style="${isInjuredRed ? "border-color:#e11d48;opacity:0.86;" : ""}">
@@ -2583,7 +2589,7 @@ window.SFTW.Renderer = {
       return;
     }
 
-    // 分頁 3：機體改造＋武器改造（最多 10 改，分兵期間另一路線出勤隊友暫鎖定不可改造）
+    // 分頁 3：機體改造＋武器改造（一周目 10 改／50 格，二周目以上開放 15 改／75 格神匠 BONUS 全武裝 +500！）
     const awaySet = Campaign.getAwayRouteUnits ? Campaign.getAwayRouteUnits(targetStage.id) : new Set();
     const activeRoster = roster.filter(id => !awaySet.has(id));
     const activeId = activeRoster.includes(selectedMechId) ? selectedMechId : (activeRoster[0] || roster[0]);
@@ -2591,7 +2597,13 @@ window.SFTW.Renderer = {
     const eff = Campaign.getEffectiveStats(activeId);
     const up = eff.upgrades;
 
-    const maxSlots = UpCfg.totalMaxSlots || (UpCfg.maxLevel * 5) || 50;
+    const curMaxLv = Campaign.getMaxUpgradeLevel ? Campaign.getMaxUpgradeLevel() : (UpCfg.maxLevel || 10);
+    const curMaxSlots = Campaign.getMaxTotalUpgradeSlots ? Campaign.getMaxTotalUpgradeSlots() : (curMaxLv * 5);
+    const full50Req = UpCfg.totalMaxSlots || 50;
+    const master75Req = UpCfg.ngPlusTotalMaxSlots || 75;
+    const isNgPlusCap = curMaxLv > 10;
+    const masterSmithBonusAmt = (UpCfg && UpCfg.masterSmithWeaponBonus) || 500;
+
     const unitListHtml = roster.map(id => {
       const t = window.SFTW.getActiveTemplate(id);
       const uUp = Campaign.getUnitUpgrades(id);
@@ -2599,12 +2611,13 @@ window.SFTW.Renderer = {
       const inj = (id === "redhood" && Campaign.isRedhoodInjured()) ? "（指揮艇狀態）" : "";
       const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(id, targetStage.id) : { away: false, otherRoute: null };
       const rBadge = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(t.roleType) : "";
+      const smithTag = (isNgPlusCap && totalLv >= master75Req) ? " 🔥神匠" : "";
       return `
         <button type="button" class="upgrade-unit-btn ${id === activeId ? "active" : ""} ${awayInfo.away ? "away-route" : ""}" data-uid="${id}" ${awayInfo.away ? "disabled" : ""}>
           <div class="upgrade-unit-thumb">${window.SFTW.getSpriteSvg(t.spriteId)}</div>
           <div>
-            <div style="font-weight:900;font-size:13px;">${t.mechName}</div>
-            <div style="font-size:11px;color:${awayInfo.away ? "#94a3b8" : "#93c5fd"};">${awayInfo.away ? `🛫 ${awayInfo.otherRoute}線出勤中（第14話歸隊）` : `${t.pilotName}${inj}｜${rBadge}｜${totalLv}/${maxSlots}`}</div>
+            <div style="font-weight:900;font-size:13px;">${t.mechName}${smithTag}</div>
+            <div style="font-size:11px;color:${awayInfo.away ? "#94a3b8" : "#93c5fd"};">${awayInfo.away ? `🛫 ${awayInfo.otherRoute}線出勤中（第14話歸隊）` : `${t.pilotName}${inj}｜${rBadge}｜${totalLv}/${curMaxSlots}`}</div>
           </div>
         </button>
       `;
@@ -2612,7 +2625,7 @@ window.SFTW.Renderer = {
 
     const statRowsHtml = UpCfg.stats.map(st => {
       const lv = up[st.key] || 0;
-      const isMax = lv >= UpCfg.maxLevel;
+      const isMax = lv >= curMaxLv;
       const cost = Campaign.getNextUpgradeCost(lv, false);
       const canAfford = !isMax && gold >= cost;
       const curVal = st.key === "hp"
@@ -2622,12 +2635,12 @@ window.SFTW.Renderer = {
           : eff[st.key];
       const nextVal = curVal + st.step;
 
-      const pipsHtml = Array.from({ length: UpCfg.maxLevel }, (_, i) =>
-        `<div class="upgrade-pip ${i < lv ? "filled" : ""}"></div>`
+      const pipsHtml = Array.from({ length: curMaxLv }, (_, i) =>
+        `<div class="upgrade-pip ${i >= 10 ? "overlimit" : ""} ${i < lv ? "filled" : ""}"></div>`
       ).join("");
 
       const btnLabel = isMax
-        ? `★ 已達 ${UpCfg.maxLevel} 改上限`
+        ? `★ 已達 ${curMaxLv} 改上限`
         : `🔧 改造（${cost.toLocaleString()} G）`;
 
       return `
@@ -2640,7 +2653,7 @@ window.SFTW.Renderer = {
           </div>
           <div>
             <div class="upgrade-pips">${pipsHtml}</div>
-            <div class="upgrade-lv-text">改造階段：${lv} / ${UpCfg.maxLevel} 改（${st.desc}）</div>
+            <div class="upgrade-lv-text">改造階段：${lv} / ${curMaxLv} 改（${st.desc}）</div>
           </div>
           <button type="button" class="upgrade-buy-btn" data-stat="${st.key}" ${canAfford ? "" : "disabled"}>
             ${btnLabel}
@@ -2649,23 +2662,24 @@ window.SFTW.Renderer = {
       `;
     }).join("");
 
-    // 新增：武器改造列（全武裝威力強化，最多 5 改）
+    // 武器改造列（一周目 10 改，二周目起開放至 15 改！）
     const wLv = up.weapon || 0;
-    const wMax = wLv >= UpCfg.maxLevel;
+    const wMax = wLv >= curMaxLv;
     const wCost = Campaign.getNextUpgradeCost(wLv, true);
     const wCanAfford = !wMax && gold >= wCost;
     const curWBonus = wLv * UpCfg.weaponStep;
+    const smithExtra = eff.masterSmithWeaponBonus || 0;
     const nextWBonus = curWBonus + UpCfg.weaponStep;
-    const wPipsHtml = Array.from({ length: UpCfg.maxLevel }, (_, i) =>
-      `<div class="upgrade-pip ${i < wLv ? "filled" : ""}"></div>`
+    const wPipsHtml = Array.from({ length: curMaxLv }, (_, i) =>
+      `<div class="upgrade-pip ${i >= 10 ? "overlimit" : ""} ${i < wLv ? "filled" : ""}"></div>`
     ).join("");
     const wBtnLabel = wMax
-      ? `★ 武器 ${UpCfg.maxLevel} 改上限`
+      ? `★ 武器 ${curMaxLv} 改上限`
       : `⚔️ 強化武器（${wCost.toLocaleString()} G）`;
 
     const weaponPreviewChips = tpl.weapons.map(w => {
       const icon = window.SFTW.getWeaponIcon(w);
-      const curP = w.power + curWBonus;
+      const curP = w.power + curWBonus + smithExtra;
       const nextP = curP + UpCfg.weaponStep;
       return `<span class="cmd-chip gold">${icon} ${w.name}：${curP}${wMax ? " (MAX)" : ` → ${nextP}`}</span>`;
     }).join("");
@@ -2675,12 +2689,12 @@ window.SFTW.Renderer = {
         <div>
           <div class="upgrade-stat-name" style="color:#fda4af;">⚔️ 武器改造</div>
           <div class="upgrade-stat-val">
-            全武裝 +${curWBonus}${wMax ? "（MAX）" : ` → +${nextWBonus}`}
+            全武裝 +${curWBonus + smithExtra}${smithExtra > 0 ? "（含神匠+500）" : ""}${wMax ? "（MAX）" : ` → +${nextWBonus + smithExtra}`}
           </div>
         </div>
         <div>
           <div class="upgrade-pips">${wPipsHtml}</div>
-          <div class="upgrade-lv-text">武器改造：${wLv} / ${UpCfg.maxLevel} 改（每改全武裝威力 +${UpCfg.weaponStep}）</div>
+          <div class="upgrade-lv-text">武器改造：${wLv} / ${curMaxLv} 改（每改全武裝威力 +${UpCfg.weaponStep}）</div>
           <div class="weapon-upgrade-preview">${weaponPreviewChips}</div>
         </div>
         <button type="button" class="upgrade-buy-btn" data-stat="weapon" ${wCanAfford ? "" : "disabled"}>
@@ -2698,16 +2712,16 @@ window.SFTW.Renderer = {
       fullBonusBannerHtml = `
         <div class="full-bonus-banner locked">
           <div>
-            <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 ${maxSlots} 格全改造 BONUS（已永久鎖定）</div>
+            <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 ${full50Req} 格全改造 BONUS（已永久鎖定）</div>
             <div style="font-size:12px;color:#fef9c3;margin-top:2px;">${activeFullBonusInfo.icon} <strong>${activeFullBonusInfo.label}</strong> — ${activeFullBonusInfo.desc}</div>
           </div>
         </div>
       `;
-    } else if (totalActiveUp >= maxSlots) {
+    } else if (totalActiveUp >= full50Req) {
       fullBonusBannerHtml = `
         <div class="full-bonus-banner ready">
           <div>
-            <div style="font-size:14px;font-weight:900;color:#fde047;">🌟 ${maxSlots}/${maxSlots} 格全改造達成！尚未選擇專屬 BONUS！</div>
+            <div style="font-size:14px;font-weight:900;color:#fde047;">🌟 ${full50Req} 格全改造達成！尚未選擇 6 選 1 專屬 BONUS！</div>
             <div style="font-size:11px;color:#dbeafe;margin-top:2px;">從 6 項強力永久獎勵中任選 1 項（選定後不可更改）</div>
           </div>
           <button type="button" class="big-btn primary" id="btn-claim-full-bonus" style="min-height:38px;font-size:13px;padding:6px 14px;">🎁 立即選擇 BONUS</button>
@@ -2716,9 +2730,30 @@ window.SFTW.Renderer = {
     } else {
       fullBonusBannerHtml = `
         <div class="full-bonus-banner progress">
-          <span>🌟 全改造 BONUS 進度：<strong>${totalActiveUp} / ${maxSlots} 格</strong>（全滿 ${maxSlots} 格即可 6 選 1 解鎖永久強化獎勵！）</span>
+          <span>🌟 50 格全改造 BONUS 進度：<strong>${totalActiveUp} / ${full50Req} 格</strong>（滿 ${full50Req} 格即可 6 選 1 解鎖永久強化獎勵！）</span>
         </div>
       `;
+    }
+
+    // 二周目以上：追加顯示「75 格神匠 BONUS（全武裝傷害 +500）」進度／覺醒橫幅！
+    let masterSmithBannerHtml = "";
+    if (isNgPlusCap) {
+      if (totalActiveUp >= master75Req) {
+        masterSmithBannerHtml = `
+          <div class="full-bonus-banner master-smith">
+            <div>
+              <div style="font-size:13px;font-weight:900;color:#fed7aa;">🔥 ${master75Req}/${master75Req} 格神匠 BONUS【已覺醒生效】</div>
+              <div style="font-size:12px;color:#ffedd5;margin-top:2px;">⚔️ <strong>神匠鍛造極致強化</strong> — 本機所有武裝基礎威力永久 <strong>+${masterSmithBonusAmt}</strong>！</div>
+            </div>
+          </div>
+        `;
+      } else {
+        masterSmithBannerHtml = `
+          <div class="full-bonus-banner progress" style="border-color:rgba(192,132,252,0.5);">
+            <span>🔥 二周目超限【15 改神匠 BONUS】進度：<strong>${totalActiveUp} / ${master75Req} 格</strong>（滿 75 格自動覺醒【全武裝傷害 +${masterSmithBonusAmt}】！）</span>
+          </div>
+        `;
+      }
     }
 
     container.innerHTML = `
@@ -2748,10 +2783,11 @@ window.SFTW.Renderer = {
             <div>
               <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.mechName}</div>
               <div style="font-size:12px;color:#9db0d6;margin-top:3px;">${tpl.role}</div>
-              <div style="font-size:12px;color:#93c5fd;margin-top:4px;">機體四項屬性與<strong>武器威力</strong>皆最多可改造 <strong>${UpCfg.maxLevel} 階段</strong>，${maxSlots} 格全滿解鎖專屬 BONUS！</div>
+              <div style="font-size:12px;color:#93c5fd;margin-top:4px;">機體四項屬性與<strong>武器威力</strong>目前最高可改 <strong>${curMaxLv} 階段</strong>（50 格解鎖 6 選 1 BONUS${isNgPlusCap ? `；<strong>75 格覺醒神匠全武裝 +${masterSmithBonusAmt}</strong>` : ""}）！</div>
             </div>
           </div>
           ${fullBonusBannerHtml}
+          ${masterSmithBannerHtml}
           ${statRowsHtml}
           ${weaponRowHtml}
         </div>
@@ -2841,9 +2877,15 @@ window.SFTW.Renderer = {
       this.els.ngplusModalTitle.textContent = `🔄 啟動第 ${nextRound} 周目（繼承設定）`;
     }
     if (this.els.ngplusSummary) {
+      const nextFeatureHtml = nextRound === 2
+        ? `<div class="ngplus-info-row" style="color:#fed7aa;"><strong>🕯️ 二周目真結局特權：</strong>開放【15 改上限（75 格神匠全武裝傷害 +500）】、第 10 話強制踏上另一條分支路線、第 25 話通關後外婆 Lv.30 滿改入隊並開啟隱藏第 26 話《賣火柴的小女孩》真結局！</div>`
+        : (Campaign.data && Campaign.data.grandmaAllyUnlocked
+            ? `<div class="ngplus-info-row" style="color:#fde68a;"><strong>👑 三周目以上特權：</strong>開放【15 改神匠】、自由選擇 A／B 路線，且【外婆・格林老奶奶】自第 8 話起固定常駐加入隊伍（第 25 話改戰寒冬幻火複製體）！</div>`
+            : `<div class="ngplus-info-row" style="color:#fed7aa;"><strong>🕯️ 多周目真結局特權：</strong>開放【15 改神匠（75 格全武裝 +500）】，通關第 25 話即可挑戰第 26 話真結局！</div>`);
       this.els.ngplusSummary.innerHTML = `
         <div class="ngplus-info-row"><strong>🏭 外婆工廠 GRADE（完整保留生效，第 ${nextRound} 周目每階開放選至 ${nextMaxPerGrade}/3 項）：</strong><div class="ngplus-grade-list">${factoryListHtml}</div></div>
         <div class="ngplus-info-row"><strong>💰 啟動資金：</strong>${estCarryGold.toLocaleString()} G ｜ <strong>🧪 繼承 20% 總 PP：</strong>${carryPP.toLocaleString()} PP（累計 ${totalPpEarned.toLocaleString()} × 20%）｜ <strong>💀 全員擊破數：</strong>100% 繼承</div>
+        ${nextFeatureHtml}
       `;
     }
 
@@ -3227,17 +3269,46 @@ window.SFTW.Renderer = {
 
   /**
    * 第 10 話結束後彈出「A／B 分支路線選擇視窗」，回傳 Promise<"A"|"B">
+   * - 二周目傳入 forcedRoute ("A" | "B") 時，鎖定第一輪已走過的路線，引導玩家體驗另一條分支並進入第 26 話真結局！
    */
-  promptRouteChoice() {
+  promptRouteChoice(forcedRoute = null) {
     return new Promise((resolve) => {
       const modal = document.getElementById("route-choice-modal");
       const btnA = document.getElementById("btn-choose-route-a");
       const btnB = document.getElementById("btn-choose-route-b");
       if (!modal || !btnA || !btnB) {
-        resolve("A");
+        resolve(forcedRoute || "A");
         return;
       }
+
+      const subEl = modal.querySelector(".route-choice-sub");
+      const existingBanner = modal.querySelector(".route-ngplus-banner");
+      if (existingBanner) existingBanner.remove();
+
+      const ctaA = btnA.querySelector(".route-card-cta");
+      const ctaB = btnB.querySelector(".route-card-cta");
+
+      const lockA = forcedRoute === "B";
+      const lockB = forcedRoute === "A";
+
+      btnA.disabled = lockA;
+      btnB.disabled = lockB;
+      btnA.classList.toggle("route-locked", lockA);
+      btnB.classList.toggle("route-locked", lockB);
+
+      if (ctaA) ctaA.textContent = lockA ? "🔒 第一輪已完成此路線（二周目鎖定）" : (forcedRoute === "A" ? "🕯️ 進入 A 路線・邁向真結局 ▶" : "選擇 A 路線出擊 ▶");
+      if (ctaB) ctaB.textContent = lockB ? "🔒 第一輪已完成此路線（二周目鎖定）" : (forcedRoute === "B" ? "🕯️ 進入 B 路線・邁向真結局 ▶" : "選擇 B 路線出擊 ▶");
+
+      if (forcedRoute && subEl) {
+        const prevRoute = forcedRoute === "A" ? "B" : "A";
+        const banner = document.createElement("div");
+        banner.className = "route-ngplus-banner";
+        banner.innerHTML = `🕯️ <strong>【二周目真結局強制分歧】</strong>第一輪已完成 <strong>${prevRoute} 路線</strong>，本輪必須踏上另一條 <strong>${forcedRoute} 路線</strong> 以補齊全圖鑑與雙線伏筆，通關第 25 話後即解鎖隱藏第 26 話真結局！`;
+        subEl.appendChild(banner);
+      }
+
       const finish = (route) => {
+        if (forcedRoute && route !== forcedRoute) return;
         window.SFTW.AudioAdapter.playLevelUp();
         modal.classList.add("hidden");
         btnA.onclick = null;
@@ -3283,7 +3354,8 @@ window.SFTW.Renderer = {
       "22": "【最終章 II】殺入皇城內門！邪惡繼母、壞皇后、黑魔女三大女幹部聯手死守，全員宿敵恩怨在此一次徹底總清算！",
       "23": "【最終章 III】帝國王座廳宿命終局戰！與【大野狼・沃爾夫（2 階段黑核狼皇）】堂堂正正決出勝負，揭曉外婆把總部改成紅豆湯廚房的爆笑真相！",
       "24": "【最終章 IV】被奪走廚房的幕後主腦【暗影格林 AI・終焉黑暗要塞】徹底暴走！10 機聯軍浴血激戰，小紅帽在戰後覺醒最終奧義迎向終戰！",
-      "25": "【最終話】外婆駕駛金紅傳說機甲【紅豆湯武神・百年大鍋皇（2 階段）】獻上百年火候最終畢業考！通過考驗迎接全 25 話爆笑熱血大結局！"
+      "25": "【最終話】外婆駕駛金紅傳說機甲【紅豆湯武神・百年大鍋皇（2 階段）】獻上百年火候最終畢業考！二周目通關更將揭曉火柴幻覺真兇並開啟真結局第 26 話！",
+      "26": "【二周目真結局最終話】外婆 Lv.30 滿改正式入隊！面對幕後黑手【賣火柴的小女孩（成熟爆走態／清純真身 2 階段）】與全遊戲 13 位歷代強化 BOSS 幻影軍團，透過 4 人溫柔說得瓦解孤獨心防，並由外婆給予最後的溫柔擁抱迎向真正大結局！"
     };
     const norm = String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(stageId) : stageId);
     return map[norm] || "推進童話大陸戰役，揭開黑童話帝國與外婆紅豆湯的終極秘密！";
@@ -3306,7 +3378,7 @@ window.SFTW.Renderer = {
     const yMid = 128;
     const yTop = 58;
     const yBot = 198;
-    const totalW = colX(24) + 58;
+    const totalW = colX(25) + 64;
     const totalH = 256;
 
     const hexPts = (cx, cy, r = 22) => {
@@ -3329,6 +3401,7 @@ window.SFTW.Renderer = {
     for (let i = 15; i <= 25; i++) {
       nodes.push({ id: String(i), label: `${i}`, sub: i >= 21 ? (i === 25 ? "FINAL" : "決戰") : "MAIN", x: colX(i - 1), y: yMid, route: i >= 21 ? "F" : "M" });
     }
+    nodes.push({ id: "26", label: "26", sub: "TRUE", x: colX(25), y: yMid, route: "T" });
 
     const lines = [];
     lines.push(`<line x1="${colX(0)}" y1="${yMid}" x2="${colX(9)}" y2="${yMid}" stroke="#e2e8f0" stroke-width="3" />`);
@@ -3339,6 +3412,7 @@ window.SFTW.Renderer = {
     const mergeX = colX(13) + 34;
     lines.push(`<path d="M ${colX(13)} ${yTop} L ${mergeX} ${yTop} M ${colX(13)} ${yBot} L ${mergeX} ${yBot} M ${mergeX} ${yTop} L ${mergeX} ${yBot} M ${mergeX} ${yMid} L ${colX(14)} ${yMid}" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="square" />`);
     lines.push(`<line x1="${colX(14)}" y1="${yMid}" x2="${colX(24)}" y2="${yMid}" stroke="#e2e8f0" stroke-width="3" />`);
+    lines.push(`<line x1="${colX(24)}" y1="${yMid}" x2="${colX(25)}" y2="${yMid}" stroke="#fb923c" stroke-width="3" stroke-dasharray="6 4" />`);
 
     const nodeSvgs = nodes.map(n => {
       const isCleared = cleared.has(n.id);
@@ -3347,12 +3421,14 @@ window.SFTW.Renderer = {
         ? (isCleared ? "#14532d" : "#292014")
         : n.route === "B"
           ? (isCleared ? "#0c4a6e" : "#102238")
-          : n.route === "F"
-            ? (isCleared ? "#7f1d1d" : "#2b121b")
-            : (isCleared ? "#14532d" : "#10231b");
+          : n.route === "T"
+            ? (isCleared ? "#9a3412" : "#3b170e")
+            : n.route === "F"
+              ? (isCleared ? "#7f1d1d" : "#2b121b")
+              : (isCleared ? "#14532d" : "#10231b");
       const stroke = isCurrent
         ? "#fde047"
-        : (n.route === "A" ? "#f59e0b" : n.route === "B" ? "#38bdf8" : n.route === "F" ? "#fb7185" : "#22c55e");
+        : (n.route === "A" ? "#f59e0b" : n.route === "B" ? "#38bdf8" : n.route === "T" ? "#fb923c" : n.route === "F" ? "#fb7185" : "#22c55e");
       const ring = isCurrent
         ? `
           <circle cx="${n.x}" cy="${n.y}" r="36" fill="rgba(250,204,21,0.12)" stroke="#facc15" stroke-width="1.8" stroke-dasharray="5 3" class="fc-radar-outer" />
@@ -3392,6 +3468,7 @@ window.SFTW.Renderer = {
         <text x="${colX(10) - 8}" y="20" font-size="12" font-weight="900" fill="#fbbf24">🅰️ A路線：三隻小豬完結＆白雪公主上下篇（11A～14A）</text>
         <text x="${colX(10) - 8}" y="244" font-size="12" font-weight="900" fill="#38bdf8">🅱️ B路線：人魚公主＆愛麗絲奇境篇（11B～14B）</text>
         <text x="${colX(20) - 10}" y="80" font-size="12" font-weight="900" fill="#fb7185">🔥 最終章五連戰（10機出擊｜21～25話）</text>
+        <text x="${colX(25) - 24}" y="180" font-size="11" font-weight="900" fill="#fb923c">🕯️ 真結局（二周目）</text>
         <text x="${colX(14) - 8}" y="80" font-size="11" font-weight="800" fill="#4ade80">🤝 第14話合流</text>
         ${lines.join("")}
         ${nodeSvgs}
@@ -3417,7 +3494,7 @@ window.SFTW.Renderer = {
     if (!el) return;
     el.innerHTML = `
       <div class="title-fc-head">
-        <span>🗺️ 全 25 話關卡路線分支流程圖（第 10 話後分歧 A／B 線・第 14 話合流）</span>
+        <span>🗺️ 全 25 話關卡路線分支＋二周目第 26 話真結局流程圖</span>
         <span class="title-fc-cta">🔍 點擊展開完整路線圖</span>
       </div>
       <div class="title-fc-scroll">${this.buildRouteFlowchartSvg(false)}</div>
@@ -3454,7 +3531,9 @@ window.SFTW.Renderer = {
         ? window.SFTW.Campaign.hasEverClearedStage(normId)
         : (window.SFTW.Campaign && window.SFTW.Campaign.data && (window.SFTW.Campaign.data.clearedStages || []).some(c => String(window.SFTW.normalizeStageId(c)) === normId)));
       const isCur = normId === curId;
-      const routeTag = st && st.route === "A" ? "🅰️ A 路線" : (st && st.route === "B" ? "🅱️ B 路線" : "🌐 主線");
+      const routeTag = normId === "26"
+        ? "🕯️ 二周目真結局"
+        : (st && st.route === "A" ? "🅰️ A 路線" : (st && st.route === "B" ? "🅱️ B 路線" : "🌐 主線"));
 
       canvas.querySelectorAll(".fc-node .fc-select-ring").forEach(r => r.setAttribute("opacity", "0"));
       const activeG = canvas.querySelector(`.fc-node[data-stage-id="${normId}"] .fc-select-ring`);

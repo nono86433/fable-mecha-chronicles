@@ -260,16 +260,67 @@
   .ach-title { font-weight: 700; font-size: 14px; color: #fff; }
   .ach-prog { font-size: 12.2px; color: var(--muted); margin-top: 2px; }
   .secret-tag { background: rgba(251,191,36,0.2); color: var(--gold); font-size: 11px; padding: 1px 6px; border-radius: 6px; }
+
+  /* 統一分類歸檔導覽面板（全 5 份實測報告一致版型） */
+  .archive-panel {
+    background: rgba(15,23,42,0.95);
+    border: 1px solid rgba(148,163,184,0.3);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+  }
+  .archive-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(148,163,184,0.18);
+  }
+  .archive-head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted, #94a3b8); }
+  .archive-changelog-link {
+    text-decoration: none; font-weight: 700; font-size: 12px;
+    padding: 3px 10px; border-radius: 7px;
+    background: rgba(56,189,248,0.14); color: #7dd3fc;
+    border: 1px solid rgba(56,189,248,0.35);
+  }
+  .archive-changelog-link:hover { border-color: #fbbf24; color: #fbbf24; }
+  .archive-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 10px;
+  }
+  .arch-group {
+    background: rgba(11,16,32,0.65);
+    border: 1px solid rgba(148,163,184,0.22);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .arch-group.ag-latest { border-color: rgba(251,191,36,0.5); background: rgba(251,191,36,0.06); }
+  .arch-title { font-size: 12px; font-weight: 800; color: var(--muted, #94a3b8); margin-bottom: 7px; letter-spacing: 0.3px; }
+  .arch-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .v-chip {
+    text-decoration: none; font-weight: 700; font-size: 12px;
+    padding: 4px 10px; border-radius: 7px;
+    background: rgba(148,163,184,0.14); color: #cbd5e1;
+    border: 1px solid rgba(148,163,184,0.28);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .v-chip:hover { border-color: #fbbf24; color: #fbbf24; }
+  .v-chip.active {
+    background: linear-gradient(135deg,#f59e0b,#ef4444); color: #fff;
+    border-color: transparent; box-shadow: 0 0 12px rgba(245,158,11,0.4);
+  }
+
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- ==================== 🗂️ 分類歸檔：歷次實測報告切換 ==================== -->
+  <!-- ==================== 🗂️ 統一分類歸檔：歷次實測報告切換 ==================== -->
   <nav class="archive-panel">
     <div class="archive-head">
-      <strong style="color:var(--gold);font-size:14px;">🗂️ 實機通關報告分類歸檔庫（依版本演進分三期整理）</strong>
-      <span class="muted">點擊任一版本即可切換檢視歷史完整報告</span>
+      <strong style="color:var(--gold,#fbbf24);font-size:14px;">🗂️ 實機通關報告分類歸檔庫（依版本演進分三期統一版型）</strong>
+      <div class="archive-head-right">
+        <span>點擊任一版本即可切換檢視歷史完整報告</span>
+        <a href="版本更新紀錄.html" class="archive-changelog-link">📜 版本更新紀錄（v5.0）</a>
+      </div>
     </div>
     <div class="archive-groups">
       <div class="arch-group">
@@ -287,9 +338,9 @@
         </div>
       </div>
       <div class="arch-group ag-latest">
-        <div class="arch-title" style="color:#fde68a;">🔥 第三期｜中後期敵軍強化調校（目前最新版）</div>
+        <div class="arch-title" style="color:#fde68a;">🔥 第三期｜中後期敵軍強化調校（最新實測基準）</div>
         <div class="arch-links">
-          <a href="A路線全25話實機通關報告.html" class="v-chip active">🔥 12/01 v0.4.2 敵軍強化實測（151回合 / 16重試 / 防禦SP +32%）</a>
+          <a href="A路線全25話實機通關報告.html" class="v-chip active">📍 本頁：🔥 12/01 v0.4.2 敵軍強化實測（151回合 / 16重試 / 防禦SP +32%）</a>
         </div>
       </div>
     </div>

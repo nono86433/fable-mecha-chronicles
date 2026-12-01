@@ -85,6 +85,7 @@ window.SFTW.CodexIds = [
   "mermaid",
   "hansel",
   "gretel",
+  "grandma_ally",
   "wolf_grunt",
   "wolf_demolisher",
   "wolf_boss",
@@ -106,7 +107,9 @@ window.SFTW.CodexIds = [
   "headless_boss",
   "hook_boss",
   "dark_fortress_boss",
-  "grandma_boss"
+  "grandma_boss",
+  "matchgirl_p1",
+  "matchgirl_p2"
 ];
 
 window.SFTW.UnitTemplates = {
@@ -1617,6 +1620,123 @@ window.SFTW.UnitTemplates = {
       { id: "century_redbean_tsunami", type: "ranged", name: "百年火候・銀河紅豆海嘯", minRange: 2, maxRange: 4, power: 2620, hitBonus: 26, critBonus: 34, quote: "糖分爐火全開！讓外婆看看你們這一路練出來的真本事——銀河紅豆海嘯！！" }
     ],
     defeatQuote: "哈哈哈哈！！太棒啦，這份火候跟默契滿分一百分！！外婆認輸囉，回家一起喝紅豆湯吧！"
+  },
+
+  // ==================== 二周目真結局＆三周目永久入隊：我方外婆傳說武神機 ====================
+  grandma_ally: {
+    templateId: "grandma_ally",
+    codexId: "grandma_ally",
+    spriteId: "grandma_ally",
+    roleType: "balanced",
+    faction: "player",
+    factionLabel: "格林童話義勇隊（初代傳說武神）",
+    level: 1,
+    mechName: "紅豆湯武神・百年大鍋皇（外婆親駕）",
+    pilotName: "外婆・格林老奶奶",
+    pilotBio: "童話大陸初代傳奇王牌機師兼百年紅豆湯宗師！二周目識破寒冬幻覺後正式率機入隊，以慈愛與壓倒性武神火力守護所有孩子！",
+    mechLore: "背負黃金百年紅豆大鍋、手持巨型金湯勺戟的終極武神！卸下幻覺執念後與孫女並肩作戰，不僅火力冠絕全隊，更能以百年溫火撫慰孤單的心靈。",
+    pilotLore: "二周目第 25 話結束後直接以 Lv.30 滿改狀態參戰第 26 話真結局；通關真結局後，自第 3 周目起固定於第 8 話現身入隊並永久開放使用！",
+    shortTag: "婆",
+    role: "👑 傳說全能武神（高血高防高火力・二周目真結局＆三周目永久夥伴）",
+    maxHp: 5800,
+    maxSp: 80,
+    move: 5,
+    armor: 168,
+    mechAccuracy: 98,
+    mobility: 88,
+    repairCost: 2600,
+    bounty: 0,
+    pilotStats: { melee: 152, shooting: 148, evasion: 132, accuracy: 146, defense: 148, skill: 150 },
+    growth: { melee: 5, shooting: 5, evasion: 4, accuracy: 5, defense: 5, skill: 5 },
+    spirits: ["hotblood", "ironwall", "surehit", "bless", "superguts", "soul"],
+    spiritQuotes: {
+      hotblood: "哎呀呀，外婆這把老骨頭也要燃起來囉——！",
+      ironwall: "有外婆這口百年大鍋擋在前面，誰也別想碰孩子們一根寒毛！",
+      surehit: "別想跑，外婆的湯勺可是從來不會撈空的！",
+      bless: "孩子們加油，這單賺到的零用錢外婆幫你們加倍！",
+      superguts: "喝一口熱騰騰的紅豆湯，精神百倍回來啦！",
+      soul: "百年火候・慈愛武神之魂完全解放！！接下外婆最強最溫暖的一擊吧！！"
+    },
+    weapons: [
+      { id: "grandma_ladle_smash", type: "melee", name: "黃金大湯勺・武神斷空斬", minRange: 1, maxRange: 2, power: 1560, hitBonus: 20, critBonus: 22, quote: "接接看外婆這招百年火候黃金湯勺斬！" },
+      { id: "grandma_bean_stream", type: "ranged", name: "百年火候・銀河紅豆海嘯", minRange: 1, maxRange: 3, power: 1480, hitBonus: 18, critBonus: 16, quote: "糖分爐火全開！滾燙紅豆粒子海嘯，發射！" },
+      { id: "grandma_hearth_embrace", type: "melee", name: "暖心百年火候・終極慈愛一擊", minRange: 1, maxRange: 2, power: 2050, hitBonus: 26, critBonus: 32, quote: "別怕，這不是為了傷害誰的火焰——這是能融化寒冬的溫熱懷抱！！" }
+    ],
+    defeatQuote: "哎呀……閃到腰了……乖孫女，剩下的就交給妳和夥伴們了……"
+  },
+
+  // ==================== 二周目真結局最終特化 BOSS：賣火柴的小女孩（雙階段） ====================
+  matchgirl_p1: {
+    templateId: "matchgirl_p1",
+    codexId: "matchgirl_p1",
+    spriteId: "matchgirl_p1",
+    roleType: "balanced",
+    faction: "enemy",
+    factionLabel: "寒冬幻境・真結局幕後黑手（Phase 1）",
+    bossTier: "main",
+    isBoss: true,
+    specialBoss: true,
+    level: 36,
+    mechName: "焚冬幻火皇・餘燼女帝 EMBER-EMPRESS",
+    pilotName: "賣火柴的小女孩（成熟爆走態）",
+    pilotBio: "在雪夜中無人問津、連長大成人的機會都被剝奪的悲劇少女。她以『寒冬幻境火柴』化作自己夢寐以求的成熟女王姿態，放大所有童話角色的執念，誓言焚盡這座只給別人幸福結局的童話大陸！",
+    mechLore: "以無數未曾賣出的幻境火柴構築而成的緋紅黑金女帝機甲！披覆炙熱幻火披風與巨型火柴長戟，展開『餘燼女帝結界』大幅削減外來傷害，並能從虛幻火光中具現歷代強敵。",
+    pilotLore: "二周目真結局第 26 話第一階段特化 BOSS。渴望長大的執念讓她武裝成冷酷無情的成熟女帝，但熾烈火光的背後，藏著比寒冬更深沉的孤獨。",
+    shortTag: "火Ⅰ",
+    role: "👑 真結局最終 BOSS Phase 1（成熟爆走態・15 改特化・餘燼結界減傷 -15%）",
+    maxHp: 150000,
+    maxSp: 0,
+    move: 5,
+    armor: 335,
+    mechAccuracy: 148,
+    mobility: 130,
+    repairCost: 0,
+    bounty: 120000,
+    specialDamageReductionPct: 0.15,
+    pilotStats: { melee: 305, shooting: 310, evasion: 255, accuracy: 305, defense: 295, skill: 290 },
+    spirits: [],
+    weapons: [
+      { id: "ember_halberd", type: "melee", name: "焦炭長戟・焚冬斬", minRange: 1, maxRange: 2, power: 1850, hitBonus: 26, critBonus: 24, quote: "既然這個世界從不讓我長大——那我就以這副姿態，親手燒光你們虛偽的幸福！！" },
+      { id: "illusion_match_rain", type: "ranged", name: "幻境火柴雨・虛妄烈焰", minRange: 1, maxRange: 4, power: 1750, hitBonus: 28, critBonus: 20, quote: "擦亮一根、再擦亮一根……在我的幻覺裡，連你們最信任的親人都會變成敵人！" },
+      { id: "bitter_crown_flare", type: "ranged", name: "成人冠冕・寒冬怨火砲", minRange: 1, maxRange: 3, power: 1960, hitBonus: 30, critBonus: 28, quote: "看吧，這就是沒人買走的火柴所累積的怨恨——全數吞噬吧！！" }
+    ],
+    defeatQuote: "不可能……我好不容易才披上這身『大人的鎧甲』……為什麼它碎掉了……好冷……"
+  },
+
+  matchgirl_p2: {
+    templateId: "matchgirl_p2",
+    codexId: "matchgirl_p2",
+    spriteId: "matchgirl_p2",
+    roleType: "balanced",
+    faction: "enemy",
+    factionLabel: "寒冬幻境・最後一根火柴（Phase 2）",
+    bossTier: "main",
+    isBoss: true,
+    specialBoss: true,
+    level: 38,
+    mechName: "寒夜微光機・最後一根火柴 LAST-MATCH",
+    pilotName: "賣火柴的小女孩（真身）",
+    pilotBio: "當成熟女帝的虛妄鎧甲碎裂後，露出的竟只是在零下雪夜中凍得發抖、眼眶含淚的清純小女孩。她只想知道：『為什麼大家的童話都是幸福快樂的結局，只有我一個人在雪裡好冷、好想奶奶……』",
+    mechLore: "純白與暖金色交織的天使微光輕裝機甲，胸口燃燒著最後一根火柴的微弱暖光。初期由『孤獨心防結界』隔絕所有攻擊，唯有 4 位童話夥伴以【💬 說得】真誠傾聽與擁抱，才能觸及她冰封的內心。",
+    pilotLore: "第 26 話最終真結局核心！需先由任意 4 位我方角色【💬 說得】解除心防，降至半血觸發『好想奶奶』後，改由【外婆】給予最後溫柔一擊，迎向最催淚的安心成佛真結局。",
+    shortTag: "火Ⅱ",
+    role: "🕯️ 真結局最終 BOSS Phase 2（清純真身・4次說得破盾 → 半血鎖血 → 外婆溫柔收尾）",
+    maxHp: 180000,
+    maxSp: 0,
+    move: 4,
+    armor: 315,
+    mechAccuracy: 150,
+    mobility: 134,
+    repairCost: 0,
+    bounty: 150000,
+    specialDamageReductionPct: 0.12,
+    pilotStats: { melee: 295, shooting: 305, evasion: 260, accuracy: 310, defense: 290, skill: 295 },
+    spirits: [],
+    weapons: [
+      { id: "winter_tears_beam", type: "ranged", name: "雪夜泣光・寒霜孤影", minRange: 1, maxRange: 4, power: 1720, hitBonus: 26, critBonus: 18, quote: "不要靠近我……大家都有溫暖的家跟完美結局，你們根本不懂大雪夜有多冷……" },
+      { id: "last_match_flare", type: "ranged", name: "最後一根火柴・虛幻暖光", minRange: 1, maxRange: 3, power: 1900, hitBonus: 28, critBonus: 24, quote: "這是我最後一根火柴了……如果連這點光都熄滅了，我就再也見不到奶奶了……！" }
+    ],
+    defeatQuote: "……好暖和啊……這不是火柴的幻覺……奶奶，我終於不再冷了……謝謝大家……"
   }
 };
 
@@ -1808,7 +1928,7 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
       ? window.SFTW.getStageOrderNum(window.SFTW.Game.state.stage.id)
       : null);
 
-  const wBonus = eff.weaponBonus || 0;
+  const wBonus = (eff.weaponBonus || 0) + (eff.masterSmithWeaponBonus || 0);
   const rangeBonus = eff.weaponRangeBonus || 0;
   const finalBossTier = overrides.bossTier !== undefined ? overrides.bossTier : (tpl.bossTier || null);
   const finalIsBoss = overrides.isBoss !== undefined ? !!overrides.isBoss : (!!tpl.isBoss || !!finalBossTier);
@@ -1882,6 +2002,15 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     mobility: overrides.mobility || eff.mobility,
     fullBonusId: eff.fullBonusId || null,
     fullBonusCrit: eff.critBonusPct || 0,
+    isMasterSmith: !!eff.isMasterSmith,
+    masterSmithWeaponBonus: eff.masterSmithWeaponBonus || 0,
+    specialDamageReductionPct: overrides.specialDamageReductionPct !== undefined ? overrides.specialDamageReductionPct : (tpl.specialDamageReductionPct || 0),
+    wakeUpTurn: overrides.wakeUpTurn || 0,
+    requirePersuadeCount: overrides.requirePersuadeCount || 0,
+    persuadedByIds: Array.isArray(overrides.persuadedByIds) ? overrides.persuadedByIds.slice() : [],
+    halfHpTriggerRatio: overrides.halfHpTriggerRatio || 0,
+    halfHpTriggered: !!overrides.halfHpTriggered,
+    requireFinisherTemplateId: overrides.requireFinisherTemplateId || null,
     equippedParts: finalFaction === "player" ? (eff.equippedParts || [null, null]).slice() : [],
     partsEffects: finalFaction === "player" ? (eff.partsEffects || {}) : {},
     dropPartId: finalFaction === "enemy"
@@ -1922,8 +2051,8 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     window.SFTW.applyStatBuff(inst, overrides.initialBuff);
   }
 
-  // 全 1～25 話敵軍平滑等級曲線（對應我方滿等 Lv.30：第 25 話小怪 Lv.30、外婆 Phase 1 Lv.32、外婆 Phase 2 Lv.35！）
-  if (finalFaction === "enemy" && activeStageId && activeStageId >= 1) {
+  // 全 1～25 話敵軍平滑等級曲線（第 26 話真結局保留關卡特化 Lv.34～38！）
+  if (finalFaction === "enemy" && activeStageId && activeStageId >= 1 && activeStageId <= 25) {
     const st = Math.min(25, Math.max(1, activeStageId));
     const gruntCurve = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 30];
     const bossCurve  = [0, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 29, 30, 32];
@@ -1937,9 +2066,8 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     }
   }
 
-  // 後期關卡（第 15～25 話）敵軍命中／火力／爆擊技量／閃避／血量與裝甲平衡校準（對應 v0.4+ 強化零件＋秘密工廠＋Lv.30 滿改主力）：
-  // 確保面對滿改＋強化零件＋工廠科技時，敵軍仍能有效威脅敏捷與坦型主力，迫使玩家策略性運用【集中／必閃／鐵壁／修理】，同時維持不秒殺的公平張力！
-  if (finalFaction === "enemy" && activeStageId && activeStageId >= 15) {
+  // 後期關卡（第 15～25 話）敵軍命中／火力／爆擊技量／閃避／血量與裝甲平衡校準（第 26 話真結局為 15 改專屬特化關卡，保留關卡原設數值不壓縮！）
+  if (finalFaction === "enemy" && activeStageId && activeStageId >= 15 && activeStageId <= 25) {
     const st = Math.min(25, activeStageId);
     const hasBuff = !!inst.statBuff;
     const isFinalP2 = st === 25 && finalIsBoss && hasBuff;
