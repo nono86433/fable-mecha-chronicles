@@ -1297,7 +1297,9 @@ window.SFTW.Renderer = {
       const up = unit.upgrades || { hp: 0, armor: 0, accuracy: 0, mobility: 0, weapon: 0 };
       const wBonus = (up.weapon || 0) * (window.SFTW.UpgradeConfig.weaponStep || 50);
 
-      const maxLv = (window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.maxLevel) || 10;
+      const maxLv = (window.SFTW.Campaign && window.SFTW.Campaign.getMaxUpgradeLevel)
+        ? window.SFTW.Campaign.getMaxUpgradeLevel()
+        : ((window.SFTW.UpgradeConfig && window.SFTW.UpgradeConfig.maxLevel) || 10);
       const fullBonusObj = unit.fullBonusId ? window.SFTW.getFullBonusInfo(unit.fullBonusId) : null;
       const fullBonusHtml = fullBonusObj
         ? `<div class="full-bonus-badge">🏆 全改 BONUS：${fullBonusObj.icon} ${fullBonusObj.label}（已鎖定）</div>`
@@ -1436,7 +1438,10 @@ window.SFTW.Renderer = {
       `;
 
     const pilotImg = window.SFTW.getPilotImagePath(unit.spriteId);
-    const aceThreshold = window.SFTW.ACE_KILL_THRESHOLD || 50;
+    const defaultAceReq = window.SFTW.ACE_KILL_THRESHOLD || 50;
+    const aceThreshold = (unit.faction === "player" && window.SFTW.Campaign && window.SFTW.Campaign.getPilotAceThreshold)
+      ? window.SFTW.Campaign.getPilotAceThreshold(unit.templateId)
+      : defaultAceReq;
     const pilotKills = unit.faction === "player"
       ? (window.SFTW.Campaign ? (window.SFTW.Campaign.getPilotProgress(unit.templateId).kills || 0) : (unit.kills || 0))
       : 0;
@@ -1448,16 +1453,65 @@ window.SFTW.Renderer = {
       ? `
         <div class="ace-kill-box ${isAcePilot ? "ace-active" : ""}">
           <div class="ace-kill-head">
-            <span>💀 累計擊破數：<strong>${pilotKills} 台</strong></span>
-            <span>${isAcePilot ? "👑 ACE 王牌覺醒！" : `距 50 擊破王牌還差 ${aceThreshold - pilotKills} 台`}</span>
+            <span>💀 累計擊破數：<strong>${pilotKills} 台</strong>${aceThreshold < defaultAceReq ? ` <span style="color:#4ade80;">(👑王牌速成)</span>` : ""}</span>
+            <span>${isAcePilot ? "👑 ACE 王牌覺醒！" : `距 ${aceThreshold} 擊破王牌還差 ${Math.max(0, aceThreshold - pilotKills)} 台`}</span>
           </div>
           <div class="ace-kill-track"><div class="ace-kill-fill" style="width:${Math.min(100, Math.round((pilotKills / aceThreshold) * 100))}%"></div></div>
           <div class="ace-ability-row">
-            <strong>${isAcePilot ? "✨ 已啟用王牌能力：" : "🔒 50 擊破王牌能力："}</strong>${aceInfo ? `${aceInfo.name} — ${aceInfo.desc}` : "能力待補充"}
+            <strong>${isAcePilot ? "✨ 已啟用王牌能力：" : `🔒 ${aceThreshold} 擊破王牌能力：`}</strong>${aceInfo ? `${aceInfo.name} — ${aceInfo.desc}` : "能力待補充"}
           </div>
         </div>
       `
       : "";
+
+    // 🌟 我方駕駛員：戰場內檢視「固有專屬特技（天生 1 格）」＋「PP 共通技能（6 格）」
+    let pilotSkillsHtml = "";
+    if (unit.faction === "player") {
+      const personalSkill = window.SFTW.getPersonalSkill ? window.SFTW.getPersonalSkill(unit) : null;
+      const pairPersonal = (unit.transformPair && window.SFTW.getPersonalSkill)
+        ? window.SFTW.getPersonalSkill(unit.transformPair)
+        : null;
+      const personalBoxHtml = personalSkill
+        ? `
+          <div class="pilot-personal-skill-box">
+            <div class="pilot-personal-skill-title">🌟 固有專屬特技：<strong>${personalSkill.icon} ${personalSkill.name}</strong></div>
+            <div class="pilot-personal-skill-desc">${personalSkill.desc}</div>
+            ${pairPersonal ? `<div class="pilot-personal-skill-pair">🔄 搭檔形態固有特技：<strong>${pairPersonal.icon} ${pairPersonal.name}</strong>（${pairPersonal.shortDesc}）</div>` : ""}
+          </div>
+        `
+        : "";
+      const commonSlots = (window.SFTW.Campaign && window.SFTW.Campaign.getPilotCommonSkillSlots)
+        ? window.SFTW.Campaign.getPilotCommonSkillSlots(unit.templateId)
+        : Array.from({ length: 6 }, (_, i) => (Array.isArray(unit.commonSkills) ? (unit.commonSkills[i] || null) : null));
+      const equippedCommonCnt = commonSlots.filter(Boolean).length;
+      const commonGridHtml = commonSlots.map((sid, idx) => {
+        const sk = sid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(sid) : null;
+        if (sk) {
+          return `
+            <div class="inspect-common-skill-card filled" title="${sk.desc}">
+              <div class="cs-slot-num">#${idx + 1}</div>
+              <div class="cs-slot-name">${sk.icon} ${sk.name}</div>
+              <div class="cs-slot-sub">${sk.shortDesc}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="inspect-common-skill-card empty">
+            <div class="cs-slot-num">#${idx + 1}</div>
+            <div class="cs-slot-name">－ 空技能槽</div>
+            <div class="cs-slot-sub">可於外婆工廠消耗 PP 習得</div>
+          </div>
+        `;
+      }).join("");
+      pilotSkillsHtml = `
+        <div class="inspect-skills-section">
+          <div class="inspect-section-title">⭐ 特殊技能（固有 1 格 ＋ PP 共通 ${equippedCommonCnt}/6 格）</div>
+          ${personalBoxHtml}
+          <div class="pilot-common-skills-grid">${commonGridHtml}</div>
+        </div>
+      `;
+    }
+
     this.els.inspectBody.innerHTML = `
       <div class="inspect-top">
         <div class="inspect-avatar pilot zoomable-thumb" id="inspect-pilot-zoom-trigger" title="點擊放大檢視駕駛員立繪" style="width:112px;height:112px;">
@@ -1474,6 +1528,7 @@ window.SFTW.Renderer = {
       </div>
       ${expBoxHtml}
       ${killAceBoxHtml}
+      ${pilotSkillsHtml}
       <div class="inspect-section-title">🧑‍✈️ 駕駛員六維屬性（上限 400）${unit.statDebuff ? " <span class=\"debuff-val\" style=\"font-size:12px;\">（😨 怯懦 -50%）</span>" : (unit.statBuff ? ` <span class="buff-val" style="font-size:12px;">（${unit.statBuff.icon || "💢"} 暴走 +${unit.statBuff.pct || 20}%）</span>` : "")}</div>
       ${this.buildPilotSixStatsHtml(unit.pilotStats, !!unit.statDebuff, !!unit.statBuff)}
       <div class="inspect-section-title">✨ 精神力（共 6 格欄位，未覺醒以「？」顯示）</div>

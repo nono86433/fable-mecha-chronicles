@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v6.6</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v6.7</strong>（2026-12-02） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 A 路線全 25 話通關報告</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v6.6</span>
-      <div class="k-sub">2026-12-02 全員三武裝＆威力排序＆機體對齊</div>
+      <span class="k-num" style="color: var(--gold-light);">v6.7</span>
+      <div class="k-sub">2026-12-02 戰場查看補齊特殊技能</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">20 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.6 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">21 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.7 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,35 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (20)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (21)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (7)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (13)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (14)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：真結局、賣火柴、15改、外婆、神匠、共通技能、六維、武裝）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v6.7 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v6.7</span>
+          <span class="rel-name">戰場「🔍 查看 → 駕駛員能力與精神力」補齊固有專屬特技與 6 格 PP 共通技能顯示</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-02</span>
+          <span class="tag-code">Tag: v6.7</span>
+          <button class="copy-btn" onclick="copyRollback('v6.7', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        補上戰場中檢視駕駛員詳細資料時漏顯的「<strong>🌟 固有專屬特技（1 格）＋ ⭐ PP 共通技能（6 格）</strong>」區塊，同步修正【王牌速成】40 殺門檻與二周目 15 改上限顯示，讓戰鬥中隨時一目了然所有被動技能！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-fix">戰場技能檢視</span><div>於 <code>www/js/ui/renderer.js</code> 的 <code>renderInspectTab()</code> 駕駛員分頁中新增「⭐ 特殊技能（固有 1 格 ＋ PP 共通 X/6 格）」面板，完整呈現 16 位主角固有專屬特技（含糖果屋兄妹搭檔形態特技）與 6 格已裝共通技能；並同步修正【👑 王牌速成】的 40 殺門檻計算與機體分頁二周目 15 改上限顯示。</div></li>
+      </ul>
+    </article>
 
     <!-- v6.6 -->
     <article class="release-card" data-type="patch">
