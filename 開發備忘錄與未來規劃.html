@@ -492,7 +492,7 @@
         </div>
       </div>
       <div class="item-footer">
-        📌 狀態：100% 完工（16 人固有特技＋戰鬥預測＆日誌即時標示）
+        📌 狀態：已實裝 16 人版本；<strong>2026-12-02 列入重構討論</strong>（擬收斂為機戰式「先天技能大類＋後天 PP 技能」，將角色專屬感集中於 ACE，詳見第七節）
       </div>
     </div>
 
@@ -543,7 +543,7 @@
         </div>
       </div>
       <div class="item-footer">
-        📌 規劃：營造愈戰愈勇的熱血王牌節奏
+        📌 規劃：<strong>評估是否導入中（2026-12-02）</strong>— 需考量單關 4～5 回合節奏與武器／精神／零件／平衡五大連動（詳見第七節）
       </div>
     </div>
 
@@ -753,9 +753,16 @@
     <div style="font-size: 13.5px; font-weight: 800; color: #38bdf8; margin: 18px 0 6px;">⬜ 待開發與合版收尾清單</div>
 
     <div class="todo-item">
+      <span class="todo-badge status-todo">⬜ 系統重構討論</span>
+      <div class="todo-txt">
+        <strong>角色技能三層定位重構（先天技能 ／ 後天技能 ／ ACE 王牌）：</strong>目前 16 人各別固有特技體感近似「第二個 ACE」，效果偏多；後續計畫比照正統機戰收斂為<strong>【先天技能】</strong>（指揮官、新人類感應、勇者、鋼鐵壁壘等多人共用大方向原型）、<strong>【後天技能】</strong>（外婆工廠 PP 購買的 6 格養成技能）與<strong>【ACE 王牌】</strong>（唯一針對角色個人的專屬獎勵），詳見第七節待討論草案。
+      </div>
+    </div>
+
+    <div class="todo-item">
       <span class="todo-badge status-todo">⬜ 核心待做</span>
       <div class="todo-txt">
-        <strong>核心機戰系統最後 2 大未完項目：</strong>① <strong>機體換裝／換乘系統（#3）</strong>（格納室自由換乘 UI）；② <strong>氣力系統與必殺技門檻（#8）</strong>（氣力 100～150 連動大招解放與攻防係數）。
+        <strong>核心機戰系統最後 2 大項目：</strong>① <strong>機體換裝／換乘系統（#3）</strong>（格納室自由換乘 UI）；② <strong>氣力系統與必殺技門檻（#8）</strong>（<strong>評估必要性中</strong>：已於 v6.6 補齊全員初始 3 把武裝，後續視決定維持輕快節奏封版，或列為 <code>v7.0</code> 快節奏特化大改版實裝，詳見第七節）。
       </div>
     </div>
 
@@ -1034,6 +1041,96 @@
           • <strong>錫鐵人</strong>：原通關 +10,000 G ＋ 追加通關 +80 PP<br>
           • <strong>豬大哥</strong>：原擊破資金 +20% ＋ 追加擊破 PP +20%
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 七、2026-12-02 系統深度檢討與後續設計草案（氣力系統必要性評估 ＆ 先天／後天／ACE 三層技能重構） -->
+  <h2 class="section-title">七、🧠 系統深度檢討與待討論重構草案（2026-12-02：氣力系統評估 ＆ 先天／後天技能定位）</h2>
+  <div class="todo-box" style="padding: 18px 20px;">
+
+    <!-- 7.1 氣力系統必要性評估 -->
+    <div style="background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;">
+      <div style="font-size: 14.5px; font-weight: 900; color: #7dd3fc; margin-bottom: 8px;">⚡ 1. 氣力系統（100～150）是否必要新增？評估摘要</div>
+      <div style="font-size: 13px; color: #e2e8f0; line-height: 1.75;">
+        <strong>📊 目前專案整體評分評估：約 87 / 100 分</strong>（劇情 30 關完整、養成循環 100% 閉環、單關節奏明快約 <strong>4～5 回合／關</strong>）。<br>
+        若導入氣力系統，將同步牽動以下 <strong>5 大連動模組</strong>，需整體衡量收益與維護成本：
+        <ul style="margin: 8px 0 8px 20px; color: #cbd5e1;">
+          <li><strong>① 機體武裝數量（✅ 已先於 v6.6 鋪路）</strong>：原先 14 人初期僅 2 把武器、5 人終局僅 2 把，綁氣力會卡手；現已全面補齊全員<strong>初始 3 把搭配武器</strong>（17～24 話覺醒第 4 把奧義），若導入氣力可將高威力招牌招／第 4 把奧義設為 120～130 氣力解放。</li>
+          <li><strong>② 強化零件擴充</strong>：需新增「開場氣力 +15／+25」「每回合氣力 +5」等經典零件（成本低、配裝趣味高）。</li>
+          <li><strong>③ 精神力與 5 回合快節奏矛盾（⚠️ 關鍵瓶頸）</strong>：目前全 16 人精神力已 <strong>6/6 滿格</strong>，若新增【氣合】【激勵】【脫力】須決定擴充為 7 格或替換既有精神；且單關僅 4～5 回合、每機平均擊破 1～2 敵，必須採<strong>快充氣力規則</strong>（如全隊擊破 +3／自身 +10／每回自然 +5）否則放不出大招。</li>
+          <li><strong>④ 特殊技能與外婆工廠</strong>：建議新增至後天技能（如鬥爭心、氣力界限突破）與零件，<strong>不動現有工廠 GRADE 1～4（12/12）</strong>以免破壞跨輪成就與存檔相容。</li>
+          <li><strong>⑤ 敵我攻防隨氣力增減（⚠️ 最大平衡風險）</strong>：全 30 關（尤以 25～26 話 15 位強化 BOSS）剛完成黃金平衡，若敵我攻防大幅浮動需重驗 20～26 話；若實裝應採<strong>溫和係數（±10%～15%）</strong>。</li>
+        </ul>
+        <strong>🧭 兩種決策路線（待拍板）：</strong><br>
+        • <strong>路線 A（穩健精修封版）</strong>：暫不加氣力，維持 4～5 回合爽快零煩瑣節奏，專注收尾打磨與技能精簡，即可穩達 90 分正式版。<br>
+        • <strong>路線 B（<code>v7.0</code> 機戰完全體大改版）</strong>：實裝「童話機兵快節奏特化版氣力」（快充＋溫和攻防＋氣力零件／後天技能／精選氣合精神）並重跑後段關卡實測。
+      </div>
+    </div>
+
+    <!-- 7.2 先天技能 / 後天技能 / ACE 三層重構草案 -->
+    <div style="background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(251, 191, 36, 0.38); border-radius: 10px; padding: 14px 16px;">
+      <div style="font-size: 14.5px; font-weight: 900; color: #fde047; margin-bottom: 8px;">🧬 2. 角色技能三層重構草案：先天技能（大類共用）／ 後天技能（PP 研習）／ ACE（唯一角色專屬）</div>
+      <div style="font-size: 13px; color: #e2e8f0; line-height: 1.75; margin-bottom: 12px;">
+        <strong>⚠️ 現況痛點（2026-12-02 檢討）：</strong>目前 16 位主角同時擁有「16 種各自獨有的固有專屬特技」＋「16 種各自的 ACE 王牌能力」，體感上等於<strong>每位角色都有兩個 ACE 技能</strong>，不僅效果過多、玩家記憶與閱讀負擔重，也稀釋了 50 殺覺醒 ACE 的專屬價值。<br>
+        <strong>🎯 重構目標（比照正統機器人大戰結構）：</strong>
+        <ul style="margin: 6px 0 0 20px; color: #cbd5e1;">
+          <li><strong>🧬 先天技能（天生 1 格・共用大方向天賦）</strong>：不再每人寫死獨立效果，改為設計 <strong>6～8 種經典機戰大類天賦</strong>（如指揮官、新人類／童話感應、勇者、鋼鐵壁壘、戰術支援、賞金獵手等），可套用在多位定位相同的角色身上，直覺標示角色職業原型！</li>
+          <li><strong>🛒 後天技能（外婆工廠 PP 研習 6 格）</strong>：將原本「PP 共通技能」統稱為<strong>【後天技能】</strong>，呈現方式與先天技能明確區分（天生天賦 vs 後天靠共享 PP 鍛鍊習得）。</li>
+          <li><strong>👑 ACE 王牌技能（50 殺／40 殺覺醒）</strong>：成為全系統中<strong>唯一針對該角色個人量身訂做</strong>的專屬王牌效果，大幅拉高養成與達成 ACE 的成就感！</li>
+        </ul>
+      </div>
+
+      <div style="font-size: 13px; font-weight: 800; color: #fbbf24; margin-bottom: 6px;">📋 先天技能大類原型參考草案（待下次討論確認細項與數值）：</div>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; color: #e2e8f0;">
+          <thead>
+            <tr style="background: rgba(30, 41, 59, 0.95); border-bottom: 1px solid #334155; color: #93c5fd; text-align: left;">
+              <th style="padding: 7px 10px;">先天技能大類（暫定）</th>
+              <th style="padding: 7px 10px;">對照機戰原型</th>
+              <th style="padding: 7px 10px;">精簡效果方向（待定）</th>
+              <th style="padding: 7px 10px;">適用角色範例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid rgba(51,65,85,0.6);">
+              <td style="padding:7px 10px;color:#fb7185;"><strong>🔥 勇者之魂</strong></td>
+              <td style="padding:7px 10px;">勇者 / 鬥志 / 野生化</td>
+              <td style="padding:7px 10px;">近戰輸出與逆境韌性提升（如瀕危攻命避加成或擊墜鼓舞）</td>
+              <td style="padding:7px 10px;">小紅帽、膽小獅、豬二哥</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(51,65,85,0.6);">
+              <td style="padding:7px 10px;color:#f59e0b;"><strong>👑 指揮官</strong></td>
+              <td style="padding:7px 10px;">指揮官光環</td>
+              <td style="padding:7px 10px;">周圍 1～2 格內友軍命中／迴避光環加成</td>
+              <td style="padding:7px 10px;">外婆、白雪公主、人魚公主</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(51,65,85,0.6);">
+              <td style="padding:7px 10px;color:#38bdf8;"><strong>✨ 童話感應（新人類）</strong></td>
+              <td style="padding:7px 10px;">新人類 / NT / 聖戰士</td>
+              <td style="padding:7px 10px;">命中／迴避與遠距／爆擊直覺提升（可隨等級成長）</td>
+              <td style="padding:7px 10px;">灰姑娘、愛麗絲、稻草人、葛蕾特</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(51,65,85,0.6);">
+              <td style="padding:7px 10px;color:#94a3b8;"><strong>🛡️ 重甲衛士</strong></td>
+              <td style="padding:7px 10px;">防護罩 / 援護防禦</td>
+              <td style="padding:7px 10px;">固定減傷護盾或防禦強化／相鄰援護防禦</td>
+              <td style="padding:7px 10px;">豬三弟、錫鐵人、漢賽爾、睡美人</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(51,65,85,0.6);">
+              <td style="padding:7px 10px;color:#2dd4bf;"><strong>🔧 整備／補給巧手</strong></td>
+              <td style="padding:7px 10px;">修理大師 / 後勤支援</td>
+              <td style="padding:7px 10px;">修理／輔助指令強化＋每回合少量 SP 回復</td>
+              <td style="padding:7px 10px;">皮諾丘、人魚公主（擇一或共用）</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 10px;color:#facc15;"><strong>💰 幸運／游擊專家</strong></td>
+              <td style="padding:7px 10px;">強運 / 打帶跑</td>
+              <td style="padding:7px 10px;">機動迴避或戰利品資金／PP 小幅加成</td>
+              <td style="padding:7px 10px;">豬大哥（或併入童話感應／游擊）</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
