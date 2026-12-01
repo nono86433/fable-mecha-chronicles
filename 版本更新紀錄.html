@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v6.4</strong>（2026-12-01） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v6.5</strong>（2026-12-01） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 A 路線全 25 話通關報告</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v6.4</span>
-      <div class="k-sub">2026-12-01 六維公式與養成平衡</div>
+      <span class="k-num" style="color: var(--gold-light);">v6.5</span>
+      <div class="k-sub">2026-12-01 防禦係數有感強化</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">18 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.4 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">19 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.5 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,35 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (18)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (19)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (7)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (11)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (12)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：真結局、賣火柴、15改、外婆、神匠、共通技能、六維）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v6.5 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v6.5</span>
+          <span class="rel-name">進一步調升「🛡️ 防禦」減傷與裝甲連動係數，讓防禦養成明顯有感</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-01</span>
+          <span class="tag-code">Tag: v6.5</span>
+          <button class="copy-btn" onclick="copyRollback('v6.5', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        針對本作機體裝甲數值區間（<code>86～335</code>）實測校正 <code>v6.4</code> 防禦減傷偏微弱的問題，將防禦超出 120 後的裝甲連動倍率與固定減傷同步升級，使每次 150 PP 投資「+5 防禦」皆能實質少扣 <strong>30～41 點傷害</strong>，同時維持「共通技能（堅壁防護）更划算」與全期 BOSS 威脅度！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">防禦公式升級</span><div>於 <code>www/js/engine/combat.js</code> 將防禦超出基準 <code>120</code> 的裝甲倍率由 <code>/ 350</code> 強化為 <strong><code>/ 110</code></strong> 並追加 <strong><code>+ defOverBase × 4.5</code></strong> 減傷（每 150 PP / +5 防禦實質減少 <strong>30～41 傷</strong>；+50 防禦減少 <strong>300～409 傷</strong>），並經第 1～26 話雙向實測確認 BOSS 打我方與我方打 BOSS 皆不刮痧。</div></li>
+      </ul>
+    </article>
 
     <!-- v6.4 -->
     <article class="release-card" data-type="patch">

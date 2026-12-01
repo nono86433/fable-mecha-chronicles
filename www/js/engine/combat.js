@@ -253,9 +253,10 @@ window.SFTW.Combat = {
     if (armorPiercePct > 0) {
       effDefArmor = Math.round(effDefArmor * Math.max(0.2, 1 - armorPiercePct));
     }
-    // 防禦裝甲連動（以基準防禦 120 為無變動支點，超過 120 後每 +35 防禦額外放大有效裝甲 +10%，讓坦克與防禦養成明顯有感）
-    const defArmorScale = 1 + Math.max(0, (defP.defense || 0) - 120) / 350;
-    const totalDefense = effDefArmor * defArmorScale * 0.8 + defP.defense * 0.65 + terrainDefPart;
+    // 防禦裝甲連動＋強化減傷（以基準防禦 120 為無變動支點，超過 120 後同步放大有效裝甲與固定減傷，讓每 +5 防禦實質減少約 30～41 傷害）
+    const defOverBase = Math.max(0, (defP.defense || 0) - 120);
+    const defArmorScale = 1 + defOverBase / 110;
+    const totalDefense = effDefArmor * defArmorScale * 0.8 + defP.defense * 0.65 + defOverBase * 4.5 + terrainDefPart;
     let damage = Math.max(50, Math.round(rawAttack - totalDefense));
 
     // 攻擊方 ACE ＋ 特殊技能傷害加成
