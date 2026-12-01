@@ -7,7 +7,7 @@ window.SFTW.MAX_PILOT_STAT = 400;
 window.SFTW.MAX_PILOT_LEVEL = 30;
 window.SFTW.EXP_PER_LEVEL = 500;
 window.SFTW.PilotTrainingConfig = {
-  cost: 100,
+  cost: 150,
   gain: 5,
   maxStat: 400
 };
@@ -15,9 +15,9 @@ window.SFTW.PilotTrainingConfig = {
 window.SFTW.PilotStatMeta = [
   { key: "melee",    icon: "⚔️", label: "格鬥", desc: "提高近戰武器的攻擊效益" },
   { key: "shooting", icon: "🔫", label: "射擊", desc: "提高遠程武器的攻擊效益" },
-  { key: "evasion",  icon: "💨", label: "迴避", desc: "與機體運動性合併，提高迴避率" },
-  { key: "accuracy", icon: "🎯", label: "命中", desc: "與機體命中合併，提高命中率" },
-  { key: "defense",  icon: "🛡️", label: "防禦", desc: "受攻擊時減輕傷害" },
+  { key: "evasion",  icon: "💨", label: "迴避", desc: "與機體運動性合併，每 2 點約提升 1% 迴避率" },
+  { key: "accuracy", icon: "🎯", label: "命中", desc: "與機體命中合併，每 2 點約提升 1% 命中率" },
+  { key: "defense",  icon: "🛡️", label: "防禦", desc: "與機體裝甲連動放大防護力，大幅減輕受擊傷害" },
   { key: "skill",    icon: "⚡", label: "技量", desc: "高於敵方技量時提高爆擊率" }
 ];
 
@@ -1625,7 +1625,7 @@ window.SFTW.Campaign = {
     };
   },
 
-  // ==================== 💪 駕駛員六維屬性 PP 養成（100 PP → 指定六維 +5，上限 400） ====================
+  // ==================== 💪 駕駛員六維屬性 PP 養成（150 PP → 指定六維 +5，上限 400） ====================
   getPilotTrainedStats(templateId) {
     if (!this.data) this.load();
     const key = String(templateId || "").startsWith("redhood") ? "redhood" : templateId;
@@ -1645,8 +1645,8 @@ window.SFTW.Campaign = {
     const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[key];
     if (!tpl || tpl.faction !== "player") return { ok: false, reason: "找不到該我方駕駛員！" };
 
-    const cfg = window.SFTW.PilotTrainingConfig || { cost: 100, gain: 5, maxStat: window.SFTW.MAX_PILOT_STAT || 400 };
-    const cost = Math.max(1, Math.floor(cfg.cost || 100));
+    const cfg = window.SFTW.PilotTrainingConfig || { cost: 150, gain: 5, maxStat: window.SFTW.MAX_PILOT_STAT || 400 };
+    const cost = Math.max(1, Math.floor(cfg.cost || 150));
     const gain = Math.max(1, Math.floor(cfg.gain || 5));
     const maxStat = Math.max(1, Math.floor(cfg.maxStat || window.SFTW.MAX_PILOT_STAT || 400));
 

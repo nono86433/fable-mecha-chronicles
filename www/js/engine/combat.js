@@ -55,9 +55,10 @@ window.SFTW.Combat = {
     const attPot = calcPotential(attacker, attSk);
     const defPot = calcPotential(defender, defSk);
 
-    // 1. 命中率 = 基準 + (機體命中 + 駕駛命中*0.5 + 武器命中補正) - (機體運動性 + 駕駛迴避*0.5 + 地形迴避)
-    const hitScore = attacker.mechAccuracy + attP.accuracy * 0.5 + (weapon.hitBonus || 0);
-    const evadeScore = defender.mobility + defP.evasion * 0.5 + defTerrain.evaBonus;
+    // 1. 命中率 = 基準 + (機體命中 + 駕駛命中*0.75 + 武器命中補正) - (機體運動性 + 駕駛迴避*0.75 + 地形迴避)
+    //    ※ 駕駛員權重 0.75 × 差值倍率 0.65 ≈ 0.4875（對齊正統機戰每 2 點命中／迴避 ≈ 1%，每次 +5 點提供約 ±2.5%）
+    const hitScore = attacker.mechAccuracy + attP.accuracy * 0.75 + (weapon.hitBonus || 0);
+    const evadeScore = defender.mobility + defP.evasion * 0.75 + defTerrain.evaBonus;
     let hitRate = 70 + (hitScore - evadeScore) * 0.65;
 
     // 攻擊方 ACE 命中加成
@@ -252,7 +253,9 @@ window.SFTW.Combat = {
     if (armorPiercePct > 0) {
       effDefArmor = Math.round(effDefArmor * Math.max(0.2, 1 - armorPiercePct));
     }
-    const totalDefense = effDefArmor * 0.8 + defP.defense * 0.65 + terrainDefPart;
+    // 防禦裝甲連動（以基準防禦 120 為無變動支點，超過 120 後每 +35 防禦額外放大有效裝甲 +10%，讓坦克與防禦養成明顯有感）
+    const defArmorScale = 1 + Math.max(0, (defP.defense || 0) - 120) / 350;
+    const totalDefense = effDefArmor * defArmorScale * 0.8 + defP.defense * 0.65 + terrainDefPart;
     let damage = Math.max(50, Math.round(rawAttack - totalDefense));
 
     // 攻擊方 ACE ＋ 特殊技能傷害加成

@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v6.3</strong>（2026-12-01） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v6.4</strong>（2026-12-01） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 A 路線全 25 話通關報告</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v6.3</span>
-      <div class="k-sub">2026-12-01 外婆工廠六維能力養成</div>
+      <span class="k-num" style="color: var(--gold-light);">v6.4</span>
+      <div class="k-sub">2026-12-01 六維公式與養成平衡</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">17 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.3 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">18 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.4 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,36 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (17)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (18)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (7)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (10)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (11)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：真結局、賣火柴、15改、外婆、神匠、共通技能、六維）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v6.4 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v6.4</span>
+          <span class="rel-name">六維能力養成定價調整為 150 PP → +5，並強化命中／迴避權重與防禦裝甲連動公式</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-01</span>
+          <span class="tag-code">Tag: v6.4</span>
+          <button class="copy-btn" onclick="copyRollback('v6.4', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        確立「<strong>共通技能性價比優先 ＞ 屬性養成補短板</strong>」的共享 PP 平衡原則，避免單核死灌攻擊並鼓勵「高等帶低等」團隊養成；同步拉升原本偏無感的命中／迴避與防禦屬性實戰收益，讓每一點 PP 投資皆有清楚回報！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">養成定價平衡</span><div>將外婆工廠【💪 駕駛員能力養成】消耗由 <code>100 PP</code> 調整為 <strong><code>150 PP → 六維 +5</code></strong>（單項上限 <code>400</code>），經全 30 關 PP 產出精算後，一～三周目 PP 供需與「先開工廠／技能、再補六維」節奏更健康。</div></li>
+        <li><span class="cat-badge cat-feat">命中＆防禦升級</span><div>升級 <code>www/js/engine/combat.js</code>：① 駕駛員命中／迴避權重由 <code>0.5</code> 調升至 <strong><code>0.75</code></strong>（結合 0.65 係數後約為正統機戰 <strong>2 點 ≈ 1%</strong>，每次 +5 ≈ ±2.5%）；② 防禦屬性以基準 <code>120</code> 為無變動支點導入裝甲連動倍率 <code>1 + max(0, 防禦 - 120) / 350</code>，讓高裝甲坦克與防禦養成減傷收益大幅有感（+10 防禦於 2,400 裝甲可多減 ~61 傷，且仍嚴格低於【堅壁防護】技能性價比），同時前期小兵零刮痧衝擊。</div></li>
+      </ul>
+    </article>
 
     <!-- v6.3 -->
     <article class="release-card" data-type="patch">

@@ -2365,7 +2365,7 @@ window.SFTW.Renderer = {
       const unlockedOptCnt = Campaign.getUnlockedFactoryOptionCount ? Campaign.getUnlockedFactoryOptionCount() : 0;
       const everUnlockedOptCnt = Campaign.getEverUnlockedFactoryOptions ? Campaign.getEverUnlockedFactoryOptions().size : unlockedOptCnt;
       const commonSkillTotal = (window.SFTW.CommonSkillsOrder || Object.keys(window.SFTW.CommonSkills || {})).length;
-      const trainCfg = window.SFTW.PilotTrainingConfig || { cost: 100, gain: 5, maxStat: window.SFTW.MAX_PILOT_STAT || 400 };
+      const trainCfg = window.SFTW.PilotTrainingConfig || { cost: 150, gain: 5, maxStat: window.SFTW.MAX_PILOT_STAT || 400 };
 
       const subTabsBarHtml = `
         <div class="factory-subtabs-bar">
@@ -2397,7 +2397,7 @@ window.SFTW.Renderer = {
         });
       };
 
-      // 子分頁 3：💪 駕駛員能力養成（消耗 100 PP → 指定六維屬性 +5，上限 400）
+      // 子分頁 3：💪 駕駛員能力養成（消耗 150 PP → 指定六維屬性 +5，上限 400）
       if (factorySubTab === "training") {
         const activePilotId = (factoryState && factoryState.selectedPilotId && roster.includes(factoryState.selectedPilotId))
           ? factoryState.selectedPilotId
@@ -2481,7 +2481,7 @@ window.SFTW.Renderer = {
             <div class="factory-banner factory-train-banner">
               <div>
                 <div class="factory-banner-title">💪 駕駛員能力養成（與系統 GRADE、技能研習共用共享 PP・每次 ${trainCfg.cost} PP → 六維 +${trainCfg.gain}）</div>
-                <div class="factory-banner-sub">消耗全隊共享 PP 自由鍛鍊任一駕駛員的 <strong>格鬥／射擊／迴避／命中／防禦／技量</strong> 六項屬性（單項上限 <strong>${maxStat}</strong>），強化結果立即生效於全場戰鬥！進入下一周目時屬性與等級將重置並透過滾雪球繼承總 PP 重新配點。</div>
+                <div class="factory-banner-sub">消耗全隊共享 PP 自由鍛鍊任一駕駛員的六項屬性（單項上限 <strong>${maxStat}</strong>）：<strong>命中／迴避</strong>每 2 點約 ±1%、<strong>防禦</strong>超過 120 後與機體裝甲連動放大防護！建議優先配齊關鍵共通技能，再以養成補強角色短板或拉拔新隊友。</div>
               </div>
             </div>
             <div class="factory-skill-layout">
