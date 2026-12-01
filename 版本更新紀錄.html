@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v0.4.1</strong>（2026-12-01） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v0.4.2</strong>（2026-12-01） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 A 路線全 25 話通關報告</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v0.4.1</span>
+      <span class="k-num" style="color: var(--gold-light);">v0.4.2</span>
       <div class="k-sub">2026-12-01 更新</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">9 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.1 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">10 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,36 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (9)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (10)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (5)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (4)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (5)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：地磚、工廠、劇透、ACE）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v0.4.2 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v0.4.2</span>
+          <span class="rel-name">中後期（15～25 話）敵軍命中／傷害／BOSS 血量三段強化＋實測分類歸檔對照</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-01</span>
+          <span class="tag-code">tag: v0.4.2</span>
+          <button class="copy-btn" onclick="copyCmd('git checkout v0.4.2', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        對應強化零件與外婆秘密工廠帶來的生存與爆發紅利，保留現行 PP 經濟以供後續新商店使用，並於 <code>units.js</code> 精準強化第 15～25 話敵軍命中、小怪與王傷害及 BOSS 血量，同步重跑全 25 話實測與歸檔分類報告。
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">⚔️ 敵軍強化</span><div><strong>第 15～25 話漸進式命中、分層傷害與三段血量裝甲上修（<code>units.js</code>）：</strong>以緩起陡升曲線補齊後期敵軍命中（根除狼皇／終章小怪打敏捷機掉至 10% 保底）、分層拉高小怪傷害（+3%→+18%）與 BOSS 傷害（+3%→+13%，外婆 P2 維持 5,350 防秒殺紅線），並上修第 21～25 話 BOSS 血量至 <code>+32%</code>／外婆 <code>+38%</code>（P1=68,200、P2=94,200 HP）。</div></li>
+        <li><span class="cat-badge cat-text">📊 實測對照</span><div><strong>完成三期實測報告分類歸檔與前後差異分析：</strong>歸檔前次報告為 <code>A路線全25話實機通關報告_20261201_v040_prebuff.html</code>；新版實測驗證前期（1～14A）零波及、中後期防禦／迴避／治療精神力暴增 <strong>+32.1%</strong>（必閃 +108%、信賴 +84%、鐵壁 +22%），總回合 139→151，第 25 話外婆決戰拉長至 7 回合激戰。</div></li>
+      </ul>
+    </article>
 
     <!-- v0.4.1 -->
     <article class="release-card" data-type="patch">

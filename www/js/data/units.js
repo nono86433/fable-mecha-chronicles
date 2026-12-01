@@ -1937,8 +1937,8 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     }
   }
 
-  // 後期關卡（第 15～25 話）敵軍火力／爆擊技量／閃避／BOSS血量平衡校準（對應我方 Lv.24～30 滿等主力）：
-  // 確保面對 Lv.30 滿等改滿主力仍具熱血壓迫感，同時維持合理命中率且絕不出現連開鐵壁都秒殺的失衡狀況！
+  // 後期關卡（第 15～25 話）敵軍命中／火力／爆擊技量／閃避／血量與裝甲平衡校準（對應 v0.4+ 強化零件＋秘密工廠＋Lv.30 滿改主力）：
+  // 確保面對滿改＋強化零件＋工廠科技時，敵軍仍能有效威脅敏捷與坦型主力，迫使玩家策略性運用【集中／必閃／鐵壁／修理】，同時維持不秒殺的公平張力！
   if (finalFaction === "enemy" && activeStageId && activeStageId >= 15) {
     const st = Math.min(25, activeStageId);
     const hasBuff = !!inst.statBuff;
@@ -1952,22 +1952,63 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     inst.pilotStats.evasion = Math.min(inst.pilotStats.evasion, Math.round(maxEva));
     inst.mobility = Math.min(inst.mobility, Math.round(maxMob));
 
-    // 2. 第 21～25 話 BOSS 血量溫和上修（+12%，最終第 25 話外婆 +15%），抵消我方 Lv.30 滿等額外輸出與爆擊成長
-    if (finalIsBoss && st >= 21) {
-      const hpScale = st === 25 ? 1.15 : 1.12;
+    // 2. 漸進式命中曲線補齊（St.15~18 溫和起步保護未改強制角，St.19~25 加速拉升防止滿改＋零件機 10% 裸閃無雙，逼出【集中／必閃】）
+    if (!isFinalP2) {
+      const tProg = (st - 15) / 10; // 0.0 (St.15) → 1.0 (St.25)
+      const curve = tProg * tProg * 0.55 + tProg * 0.45; // 緩起陡升平滑曲線
+      const minMechAcc = finalIsBoss
+        ? Math.round(96 + curve * 42)     // BOSS：St.15=96 → St.18=103 → St.20=111 → St.23=126 → St.25 P1=138
+        : Math.round(82 + curve * 34);    // 小怪：St.15=82 → St.18=88  → St.20=94  → St.23=106 → St.25=116
+      const minPilotAcc = finalIsBoss
+        ? Math.round(196 + curve * 102)   // BOSS：St.15=196 → St.20=233 → St.23=269 → St.25 P1=298
+        : Math.round(166 + curve * 78);   // 小怪：St.15=166 → St.20=194 → St.23=222 → St.25=244
+      inst.mechAccuracy = Math.max(inst.mechAccuracy, minMechAcc);
+      inst.pilotStats.accuracy = Math.max(inst.pilotStats.accuracy, minPilotAcc);
+    }
+
+    // 3. 第 15～25 話三段式敵軍血量與裝甲強化（15～18 話溫和過渡、19～20 話中階考驗、21～25 話終章強力抗壓）
+    let hpScale = 1.0;
+    let armorScale = 1.0;
+    if (st >= 21) {
+      hpScale = finalIsBoss ? (st === 25 ? 1.38 : 1.32) : 1.18;
+      armorScale = 1.10;
+    } else if (st >= 19) {
+      hpScale = finalIsBoss ? 1.18 : 1.12;
+      armorScale = finalIsBoss ? 1.08 : 1.06;
+    } else {
+      hpScale = finalIsBoss ? 1.10 : 1.06;
+      armorScale = finalIsBoss ? 1.05 : 1.03;
+    }
+    if (hpScale !== 1.0) {
       const nextHp = Math.round((inst.maxHp * hpScale) / 100) * 100;
       inst.maxHp = nextHp;
       inst.hp = nextHp;
     }
+    if (armorScale !== 1.0) {
+      inst.armor = Math.round(inst.armor * armorScale);
+    }
 
-    // 3. 依關卡與定位設定合理的「原始攻擊力上限」（微幅對應 Lv.30 防禦與血量，保持張力但不秒殺）
+    // 4. 分層漸進提升敵軍傷害（St.15~18 僅 +4%~+8% 避免秒殺低改強制角，St.19~25 逐步拉滿至小怪 +18% / BOSS +12%，外婆 P2 維持 5,350 上限防惡性秒殺）
+    const tDmg = (st - 15) / 10;
+    const dmgBoost = isFinalP2
+      ? 1.0
+      : (finalIsBoss ? (1.04 + tDmg * 0.08) : (1.04 + tDmg * 0.14));
+    if (dmgBoost !== 1.0) {
+      for (const w of inst.weapons) {
+        w.power = Math.round(w.power * dmgBoost);
+        w.basePower = w.power;
+      }
+    }
+
     let maxRawAttack;
     if (isFinalP2) {
-      maxRawAttack = 5350; // 外婆 Phase 2：打 Lv.30 改滿主角約 4,750～4,950（吃一發極痛但不秒殺！）
+      maxRawAttack = 5350; // 外婆 Phase 2：維持裸接約 4,800～5,050 傷紅線（極痛但不秒殺，逼開必閃／鐵壁）
     } else if (finalIsBoss) {
-      maxRawAttack = st === 25 ? 4200 : Math.round(2950 + (st - 15) * 140);
+      const baseCap = st === 25 ? 4200 : Math.round(2950 + (st - 15) * 140);
+      maxRawAttack = Math.round(baseCap * (1.03 + tDmg * 0.10)); // St.15=+3% → St.20=+8% → St.25 P1=+13%(4746)
     } else {
-      maxRawAttack = Math.round(1960 + (st - 15) * 90) + (hasBuff ? 220 : 0);
+      const baseCap = Math.round(1960 + (st - 15) * 90);
+      maxRawAttack = Math.round(baseCap * (1.03 + tDmg * 0.15)) + (hasBuff ? 240 : 0); // St.15=+3%(2019) → St.20=+10.5%(2663) → St.25=+18%(3375)
     }
 
     // 找出該敵機目前最高原始攻擊力，若超過上限則等比例校準全武裝威力
