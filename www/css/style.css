@@ -5698,11 +5698,336 @@ html, body {
   font-size: 11px;
 }
 
-/* 🏭 外婆的秘密工廠分頁 */
+/* 🏭 外婆的秘密工廠分頁（雙子分頁：系統 GRADE 提升 ＆ PP 技能研習） */
 .factory-shell {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.factory-subtabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 27, 75, 0.72));
+  border: 1.5px solid rgba(139, 92, 246, 0.48);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.factory-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.factory-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #354c7c;
+  background: #141f3a;
+  color: #cbd5e1;
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.factory-subtab-btn:hover {
+  border-color: #7dd3fc;
+  color: #f8fafc;
+  background: #1d2d52;
+}
+
+.factory-subtab-btn.active {
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
+  border-color: #fde047;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.42);
+}
+
+.factory-subtab-meta {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.52);
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.factory-subtab-btn.active .factory-subtab-meta {
+  background: rgba(15, 23, 42, 0.4);
+  color: #fef08a;
+}
+
+.factory-skill-banner {
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.45), rgba(88, 28, 135, 0.32));
+  border-color: rgba(96, 165, 250, 0.48);
+}
+
+.factory-skill-layout {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .factory-skill-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.factory-pilot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 68vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+@media (max-width: 900px) {
+  .factory-pilot-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    max-height: 220px;
+  }
+}
+
+.factory-pilot-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #334a78;
+  background: #121c34;
+  color: #e2e8f0;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+
+.factory-pilot-btn:hover {
+  border-color: #38bdf8;
+  background: #1a294a;
+}
+
+.factory-pilot-btn.active {
+  border-color: #facc15;
+  background: linear-gradient(135deg, #1d3566, #2e1a5e);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+}
+
+.factory-pilot-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #0b1326;
+}
+
+.factory-pilot-thumb svg,
+.factory-pilot-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.factory-pilot-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.factory-pilot-name {
+  font-size: 13px;
+  font-weight: 900;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.factory-pilot-sub {
+  font-size: 11px;
+  color: #93c5fd;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fskill-twin-tag {
+  font-size: 10px;
+  color: #38bdf8;
+  font-weight: 800;
+}
+
+.fskill-ace-tag {
+  font-size: 11px;
+}
+
+.factory-pilot-count {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.72);
+  color: #94a3b8;
+  border: 1px solid rgba(100, 116, 139, 0.4);
+  flex-shrink: 0;
+}
+
+.factory-pilot-count.some {
+  background: rgba(14, 165, 233, 0.2);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.factory-pilot-count.full {
+  background: rgba(250, 204, 21, 0.2);
+  color: #fde047;
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
+.factory-skill-detail {
+  background: #101930;
+  border: 1.5px solid #354e82;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fskill-pilot-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.fskill-pilot-header-info {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fskill-pilot-header-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.fskill-pilot-lv {
+  font-size: 13.5px;
+  color: #38bdf8;
+}
+
+.fskill-slot-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  color: #e9d5ff;
+}
+
+.fskill-pilot-header-sub {
+  font-size: 12px;
+  color: #93c5fd;
+}
+
+.fskill-twin-banner {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #bae6fd;
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.fskill-slot-top {
+  font-size: 10px;
+  opacity: 0.85;
+  color: #7dd3fc;
+  font-weight: 800;
+}
+
+.fskill-slot-title {
+  font-size: 12px;
+  font-weight: 900;
+  margin-top: 2px;
+}
+
+.fskill-slot-sub {
+  font-size: 10px;
+  color: #cbd5e1;
+  margin-top: 2px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fskill-shop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.fskill-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fskill-cat-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #3b5280;
+  background: #162240;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+
+.fskill-cat-btn:hover {
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+.fskill-cat-btn.active {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  border-color: #fde047;
+  color: #ffffff;
 }
 
 .factory-banner {
@@ -6137,6 +6462,10 @@ html, body {
   margin-top: 6px;
   font-size: 10.5px;
   color: #94a3b8;
+}
+
+#common-skill-modal {
+  z-index: 95;
 }
 
 .common-skill-modal-card {

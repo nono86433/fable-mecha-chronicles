@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v6.1</strong>（2026-12-01） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v6.2</strong>（2026-12-01） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 A 路線全 25 話通關報告</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v6.1</span>
-      <div class="k-sub">2026-12-01 介面排版修正</div>
+      <span class="k-num" style="color: var(--gold-light);">v6.2</span>
+      <div class="k-sub">2026-12-01 外婆工廠雙分頁整合</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">15 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.1 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">16 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.2 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,36 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (15)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (16)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (7)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (8)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (9)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v6.2 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v6.2</span>
+          <span class="rel-name">外婆工廠升級為雙子分頁（系統 GRADE 提升 ＆ PP 技能研習）並修復技能研習點擊無反應問題</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-01</span>
+          <span class="tag-code">Tag: v6.2</span>
+          <button class="copy-btn" onclick="copyRollback('v6.2', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        修復 <code>v6.0</code> 技能研習彈窗因 <code>z-index: 50</code> 低於整備室（<code>z-index: 60</code>）導致點擊無畫面反應的嚴重遮擋問題，並依開發者建議將同為消耗共享 PP 的「系統 GRADE 提升」與「PP 技能研習」統一整合進【🏭 外婆工廠】雙子分頁，精簡整備室選單並大幅提升研習操作流暢度！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">雙分頁整合</span><div>於【🏭 外婆工廠】頂部新增雙子分頁切換列（<strong>🏭 系統 GRADE 提升</strong> ／ <strong>⭐ PP 技能研習</strong>）與共用共享 PP 顯示徽章；「PP 技能研習」採左右兩欄設計（左選駕駛員、右含固有特技、6 格技能槽位指定、分類篩選與 12 項共通技能即點習得／覆蓋取代），同時修正工廠橫幅下輪繼承 PP 比例為動態顯示（20%→50%→80%）。</div></li>
+        <li><span class="cat-badge cat-fix">直達＆防遮擋</span><div>將「🧑‍✈️ 駕駛員一覽」卡片上的「前往工廠研習技能」按鈕與 6 格技能槽全面改為<strong>一鍵跳轉至【外婆工廠 → PP 技能研習】並自動選中對應駕駛員與目標格位</strong>；同時將 <code>#common-skill-modal</code> 的 <code>z-index</code> 修正為 <code>95</code>，徹底根除圖層遮擋問題（經瀏覽器全流程實機驗證通過）。</div></li>
+      </ul>
+    </article>
 
     <!-- v6.1 -->
     <article class="release-card" data-type="patch">

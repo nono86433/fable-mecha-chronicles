@@ -10,6 +10,10 @@ window.SFTW.Game = {
   intermissionState: {
     tab: "mechs",
     codexSubTab: "mechs",
+    factorySubTab: "grades",
+    selectedSkillPilotId: "redhood",
+    selectedSkillSlotIdx: null,
+    skillCategoryFilter: "all",
     selectedMechId: "redhood",
     selectedStageId: 1
   },
@@ -3455,19 +3459,51 @@ window.SFTW.Game = {
         },
         onOpenCommonSkillShop: (uid, slotIdx = null) => {
           window.SFTW.AudioAdapter.playClick();
-          const handleBuy = (pilotId, skillId, replaceSlotIdx) => {
-            const res = window.SFTW.Campaign.buyCommonSkill(pilotId, skillId, replaceSlotIdx);
-            if (res && res.ok) {
-              window.SFTW.AudioAdapter.playLevelUp();
-              const repTxt = res.replacedSkill ? `（已覆蓋取代【${res.replacedSkill.name}】）` : "";
-              window.SFTW.Renderer.showSaveToast(`⭐ 已習得【${res.skill.icon} ${res.skill.name}】${repTxt}！剩餘 ${res.remainingPP.toLocaleString()} PP`);
-              this.renderIntermissionView();
-              window.SFTW.Renderer.openCommonSkillModal(pilotId, null, handleBuy);
-            } else if (res && res.reason) {
-              window.SFTW.Renderer.showSaveToast(`⚠️ ${res.reason}`);
-            }
-          };
-          window.SFTW.Renderer.openCommonSkillModal(uid, slotIdx, handleBuy);
+          this.intermissionState.tab = "factory";
+          this.intermissionState.factorySubTab = "skills";
+          if (uid) this.intermissionState.selectedSkillPilotId = uid;
+          this.intermissionState.selectedSkillSlotIdx = (slotIdx !== null && slotIdx !== undefined && !Number.isNaN(Number(slotIdx)))
+            ? Number(slotIdx)
+            : null;
+          this.renderIntermissionView();
+          if (window.SFTW.Renderer.els.intermissionContent) {
+            window.SFTW.Renderer.els.intermissionContent.scrollTop = 0;
+          }
+        },
+        onSelectFactorySubTab: (sub) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.factorySubTab = (sub === "skills") ? "skills" : "grades";
+          this.renderIntermissionView();
+        },
+        onSelectSkillPilot: (uid) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.selectedSkillPilotId = uid;
+          this.intermissionState.selectedSkillSlotIdx = null;
+          this.renderIntermissionView();
+        },
+        onSelectSkillSlot: (slotIdx) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.selectedSkillSlotIdx = Number(slotIdx);
+          this.renderIntermissionView();
+        },
+        onSelectSkillCategory: (cat) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.skillCategoryFilter = cat || "all";
+          this.renderIntermissionView();
+        },
+        onBuyCommonSkill: (pilotId, skillId, replaceSlotIdx) => {
+          const res = window.SFTW.Campaign.buyCommonSkill(pilotId, skillId, replaceSlotIdx);
+          if (res && res.ok) {
+            window.SFTW.AudioAdapter.playLevelUp();
+            const repTxt = res.replacedSkill ? `（已覆蓋取代【${res.replacedSkill.name}】）` : "";
+            window.SFTW.Renderer.showSaveToast(`⭐ 已習得【${res.skill.icon} ${res.skill.name}】${repTxt}！剩餘 ${res.remainingPP.toLocaleString()} PP`);
+            // 若還有下一個空槽則自動指向空槽，否則留在剛操作的槽位方便確認
+            const nextEmpty = Array.isArray(res.slots) ? res.slots.findIndex(s => !s) : -1;
+            this.intermissionState.selectedSkillSlotIdx = nextEmpty >= 0 ? nextEmpty : res.slotIndex;
+            this.renderIntermissionView();
+          } else if (res && res.reason) {
+            window.SFTW.Renderer.showSaveToast(`⚠️ ${res.reason}`);
+          }
         },
         onPurchaseFactoryGrade: (grade, choiceKey) => {
           const res = window.SFTW.Campaign.purchaseFactoryGrade(grade, choiceKey);
@@ -3498,7 +3534,13 @@ window.SFTW.Game = {
           }
         }
       },
-      this.intermissionState.codexSubTab
+      this.intermissionState.codexSubTab,
+      {
+        subTab: this.intermissionState.factorySubTab || "grades",
+        selectedPilotId: this.intermissionState.selectedSkillPilotId || "redhood",
+        selectedSlotIdx: this.intermissionState.selectedSkillSlotIdx,
+        categoryFilter: this.intermissionState.skillCategoryFilter || "all"
+      }
     );
   },
 

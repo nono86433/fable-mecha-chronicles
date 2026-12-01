@@ -2207,7 +2207,7 @@ window.SFTW.Renderer = {
   /**
    * 渲染整備階段（Intermission）：機體一覽 / 駕駛員一覽 / 機體＋武器改造 / 📖 敵我圖鑑（含收集達成率）
    */
-  renderIntermission(activeTab, selectedMechId, selectedStageId, handlers, codexSubTab = "mechs") {
+  renderIntermission(activeTab, selectedMechId, selectedStageId, handlers, codexSubTab = "mechs", factoryState = null) {
     if (window.SFTW.applyTestToolsVisibility) {
       window.SFTW.applyTestToolsVisibility();
     }
@@ -2357,15 +2357,248 @@ window.SFTW.Renderer = {
       return;
     }
 
-    // 分頁：🏭 外婆的秘密工廠（GRADE 1～4，第 1 輪每階 1/3 → 第 2 輪 2/3 → 第 3 輪 3/3 共 12/12 完全體！）
+    // 分頁：🏭 外婆的秘密工廠（雙子分頁：① 系統 GRADE 提升 1～4 ｜ ② ⭐ PP 技能研習，同消耗共享 PP）
     if (activeTab === "factory") {
-      const grades = window.SFTW.FactoryGrades || [];
+      const factorySubTab = (factoryState && factoryState.subTab === "skills") ? "skills" : "grades";
       const unlockedOptCnt = Campaign.getUnlockedFactoryOptionCount ? Campaign.getUnlockedFactoryOptionCount() : 0;
       const everUnlockedOptCnt = Campaign.getEverUnlockedFactoryOptions ? Campaign.getEverUnlockedFactoryOptions().size : unlockedOptCnt;
+      const commonSkillTotal = (window.SFTW.CommonSkillsOrder || Object.keys(window.SFTW.CommonSkills || {})).length;
+
+      const subTabsBarHtml = `
+        <div class="factory-subtabs-bar">
+          <div class="factory-subtabs" role="tablist" aria-label="外婆工廠功能分頁">
+            <button type="button" class="factory-subtab-btn ${factorySubTab === "grades" ? "active" : ""}" data-fsub="grades" role="tab" aria-selected="${factorySubTab === "grades"}">
+              <span>🏭 系統 GRADE 提升</span>
+              <span class="factory-subtab-meta">GRADE 1～4｜進度 ${everUnlockedOptCnt}/12</span>
+            </button>
+            <button type="button" class="factory-subtab-btn ${factorySubTab === "skills" ? "active" : ""}" data-fsub="skills" role="tab" aria-selected="${factorySubTab === "skills"}">
+              <span>⭐ PP 技能研習</span>
+              <span class="factory-subtab-meta">${commonSkillTotal} 種共通技能｜每人 6 格</span>
+            </button>
+          </div>
+          <div class="factory-pp-pill">🧪 目前共享 PP：<strong>${pp.toLocaleString()} PP</strong></div>
+        </div>
+      `;
+
+      const bindSubTabClicks = () => {
+        container.querySelectorAll(".factory-subtab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (handlers && handlers.onSelectFactorySubTab) {
+              handlers.onSelectFactorySubTab(btn.dataset.fsub);
+            }
+          });
+        });
+      };
+
+      // 子分頁 2：⭐ PP 技能研習（與系統 GRADE 共用共享 PP，內嵌左右兩欄直接購買／覆蓋取代）
+      if (factorySubTab === "skills") {
+        const activePilotId = (factoryState && factoryState.selectedPilotId && roster.includes(factoryState.selectedPilotId))
+          ? factoryState.selectedPilotId
+          : (roster[0] || "redhood");
+        const activeTpl = window.SFTW.getActiveTemplate(activePilotId);
+        const activeEff = Campaign.getEffectiveStats(activePilotId);
+        const activeSlots = Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(activePilotId) : [null, null, null, null, null, null];
+        const firstEmpty = activeSlots.findIndex(s => !s);
+        const rawSlotIdx = factoryState ? factoryState.selectedSlotIdx : null;
+        const selectedSlotIdx = (rawSlotIdx !== null && rawSlotIdx !== undefined && !Number.isNaN(Number(rawSlotIdx)) && Number(rawSlotIdx) >= 0 && Number(rawSlotIdx) < 6)
+          ? Number(rawSlotIdx)
+          : (firstEmpty >= 0 ? firstEmpty : 0);
+        const catFilter = (factoryState && factoryState.categoryFilter) || "all";
+
+        // 左欄：駕駛員清單
+        const pilotListHtml = roster.map(id => {
+          const t = window.SFTW.getActiveTemplate(id);
+          if (!t) return "";
+          const e = Campaign.getEffectiveStats(id);
+          const pSlots = Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(id) : [];
+          const eqCnt = pSlots.filter(Boolean).length;
+          const twinTag = t.transformPair ? ` <span class="fskill-twin-tag">🔄共用</span>` : "";
+          const aceTag = e.isAce ? ` <span class="fskill-ace-tag">👑</span>` : "";
+          return `
+            <button type="button" class="factory-pilot-btn ${id === activePilotId ? "active" : ""}" data-skill-pilot="${id}">
+              <div class="factory-pilot-thumb">${window.SFTW.getPilotSvg(t.spriteId)}</div>
+              <div class="factory-pilot-meta">
+                <div class="factory-pilot-name">${t.pilotName}${aceTag}${twinTag}</div>
+                <div class="factory-pilot-sub">Lv.${e.level}｜${t.mechName}</div>
+              </div>
+              <span class="factory-pilot-count ${eqCnt >= 6 ? "full" : (eqCnt > 0 ? "some" : "")}">${eqCnt}/6</span>
+            </button>
+          `;
+        }).join("");
+
+        // 右欄頂部：駕駛員資訊＋固有專屬特技
+        const personalSkill = activeEff.personalSkill || (window.SFTW.getPersonalSkill ? window.SFTW.getPersonalSkill(activePilotId) : null);
+        const pairPersonal = (activeTpl && activeTpl.transformPair && window.SFTW.getPersonalSkill)
+          ? window.SFTW.getPersonalSkill(activeTpl.transformPair)
+          : null;
+        const personalHtml = personalSkill ? `
+          <div class="pilot-personal-skill-box" style="margin-bottom:0;">
+            <div class="pilot-personal-skill-title">🌟 固有專屬特技（天生 1 格）：<strong>${personalSkill.icon} ${personalSkill.name}</strong></div>
+            <div class="pilot-personal-skill-desc">${personalSkill.desc}</div>
+            ${pairPersonal ? `<div class="pilot-personal-skill-pair">🔄 搭檔形態固有特技：<strong>${pairPersonal.icon} ${pairPersonal.name}</strong>（${pairPersonal.shortDesc}）</div>` : ""}
+          </div>
+        ` : "";
+
+        // 6 格共通技能槽選擇列
+        const slotBarHtml = activeSlots.map((sid, idx) => {
+          const sk = sid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(sid) : null;
+          const isTarget = idx === selectedSlotIdx;
+          return `
+            <button type="button" class="cs-modal-slot-btn ${sk ? "filled" : "empty"} ${isTarget ? "selected" : ""}" data-pick-slot="${idx}">
+              <div class="fskill-slot-top">第 ${idx + 1} 格${isTarget ? " ★" : ""}</div>
+              <div class="fskill-slot-title">${sk ? `${sk.icon} ${sk.name}` : "＋ 空槽位"}</div>
+              <div class="fskill-slot-sub">${sk ? sk.shortDesc : "點擊指定此格"}</div>
+            </button>
+          `;
+        }).join("");
+
+        const targetCurrentSid = activeSlots[selectedSlotIdx] || null;
+        const targetCurrentSk = targetCurrentSid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(targetCurrentSid) : null;
+        const actionHintHtml = targetCurrentSk
+          ? `<div class="cs-modal-warn">⚠️ 第 ${selectedSlotIdx + 1} 格目前已裝備【${targetCurrentSk.icon} ${targetCurrentSk.name}】：點擊下方新技能將消耗共享 PP <strong>直接覆蓋取代</strong>（原技能不可拆除、不退還 PP）。</div>`
+          : `<div class="cs-modal-hint">✅ 目前指定裝備至 <strong>第 ${selectedSlotIdx + 1} 格空槽</strong>（點上方任一格位可切換欲裝備或覆蓋的格位）。</div>`;
+
+        // 技能分類篩選
+        const order = window.SFTW.CommonSkillsOrder || Object.keys(window.SFTW.CommonSkills || {});
+        const catDefs = [
+          { key: "all", label: `全部 (${order.length})` },
+          { key: "eco", label: "💰 經濟／成長" },
+          { key: "offense", label: "⚔️ 進攻／機動" },
+          { key: "defense", label: "🛡️ 防禦／反擊" },
+          { key: "spirit", label: "✨ 精神／續航" }
+        ];
+        const catFilterHtml = catDefs.map(c => `
+          <button type="button" class="fskill-cat-btn ${catFilter === c.key ? "active" : ""}" data-skill-cat="${c.key}">${c.label}</button>
+        `).join("");
+
+        // 12 項共通技能購買卡片
+        const equippedSet = new Set(activeSlots.filter(Boolean));
+        const filteredOrder = catFilter === "all"
+          ? order
+          : order.filter(sid => window.SFTW.CommonSkills[sid] && window.SFTW.CommonSkills[sid].category === catFilter);
+
+        const skillCardsHtml = filteredOrder.map(sid => {
+          const sk = window.SFTW.CommonSkills[sid];
+          if (!sk) return "";
+          const already = equippedSet.has(sid);
+          const canAfford = pp >= sk.cost;
+          const disabled = already || !canAfford;
+          const btnLabel = already
+            ? "✅ 已裝備"
+            : (!canAfford
+              ? `🧪 PP 不足 (${sk.cost} PP)`
+              : (targetCurrentSk
+                ? `⚠️ 覆蓋第 ${selectedSlotIdx + 1} 格 (${sk.cost} PP)`
+                : `🛒 習得裝備 (${sk.cost} PP)`));
+          return `
+            <div class="skill-shop-card cat-${sk.category} ${already ? "owned" : ""}">
+              <div class="skill-shop-top">
+                <span class="skill-cat-pill">${sk.categoryLabel}</span>
+                <span class="skill-cost-pill">🧪 ${sk.cost} PP</span>
+              </div>
+              <div class="skill-shop-name">${sk.icon} ${sk.name}</div>
+              <div class="skill-shop-desc">${sk.desc}</div>
+              <button type="button" class="skill-buy-btn ${targetCurrentSk && !already ? "replace" : ""}" data-buy-skill="${sid}" ${disabled ? "disabled" : ""}>${btnLabel}</button>
+            </div>
+          `;
+        }).join("");
+
+        const twinShareBanner = (activeTpl && activeTpl.transformPair)
+          ? `<div class="fskill-twin-banner">🔄 糖果屋兄妹（漢賽爾／葛蕾特）共用同一組 6 格 PP 共通技能槽，任一方習得即雙形態同步生效！</div>`
+          : "";
+
+        container.innerHTML = `
+          <div class="factory-shell">
+            ${subTabsBarHtml}
+            <div class="factory-banner factory-skill-banner">
+              <div>
+                <div class="factory-banner-title">⭐ PP 共通技能研習（與系統 GRADE 共用共享 PP・每人 6 格・同機不可重複）</div>
+                <div class="factory-banner-sub">比照正統機器人大戰規則：共通技能裝上後<strong>不可拆除、不退還 PP</strong>，但可隨時選取任一已裝格位以新技能<strong>覆蓋取代</strong>；進入下一周目時共通技能將重置為空槽，改由滾雪球階梯繼承總 PP 重新配裝！</div>
+              </div>
+            </div>
+            <div class="factory-skill-layout">
+              <div class="factory-pilot-list">
+                <div class="inspect-section-title" style="margin-top:0;">選擇要研習技能的駕駛員</div>
+                ${pilotListHtml}
+              </div>
+              <div class="factory-skill-detail">
+                <div class="fskill-pilot-header">
+                  <div class="inspect-avatar pilot zoomable-thumb" data-zoom-title="${activeTpl ? activeTpl.pilotName : activePilotId}" data-zoom-src="${activeTpl ? window.SFTW.getPilotImagePath(activeTpl.spriteId) : ""}" title="點擊放大駕駛員立繪">
+                    ${activeTpl ? window.SFTW.getPilotSvg(activeTpl.spriteId) : ""}
+                    <span class="zoom-badge-corner">🔍</span>
+                  </div>
+                  <div class="fskill-pilot-header-info">
+                    <div class="fskill-pilot-header-name">
+                      ${activeTpl ? activeTpl.pilotName : activePilotId}
+                      <span class="fskill-pilot-lv">Lv.${activeEff.level}</span>
+                      ${activeEff.isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}
+                      <span class="fskill-slot-badge">已裝 ${activeSlots.filter(Boolean).length} / 6 格</span>
+                    </div>
+                    <div class="fskill-pilot-header-sub">搭乘機體：${activeTpl ? activeTpl.mechName : ""} ｜ 💀 擊破 ${activeEff.kills || 0} / ${activeEff.aceThreshold || 50} 台 ｜ 最大 SP ${activeEff.maxSp}</div>
+                    ${personalHtml}
+                  </div>
+                </div>
+                ${twinShareBanner}
+                <div class="inspect-section-title" style="margin:6px 0 6px;">📌 選擇欲裝備／覆蓋取代的共通技能槽（6 格）</div>
+                <div class="cs-modal-slots-row">${slotBarHtml}</div>
+                ${actionHintHtml}
+                <div class="fskill-shop-head">
+                  <div class="inspect-section-title" style="margin:0;">🛒 可研習共通技能清單</div>
+                  <div class="fskill-cat-bar">${catFilterHtml}</div>
+                </div>
+                <div class="skill-shop-grid">${skillCardsHtml}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        bindSubTabClicks();
+        container.querySelectorAll("[data-skill-pilot]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (handlers && handlers.onSelectSkillPilot) {
+              handlers.onSelectSkillPilot(btn.dataset.skillPilot);
+            }
+          });
+        });
+        container.querySelectorAll("[data-pick-slot]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (handlers && handlers.onSelectSkillSlot) {
+              handlers.onSelectSkillSlot(Number(btn.dataset.pickSlot));
+            }
+          });
+        });
+        container.querySelectorAll("[data-skill-cat]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (handlers && handlers.onSelectSkillCategory) {
+              handlers.onSelectSkillCategory(btn.dataset.skillCat);
+            }
+          });
+        });
+        container.querySelectorAll("[data-buy-skill]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (btn.disabled) return;
+            if (handlers && handlers.onBuyCommonSkill) {
+              handlers.onBuyCommonSkill(activePilotId, btn.dataset.buySkill, selectedSlotIdx);
+            }
+          });
+        });
+        container.querySelectorAll(".zoomable-thumb").forEach(el => {
+          el.addEventListener("click", () => {
+            window.SFTW.AudioAdapter.playClick();
+            this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+          });
+        });
+        return;
+      }
+
+      // 子分頁 1：🏭 系統 GRADE 提升（GRADE 1～4，第 1 輪每階 1/3 → 第 2 輪 2/3 → 第 3 輪 3/3 共 12/12 完全體！）
+      const grades = window.SFTW.FactoryGrades || [];
       const roundNum = (Campaign.data && Campaign.data.playthroughCount) || 1;
       const maxPerGrade = Campaign.getMaxFactoryChoicesPerGrade ? Campaign.getMaxFactoryChoicesPerGrade() : Math.min(3, roundNum);
-      const totalPpEarned = Campaign.getTotalPpEarned ? Campaign.getTotalPpEarned() : pp;
-      const nextCarryPP = Campaign.getNewGamePlusCarryPP ? Campaign.getNewGamePlusCarryPP() : Math.round(totalPpEarned * 0.20);
+      const runPpAvail = Campaign.getRunPpAvailable ? Campaign.getRunPpAvailable() : (Campaign.getTotalPpEarned ? Campaign.getTotalPpEarned() : pp);
+      const nextCarryRate = Campaign.getNewGamePlusCarryRateForNext ? Campaign.getNewGamePlusCarryRateForNext() : 0.20;
+      const nextCarryPct = Math.round(nextCarryRate * 100);
+      const nextCarryPP = Campaign.getNewGamePlusCarryPP ? Campaign.getNewGamePlusCarryPP() : Math.round(runPpAvail * nextCarryRate);
 
       const gradesHtml = grades.map(g => {
         const chosenList = Campaign.getFactoryGradeChoices ? Campaign.getFactoryGradeChoices(g.grade) : [];
@@ -2437,17 +2670,18 @@ window.SFTW.Renderer = {
 
       container.innerHTML = `
         <div class="factory-shell">
+          ${subTabsBarHtml}
           <div class="factory-banner">
             <div>
-              <div class="factory-banner-title">🏭 外婆的秘密工廠（第 ${roundNum} 周目・每階可啟用 ${maxPerGrade}/3 項・跨輪成就進度 ${everUnlockedOptCnt}/12 項）</div>
-              <div class="factory-banner-sub">第 1 周目每階 3 選 1；<strong>進入下一輪會完整保留已選項目且生效，並每輪多開放 1 格（第 2 輪 2/3、第 3 輪 3/3 全開達成【秘密工廠完全體】）</strong>，且通關後可繼承累計總 PP 的 <strong>20%</strong>（目前累計 ${totalPpEarned.toLocaleString()} PP → 下輪預計繼承 ${nextCarryPP.toLocaleString()} PP）！</div>
+              <div class="factory-banner-title">🏭 系統 GRADE 提升（第 ${roundNum} 周目・每階可啟用 ${maxPerGrade}/3 項・跨輪成就進度 ${everUnlockedOptCnt}/12 項）</div>
+              <div class="factory-banner-sub">第 1 周目每階 3 選 1；<strong>進入下一輪會完整保留已選項目且生效，並每輪多開放 1 格（第 2 輪 2/3、第 3 輪 3/3 全開達成【秘密工廠完全體】）</strong>，且下輪將依滾雪球階梯（2周目 20% → 3周目 50% → 4周目+ 80%）繼承本輪總可用 PP 的 <strong>${nextCarryPct}%</strong>（目前總可用 ${runPpAvail.toLocaleString()} PP → 下輪預計繼承 ${nextCarryPP.toLocaleString()} PP）！</div>
             </div>
-            <div class="factory-pp-pill">🧪 目前共享 PP：<strong>${pp.toLocaleString()} PP</strong></div>
           </div>
           ${gradesHtml}
         </div>
       `;
 
+      bindSubTabClicks();
       container.querySelectorAll(".factory-buy-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           if (btn.disabled) return;
@@ -2665,11 +2899,11 @@ window.SFTW.Renderer = {
             <div class="pilot-skills-section">
               <div class="pilot-skills-head">
                 <div class="inspect-section-title" style="margin:0;">⭐ 特殊技能欄位（固有 1 格 ＋ PP 共通 ${equippedCommonCount}/6 格）</div>
-                <button type="button" class="btn-open-skill-shop" data-skill-uid="${id}">🧪 PP 技能研習</button>
+                <button type="button" class="btn-open-skill-shop" data-skill-uid="${id}" title="前往外婆工廠【PP 技能研習】分頁為此駕駛員購買或覆蓋共通技能">🏭 前往工廠研習技能</button>
               </div>
               ${personalHtml}
               <div class="pilot-common-skills-grid">${commonSlotsHtml}</div>
-              <div class="pilot-common-skills-note">※ 共通技能裝上後不可拆除，但點擊已裝格位可花費 PP 以新技能覆蓋取代；跨周目重置。</div>
+              <div class="pilot-common-skills-note">※ 共通技能裝上後不可拆除；點擊任一技能格或上方按鈕可直達【🏭 外婆工廠 → PP 技能研習】進行習得或覆蓋取代（跨周目重置）。</div>
             </div>
             <div class="pilot-stats-section">
               <div class="inspect-section-title" style="margin:0 0 6px;">駕駛員六維屬性（上限 400）</div>
