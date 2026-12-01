@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v6.0</strong>（2026-12-01） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v6.1</strong>（2026-12-01） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 A 路線全 25 話通關報告</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v6.0</span>
-      <div class="k-sub">2026-12-01 角色特技＆PP共通技能大改版</div>
+      <span class="k-num" style="color: var(--gold-light);">v6.1</span>
+      <div class="k-sub">2026-12-01 介面排版修正</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">14 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.0 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">15 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v6.1 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,35 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (14)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (15)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (7)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (7)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (8)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v6.1 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v6.1</span>
+          <span class="rel-name">修正整備室「駕駛員一覽」六維屬性與精神力區塊重疊問題</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-01</span>
+          <span class="tag-code">Tag: v6.1</span>
+          <button class="copy-btn" onclick="copyRollback('v6.1', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        修正 <code>v6.0</code> 在駕駛員卡片新增第 6 個區塊「⭐ 特殊技能欄位」後，因 CSS Subgrid 仍維持 <code>grid-row: span 5</code> 導致六維屬性與精神力重疊的排版異常。
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-fix">排版修正</span><div>將 <code>www/css/style.css</code> 的 <code>.roster-card.pilot-card</code> 子網格列數由 <code>grid-row: span 5</code> 擴充為 <strong><code>grid-row: span 6</code></strong>，並統一 <code>.pilot-skills-section</code> 邊距，讓左右卡片的 6 個區塊（頭像簡介／經驗值／ACE／特殊技能／六維屬性／精神力）徹底分離且嚴格平行對齊。</div></li>
+      </ul>
+    </article>
 
     <!-- v6.0 -->
     <article class="release-card major" data-type="major">

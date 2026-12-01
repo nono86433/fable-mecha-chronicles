@@ -3519,6 +3519,11 @@ html, body {
   margin-top: auto;
   padding-top: 7px;
 }
+.roster-card.pilot-card .pilot-skills-section {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
 .pilot-stats-section,
 .pilot-spirits-section {
   display: flex;
@@ -3536,7 +3541,7 @@ html, body {
 @supports (grid-template-rows: subgrid) {
   .roster-card.pilot-card {
     display: grid;
-    grid-row: span 5;
+    grid-row: span 6;
     grid-template-rows: subgrid;
     row-gap: 10px;
     margin-bottom: 6px;
