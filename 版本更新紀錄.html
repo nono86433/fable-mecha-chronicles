@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v5.1</strong>（2026-12-01） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v5.2</strong>（2026-12-01） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 A 路線全 25 話通關報告</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v5.1</span>
-      <div class="k-sub">2026-12-01 微調更新</div>
+      <span class="k-num" style="color: var(--gold-light);">v5.2</span>
+      <div class="k-sub">2026-12-01 第 26 話平衡調校</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">12 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v5.1 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">13 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v5.2 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,38 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (12)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (13)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (6)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (6)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (7)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：真結局、賣火柴、15改、外婆、神匠）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v5.2 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v5.2</span>
+          <span class="rel-name">第 26 話真結局 BOSS 黃金平衡調校・我方階段增援防突襲修正・5 組種子實機 100% 通關驗證</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-01</span>
+          <span class="tag-code">Tag: v5.2</span>
+          <button class="copy-btn" onclick="copyRollback('v5.2', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        修正 <code>v5.1</code> 雙周目零作弊實機挑戰所發現的第 26 話兩項嚴重難度失衡（護衛 BOSS 三重連乘火力超標至 14,988 一擊秒殺 75 改主角、以及敵方階段增援原地突襲）；經 5 組隨機種子實機驗證，在兼顧「護衛 BOSS 無法雙發熱血輕易秒殺」與「史詩級張力（12～14 回合／3～4 損機／需重試與大量防禦精神）」下達成 100% 真結局通關與 43/43 全圖鑑解鎖！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-fix">火力修正</span><div>修正第 26 話第 2～4 波護衛 BOSS 的<strong>武器倍率 × 駕駛員倍率 × 幻火 Buff 三重連乘超標</strong>（<code>stage26.js</code>）：護衛對 75 改小紅帽單擊收斂至 <strong>2,551～4,330</strong>（徹底消除原 7,740～14,988 一擊秒殺現象，並讓暗影要塞不再比最終 BOSS 還痛），而<strong>賣火柴的小女孩 P1／P2（4,670／4,444，爆擊最高 6,509）</strong>穩居全場最高威脅。</div></li>
+        <li><span class="cat-badge cat-feat">耐打度維持</span><div>精準鎖定 15 位 BOSS 血量曲線：護衛 BOSS 維持 <strong>63,000～79,800 HP</strong>（雙發無爆擊熱血約 5.8 萬無法兩下秒殺，絕大多數護衛實戰需承受 3～5 次攻防）、賣火柴的小女孩 P1／P2 為 <strong>130,000／145,000 HP</strong>（共承受 15 次以上攻防與 12+ 次熱血／魂），確保絕無割草過易問題。</div></li>
+        <li><span class="cat-badge cat-fix">增援防突襲</span><div>修正 <code>game.js</code> 的 <code>checkReinforcements</code> 與第 26 話波次設定：第 2～4 波護衛（第 4／7／10 回合，或前波清空提前觸發）統一改為<strong>我方階段開始（<code>playerPhaseStart</code>）</strong>登場，徹底杜絕 <code>v5.1</code> 敵方階段剛召喚就立刻原地開火偷襲我方的不公平開局。</div></li>
+        <li><span class="cat-badge cat-feat">實機驗證</span><div>以真實二周目到達陣容執行 <strong>5 組隨機種子第 26 話實機挑戰</strong>（<code>20261201, 101, 202, 303, 404</code>）：通關率 <strong>5/5（100%，其中 3 場首通、2 場重試 1 次）</strong>、平均 <strong>13.2 回合</strong>、場均 <strong>3.4 損機</strong>、單關消耗 <strong>35～50 次防禦精神＋32～36 次攻擊精神</strong>；全數 5 場皆 100% 觸發 <strong>15/15 BOSS 登場、P1 首回合待機、P2 全補、4 人說得、50% 鎖血、非外婆鎖 1HP、外婆收尾、#16 隱藏成就與 43/43 全圖鑑</strong>。</div></li>
+      </ul>
+    </article>
 
     <!-- v5.1 -->
     <article class="release-card" data-type="patch">

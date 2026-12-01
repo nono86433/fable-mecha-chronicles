@@ -2640,8 +2640,8 @@ window.SFTW.Game = {
       let matched = false;
       if (triggerType === "playerPhaseStart" || triggerType === "enemyPhaseStart") {
         matched = reinf.turn === (ctx.turn || this.state.turn);
-        // 第 26 話護衛 BOSS 提前清光時，於敵方階段開頭自動提前召喚下一波（單次最多提前 1 波避免同回合堆疊）
-        if (!matched && triggerType === "enemyPhaseStart" && reinf.triggerOnNoEscorts && !earlyWaveTriggered) {
+        // 第 26 話護衛 BOSS 提前清光時，於下一次對應階段（我方階段開頭）自動提前召喚下一波（單次最多提前 1 波避免同回合堆疊）
+        if (!matched && reinf.triggerOnNoEscorts && !earlyWaveTriggered) {
           const hasAliveEscort = this.state.units.some(
             u => u.faction === "enemy" && u.hp > 0 && u.templateId !== "matchgirl_p1" && u.templateId !== "matchgirl_p2"
           );

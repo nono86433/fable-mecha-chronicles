@@ -77,13 +77,15 @@ window.SFTW.Stage26 = {
         isBoss: true,
         bossTier: "main",
         level: 36,
-        maxHp: 150000,
-        armor: 335,
-        mechAccuracy: 148,
-        mobility: 130,
+        maxHp: 130000,
+        armor: 325,
+        mechAccuracy: 136,
+        mobility: 122,
+        weaponPowerMult: 0.90,
+        pilotStatMult: 0.94,
         bounty: 120000,
         wakeUpTurn: 2,
-        specialDamageReductionPct: 0.15
+        specialDamageReductionPct: 0.12
       }
     },
     // 第 1 波（初始 3 位強化 BOSS：大野狼、邪惡繼母、黑魔女）
@@ -94,9 +96,9 @@ window.SFTW.Stage26 = {
       y: 7,
       customName: "大野狼・沃爾夫（幻火終極狼皇）",
       overrides: {
-        isBoss: true, bossTier: "sub", level: 34, maxHp: 82000, armor: 315, mechAccuracy: 138, mobility: 124,
-        weaponPowerMult: 1.55, pilotStatMult: 1.48, bounty: 32000,
-        initialBuff: { id: "match_flame_w1", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.10 }
+        isBoss: true, bossTier: "sub", level: 34, maxHp: 60000, armor: 305, mechAccuracy: 126, mobility: 114,
+        weaponPowerMult: 1.48, pilotStatMult: 1.40, bounty: 32000,
+        initialBuff: { id: "match_flame_w1", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.05 }
       }
     },
     {
@@ -106,9 +108,9 @@ window.SFTW.Stage26 = {
       y: 8,
       customName: "邪惡繼母・特蕾梅（幻火清算女爵）",
       overrides: {
-        isBoss: true, bossTier: "sub", level: 34, maxHp: 76000, armor: 305, mechAccuracy: 136, mobility: 126,
-        weaponPowerMult: 1.55, pilotStatMult: 1.48, bounty: 30000,
-        initialBuff: { id: "match_flame_w1", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.10 }
+        isBoss: true, bossTier: "sub", level: 34, maxHp: 60000, armor: 300, mechAccuracy: 126, mobility: 114,
+        weaponPowerMult: 1.24, pilotStatMult: 1.22, bounty: 30000,
+        initialBuff: { id: "match_flame_w1", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.05 }
       }
     },
     {
@@ -118,9 +120,9 @@ window.SFTW.Stage26 = {
       y: 8,
       customName: "黑魔女・梅菲絲（幻火夢魘魔導）",
       overrides: {
-        isBoss: true, bossTier: "sub", level: 34, maxHp: 78000, armor: 308, mechAccuracy: 138, mobility: 128,
-        weaponPowerMult: 1.55, pilotStatMult: 1.48, bounty: 30000,
-        initialBuff: { id: "match_flame_w1", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.10 }
+        isBoss: true, bossTier: "sub", level: 34, maxHp: 60000, armor: 302, mechAccuracy: 128, mobility: 116,
+        weaponPowerMult: 1.30, pilotStatMult: 1.28, bounty: 30000,
+        initialBuff: { id: "match_flame_w1", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.05 }
       }
     }
   ],
@@ -204,16 +206,16 @@ window.SFTW.Stage26 = {
       speaker: "系統提示",
       faction: "neutral",
       side: "none",
-      text: "🕯️【第 26 話真結局決戰開打！】賣火柴的小女孩（Phase 1）將於【第 2 回合】起主動行動；後續每 3 回合（或清光前波護衛 BOSS 時提前）將陸續召喚全童話歷代強化 BOSS！請保護小紅帽與外婆！"
+      text: "🕯️【第 26 話真結局決戰開打！】賣火柴的小女孩（Phase 1）將於【第 2 回合】起主動行動；後續每 3 回合於我方階段開始（或清光前波護衛 BOSS 時於下次我方階段提前）陸續召喚全童話歷代強化 BOSS！請保護小紅帽與外婆！"
     }
   ],
 
-  // 每 3 回合（T4 / T7 / T10，或場上護衛 BOSS 全滅提前觸發）召喚全遊戲其餘 10 位強化 BOSS ＋ P1 擊破原地轉化 P2 清純小女孩型態！
+  // 每 3 回合於我方階段開始（T4 / T7 / T10，或前波護衛清光時於下次我方階段提前登場，絕不偷襲！）召喚其餘 10 位強化 BOSS ＋ P1 擊破原地轉化 P2！
   reinforcements: [
-    // 第 2 波（第 4 回合敵方階段開始，或護衛清空提前觸發）：壞皇后、深海海巫、雲端巨人
+    // 第 2 波（第 4 回合我方階段開始，或護衛清空提前觸發）：壞皇后、深海海巫、雲端巨人
     {
       id: "s26_wave2_bosses",
-      trigger: "enemyPhaseStart",
+      trigger: "playerPhaseStart",
       turn: 4,
       triggerOnNoEscorts: true,
       faction: "enemy",
@@ -222,27 +224,27 @@ window.SFTW.Stage26 = {
           id: "u26_boss_evilqueen", templateId: "evilqueen", x: 3, y: 5,
           customName: "壞皇后・米勒（幻火魔鏡女帝）",
           overrides: {
-            isBoss: true, bossTier: "sub", level: 35, maxHp: 84000, armor: 315, mechAccuracy: 140, mobility: 126,
-            weaponPowerMult: 1.58, pilotStatMult: 1.50, bounty: 32000,
-            initialBuff: { id: "match_flame_w2", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.12 }
+            isBoss: true, bossTier: "sub", level: 35, maxHp: 62000, armor: 310, mechAccuracy: 128, mobility: 116,
+            weaponPowerMult: 1.12, pilotStatMult: 1.12, bounty: 32000,
+            initialBuff: { id: "match_flame_w2", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.05 }
           }
         },
         {
           id: "u26_boss_seawitch", templateId: "seawitch_boss", x: 13, y: 5,
           customName: "深海海巫・莫拉（幻火深淵女巫）",
           overrides: {
-            isBoss: true, bossTier: "sub", level: 35, maxHp: 82000, armor: 310, mechAccuracy: 140, mobility: 126,
-            weaponPowerMult: 1.58, pilotStatMult: 1.50, bounty: 32000,
-            initialBuff: { id: "match_flame_w2", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.12 }
+            isBoss: true, bossTier: "sub", level: 35, maxHp: 62000, armor: 308, mechAccuracy: 128, mobility: 116,
+            weaponPowerMult: 1.06, pilotStatMult: 1.08, bounty: 32000,
+            initialBuff: { id: "match_flame_w2", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.05 }
           }
         },
         {
           id: "u26_boss_giant", templateId: "cloud_giant", x: 8, y: 5,
           customName: "雲端巨人・泰坦（幻火雷霆魔神）",
           overrides: {
-            isBoss: true, bossTier: "sub", level: 35, maxHp: 92000, armor: 330, mechAccuracy: 136, mobility: 112,
-            weaponPowerMult: 1.55, pilotStatMult: 1.48, bounty: 34000,
-            initialBuff: { id: "match_flame_w2", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.12 }
+            isBoss: true, bossTier: "sub", level: 35, maxHp: 64000, armor: 320, mechAccuracy: 126, mobility: 110,
+            weaponPowerMult: 1.02, pilotStatMult: 1.04, bounty: 34000,
+            initialBuff: { id: "match_flame_w2", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.05 }
           }
         }
       ],
@@ -293,10 +295,10 @@ window.SFTW.Stage26 = {
       ]
     },
 
-    // 第 3 波（第 7 回合敵方階段開始，或護衛清空提前觸發）：糖果女巫、藍鬍子、冰雪女王
+    // 第 3 波（第 7 回合我方階段開始，或護衛清空提前觸發）：糖果女巫、藍鬍子、冰雪女王
     {
       id: "s26_wave3_bosses",
-      trigger: "enemyPhaseStart",
+      trigger: "playerPhaseStart",
       turn: 7,
       triggerOnNoEscorts: true,
       faction: "enemy",
@@ -305,27 +307,27 @@ window.SFTW.Stage26 = {
           id: "u26_boss_candy", templateId: "candy_witch", x: 2, y: 6,
           customName: "糖果女巫・焦糖魔女（幻火煉獄烘焙師）",
           overrides: {
-            isBoss: true, bossTier: "sub", level: 36, maxHp: 86000, armor: 318, mechAccuracy: 142, mobility: 124,
-            weaponPowerMult: 1.58, pilotStatMult: 1.50, bounty: 34000,
-            initialBuff: { id: "match_flame_w3", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.14 }
+            isBoss: true, bossTier: "sub", level: 36, maxHp: 65000, armor: 314, mechAccuracy: 130, mobility: 118,
+            weaponPowerMult: 1.00, pilotStatMult: 1.02, bounty: 34000,
+            initialBuff: { id: "match_flame_w3", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.05 }
           }
         },
         {
           id: "u26_boss_bluebeard", templateId: "bluebeard_boss", x: 14, y: 6,
           customName: "藍鬍子・布魯比爾德（幻火禁庫劍聖）",
           overrides: {
-            isBoss: true, bossTier: "sub", level: 36, maxHp: 88000, armor: 325, mechAccuracy: 142, mobility: 124,
-            weaponPowerMult: 1.58, pilotStatMult: 1.50, bounty: 34000,
-            initialBuff: { id: "match_flame_w3", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.14 }
+            isBoss: true, bossTier: "sub", level: 36, maxHp: 66000, armor: 318, mechAccuracy: 130, mobility: 118,
+            weaponPowerMult: 0.96, pilotStatMult: 1.00, bounty: 34000,
+            initialBuff: { id: "match_flame_w3", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.05 }
           }
         },
         {
           id: "u26_boss_icequeen", templateId: "icequeen_boss", x: 8, y: 4,
           customName: "冰雪女王・弗蘿絲特（幻火極寒女皇）",
           overrides: {
-            isBoss: true, bossTier: "sub", level: 36, maxHp: 90000, armor: 322, mechAccuracy: 144, mobility: 132,
-            weaponPowerMult: 1.58, pilotStatMult: 1.52, bounty: 36000,
-            initialBuff: { id: "match_flame_w3", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.14 }
+            isBoss: true, bossTier: "sub", level: 36, maxHp: 66000, armor: 316, mechAccuracy: 132, mobility: 122,
+            weaponPowerMult: 0.94, pilotStatMult: 0.98, bounty: 36000,
+            initialBuff: { id: "match_flame_w3", icon: "🕯️", label: "幻火強化（15改特化）", multiplier: 1.05 }
           }
         }
       ],
@@ -376,10 +378,10 @@ window.SFTW.Stage26 = {
       ]
     },
 
-    // 第 4 波（第 10 回合敵方階段開始，或護衛清空提前觸發）：黃金護城龍、無頭騎士、虎克船長、暗影格林 AI（全 13 BOSS 齊聚！）
+    // 第 4 波（第 10 回合我方階段開始，或護衛清空提前觸發）：黃金護城龍、無頭騎士、虎克船長、暗影格林 AI（全 13 BOSS 齊聚！）
     {
       id: "s26_wave4_bosses",
-      trigger: "enemyPhaseStart",
+      trigger: "playerPhaseStart",
       turn: 10,
       triggerOnNoEscorts: true,
       faction: "enemy",
@@ -388,36 +390,36 @@ window.SFTW.Stage26 = {
           id: "u26_boss_dragon", templateId: "dragon_boss", x: 3, y: 3,
           customName: "帝國黃金護城龍（幻火真龍霸主）",
           overrides: {
-            isBoss: true, bossTier: "sub", level: 37, maxHp: 98000, armor: 336, mechAccuracy: 144, mobility: 122,
-            weaponPowerMult: 1.60, pilotStatMult: 1.52, bounty: 38000,
-            initialBuff: { id: "match_flame_w4", icon: "🕯️", label: "終極幻火強化（15改特化）", multiplier: 1.15 }
+            isBoss: true, bossTier: "sub", level: 37, maxHp: 70000, armor: 326, mechAccuracy: 132, mobility: 118,
+            weaponPowerMult: 0.90, pilotStatMult: 0.94, bounty: 38000,
+            initialBuff: { id: "match_flame_w4", icon: "🕯️", label: "終極幻火強化（15改特化）", multiplier: 1.05 }
           }
         },
         {
           id: "u26_boss_headless", templateId: "headless_boss", x: 13, y: 3,
           customName: "無頭騎士・杜拉漢（幻火冥界魔將）",
           overrides: {
-            isBoss: true, bossTier: "sub", level: 37, maxHp: 96000, armor: 330, mechAccuracy: 146, mobility: 132,
-            weaponPowerMult: 1.60, pilotStatMult: 1.54, bounty: 38000,
-            initialBuff: { id: "match_flame_w4", icon: "🕯️", label: "終極幻火強化（15改特化）", multiplier: 1.15 }
+            isBoss: true, bossTier: "sub", level: 37, maxHp: 68000, armor: 322, mechAccuracy: 134, mobility: 122,
+            weaponPowerMult: 0.88, pilotStatMult: 0.92, bounty: 38000,
+            initialBuff: { id: "match_flame_w4", icon: "🕯️", label: "終極幻火強化（15改特化）", multiplier: 1.05 }
           }
         },
         {
           id: "u26_boss_hook", templateId: "hook_boss", x: 6, y: 4,
           customName: "虎克船長・鐵鉤（幻火幽靈提督）",
           overrides: {
-            isBoss: true, bossTier: "sub", level: 37, maxHp: 94000, armor: 326, mechAccuracy: 144, mobility: 128,
-            weaponPowerMult: 1.60, pilotStatMult: 1.52, bounty: 38000,
-            initialBuff: { id: "match_flame_w4", icon: "🕯️", label: "終極幻火強化（15改特化）", multiplier: 1.15 }
+            isBoss: true, bossTier: "sub", level: 37, maxHp: 68000, armor: 320, mechAccuracy: 132, mobility: 120,
+            weaponPowerMult: 0.86, pilotStatMult: 0.92, bounty: 38000,
+            initialBuff: { id: "match_flame_w4", icon: "🕯️", label: "終極幻火強化（15改特化）", multiplier: 1.05 }
           }
         },
         {
           id: "u26_boss_fortress", templateId: "dark_fortress_boss", x: 10, y: 4,
           customName: "暗影格林 AI（幻火終焉要塞）",
           overrides: {
-            isBoss: true, bossTier: "main", level: 37, maxHp: 112000, armor: 345, mechAccuracy: 146, mobility: 118,
-            weaponPowerMult: 1.55, pilotStatMult: 1.50, bounty: 45000,
-            initialBuff: { id: "match_flame_w4", icon: "🕯️", label: "終極幻火強化（15改特化）", multiplier: 1.15 }
+            isBoss: true, bossTier: "main", level: 37, maxHp: 76000, armor: 332, mechAccuracy: 134, mobility: 114,
+            weaponPowerMult: 0.78, pilotStatMult: 0.84, bounty: 45000,
+            initialBuff: { id: "match_flame_w4", icon: "🕯️", label: "終極幻火強化（15改特化）", multiplier: 1.05 }
           }
         }
       ],
@@ -494,12 +496,14 @@ window.SFTW.Stage26 = {
             isBoss: true,
             bossTier: "main",
             level: 38,
-            maxHp: 180000,
-            armor: 315,
-            mechAccuracy: 150,
-            mobility: 134,
+            maxHp: 145000,
+            armor: 310,
+            mechAccuracy: 138,
+            mobility: 124,
+            weaponPowerMult: 0.90,
+            pilotStatMult: 0.94,
             bounty: 150000,
-            specialDamageReductionPct: 0.12,
+            specialDamageReductionPct: 0.10,
             requirePersuadeCount: 4,
             halfHpTriggerRatio: 0.5,
             requireFinisherTemplateId: "grandma_ally"
