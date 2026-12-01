@@ -76,13 +76,13 @@
   .header-sub {
     color: var(--text-muted);
     font-size: 14.5px;
-    max-width: 800px;
+    max-width: none;
   }
 
   /* 快捷統計 KPI */
   .kpi-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 16px;
     margin-bottom: 28px;
   }
@@ -90,10 +90,11 @@
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 12px;
-    padding: 16px 20px;
+    padding: 16px 18px;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    gap: 6px;
     position: relative;
     transition: transform 0.2s, border-color 0.2s;
   }
@@ -101,23 +102,31 @@
     transform: translateY(-2px);
     border-color: #334155;
   }
+  .kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
   .kpi-card .k-num {
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 800;
-    margin-top: 4px;
+    line-height: 1.2;
+    white-space: nowrap;
   }
   .kpi-card .k-label {
     font-size: 13px;
     color: var(--text-muted);
     font-weight: 600;
+    white-space: nowrap;
   }
   .kpi-card .k-tag {
-    position: absolute;
-    top: 16px; right: 16px;
     font-size: 11px;
     padding: 2px 8px;
     border-radius: 6px;
     font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* 快速過濾器/標籤按鈕 */
@@ -215,6 +224,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .status-done {
     background: rgba(16, 185, 129, 0.15);
@@ -291,6 +302,8 @@
     font-weight: 700;
     padding: 3px 10px;
     border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* 近期待辦 Checklist */
@@ -334,6 +347,7 @@
     color: var(--cyan-light);
     text-decoration: none;
     font-weight: 700;
+    white-space: nowrap;
   }
   .nav-link:hover { text-decoration: underline; }
 </style>
@@ -348,31 +362,39 @@
     <h1>《童話機兵戰記》開發備忘錄與未來規劃</h1>
     <p class="header-sub">
       全面掌握核心機器人大戰系統落實現況、離線長線留存機制規劃、後續版本開發排程與歷次設計草案（原始討論與拍板草案皆完整保留供對照）。
-      <br>最後校準更新：<strong>2026-12-01（v6.1）</strong> ｜ 關聯文件：<a href="版本更新紀錄.html" class="nav-link">📜 版本更新紀錄（Changelog）</a> ｜ <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關報告（雙周目＆第 26 話）</a>
+      <br>最後校準更新：<strong>2026-12-01（v6.1）</strong> ｜ 關聯文件：<a href="版本更新紀錄.html" class="nav-link">📜 版本更新紀錄</a> ｜ <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關報告</a>
     </p>
   </header>
 
   <!-- 快速 KPI 統計 -->
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
-      <span class="k-label">核心系統已實裝</span>
+      <div class="kpi-head">
+        <span class="k-label">核心系統已實裝</span>
+        <span class="k-tag status-done">80% 完成</span>
+      </div>
       <span class="k-num" style="color: var(--green-light);">8 / 10 項</span>
-      <span class="k-tag status-done">80% 完成</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
-      <span class="k-label">部分實裝待擴展</span>
+      <div class="kpi-head">
+        <span class="k-label">部分實裝待擴展</span>
+        <span class="k-tag status-done">全數達標</span>
+      </div>
       <span class="k-num" style="color: var(--gold-light);">0 項</span>
-      <span class="k-tag status-done">PP技能與特技已全完工</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
-      <span class="k-label">後續核心待開發</span>
+      <div class="kpi-head">
+        <span class="k-label">後續核心待開發</span>
+        <span class="k-tag status-todo">換裝／氣力</span>
+      </div>
       <span class="k-num" style="color: var(--cyan-light);">2 項</span>
-      <span class="k-tag status-todo">換裝／氣力</span>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--purple);">
-      <span class="k-label">長線留存 5 大機制</span>
-      <span class="k-num" style="color: var(--purple-light);">1 完工 ＋ 2 大幅推進</span>
-      <span class="k-tag" style="background:rgba(139,92,246,0.15);color:var(--purple-light);">24零件/滾雪球NG+/第26話已上線</span>
+      <div class="kpi-head">
+        <span class="k-label">長線留存機制</span>
+        <span class="k-tag" style="background:rgba(139,92,246,0.15);color:var(--purple-light);">零件/NG+/26話</span>
+      </div>
+      <span class="k-num" style="color: var(--purple-light);">1 完工 ＋ 2 推進</span>
     </div>
   </div>
 
@@ -411,7 +433,7 @@
       <div>
         <div class="item-head">
           <span class="item-idx"># 02</span>
-          <span class="status-badge status-done">✅ 已實裝（24 種含資源神裝）</span>
+          <span class="status-badge status-done">✅ 已實裝（24 種）</span>
         </div>
         <div class="item-title">強化零件（晶片插槽）系統</div>
         <div class="item-desc">
@@ -496,7 +518,7 @@
       <div>
         <div class="item-head">
           <span class="item-idx"># 07</span>
-          <span class="status-badge status-done">✅ 已實裝（工廠＋12項共通技）</span>
+          <span class="status-badge status-done">✅ 已實裝（工廠＋共通技）</span>
         </div>
         <div class="item-title">PP 共通技能系統與工廠系統</div>
         <div class="item-desc">
@@ -547,7 +569,7 @@
       <div>
         <div class="item-head">
           <span class="item-idx"># 10</span>
-          <span class="status-badge status-done">✅ 已實裝（16 項新版）</span>
+          <span class="status-badge status-done">✅ 已實裝（16 項）</span>
         </div>
         <div class="item-title">多維成就與勳章系統</div>
         <div class="item-desc">
@@ -567,11 +589,11 @@
 
     <!-- R1 -->
     <div class="retention-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span class="retention-tag">每日循環 ＆ 簽到</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="retention-tag">每日循環</span>
         <span class="status-badge status-todo">⬜ 待開發</span>
       </div>
-      <h3 style="margin-top:10px;">📅 1. 每日限定特訓關卡 ＋ 7 日簽到</h3>
+      <h3 style="margin-top:10px;">📅 1. 每日特訓關卡 ＋ 7 日簽到</h3>
       <ul>
         <li><strong>免聯網日期輪替：</strong>依系統本地日期自動輪換「外婆的每日紅豆湯特訓」主題（週一金幣爆噴、週二 3 回合極速殲滅、週三雙 BOSS 車輪戰、週四無精神力硬核、週末全明星亂鬥）。</li>
         <li><strong>7 日簽到福利：</strong>每日首次通關領取高額改造金幣與限定晶片，連續簽到 7 天解鎖隱藏塗裝或特化武器。</li>
@@ -581,11 +603,11 @@
 
     <!-- R2 -->
     <div class="retention-card" style="border-left-color: var(--gold);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span class="retention-tag" style="background:rgba(245,158,11,0.15);color:var(--gold-light);border-color:rgba(245,158,11,0.3);">周回繼承 ＆ 高難度</span>
-        <span class="status-badge status-wip">🟡 NG+／15改／外婆完工・剩困難AI</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="retention-tag" style="background:rgba(245,158,11,0.15);color:var(--gold-light);border-color:rgba(245,158,11,0.3);">周回繼承</span>
+        <span class="status-badge status-wip">🟡 剩困難 AI</span>
       </div>
-      <h3 style="margin-top:10px;">🔁 2. 二週目繼承（New Game+）＋ 困難模式</h3>
+      <h3 style="margin-top:10px;">🔁 2. 多周目繼承（NG+）＋ 困難模式</h3>
       <ul>
         <li><strong>✅ 已實裝滾雪球階梯繼承＆階梯零件（v6.0）：</strong>資金與 PP 改採正統機戰滾雪球繼承上一輪總可用（<strong>2周目 20% → 3周目 50% → 4周目以上 80%</strong>）；強化零件攜帶上限每增一周目 +2 件（<strong>2 → 4 → 6 → 8 → 最高 10 件</strong>）；共通技能跨周目重置以便每輪自由重配，工廠效果與擊破數永久保留！</li>
         <li><strong>✅ 已實裝 15 改神匠＆強制雙線＆外婆入隊（v5.0～v5.1）：</strong>二周目開放 <strong>15 改（75 格，滿格覺醒神匠全武裝 +500）</strong>、強制選擇與首輪相反分支、第 25 話後<strong>外婆【紅豆湯武神】Lv.30 全滿改入隊</strong>；三周目起外婆固定第 8 話永久參戰、第 25 話改為寒冬幻火複製體！</li>
@@ -596,11 +618,11 @@
 
     <!-- R3 -->
     <div class="retention-card" style="border-left-color: var(--cyan);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span class="retention-tag" style="background:rgba(6,182,212,0.15);color:var(--cyan-light);border-color:rgba(6,182,212,0.3);">戰術挑戰 ＆ 隱藏結局</span>
-        <span class="status-badge status-wip">🟡 真結局第26話完工・剩SR熟練度</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="retention-tag" style="background:rgba(6,182,212,0.15);color:var(--cyan-light);border-color:rgba(6,182,212,0.3);">戰術＆結局</span>
+        <span class="status-badge status-wip">🟡 剩 SR 熟練度</span>
       </div>
-      <h3 style="margin-top:10px;">🏅 3. 每關 SR 熟練度挑戰 ＋ 真結局第 26 話</h3>
+      <h3 style="margin-top:10px;">🏅 3. 每關 SR 熟練度 ＋ 真結局第 26 話</h3>
       <ul>
         <li><strong>✅ 已實裝二周目真結局第 26 話（v5.0～v5.2）：</strong>《寒冬中不滅的微光！最後一根火柴》已完整上線並經 5 組種子實機 100% 平衡調校——含賣火柴的小女孩 P1/P2 雙型態、全 13 位歷代強化 BOSS 4 波登場、16 人專屬溫柔說得、50% 鎖血與外婆溫柔收尾、專屬隱藏成就 #16。</li>
         <li><strong>⬜ 每關 SR 熟練度指標（待開發）：</strong>後續可為前 25 話追加單關進階挑戰條件（如「3 回合清空前鋒」、「零損機」、「特定宿敵單挑」），累積 SR 點數給予額外資金／PP／稱號獎勵。</li>
@@ -610,11 +632,11 @@
 
     <!-- R4 -->
     <div class="retention-card" style="border-left-color: #ec4899;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span class="retention-tag" style="background:rgba(236,72,153,0.15);color:#f472b6;border-color:rgba(236,72,153,0.3);">無限爬塔 ＆ 輕肉鴿</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="retention-tag" style="background:rgba(236,72,153,0.15);color:#f472b6;border-color:rgba(236,72,153,0.3);">無限爬塔</span>
         <span class="status-badge status-todo">⬜ 待開發</span>
       </div>
-      <h3 style="margin-top:10px;">🗼 4. 外婆的試煉塔（輕度 Roguelike）</h3>
+      <h3 style="margin-top:10px;">🗼 4. 外婆的試煉塔（輕 Roguelike）</h3>
       <ul>
         <li><strong>無限層爬塔：</strong>通關主線後開啟，每層戰鬥結束後從 3 個隨機 Buff 選 1 個（如全隊移動 +1、擊墜回血 30%、每回合回 SP）。</li>
         <li><strong>隨機雙 BOSS：</strong>每 5 層隨機遭遇強化型雙 BOSS，記錄個人最高層數與通關配置。</li>
@@ -624,8 +646,8 @@
 
     <!-- R5 -->
     <div class="retention-card" style="border-left-color: var(--green);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span class="retention-tag" style="background:rgba(16,185,129,0.15);color:var(--green-light);border-color:rgba(16,185,129,0.3);">自由配裝 ＆ 黑科技</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="retention-tag" style="background:rgba(16,185,129,0.15);color:var(--green-light);border-color:rgba(16,185,129,0.3);">自由配裝</span>
         <span class="status-badge status-done">✅ 已實裝</span>
       </div>
       <h3 style="margin-top:10px;">🧩 5. 強化零件自由裝配體系</h3>
