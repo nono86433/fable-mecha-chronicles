@@ -1041,7 +1041,14 @@ window.SFTW.Renderer = {
       const roleBadge = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(unit.roleType) : "";
       this.els.summaryUnitName.textContent = `${unit.mechName}  ${roleBadge}`;
       const moveVal = window.SFTW.Grid.getEffectiveMove(unit);
-      this.els.summaryPilotName.textContent = `駕駛：${unit.pilotName} Lv.${unit.level || 1} ｜ 🦶 移動力 ${moveVal} 格`;
+      let killSuffix = "";
+      if (unit.faction === "player") {
+        const Camp = window.SFTW.Campaign;
+        const kCnt = (Camp && Camp.getPilotKills) ? Camp.getPilotKills(unit.templateId) : (unit.kills || 0);
+        const isAce = !!(Camp && Camp.isPilotAce ? Camp.isPilotAce(unit.templateId) : unit.isAce);
+        killSuffix = ` ｜ ${isAce ? "👑" : "💀"} ${kCnt} 殺`;
+      }
+      this.els.summaryPilotName.textContent = `駕駛：${unit.pilotName} Lv.${unit.level || 1} ｜ 🦶 移動力 ${moveVal} 格${killSuffix}`;
 
       const pillHtmls = [];
       if (unit.statDebuff) {
@@ -1935,8 +1942,8 @@ window.SFTW.Renderer = {
       // 左側永遠敵方，右側永遠我方
       this.els.combatLeftSprite.innerHTML = window.SFTW.getSpriteSvg(enemyUnit.spriteId);
       this.els.combatRightSprite.innerHTML = window.SFTW.getSpriteSvg(allyUnit.spriteId);
-      this.els.combatLeftName.textContent = `${enemyUnit.pilotName}（${enemyUnit.mechName}）`;
-      this.els.combatRightName.textContent = `${allyUnit.pilotName}（${allyUnit.mechName}）`;
+      this.els.combatLeftName.innerHTML = `<div class="combat-pilot-line">${enemyUnit.pilotName}</div><div class="combat-mech-line">${enemyUnit.mechName}</div>`;
+      this.els.combatRightName.innerHTML = `<div class="combat-pilot-line">${allyUnit.pilotName}</div><div class="combat-mech-line">${allyUnit.mechName}</div>`;
 
       const enemyBeforeHp = attackerIsPlayer ? defBeforeHp : enemyUnit.hp;
       const allyBeforeHp = attackerIsPlayer ? allyUnit.hp : defBeforeHp;
@@ -4657,32 +4664,46 @@ window.SFTW.Renderer = {
     this.els.sortieStageDesc.textContent = `請自行點選本關出擊機體，最多 ${maxDeploy} 機（🔒 強制出擊角色固定置頂）${guestNote}`;
     this.els.sortieCountPill.textContent = `已選 ${selectedSet.size} / ${maxDeploy} 機`;
 
-    this.els.sortieGrid.innerHTML = rosterIds.map(uid => {
+    const rowsHtml = rosterIds.map(uid => {
       const overrideKey = stage.unitOverrides && stage.unitOverrides[uid] && stage.unitOverrides[uid].forceTemplateKey;
       const tpl = window.SFTW.getActiveTemplate(uid, overrideKey || null);
       const eff = Campaign.getEffectiveStats(uid, overrideKey || null);
       const isForced = forced.has(uid);
       const isSelected = selectedSet.has(uid);
       const rBadge = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(tpl.roleType) : "";
-      const repairTag = tpl.canRepair ? `<span class="sortie-mini-tag repair">🔧 可修理 +${window.SFTW.getRepairAmount({ level: eff.level })} HP</span>` : "";
-      const transformTag = tpl.transformPair ? `<span class="sortie-mini-tag" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#fde68a;">🔄 戰場可變形雙形態</span>` : "";
+      const repairTag = tpl.canRepair ? ` <span class="srw-mini-tag">🔧修理</span>` : "";
+      const transformTag = tpl.transformPair ? ` <span class="srw-mini-tag gold">🔄變形</span>` : "";
+      const statusPill = isForced
+        ? `<span class="sortie-lock-pill">🔒 強制</span>`
+        : (isSelected ? `<span class="sortie-check-pill">✔ 出擊</span>` : `<span class="sortie-off-pill">待機</span>`);
 
       return `
-        <button type="button" class="sortie-unit-card ${isSelected ? "selected" : ""} ${isForced ? "forced" : ""}" data-uid="${uid}">
-          <div class="sortie-thumb">${window.SFTW.getSpriteSvg(tpl.spriteId)}</div>
-          <div class="sortie-meta">
-            <div class="sortie-name-row">
-              <span>${tpl.mechName}</span>
-              ${isForced ? `<span class="sortie-lock-pill">🔒 強制出擊</span>` : (isSelected ? `<span class="sortie-check-pill">✔ 出擊</span>` : `<span class="sortie-off-pill">待機</span>`)}
+        <button type="button" class="srw-row sortie-list-row ${isSelected ? "active" : ""} ${isForced ? "forced" : ""}" data-uid="${uid}">
+          <div class="srw-td col-main">
+            <div class="srw-unit-cell">
+              <div class="srw-mini-icon">${window.SFTW.getSpriteSvg(tpl.spriteId)}</div>
+              <div class="srw-unit-texts">
+                <div class="srw-main-name">${tpl.mechName}${repairTag}${transformTag}</div>
+                <div class="srw-sub-name">${tpl.pilotName} Lv.${eff.level} ｜ ${rBadge} ｜ HP ${eff.maxHp}</div>
+              </div>
             </div>
-            <div class="sortie-pilot-row">${tpl.pilotName} Lv.${eff.level} ｜ <span class="role-type-badge ${tpl.roleType || "balanced"}">${rBadge}</span></div>
-            <div class="sortie-stat-row">HP ${eff.maxHp} ｜ 裝甲 ${eff.armor} ｜ 運動 ${eff.mobility} ｜ 移動 ${eff.move} ${repairTag}${transformTag}</div>
           </div>
+          <div class="srw-td col-num">${statusPill}</div>
         </button>
       `;
     }).join("");
 
-    this.els.sortieGrid.querySelectorAll(".sortie-unit-card").forEach(btn => {
+    this.els.sortieGrid.innerHTML = `
+      <div class="srw-table srw-table-sortie">
+        <div class="srw-thead">
+          <div class="srw-th col-main">出擊機體（點選切換）</div>
+          <div class="srw-th col-num">狀態</div>
+        </div>
+        <div class="srw-tbody">${rowsHtml}</div>
+      </div>
+    `;
+
+    this.els.sortieGrid.querySelectorAll(".sortie-list-row").forEach(btn => {
       btn.addEventListener("click", () => {
         if (onToggleUnit) onToggleUnit(btn.dataset.uid);
       });

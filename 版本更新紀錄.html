@@ -317,7 +317,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v8.6</strong>（2026-12-03） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v8.7</strong>（2026-12-03） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
     </p>
@@ -326,13 +326,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v8.6</span>
-      <div class="k-sub">2026-12-03 格納室與戰場返回主畫面鈕、豬三弟平衡修正與通關結算精簡</div>
+      <span class="k-num" style="color: var(--gold-light);">v8.7</span>
+      <div class="k-sub">2026-12-03 出擊編成單欄選單、戰場即時擊破數與戰鬥演出雙行完整名稱</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">34 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.6 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">35 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.7 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -349,14 +349,37 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (34)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (35)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (9)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (25)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (26)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v8.7 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v8.7</span>
+          <span class="rel-name">🚀 出擊編成單欄精簡選單化、戰場機體卡即時顯示擊破數、戰鬥演出雙行完整名稱防截斷</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-03</span>
+          <span class="tag-code">Tag: v8.7</span>
+          <button class="copy-btn" onclick="copyRollback('v8.7', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        進一步打磨手機直版與實戰資訊易讀性：將「出擊編成」比照格納室升級為單欄選單式清單杜絕超框斷行；戰場點擊我方機體直接顯示即時擊破數（含 ACE 皇冠狀態）；戰鬥演出改為「上行駕駛員／下行機體名」雙行排版，長名稱 100% 完整呈現！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">出擊編成單欄選單化</span><div>將 <code>renderSortieModal()</code> 全面改為 <code>.srw-table-sortie</code> 單欄精簡清單列（小圖示＋機體／駕駛員／定位／HP＋右側強制／出擊／待機膠囊），手機直版與電腦版皆零擠壓、零超框。</div></li>
+        <li><span class="cat-badge cat-feat">戰場機體卡顯示擊破數</span><div>於戰場 <code>#selected-summary</code> 我方機體列直接加上 <code>｜ 💀 X 殺</code>（已覺醒 ACE 顯示 <code>｜ 👑 X 殺</code>），免點「查看」即可即時掌握王牌進度。</div></li>
+        <li><span class="cat-badge cat-fix">戰鬥演出雙行完整名稱</span><div>將 <code>#combat-left-name</code> 與 <code>#combat-right-name</code> 改為「駕駛員名（亮白）／機體名（水藍）」雙行顯示並移除單行截斷，徹底消除長名稱變成 <code>...</code> 的問題。</div></li>
+      </ul>
+    </article>
 
     <!-- v8.6 -->
     <article class="release-card" data-type="patch">

@@ -8436,10 +8436,25 @@ html, body, #app {
 
   .combat-name {
     font-size: 11.5px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
     max-width: 100% !important;
+    line-height: 1.28 !important;
+    word-break: break-word !important;
+  }
+
+  .combat-pilot-line {
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    color: #f8fafc !important;
+  }
+
+  .combat-mech-line {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    color: #93c5fd !important;
+    margin-top: 1px !important;
   }
 
   .combat-quote-box {
@@ -8776,8 +8791,9 @@ html, body, #app {
   }
 
   .sortie-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
+    display: block !important;
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
   }
 
   .route-choice-grid,
@@ -9766,4 +9782,29 @@ html, body, #app {
 
 .srw-pc-tot {
   color: #cbd5e1;
+}
+
+/* 出擊編成經典單欄選單列與戰鬥演出雙行機體／駕駛名稱 */
+.sortie-grid {
+  display: block !important;
+}
+
+.srw-table-sortie .srw-thead,
+.srw-table-sortie .srw-row {
+  grid-template-columns: minmax(0, 1fr) 74px;
+}
+
+.combat-pilot-line {
+  font-size: 13px;
+  font-weight: 900;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.combat-mech-line {
+  font-size: 11px;
+  font-weight: 700;
+  color: #93c5fd;
+  line-height: 1.25;
+  margin-top: 2px;
 }
