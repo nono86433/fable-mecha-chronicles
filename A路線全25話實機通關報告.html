@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>《童話機兵戰記》v5.1 雙周目（一周目 A 線 → 二周目強制 B 線 → 第 26 話真結局）實機通關與異常診斷報告</title>
+<title>《童話機兵戰記》實機體驗與通關診斷報告（主線雙周目全 26 話 ／ 🗼 外婆的試煉塔 v7.0）</title>
 <style>
   :root {
     --bg: #0b1020; --panel: #131b31; --panel2: #192340;
@@ -156,6 +156,119 @@
     border-color: transparent; box-shadow: 0 0 12px rgba(245,158,11,0.4);
   }
 
+
+  /* 雙模式分頁切換列（主線關卡 vs 外婆的試煉塔） */
+  .mode-tab-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 16px;
+    padding: 10px;
+    position: sticky;
+    top: 10px;
+    z-index: 40;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  }
+  @media (max-width: 720px) {
+    .mode-tab-bar { grid-template-columns: 1fr; position: static; }
+  }
+  .mode-tab-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 13px 18px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(148, 163, 184, 0.25);
+    background: rgba(19, 27, 49, 0.8);
+    color: #cbd5e1;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+    font-family: inherit;
+  }
+  .mode-tab-btn:hover {
+    border-color: rgba(251, 191, 36, 0.65);
+    background: rgba(30, 41, 82, 0.9);
+    color: #fff;
+  }
+  .mode-tab-btn.active.tab-main {
+    background: linear-gradient(135deg, rgba(217, 119, 6, 0.34), rgba(30, 58, 138, 0.55));
+    border-color: #fbbf24;
+    color: #fff;
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.28);
+  }
+  .mode-tab-btn.active.tab-tower {
+    background: linear-gradient(135deg, rgba(157, 23, 77, 0.42), rgba(107, 33, 168, 0.52));
+    border-color: #f472b6;
+    color: #fff;
+    box-shadow: 0 0 20px rgba(244, 114, 182, 0.32);
+  }
+  .mode-tab-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16.5px;
+    font-weight: 900;
+  }
+  .mode-tab-sub {
+    font-size: 12.2px;
+    color: #94a3b8;
+  }
+  .mode-tab-btn.active .mode-tab-sub { color: #e2e8f0; }
+  .tab-new-pill {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ec4899, #a855f7);
+    color: #fff;
+  }
+  .report-pane.hidden-pane { display: none; }
+  .hero.tower-hero {
+    border-color: rgba(244, 114, 182, 0.58);
+    background: linear-gradient(135deg, rgba(80, 7, 36, 0.85), rgba(30, 27, 75, 0.95) 55%, rgba(15, 23, 42, 0.96));
+  }
+  .hero-badge.tower-badge {
+    background: rgba(236, 72, 153, 0.2);
+    color: #fbcfe8;
+    border-color: rgba(244, 114, 182, 0.62);
+  }
+  .mini-pill.pink {
+    background: rgba(236, 72, 153, 0.18);
+    color: #fbcfe8;
+    border-color: rgba(244, 114, 182, 0.45);
+  }
+  .mini-pill.purple {
+    background: rgba(168, 85, 247, 0.18);
+    color: #e9d5ff;
+    border-color: rgba(192, 132, 252, 0.45);
+  }
+  .mini-pill.red {
+    background: rgba(244, 63, 94, 0.18);
+    color: #fecdd3;
+    border-color: rgba(251, 113, 133, 0.48);
+  }
+  .heal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .heal-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .heal-card .h-title { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  .heal-card .h-val { font-size: 20px; font-weight: 900; color: var(--green); margin: 4px 0; }
+  .heal-card .h-sub { font-size: 12px; color: #cbd5e1; }
+
 </style>
 </head>
 <body>
@@ -167,7 +280,7 @@
       <strong style="color:var(--gold,#fbbf24);font-size:14px;">🗂️ 實機通關報告分類歸檔庫（依版本演進分四期統一版型）</strong>
       <div class="archive-head-right">
         <span>點擊任一版本即可切換檢視歷史完整報告</span>
-        <a href="版本更新紀錄.html" class="archive-changelog-link">📜 版本更新紀錄（v5.1）</a>
+        <a href="版本更新紀錄.html" class="archive-changelog-link">📜 版本更新紀錄（v7.1）</a>
       </div>
     </div>
     <div class="archive-groups">
@@ -194,12 +307,748 @@
       <div class="arch-group ag-latest">
         <div class="arch-title" style="color:#fde68a;">🕯️ 第四期｜雙周目＆第 26 話真結局（最新）</div>
         <div class="arch-links">
-          <a href="A路線全25話實機通關報告.html" class="v-chip active">📍 本頁：🔥 v5.1 雙周目實測＆26話異常診斷（156/126回合）</a>
+          <a href="A路線全25話實機通關報告.html" class="v-chip active">📍 本頁：雙分頁整合報告（📖 主線全 26 話 ＋ 🗼 試煉塔 v7.0 體驗診斷）</a>
         </div>
       </div>
     </div>
   </nav>
 
+  <!-- ==================== 🔀 雙模式體驗報告切換分頁 ==================== -->
+  <div class="mode-tab-bar" role="tablist" aria-label="實機體驗報告分頁切換">
+    <button type="button" class="mode-tab-btn tab-main" id="btn-tab-main" data-report-tab="main" role="tab" aria-selected="false">
+      <span class="mode-tab-title">📖 主線關卡通關報告（雙周目全 26 話）</span>
+      <span class="mode-tab-sub">一周目 A 路線（156回） → 二周目強制 B 路線（126回） → 第 26 話真結局診斷</span>
+    </button>
+    <button type="button" class="mode-tab-btn tab-tower active" id="btn-tab-tower" data-report-tab="tower" role="tab" aria-selected="true">
+      <span class="mode-tab-title">🗼 外婆的試煉塔體驗報告 <span class="tab-new-pill">v7.0 NEW</span></span>
+      <span class="mode-tab-sub">完全體 8 機實機模擬・精神／補血／BUFF 明細・第 1 波偏弱成因與優化建議</span>
+    </button>
+  </div>
+
+
+  <!-- ==================== 🗼 分頁二：外婆的試煉塔體驗報告 ==================== -->
+  <div id="pane-tower" class="report-pane">
+    <section class="hero tower-hero">
+      <span class="hero-badge tower-badge">🗼 v7.0 外婆的試煉塔｜完全體 8 機實機模擬體驗報告 ＆ 第 1 波偏弱深度診斷</span>
+      <h1>《童話機兵戰記》v7.0 外婆的試煉塔實機體驗與平衡優化建議報告</h1>
+      <p class="hero-sub">
+        以 100% 真實遊戲引擎（完全體沙盒整備室：15 改神匠 75/75、Lv.30、六維 400、50 殺 ACE、24 零件×2、工廠 12/12、30,000 PP 預算）編成 <strong>8 機實戰陣容</strong>，進行 <strong>3 組種子</strong>連續實機挑戰（主實測種子 <code>20261202</code>），完整記錄選機配裝、精神力消耗、補血次數、BUFF 歷程與波次表現，並精準揪出「<strong>為何第 1 波體感太弱</strong>」的真實程式 Bug 與數值成因！
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k-label">主實測突破層數（3 組種子區間）</div>
+          <div class="k-val" style="color:#f472b6;">突破 12 波</div>
+          <div class="k-sub">止步第 13 波（3 種子介於 12～14 波｜總 19 回）</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">出擊編制＆整備花費</div>
+          <div class="k-val">8 機完全體</div>
+          <div class="k-sub">已耗 17,350 / 30,000 PP（全員 6 格共通技＋雙零件）</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">精神力使用總計（主實測）</div>
+          <div class="k-val" style="color:var(--purple);">43 次</div>
+          <div class="k-sub">累計消耗 1,041 SP（3 種子 43～80 次）</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">體力回復全統計（主實測）</div>
+          <div class="k-val" style="color:var(--green);">主動 6 次</div>
+          <div class="k-sub">修理 2 ＋ 信賴 4 ＋ 自動回血 6 次（共 +20,645 HP）</div>
+        </div>
+        <div class="kpi kpi-alert">
+          <div class="k-label">核心體驗診斷（證實開發者體感）</div>
+          <div class="k-val">🚨 前 7 波過弱・後斷崖</div>
+          <div class="k-sub">抓出敵軍被誤覆蓋成 Lv.1/2 Bug ＋ 命中僅 10%！</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心體驗結論 -->
+    <div class="verdict-banner">
+      <h3>🚨 實機體驗核心結論：完全證實「第 1～7 波敵軍嚴重過弱」，並揪出 1 項重大等級 Bug ＋ 2 項曲線失衡！</h3>
+      <p>
+        1. <strong>【實機 Bug】試煉塔敵軍等級被意外覆蓋回 <code>Lv.1 / Lv.2</code></strong>：<code>units.js</code> 第 2109 行主線等級曲線未排除試煉塔，且 <code>_stageId: "tower"</code> 經 <code>normalizeStageId("tower")</code> 轉成 <code>1</code>，導致所有第 1 波起的敵方小兵全被強行覆蓋為 <strong>Lv.1</strong>、BOSS 全被覆蓋為 <strong>Lv.2</strong>（完全無視 <code>tower.js</code> 原設的 Lv.30+）！<br>
+        2. <strong>【開局基準過低】前 8 波全部 1 回合 0 損機速清，完全沒有 Lv.30 完全體對決感</strong>：我方 15 改＋六維 400 紅帽一擊就砍 <strong>19,962（100% 命中）</strong>、全隊均傷 <strong>24,375</strong>；但第 1 波 BOSS 僅 <strong>48,000 HP</strong>、命中屬性 235 打我方直接壓在 <strong>10% 命中地板</strong>，小兵打外婆甚至只有 <strong>50 傷害</strong>！導致前 7 波完全沒扣血、修理機零工作量，純點滑鼠浪費時間。<br>
+        3. <strong>【後期二次方暴衝斷崖】第 11～13 波突然單擊飆破 10,600 秒殺全滅</strong>：<code>tower.js</code> 讓 <code>weaponPowerMult</code> 與 <code>pilotAtk</code> <strong>雙雙乘上 <code>atkMult</code></strong> 形成二次方暴衝，造成「前 8 波 0 受傷 → 第 11～13 波突然一擊秒殺滿血 15 改神匠」的極端體感落差（3 組種子全卡死在 12～14 波）。
+      </p>
+    </div>
+
+    <!-- 一、選擇的 8 台機體與完整配裝 -->
+    <h2 class="section-title">🤖 一、本輪出擊 8 機陣容與完全體沙盒配置（共耗 17,350 / 30,000 PP）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>駕駛員 ／ 機體（15 改神匠 75/75・Lv.30・六維 400）</th>
+            <th>戰術定位</th>
+            <th>開局實戰數值</th>
+            <th>自選 6 選 1 BONUS</th>
+            <th>強化零件（2 格）</th>
+            <th>PP 共通技能（6 格）</th>
+            <th>持有精神力（6 格）</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+  <tr>
+    <td><strong>#1 小紅帽</strong><br><span class="muted">紅帽二號機 RED-02・赤紅獵手</span></td>
+    <td><span class="mini-pill pink">主攻核心・雙斧連斬</span></td>
+    <td>HP <strong>9,600</strong> ｜ 裝甲 <strong>416</strong><br><span class="muted">運動 165 ｜ 移動 6 ｜ SP 152</span></td>
+    <td><span class="mini-pill gold">爆擊率 +10%</span></td>
+    <td><span class="mini-pill fac">👑百年大鍋皇宗師印</span> <span class="mini-pill fac">🔥無頭騎士煉獄核心</span></td>
+    <td><span class="mini-pill purple">⚔️破甲打擊</span> <span class="mini-pill purple">🛡️堅壁防護</span> <span class="mini-pill purple">↩️反擊專家</span> <span class="mini-pill purple">👁️見切</span> <span class="mini-pill purple">✨集中力</span> <span class="mini-pill purple">🔥底力</span></td>
+    <td><span class="muted">🔥熱血、👁️集中、⚡加速、💨必閃、🍀幸運、🌟魂</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>#2 外婆・格林老奶奶</strong><br><span class="muted">紅豆湯武神・百年大鍋皇（外婆親駕）</span></td>
+    <td><span class="mini-pill pink">宗師主坦・自回 HP/SP</span></td>
+    <td>HP <strong>10,600</strong> ｜ 裝甲 <strong>479</strong><br><span class="muted">運動 163 ｜ 移動 6 ｜ SP 187</span></td>
+    <td><span class="mini-pill gold">裝甲 +10%</span></td>
+    <td><span class="mini-pill fac">👑百年大鍋皇宗師印</span> <span class="mini-pill fac">❄️極冰光束塗層</span></td>
+    <td><span class="mini-pill purple">⚔️破甲打擊</span> <span class="mini-pill purple">🛡️堅壁防護</span> <span class="mini-pill purple">↩️反擊專家</span> <span class="mini-pill purple">✨集中力</span> <span class="mini-pill purple">🔥底力</span> <span class="mini-pill purple">🔋SP 上限提升</span></td>
+    <td><span class="muted">🔥熱血、🛡️鐵壁、🎯必中、✨祝福、💖大根性、🌟魂</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>#3 睡美人・奧蘿拉</strong><br><span class="muted">極致賴床號 BED-FORTRESS</span></td>
+    <td><span class="mini-pill pink">重裝要塞・未動回 SP</span></td>
+    <td>HP <strong>8,400</strong> ｜ 裝甲 <strong>440</strong><br><span class="muted">運動 133 ｜ 移動 4 ｜ SP 167</span></td>
+    <td><span class="mini-pill gold">裝甲 +10%</span></td>
+    <td><span class="mini-pill fac">❄️極冰光束塗層</span> <span class="mini-pill fac">🍪糖分自動補給爐</span></td>
+    <td><span class="mini-pill purple">🛡️堅壁防護</span> <span class="mini-pill purple">↩️反擊專家</span> <span class="mini-pill purple">⚔️破甲打擊</span> <span class="mini-pill purple">🔥底力</span> <span class="mini-pill purple">✨集中力</span> <span class="mini-pill purple">🔋SP 上限提升</span></td>
+    <td><span class="muted">🎯必中、💚毅力、⚡加速、🛡️鐵壁、🔭狙擊、🔥熱血</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>#4 灰姑娘・辛德瑞拉</strong><br><span class="muted">南瓜變形機 PUMPKIN-MK2</span></td>
+    <td><span class="mini-pill pink">殘影閃避・高機動輸出</span></td>
+    <td>HP <strong>6,600</strong> ｜ 裝甲 <strong>326</strong><br><span class="muted">運動 190 ｜ 移動 6 ｜ SP 150</span></td>
+    <td><span class="mini-pill gold">運動性 +10%</span></td>
+    <td><span class="mini-pill fac">🔥無頭騎士煉獄核心</span> <span class="mini-pill fac">🐉龍鱗戰魂徽章</span></td>
+    <td><span class="mini-pill purple">👁️見切</span> <span class="mini-pill purple">⚔️破甲打擊</span> <span class="mini-pill purple">↩️反擊專家</span> <span class="mini-pill purple">⚡衝刺</span> <span class="mini-pill purple">✨集中力</span> <span class="mini-pill purple">🔥底力</span></td>
+    <td><span class="muted">💨必閃、⚡加速、👁️集中、🔥熱血、🍀幸運、🌟魂</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>#5 豬三弟・布里克</strong><br><span class="muted">鋼筋水泥魔神・磚屋王</span></td>
+    <td><span class="mini-pill pink">鋼筋重砲・減傷反擊坦</span></td>
+    <td>HP <strong>8,700</strong> ｜ 裝甲 <strong>495</strong><br><span class="muted">運動 131 ｜ 移動 4 ｜ SP 169</span></td>
+    <td><span class="mini-pill gold">裝甲 +10%</span></td>
+    <td><span class="mini-pill fac">💎七矮人紅晶裝甲</span> <span class="mini-pill fac">🍪糖分自動補給爐</span></td>
+    <td><span class="mini-pill purple">🛡️堅壁防護</span> <span class="mini-pill purple">↩️反擊專家</span> <span class="mini-pill purple">⚔️破甲打擊</span> <span class="mini-pill purple">🔥底力</span> <span class="mini-pill purple">✨集中力</span> <span class="mini-pill purple">🔋SP 上限提升</span></td>
+    <td><span class="muted">🛡️鐵壁、💚毅力、🎯必中、🔥熱血、⚡加速、💖大根性</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>#6 白雪公主・史諾</strong><br><span class="muted">魔鏡白雪號 SNOW-MIRROR</span></td>
+    <td><span class="mini-pill pink">極光遠程・打帶跑狙擊</span></td>
+    <td>HP <strong>7,400</strong> ｜ 裝甲 <strong>360</strong><br><span class="muted">運動 155 ｜ 移動 5 ｜ SP 164</span></td>
+    <td><span class="mini-pill gold">攻擊距離 +1 格</span></td>
+    <td><span class="mini-pill fac">🐉龍鱗戰魂徽章</span> <span class="mini-pill fac">🔭黃金狙擊鏡</span></td>
+    <td><span class="mini-pill purple">⚔️破甲打擊</span> <span class="mini-pill purple">🏃打帶跑</span> <span class="mini-pill purple">👁️見切</span> <span class="mini-pill purple">✨集中力</span> <span class="mini-pill purple">🔋SP 上限提升</span> <span class="mini-pill purple">🛡️堅壁防護</span></td>
+    <td><span class="muted">🎯必中、🛡️鐵壁、🤝信賴、🔭狙擊、🔥熱血、🍀幸運</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>#7 皮諾丘</strong><br><span class="muted">誠實木偶號</span></td>
+    <td><span class="mini-pill pink">2 格遠距修理・加裝甲</span></td>
+    <td>HP <strong>6,900</strong> ｜ 裝甲 <strong>336</strong><br><span class="muted">運動 165 ｜ 移動 8 ｜ SP 202</span></td>
+    <td><span class="mini-pill gold">移動速度 +1 格</span></td>
+    <td><span class="mini-pill fac">🔧傑佩托萬用扳手</span> <span class="mini-pill fac">🔋皇家星光電池</span></td>
+    <td><span class="mini-pill purple">🏃打帶跑</span> <span class="mini-pill purple">⚡衝刺</span> <span class="mini-pill purple">🛡️堅壁防護</span> <span class="mini-pill purple">✨集中力</span> <span class="mini-pill purple">🔋SP 上限提升</span> <span class="mini-pill purple">👁️見切</span></td>
+    <td><span class="muted">⚡加速、🎯必中、💨必閃、🤝信賴、🔭狙擊、✨祝福</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>#8 人魚公主・艾莉兒</strong><br><span class="muted">潮汐聲納機 SIREN-WAVE</span></td>
+    <td><span class="mini-pill pink">光環治療・修理＋信賴</span></td>
+    <td>HP <strong>7,400</strong> ｜ 裝甲 <strong>352</strong><br><span class="muted">運動 169 ｜ 移動 8 ｜ SP 190</span></td>
+    <td><span class="mini-pill gold">移動速度 +1 格</span></td>
+    <td><span class="mini-pill fac">🔧傑佩托萬用扳手</span> <span class="mini-pill fac">🔋皇家星光電池</span></td>
+    <td><span class="mini-pill purple">🏃打帶跑</span> <span class="mini-pill purple">⚡衝刺</span> <span class="mini-pill purple">🛡️堅壁防護</span> <span class="mini-pill purple">✨集中力</span> <span class="mini-pill purple">🔋SP 上限提升</span> <span class="mini-pill purple">👁️見切</span></td>
+    <td><span class="muted">🎯必中、💨必閃、🤝信賴、👁️集中、🔭狙擊、✨祝福</span></td>
+  </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 二、精神力使用與體力回復統計 -->
+    <h2 class="section-title">✨ 二、精神力使用統計 ＆ 體力回復（補血）拆解報告</h2>
+    <div class="heal-grid">
+      <div class="heal-card">
+        <div class="h-title">🔧 修理機【現場木工／潮汐修理】</div>
+        <div class="h-val">2 次（+5,639 HP）</div>
+        <div class="h-sub">執行者：皮諾丘 ×2（前 8 波完全零受傷，直到第 9～10 波才首次動用修理！）</div>
+      </div>
+      <div class="heal-card">
+        <div class="h-title">💚 精神力補血（信賴／毅力／大根性）</div>
+        <div class="h-val">4 次（+8,000 HP）</div>
+        <div class="h-sub">全數為【🤝 信賴】（白雪 ×3、皮諾丘 ×1）；其餘種子 777777／302607 達 8～12 次</div>
+      </div>
+      <div class="heal-card">
+        <div class="h-title">🍲 肉鴿即時補給（大鍋救急 ／ 復活湯）</div>
+        <div class="h-val">救急 0 次 ／ 復活 0 次</div>
+        <div class="h-sub">前 10 波均 HP ≥ 96% 完全用不到大鍋救急；測試組 #2/#3 曾觸發復活 1～2 次</div>
+      </div>
+      <div class="heal-card">
+        <div class="h-title">🔄 回合自動回復（工廠 G2B＋特技＋零件＋光環）</div>
+        <div class="h-val">6 次（+7,006 HP）</div>
+        <div class="h-sub">同期自動回復 SP 總計 <strong>+236 SP</strong>（因前 8 波 1 回合結束，極少進入第 2 回合觸發）</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>施放精神力項目</th>
+            <th>累計施放次數（主實測共 43 次）</th>
+            <th>消耗 SP 總量（共 1,041 SP）</th>
+            <th>各駕駛員施放分布</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td><strong>🌟 魂</strong></td>
+        <td><strong>13 次</strong></td>
+        <td>481 SP（平均 37 SP/次）</td>
+        <td>外婆 ×5、灰姑娘 ×4、小紅帽 ×4</td>
+      </tr>
+    
+      <tr>
+        <td><strong>🔥 熱血</strong></td>
+        <td><strong>10 次</strong></td>
+        <td>276 SP（平均 28 SP/次）</td>
+        <td>睡美人 ×4、白雪公主 ×3、小紅帽 ×2、灰姑娘 ×1</td>
+      </tr>
+    
+      <tr>
+        <td><strong>💨 必閃</strong></td>
+        <td><strong>9 次</strong></td>
+        <td>81 SP（平均 9 SP/次）</td>
+        <td>皮諾丘 ×3、人魚公主 ×3、小紅帽 ×3</td>
+      </tr>
+    
+      <tr>
+        <td><strong>🛡️ 鐵壁</strong></td>
+        <td><strong>7 次</strong></td>
+        <td>119 SP（平均 17 SP/次）</td>
+        <td>睡美人 ×3、外婆 ×2、白雪公主 ×2</td>
+      </tr>
+    
+      <tr>
+        <td><strong>🤝 信賴</strong></td>
+        <td><strong>4 次</strong></td>
+        <td>84 SP（平均 21 SP/次）</td>
+        <td>白雪公主 ×3、皮諾丘 ×1</td>
+      </tr>
+    
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 三、取得的肉鴿 BUFF 歷程 -->
+    <h2 class="section-title">🃏 三、本輪取得之肉鴿 BUFF 清單（突破 12 波共選取 12 張）</h2>
+    <div class="sp-grid">
+      <div class="sp-chip">👑 <strong>王牌連斬・再動突擊</strong> <span class="mini-pill gold">×1 (MAX)</span></div>
+      <div class="sp-chip">🗡️ <strong>破甲貫穿彈頭</strong> <span class="mini-pill gold">×3（無視裝甲 45%）</span></div>
+      <div class="sp-chip">🛡️ <strong>童話奇蹟力場</strong> <span class="mini-pill fac">×3（受傷 ×0.73）</span></div>
+      <div class="sp-chip">⚔️ <strong>紅蓮極限鍛造</strong> <span class="mini-pill pink">×2（格/射 +70 → 470）</span></div>
+      <div class="sp-chip">✨ <strong>星光茶會湧泉</strong> <span class="mini-pill purple">×2（每回 +10 SP）</span></div>
+      <div class="sp-chip">🧱 <strong>神匠鋼筋硬化</strong> <span class="mini-pill">×1（防禦 +25 → 425）</span></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>取得時機</th>
+            <th>實際挑選 BUFF</th>
+            <th>強化效果</th>
+            <th>當波 3 選 1 候選卡池（✔ 為選中項）</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+  <tr>
+    <td><strong>第 1 波過關後</strong></td>
+    <td><span class="mini-pill gold">👑 王牌連斬・再動突擊</span></td>
+    <td>擊破敵機後立即再行動 1 次（每機每回 1 次・限拿 1 次）</td>
+    <td><span class="mini-pill">🗡️破甲貫穿彈頭</span> <span class="mini-pill">⚔️紅蓮極限鍛造</span> <span class="mini-pill pink">✔ 👑王牌連斬・再動突擊</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 2 波過關後</strong></td>
+    <td><span class="mini-pill gold">🗡️ 破甲貫穿彈頭</span></td>
+    <td>攻擊無視敵方裝甲 +15%（上限 4 次）</td>
+    <td><span class="mini-pill">🚀極寒推進器擴張</span> <span class="mini-pill pink">✔ 🗡️破甲貫穿彈頭</span> <span class="mini-pill">💠超頻精神迴路</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 3 波過關後</strong></td>
+    <td><span class="mini-pill gold">⚔️ 紅蓮極限鍛造</span></td>
+    <td>全隊格鬥／射擊 +35（突破 400 上限）</td>
+    <td><span class="mini-pill">🧱神匠鋼筋硬化</span> <span class="mini-pill pink">✔ ⚔️紅蓮極限鍛造</span> <span class="mini-pill">🎯超感應神經同步</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 4 波過關後</strong></td>
+    <td><span class="mini-pill gold">✨ 星光茶會湧泉</span></td>
+    <td>每回合開始全隊回復 +5 SP</td>
+    <td><span class="mini-pill pink">✔ ✨星光茶會湧泉</span> <span class="mini-pill">🧱神匠鋼筋硬化</span> <span class="mini-pill">⚡致命星火增幅</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 5 波過關後</strong></td>
+    <td><span class="mini-pill gold">⚔️ 紅蓮極限鍛造</span></td>
+    <td>全隊格鬥／射擊 +35（突破 400 上限）</td>
+    <td><span class="mini-pill">✨星光茶會湧泉</span> <span class="mini-pill">💠超頻精神迴路</span> <span class="mini-pill pink">✔ ⚔️紅蓮極限鍛造</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 6 波過關後</strong></td>
+    <td><span class="mini-pill gold">🛡️ 童話奇蹟力場</span></td>
+    <td>全隊最終受傷 ×0.9（上限 5 次≈-41%）</td>
+    <td><span class="mini-pill pink">✔ 🛡️童話奇蹟力場</span> <span class="mini-pill">🍲熱騰騰大鍋救急</span> <span class="mini-pill">💠超頻精神迴路</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 7 波過關後</strong></td>
+    <td><span class="mini-pill gold">🧱 神匠鋼筋硬化</span></td>
+    <td>全隊防禦 +25（突破 400 上限）</td>
+    <td><span class="mini-pill pink">✔ 🧱神匠鋼筋硬化</span> <span class="mini-pill">🔮精神力限界突破</span> <span class="mini-pill">⚡致命星火增幅</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 8 波過關後</strong></td>
+    <td><span class="mini-pill gold">🛡️ 童話奇蹟力場</span></td>
+    <td>全隊最終受傷 ×0.9（上限 5 次≈-41%）</td>
+    <td><span class="mini-pill">🗡️破甲貫穿彈頭</span> <span class="mini-pill pink">✔ 🛡️童話奇蹟力場</span> <span class="mini-pill">💥糖分反應爐超載</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 9 波過關後</strong></td>
+    <td><span class="mini-pill gold">🗡️ 破甲貫穿彈頭</span></td>
+    <td>攻擊無視敵方裝甲 +15%（上限 4 次）</td>
+    <td><span class="mini-pill">✨星光茶會湧泉</span> <span class="mini-pill pink">✔ 🗡️破甲貫穿彈頭</span> <span class="mini-pill">⚔️紅蓮極限鍛造</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 10 波過關後</strong></td>
+    <td><span class="mini-pill gold">🛡️ 童話奇蹟力場</span></td>
+    <td>全隊最終受傷 ×0.9（上限 5 次≈-41%）</td>
+    <td><span class="mini-pill">🎯超感應神經同步</span> <span class="mini-pill">✨星光茶會湧泉</span> <span class="mini-pill pink">✔ 🛡️童話奇蹟力場</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 11 波過關後</strong></td>
+    <td><span class="mini-pill gold">🗡️ 破甲貫穿彈頭</span></td>
+    <td>攻擊無視敵方裝甲 +15%（上限 4 次）</td>
+    <td><span class="mini-pill">⚔️紅蓮極限鍛造</span> <span class="mini-pill pink">✔ 🗡️破甲貫穿彈頭</span> <span class="mini-pill">✨星光茶會湧泉</span></td>
+  </tr>
+
+  <tr>
+    <td><strong>第 12 波過關後</strong></td>
+    <td><span class="mini-pill gold">✨ 星光茶會湧泉</span></td>
+    <td>每回合開始全隊回復 +5 SP</td>
+    <td><span class="mini-pill">🎯超感應神經同步</span> <span class="mini-pill">🍲熱騰騰大鍋救急</span> <span class="mini-pill pink">✔ ✨星光茶會湧泉</span></td>
+  </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 四、逐波實戰挑戰紀錄 + 多組種子對照 -->
+    <h2 class="section-title">🌊 四、逐波實戰挑戰全紀錄（第 1～13 波）＆ 3 組種子穩定度對照</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>波數／編制</th>
+            <th>登場 BOSS 陣容（＋護衛總血）</th>
+            <th>耗時回合</th>
+            <th>結果</th>
+            <th>波末隊伍狀態</th>
+            <th>本波陣亡</th>
+            <th>實戰攻防數據</th>
+            <th>精神／修理</th>
+            <th>過波選取 BUFF</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+    <tr class="">
+      <td><strong>第 1 波</strong><br><span class="muted">1 王｜狂暴 8 回</span></td>
+      <td>藍鬍子・布魯比爾德<br><span class="muted">全敵總血量 97,500 HP</span></td>
+      <td><span class="d-warn">1 回合（過快）</span></td>
+      <td><span class="badge-ok">✅ 零損突破</span></td>
+      <td>存活 <strong>8</strong>/8<br><span class="muted">均 HP 100%｜SP 97%</span></td>
+      <td><span class="muted">無</span></td>
+      <td>我均傷 <strong>24,375</strong><br><span class="muted">敵均命 0%｜敵最高 0</span></td>
+      <td>精神 <strong>1</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="mini-pill gold">👑 王牌連斬・再動突擊</span></td>
+    </tr>
+  
+    <tr class="">
+      <td><strong>第 2 波</strong><br><span class="muted">1 王｜狂暴 8 回</span></td>
+      <td>大野狼・沃爾夫<br><span class="muted">全敵總血量 116,511 HP</span></td>
+      <td><span class="d-warn">1 回合（過快）</span></td>
+      <td><span class="badge-ok">✅ 零損突破</span></td>
+      <td>存活 <strong>8</strong>/8<br><span class="muted">均 HP 100%｜SP 94%</span></td>
+      <td><span class="muted">無</span></td>
+      <td>我均傷 <strong>23,302</strong><br><span class="muted">敵均命 10%｜敵最高 0</span></td>
+      <td>精神 <strong>1</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="mini-pill gold">🗡️ 破甲貫穿彈頭</span></td>
+    </tr>
+  
+    <tr class="">
+      <td><strong>第 3 波</strong><br><span class="muted">1 王｜狂暴 8 回</span></td>
+      <td>雲端巨人・泰坦<br><span class="muted">全敵總血量 136,736 HP</span></td>
+      <td><span class="d-warn">1 回合（過快）</span></td>
+      <td><span class="badge-ok">✅ 零損突破</span></td>
+      <td>存活 <strong>8</strong>/8<br><span class="muted">均 HP 100%｜SP 91%</span></td>
+      <td><span class="muted">無</span></td>
+      <td>我均傷 <strong>34,184</strong><br><span class="muted">敵均命 0%｜敵最高 0</span></td>
+      <td>精神 <strong>1</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="mini-pill gold">⚔️ 紅蓮極限鍛造</span></td>
+    </tr>
+  
+    <tr class="">
+      <td><strong>第 4 波</strong><br><span class="muted">1 王｜狂暴 8 回</span></td>
+      <td>大野狼・沃爾夫<br><span class="muted">全敵總血量 157,619 HP</span></td>
+      <td><span class="d-warn">1 回合（過快）</span></td>
+      <td><span class="badge-ok">✅ 零損突破</span></td>
+      <td>存活 <strong>8</strong>/8<br><span class="muted">均 HP 100%｜SP 88%</span></td>
+      <td><span class="muted">無</span></td>
+      <td>我均傷 <strong>39,405</strong><br><span class="muted">敵均命 0%｜敵最高 0</span></td>
+      <td>精神 <strong>1</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="mini-pill gold">✨ 星光茶會湧泉</span></td>
+    </tr>
+  
+    <tr class="">
+      <td><strong>第 5 波</strong><br><span class="muted">1 王｜狂暴 8 回</span></td>
+      <td>大野狼・沃爾夫<br><span class="muted">全敵總血量 178,993 HP</span></td>
+      <td><span class="d-warn">1 回合（過快）</span></td>
+      <td><span class="badge-ok">✅ 零損突破</span></td>
+      <td>存活 <strong>8</strong>/8<br><span class="muted">均 HP 100%｜SP 85%</span></td>
+      <td><span class="muted">無</span></td>
+      <td>我均傷 <strong>29,832</strong><br><span class="muted">敵均命 10%｜敵最高 0</span></td>
+      <td>精神 <strong>1</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="mini-pill gold">⚔️ 紅蓮極限鍛造</span></td>
+    </tr>
+  
+    <tr class="">
+      <td><strong>第 6 波</strong><br><span class="muted">1 王｜狂暴 8 回</span></td>
+      <td>冰雪女王・弗蘿絲特<br><span class="muted">全敵總血量 234,750 HP</span></td>
+      <td><span class="d-warn">1 回合（過快）</span></td>
+      <td><span class="badge-ok">✅ 零損突破</span></td>
+      <td>存活 <strong>8</strong>/8<br><span class="muted">均 HP 100%｜SP 79%</span></td>
+      <td><span class="muted">無</span></td>
+      <td>我均傷 <strong>23,475</strong><br><span class="muted">敵均命 12%｜敵最高 0</span></td>
+      <td>精神 <strong>3</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="mini-pill gold">🛡️ 童話奇蹟力場</span></td>
+    </tr>
+  
+    <tr class="">
+      <td><strong>第 7 波</strong><br><span class="muted">1 王｜狂暴 8 回</span></td>
+      <td>黑魔女・梅菲絲<br><span class="muted">全敵總血量 260,618 HP</span></td>
+      <td><span class="d-warn">1 回合（過快）</span></td>
+      <td><span class="badge-ok">✅ 零損突破</span></td>
+      <td>存活 <strong>8</strong>/8<br><span class="muted">均 HP 100%｜SP 74%</span></td>
+      <td><span class="muted">無</span></td>
+      <td>我均傷 <strong>28,958</strong><br><span class="muted">敵均命 11%｜敵最高 0</span></td>
+      <td>精神 <strong>2</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="mini-pill gold">🧱 神匠鋼筋硬化</span></td>
+    </tr>
+  
+    <tr class="">
+      <td><strong>第 8 波</strong><br><span class="muted">1 王｜狂暴 8 回</span></td>
+      <td>深海海巫・莫拉<br><span class="muted">全敵總血量 286,845 HP</span></td>
+      <td><span class="d-warn">1 回合（過快）</span></td>
+      <td><span class="badge-ok">✅ 零損突破</span></td>
+      <td>存活 <strong>8</strong>/8<br><span class="muted">均 HP 96%｜SP 66%</span></td>
+      <td><span class="muted">無</span></td>
+      <td>我均傷 <strong>28,685</strong><br><span class="muted">敵均命 17%｜敵最高 5,686</span></td>
+      <td>精神 <strong>4</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="mini-pill gold">🛡️ 童話奇蹟力場</span></td>
+    </tr>
+  
+    <tr class="">
+      <td><strong>第 9 波</strong><br><span class="muted">1 王｜狂暴 8 回</span></td>
+      <td>糖果女巫・焦糖魔女<br><span class="muted">全敵總血量 313,395 HP</span></td>
+      <td>2 回合</td>
+      <td><span class="badge-ok">✅ 零損突破</span></td>
+      <td>存活 <strong>8</strong>/8<br><span class="muted">均 HP 98%｜SP 65%</span></td>
+      <td><span class="muted">無</span></td>
+      <td>我均傷 <strong>28,490</strong><br><span class="muted">敵均命 25%｜敵最高 2,963</span></td>
+      <td>精神 <strong>3</strong> 次<br><span class="muted">修理 1 次</span></td>
+      <td><span class="mini-pill gold">🗡️ 破甲貫穿彈頭</span></td>
+    </tr>
+  
+    <tr class="">
+      <td><strong>第 10 波</strong><br><span class="muted">1 王｜狂暴 8 回</span></td>
+      <td>暗影格林 AI 主腦<br><span class="muted">全敵總血量 340,232 HP</span></td>
+      <td><span class="d-warn">1 回合（過快）</span></td>
+      <td><span class="badge-ok">✅ 零損突破</span></td>
+      <td>存活 <strong>8</strong>/8<br><span class="muted">均 HP 98%｜SP 55%</span></td>
+      <td><span class="muted">無</span></td>
+      <td>我均傷 <strong>30,930</strong><br><span class="muted">敵均命 26%｜敵最高 6,676</span></td>
+      <td>精神 <strong>6</strong> 次<br><span class="muted">修理 1 次</span></td>
+      <td><span class="mini-pill gold">🛡️ 童話奇蹟力場</span></td>
+    </tr>
+  
+    <tr class="row-retry">
+      <td><strong>第 11 波</strong><br><span class="muted">2 王｜狂暴 10 回</span></td>
+      <td>神秘老奶奶（外婆） ＋ 邪惡繼母・特蕾梅<br><span class="muted">全敵總血量 522,016 HP</span></td>
+      <td>2 回合</td>
+      <td><span class="badge-warn">⚠️ 突破（損 1 機）</span></td>
+      <td>存活 <strong>7</strong>/8<br><span class="muted">均 HP 99%｜SP 53%</span></td>
+      <td><span class="d-warn">睡美人</span></td>
+      <td>我均傷 <strong>29,001</strong><br><span class="muted">敵均命 31%｜敵最高 8,400</span></td>
+      <td>精神 <strong>7</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="mini-pill gold">🗡️ 破甲貫穿彈頭</span></td>
+    </tr>
+  
+    <tr class="row-retry">
+      <td><strong>第 12 波</strong><br><span class="muted">2 王｜狂暴 10 回</span></td>
+      <td>藍鬍子・布魯比爾德 ＋ 雲端巨人・泰坦<br><span class="muted">全敵總血量 560,902 HP</span></td>
+      <td>2 回合</td>
+      <td><span class="badge-warn">⚠️ 突破（損 1 機）</span></td>
+      <td>存活 <strong>6</strong>/8<br><span class="muted">均 HP 95%｜SP 55%</span></td>
+      <td><span class="d-warn">白雪公主</span></td>
+      <td>我均傷 <strong>31,161</strong><br><span class="muted">敵均命 20%｜敵最高 6,811</span></td>
+      <td>精神 <strong>7</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="mini-pill gold">✨ 星光茶會湧泉</span></td>
+    </tr>
+  
+    <tr class="row-fail">
+      <td><strong>第 13 波</strong><br><span class="muted">2 王｜狂暴 10 回</span></td>
+      <td>深海海巫・莫拉 ＋ 無頭騎士・杜拉漢<br><span class="muted">全敵總血量 600,118 HP</span></td>
+      <td>4 回合</td>
+      <td><span class="badge-fail">💀 全軍陣亡</span></td>
+      <td>存活 <strong>0</strong>/8<br><span class="muted">均 HP 0%｜SP 0%</span></td>
+      <td><span class="d-warn">外婆、灰姑娘、皮諾丘、人魚公主、豬三弟、小紅帽</span></td>
+      <td>我均傷 <strong>31,465</strong><br><span class="muted">敵均命 32%｜敵最高 10,600</span></td>
+      <td>精神 <strong>6</strong> 次<br><span class="muted">修理 0 次</span></td>
+      <td><span class="muted">—</span></td>
+    </tr>
+  
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>多組隨機種子實測</th>
+            <th>最終成績</th>
+            <th>總回合數</th>
+            <th>總擊破數</th>
+            <th>精神力次數</th>
+            <th>主動補血統計</th>
+            <th>觸發復活</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+  <tr>
+    <td><strong>測試組 #1</strong>（種子 <code>20261202</code>）</td>
+    <td><strong style="color:var(--gold);">突破 12 波</strong>（止步第 13 波）</td>
+    <td>19 回合</td>
+    <td>61 機</td>
+    <td>43 次</td>
+    <td>修理 2 次 ／ 精神補血 4 次 ／ 救急 0 次</td>
+    <td>0 次</td>
+  </tr>
+
+  <tr>
+    <td><strong>測試組 #2</strong>（種子 <code>777777</code>）</td>
+    <td><strong style="color:var(--gold);">突破 13 波</strong>（止步第 14 波）</td>
+    <td>26 回合</td>
+    <td>67 機</td>
+    <td>53 次</td>
+    <td>修理 0 次 ／ 精神補血 8 次 ／ 救急 0 次</td>
+    <td>1 次</td>
+  </tr>
+
+  <tr>
+    <td><strong>測試組 #3</strong>（種子 <code>302607</code>）</td>
+    <td><strong style="color:var(--gold);">突破 14 波</strong>（止步第 15 波）</td>
+    <td>29 回合</td>
+    <td>73 機</td>
+    <td>80 次</td>
+    <td>修理 4 次 ／ 精神補血 12 次 ／ 救急 0 次</td>
+    <td>2 次</td>
+  </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 五、第 1 波為何太弱的深度診斷 -->
+    <h2 class="section-title">🔍 五、第 1 波敵軍強度實戰診斷矩陣（完整解釋為何開局太弱！）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>第 1 波敵軍單位（實測現況 v7.0）</th>
+            <th>實際顯示等級</th>
+            <th>血量 HP</th>
+            <th>攻防基底</th>
+            <th>打 15 改紅帽 (9,600 HP)</th>
+            <th>打 15 改外婆 (10,600 HP)</th>
+            <th>打 15 改灰姑娘 (6,600 HP)</th>
+            <th>紅帽普攻反打</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+  <tr class="row-mainboss">
+    <td><strong>藍鬍子・布魯比爾德（試煉第 1 波）</strong><br><span class="muted">黑金密室要塞 BLUEBEARD-VAULT</span></td>
+    <td><span class="mini-pill red">Lv.2（異常！）</span></td>
+    <td>48,000 HP</td>
+    <td>裝甲 310 ｜ 武器 1728<br><span class="muted">攻 270 ／ 防 235</span></td>
+    <td class="d-warn"><strong>1,719</strong>（命中 <strong>10%</strong>）</td>
+    <td class="d-warn"><strong>1,375</strong>（命中 <strong>10%</strong>）</td>
+    <td>2,110（命中 10%）</td>
+    <td class="d-good"><strong>19,962</strong>（100%）</td>
+  </tr>
+
+  <tr class="">
+    <td><strong>查封發條兵・精銳</strong><br><span class="muted">午夜發條騎士 CLOCK-KNIGHT</span></td>
+    <td><span class="mini-pill red">Lv.1（異常！）</span></td>
+    <td>16,500 HP</td>
+    <td>裝甲 230 ｜ 武器 1378<br><span class="muted">攻 210 ／ 防 185</span></td>
+    <td class="d-warn"><strong>169</strong>（命中 <strong>10%</strong>）</td>
+    <td class="d-warn"><strong>50</strong>（命中 <strong>10%</strong>）</td>
+    <td>427（命中 10%）</td>
+    <td class="d-good"><strong>20,542</strong>（100%）</td>
+  </tr>
+
+  <tr class="">
+    <td><strong>查封發條兵・精銳</strong><br><span class="muted">午夜發條騎士 CLOCK-KNIGHT</span></td>
+    <td><span class="mini-pill red">Lv.1（異常！）</span></td>
+    <td>16,500 HP</td>
+    <td>裝甲 230 ｜ 武器 1378<br><span class="muted">攻 210 ／ 防 185</span></td>
+    <td class="d-warn"><strong>169</strong>（命中 <strong>10%</strong>）</td>
+    <td class="d-warn"><strong>50</strong>（命中 <strong>10%</strong>）</td>
+    <td>427（命中 10%）</td>
+    <td class="d-good"><strong>20,542</strong>（100%）</td>
+  </tr>
+
+  <tr class="">
+    <td><strong>夢魘枕頭兵・精銳</strong><br><span class="muted">羽絨催眠機 PILLOW-BOT</span></td>
+    <td><span class="mini-pill red">Lv.1（異常！）</span></td>
+    <td>16,500 HP</td>
+    <td>裝甲 230 ｜ 武器 1383<br><span class="muted">攻 210 ／ 防 185</span></td>
+    <td class="d-warn"><strong>179</strong>（命中 <strong>10%</strong>）</td>
+    <td class="d-warn"><strong>50</strong>（命中 <strong>10%</strong>）</td>
+    <td>437（命中 10%）</td>
+    <td class="d-good"><strong>20,477</strong>（100%）</td>
+  </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 六、具體優化建議 -->
+    <h2 class="section-title">💡 六、外婆的試煉塔平衡與體驗優化建議（供開發者確認後實裝）</h2>
+    <div class="qa-grid">
+      <div class="qa-card qa-high">
+        <h3>🔧 建議 1（必修 Bug）：解除 <code>units.js</code> 誤將試煉塔敵軍降回 Lv.1/2 的覆蓋</h3>
+        <ul>
+          <li><strong>原因</strong>：<code>units.js</code> 第 2109 行 <code>activeStageId >= 1 && activeStageId <= 25</code> 因 <code>normalizeStageId("tower")</code> 回傳 <code>1</code>，把試煉塔敵軍全覆寫為第 1 話等級（小兵 Lv.1、BOSS Lv.2）。</li>
+          <li><strong>修法</strong>：於 <code>units.js</code> 該判斷加上 <code>&& !overrides.towerPilotStats</code>，讓第 1 波敵軍實質顯示並套用 <strong>Lv.30</strong>（並每波 +2 級突破上限至 Lv.50、Lv.70+）！</li>
+        </ul>
+      </div>
+      <div class="qa-card qa-high">
+        <h3>🔥 建議 2（拉高第 1 波基準）：對標「全改 15 改＋Lv.30＋六維 400」真高壓開局！</h3>
+        <ul>
+          <li><strong>HP 拉升（消除 1 回合秒殺）</strong>：第 1 波 BOSS 由 <code>48,000</code> → <strong><code>115,000 HP</code></strong>、精銳護衛兵由 <code>16,500</code> → <strong><code>38,000 HP</code></strong>（第 1 波總血量由 9.75 萬 → 約 22.9 萬，確保開局就需要 2～3 回合真槍實彈交鋒）。</li>
+          <li><strong>命中與攻擊對標 Lv.30 完全體</strong>：第 1 波 BOSS 武器基準拉至 <code>2,150</code>、駕駛攻 <code>365</code>／命中 <code>355</code>／機體命中 <code>195</code>；精銳兵武器 <code>1,750</code>、駕駛攻 <code>310</code>／命中 <code>320</code>／機體命中 <code>170</code>——讓第 1 波 BOSS 打紅帽就有 <strong>~4,500 傷害（66% 命中）</strong>、打外婆 <strong>~3,820（76% 命中）</strong>、精銳兵打紅帽 <strong>~2,380</strong>，開局第 1 波就必須認真運用防禦精神與修理機！</li>
+        </ul>
+      </div>
+      <div class="qa-card qa-mid">
+        <h3>📈 建議 3（消除第 13 波斷崖）：拆解二次方暴衝，改為「線性平滑成長」</h3>
+        <ul>
+          <li><strong>問題根源</strong>：目前 <code>tower.js</code> 讓武器倍率與駕駛攻擊<strong>同時乘上 <code>atkMult</code></strong>，形成二次方暴漲（第 1 波才打 1,700，第 13 波突然飆破 10,600 一擊秒殺）。</li>
+          <li><strong>修法</strong>：將<strong>武器基準固定</strong>，改由駕駛攻擊屬性單軸平滑線性成長（<code>+5.5%～+6%/波</code>），並將敵軍防禦／閃避成長壓溫和至 <strong><code>+1.8%～+2.0%/波</code></strong>（避免第 15 波後我方命中驟降變刮痧）。如此從第 1 波就緊張刺激，且玩家靠肉鴿 BUFF 構築可穩健打進 <strong>第 15～25+ 波</strong>享受完整高波次爽感！</li>
+        </ul>
+      </div>
+      <div class="qa-card qa-info">
+        <h3>🎲 建議 4（體驗加分）：BOSS 輪換防連莊 ＋ 第 1 波即檢視狂暴壓力</h3>
+        <ul>
+          <li><strong>防連莊抽卡</strong>：本次實測第 2、4、5 波連抽 3 次大野狼；建議記錄上一波登場 BOSS ID，下一波優先從其餘 12～14 位歷代 BOSS 中抽選，確保每波都有全新對手與新鮮感！</li>
+          <li><strong>波次張力升級</strong>：第 1 波拉至 2～3 回合後，搭配波間不回血／不回 SP 的設計，<strong>修理機（皮諾丘／人魚）、防禦精神（鐵壁／必閃／集中）與大鍋救急 BUFF</strong> 從第 2～3 波起就會成為真正關鍵的戰術決策核心！</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>波數階段對照（建議優化公式實機試算預覽）</th>
+            <th>BOSS 血量（vs 現況）</th>
+            <th>精銳血量（vs 現況）</th>
+            <th>BOSS 打 15 改紅帽（命中）</th>
+            <th>BOSS 打 15 改外婆（命中）</th>
+            <th>BOSS 打灰姑娘（命中）</th>
+            <th>精銳打紅帽（命中）</th>
+            <th>體驗體感預期</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-mainboss">
+            <td><strong>第 1 波（Lv.30）</strong></td>
+            <td><strong>115,000</strong> <span class="muted">(原 48,000)</span></td>
+            <td><strong>38,000</strong> <span class="muted">(原 16,500)</span></td>
+            <td><strong>4,499</strong>（66%）</td>
+            <td><strong>3,821</strong>（76%）</td>
+            <td>5,133（42%）</td>
+            <td>2,382（29%）</td>
+            <td><span class="badge-ok">開局即高壓！2～3 回合激戰，修理與精神立刻有感</span></td>
+          </tr>
+          <tr>
+            <td><strong>第 5 波（Lv.38）</strong></td>
+            <td><strong>193,105</strong></td>
+            <td><strong>63,808</strong></td>
+            <td><strong>6,153</strong>（~85%）</td>
+            <td><strong>5,277</strong>（~90%）</td>
+            <td>6,930（~65%）</td>
+            <td>3,513（~50%）</td>
+            <td><span class="badge-ok">考驗 BUFF 構築方向（減傷／破甲／回血開始起效）</span></td>
+          </tr>
+          <tr>
+            <td><strong>第 10 波（Lv.48）</strong></td>
+            <td><strong>294,342</strong></td>
+            <td><strong>97,261</strong></td>
+            <td><strong>8,200</strong><br><span class="muted">(含減傷BUFF約 5,200)</span></td>
+            <td><strong>7,079</strong><br><span class="muted">(含減傷約 4,500)</span></td>
+            <td>9,156<br><span class="muted">(需靠必閃/殘影)</span></td>
+            <td>4,936</td>
+            <td><span class="badge-warn">高強度雙王前哨戰，開始逼出大鍋救急與防禦精神</span></td>
+          </tr>
+          <tr>
+            <td><strong>第 15～20 波（Lv.58～68）</strong></td>
+            <td><strong>39.7 萬～50.2 萬</strong></td>
+            <td><strong>13.1 萬～16.6 萬</strong></td>
+            <td><strong>10,268～12,317</strong><br><span class="muted">(滿減傷＋防BUFF約 5,500)</span></td>
+            <td><strong>8,898～10,701</strong></td>
+            <td>11,403～13,630</td>
+            <td>6,358～7,781</td>
+            <td><span class="badge-fail">真・雙王／三王極限破限肉鴿戰，無斷崖秒殺！</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== 📖 分頁一：主線關卡通關報告 ==================== -->
+  <div id="pane-main" class="report-pane hidden-pane">
   <section class="hero">
     <span class="hero-badge">🕯️ v5.1 雙周目全實測｜一周目 A 路線 → 二周目強制 B 路線 → 第 26 話真結局異常診斷</span>
     <h1>《童話機兵戰記》v5.1 雙周目全破與真結局實機驗證報告</h1>
@@ -1408,6 +2257,36 @@
       </tbody>
     </table>
   </div>
+  </div><!-- /#pane-main -->
 </div>
+
+<script>
+(function initReportTabs() {
+  const btnMain = document.getElementById("btn-tab-main");
+  const btnTower = document.getElementById("btn-tab-tower");
+  const paneMain = document.getElementById("pane-main");
+  const paneTower = document.getElementById("pane-tower");
+
+  function switchTab(target, updateHash) {
+    const isTower = target === "tower";
+    paneMain.classList.toggle("hidden-pane", isTower);
+    paneTower.classList.toggle("hidden-pane", !isTower);
+    btnMain.classList.toggle("active", !isTower);
+    btnTower.classList.toggle("active", isTower);
+    btnMain.setAttribute("aria-selected", String(!isTower));
+    btnTower.setAttribute("aria-selected", String(isTower));
+    if (updateHash) {
+      try { history.replaceState(null, "", isTower ? "#tower" : "#main"); } catch (_) {}
+    }
+  }
+
+  btnMain.addEventListener("click", () => switchTab("main", true));
+  btnTower.addEventListener("click", () => switchTab("tower", true));
+
+  const initial = (window.location.hash === "#main") ? "main" : "tower";
+  switchTab(initial, false);
+})();
+</script>
+
 </body>
 </html>

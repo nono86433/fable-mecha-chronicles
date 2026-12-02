@@ -311,22 +311,22 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v7.0</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v7.1</strong>（2026-12-02） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
-      <a href="A路線全25話實機通關報告.html" class="nav-link">📊 A 路線全 25 話通關報告</a>
+      <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關＆試煉塔體驗報告（雙分頁）</a>
     </p>
   </header>
 
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v7.0</span>
-      <div class="k-sub">2026-12-02 外婆的試煉塔大改版</div>
+      <span class="k-num" style="color: var(--gold-light);">v7.1</span>
+      <div class="k-sub">2026-12-02 雙分頁報告＋試煉塔實機診斷</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">22 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.0 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">23 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.1 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,36 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (22)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (23)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (8)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (14)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (15)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v7.1 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v7.1</span>
+          <span class="rel-name">通關報告升級為「📖 主線 ／ 🗼 試煉塔」單檔雙分頁，補上 v7.0 試煉塔實機體驗報告與第 1 波強度診斷</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-02</span>
+          <span class="tag-code">Tag: v7.1</span>
+          <button class="copy-btn" onclick="copyRollback('v7.1', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        將 <code>A路線全25話實機通關報告.html</code> 升級為<strong>單檔雙分頁整合儀表板</strong>，一鍵切換檢視「📖 主線關卡通關報告」與「🗼 外婆的試煉塔體驗報告」；並以真實引擎執行 3 組種子 8 機完全體試煉塔模擬，完整收錄選機配裝、精神力消耗、補血次數、BUFF 歷程，揪出敵軍誤被覆蓋回 <code>Lv.1 / Lv.2</code> 的 Bug 與第 1 波過弱／第 13 波斷崖成因並產出 4 大優化建議！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">雙分頁整合報告</span><div>重構 <code>A路線全25話實機通關報告.html</code> 新增頂部吸頂雙模式分頁列（支援 <code>#main</code>／<code>#tower</code> 網址錨點切換），讓主線雙周目全 26 話與外婆的試煉塔體驗結果可於同一 HTML 無縫對照檢視。</div></li>
+        <li><span class="cat-badge cat-text">試煉塔實機報告</span><div>收錄 <code>v7.0</code> 試煉塔 8 機完全體實戰數據（突破 12～14 波、施放精神 43～80 次、主動補血 6～16 次、完整 12 張肉鴿 BUFF 挑選歷程與逐波戰報），並針對「第 1 波太弱」揪出 <code>units.js</code> 誤將試煉塔敵軍覆蓋成 Lv.1/2、開局命中 10% 地板、以及後期二次方暴衝斷崖三大根因，附上 Lv.30 高壓開局對照試算與 4 大優化方案。</div></li>
+      </ul>
+    </article>
 
     <!-- v7.0 -->
     <article class="release-card major" data-type="major">
