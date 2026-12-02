@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v7.1</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v7.2</strong>（2026-12-02） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關＆試煉塔體驗報告（雙分頁）</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v7.1</span>
-      <div class="k-sub">2026-12-02 雙分頁報告＋試煉塔實機診斷</div>
+      <span class="k-num" style="color: var(--gold-light);">v7.2</span>
+      <div class="k-sub">2026-12-02 試煉塔Lv.30修復＆戰術平衡校準</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">23 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.1 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">24 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.2 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,37 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (23)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (24)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (8)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (15)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (16)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v7.2 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v7.2</span>
+          <span class="rel-name">修復試煉塔敵軍 Lv.1/2 等級 Bug、實裝 Lv.30 高壓開局與線性成長曲線，並完成「勾引＋地形＋先手精神」戰術實機驗證</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-02</span>
+          <span class="tag-code">Tag: v7.2</span>
+          <button class="copy-btn" onclick="copyRollback('v7.2', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        徹底修復試煉塔前 10 波敵軍遭主線曲線覆蓋為 <code>Lv.1 / Lv.2</code> 的 Bug，將開局強度對標 <strong>15 改神匠＋Lv.30＋六維 400 完全體</strong>並改為單軸平滑線性成長與 BOSS 防連莊輪換；以雙模式 3 組種子實機驗證證實：<strong>硬衝 8～10 波翻車，但採用「首回坦克站基地開鐵壁勾引 → 我方回合抓死角猛攻＋奶媽續航」前 8 波零損機、穩過 10 波單王並推進至 11～15 波雙王史詩激戰！</strong>
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-fix">等級 Bug 修復</span><div>於 <code>www/js/data/units.js</code> 主線 1～25 話敵軍等級覆蓋邏輯補上 <code>!overrides.towerPilotStats</code> 防呆，確保試煉塔第 1 波起全體敵軍正確呈現 <strong>Lv.30</strong> 並每波 +2 級破限成長。</div></li>
+        <li><span class="cat-badge cat-feat">30 級高壓＆線性曲線</span><div>於 <code>www/js/data/tower.js</code> 將第 1 波基準升級為 BOSS <code>115,000 HP</code>／精銳 <code>38,000 HP</code>（開局 BOSS 打紅帽 ~4,474／66% 命中，外婆站基地 B＋鐵壁壓至 1,880），武器基準固定改由駕駛攻擊單軸線性成長（<code>+4.5%/波</code>）、HP <code>+12%/波</code>、防禦 <code>+2%/波</code>、命避 <code>+1.5%/波</code>，並實裝 <strong>BOSS 防連莊輪換</strong>。</div></li>
+        <li><span class="cat-badge cat-text">戰術雙模式實測</span><div>於 <code>A路線全25話實機通關報告.html#tower</code> 更新 <code>v7.2</code> 雙模式 3 種子實機數據：戰術模式突破 <strong>11～15 波（43～74 回合｜精神 210～454 次｜修理 18～29 次｜信賴 10～40 次｜抓死角 95 次｜地形交戰 136 次）</strong>；全套 88 項試煉塔測試＋v5.0／v6.0 回歸測試 100% 通過！</div></li>
+      </ul>
+    </article>
 
     <!-- v7.1 -->
     <article class="release-card" data-type="patch">

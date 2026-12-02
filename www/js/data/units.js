@@ -2105,8 +2105,8 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     window.SFTW.applyStatBuff(inst, overrides.initialBuff);
   }
 
-  // 全 1～25 話敵軍平滑等級曲線（第 26 話真結局保留關卡特化 Lv.34～38！）
-  if (finalFaction === "enemy" && activeStageId && activeStageId >= 1 && activeStageId <= 25) {
+  // 全 1～25 話敵軍平滑等級曲線（第 26 話真結局保留 Lv.34～38，試煉塔保留 Lv.30+ 破限成長！）
+  if (finalFaction === "enemy" && !overrides.towerPilotStats && activeStageId && activeStageId >= 1 && activeStageId <= 25) {
     const st = Math.min(25, Math.max(1, activeStageId));
     const gruntCurve = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 30];
     const bossCurve  = [0, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 29, 30, 32];

@@ -362,7 +362,7 @@
     <h1>《童話機兵戰記》開發備忘錄與未來規劃</h1>
     <p class="header-sub">
       全面掌握核心機器人大戰系統落實現況、離線長線留存機制規劃、後續版本開發排程與歷次設計草案（原始討論與拍板草案皆完整保留供對照）。
-      <br>最後校準更新：<strong>2026-12-02（v7.1）</strong> ｜ 關聯文件：<a href="版本更新紀錄.html" class="nav-link">📜 版本更新紀錄</a> ｜ <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關＆試煉塔體驗報告（雙分頁）</a>
+      <br>最後校準更新：<strong>2026-12-02（v7.2）</strong> ｜ 關聯文件：<a href="版本更新紀錄.html" class="nav-link">📜 版本更新紀錄</a> ｜ <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關＆試煉塔體驗報告（雙分頁）</a>
     </p>
   </header>
 
@@ -757,14 +757,14 @@
       </div>
     </div>
 
-    <div style="font-size: 13.5px; font-weight: 800; color: #38bdf8; margin: 18px 0 6px;">⬜ 待開發與合版收尾清單</div>
-
     <div class="todo-item">
-      <span class="todo-badge status-wip">🟡 試煉塔平衡待拍板</span>
+      <span class="todo-badge status-done">✅ 12/02 v7.1~7.2</span>
       <div class="todo-txt">
-        <strong>🗼 外婆的試煉塔第 1 波強度與曲線優化（v7.1 實機體驗發現，待開發者拍板後實裝）：</strong>① 修復 <code>units.js</code> 第 2109 行誤將試煉塔敵軍覆蓋回 <code>Lv.1/Lv.2</code> 的 Bug；② 拉高第 1 波開局基準對標「15 改＋Lv.30＋六維 400 完全體」（BOSS 115,000 HP／精銳 38,000 HP／開局命中 66%～76%、BOSS 傷害 ~3,800～4,500，告別前 7 波 1 回合速清與 10% 命中地板）；③ 拆解武器×屬性二次方暴衝為單軸線性成長（消除第 11～13 波斷崖式秒殺）並壓緩敵軍迴避增速（+1.8%～2%/波）；④ 新增 BOSS 防連莊輪換機制（詳見<a href="A路線全25話實機通關報告.html#tower" class="nav-link">試煉塔體驗報告</a>）。
+        <strong>雙分頁實機報告・試煉塔 Lv.30 敵軍等級修復＆高壓戰術平衡定案：</strong><code>v7.1</code> 將 <code>A路線全25話實機通關報告.html</code> 升級為「📖 主線 ／ 🗼 試煉塔」單檔雙分頁儀表板；<code>v7.2</code> 修復 <code>units.js</code> 誤將試煉塔敵軍覆蓋為 <code>Lv.1/Lv.2</code> 的 Bug、實裝對標 15 改完全體的 <strong>Lv.30 高壓開局（BOSS 115k／精銳 38k）＋單軸平滑線性成長＋BOSS 防連莊輪換</strong>，經雙模式 3 種子實機驗證（勾引＋地形＋先手精神＋抓死角猛攻突破 <strong>11～15 波／前 8 波零損機</strong>，反觀硬衝 8～10 波翻車），坦／奶／攻／精神／地形分工價值全面到位！
       </div>
     </div>
+
+    <div style="font-size: 13.5px; font-weight: 800; color: #38bdf8; margin: 18px 0 6px;">⬜ 待開發與合版收尾清單</div>
 
     <div class="todo-item">
       <span class="todo-badge status-todo">⬜ 系統重構討論</span>

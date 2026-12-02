@@ -513,7 +513,7 @@ window.SFTW.Tower = {
   },
 
   /**
-   * 計算指定波次的 BOSS 數、狂暴倒數門檻與敵軍破限成長倍率
+   * 計算指定波次的 BOSS 數、狂暴倒數門檻與敵軍破限成長倍率（v7.2：對標 Lv.30 完全體高壓開局＋單軸線性成長防斷崖）
    */
   getWaveConfig(waveNum) {
     const wave = Math.max(1, Math.floor(Number(waveNum) || 1));
@@ -521,17 +521,18 @@ window.SFTW.Tower = {
     const enrageLimit = bossCount === 1 ? 8 : (bossCount === 2 ? 10 : 12);
     const gruntCount = wave <= 5 ? 3 : (wave <= 15 ? 4 : 5);
     const d = wave - 1;
-    const hpMult = 1 + d * 0.17 + Math.pow(d, 1.32) * 0.025;
-    const atkMult = 1 + d * 0.08;
-    const defAccMult = 1 + d * 0.04;
+    const hpMult = 1 + d * 0.12 + Math.pow(d, 1.15) * 0.012;
+    const atkMult = 1 + d * 0.045;
+    const defMult = 1 + d * 0.02;
+    const accEvaMult = 1 + d * 0.015;
     const enemyLevel = 30 + d * 2;
-    return { wave, bossCount, enrageLimit, gruntCount, hpMult, atkMult, defAccMult, enemyLevel };
+    return { wave, bossCount, enrageLimit, gruntCount, hpMult, atkMult, defMult, accEvaMult, defAccMult: defMult, enemyLevel };
   },
 
   /**
-   * 動態生成第 W 波試煉塔關卡物件（採用第 26 話 17×17 極寒雪夜地圖、敵軍刷新於偏中央 y=5~8！）
+   * 動態生成第 W 波試煉塔關卡物件（採用第 26 話 17×17 極寒雪夜地圖、敵軍刷新於偏中央 y=5~8、BOSS 防連莊！）
    */
-  buildWaveStage(waveNum, allyIds = []) {
+  buildWaveStage(waveNum, allyIds = [], excludeBossIds = null) {
     const cfg = this.getWaveConfig(waveNum);
     const st26 = window.SFTW.Stage26;
     const mapData = st26 ? st26.map.map(row => row.slice()) : [];
@@ -546,13 +547,22 @@ window.SFTW.Tower = {
       { x: 6, y: 7 }, { x: 10, y: 7 }, { x: 8, y: 8 }, { x: 4, y: 8 }, { x: 12, y: 8 }
     ];
 
-    // 隨機抽選不重複 BOSS（第 1~10 波 1 王、11~20 波 2 王、21 波起 3 王）
-    const bossPool = window.SFTW.TowerBossPool.slice();
+    // 隨機抽選不重複 BOSS（防連莊：優先排除上一波剛登場過的 BOSS！）
+    const lastExclude = Array.isArray(excludeBossIds)
+      ? excludeBossIds
+      : (cfg.wave > 1 && Array.isArray(this._lastWaveBossIds) ? this._lastWaveBossIds : []);
+    const excludeSet = new Set(lastExclude);
+    let bossPool = window.SFTW.TowerBossPool.filter(id => !excludeSet.has(id));
+    if (bossPool.length < cfg.bossCount) {
+      bossPool = window.SFTW.TowerBossPool.slice();
+    }
     const chosenBosses = [];
     for (let i = 0; i < cfg.bossCount && bossPool.length > 0; i++) {
       const idx = Math.floor(Math.random() * bossPool.length);
       chosenBosses.push(bossPool.splice(idx, 1)[0]);
     }
+    this._lastWaveBossIds = chosenBosses.slice();
+
     const gruntPool = window.SFTW.TowerGruntPool.slice();
     const chosenGrunts = [];
     for (let i = 0; i < cfg.gruntCount; i++) {
@@ -571,30 +581,32 @@ window.SFTW.Tower = {
       });
     });
 
-    // 依模板基準正規化並套用破限成長倍率（確保每波 BOSS 都有紮實壓迫感又不失衡）
+    // 依 Lv.30 完全體對標基準正規化：武器基準固定、由駕駛攻擊屬性單軸線性成長，徹底避免二次方斷崖暴衝！
     const makeEnemyOverrides = (tplId, isBoss) => {
       const tpl = window.SFTW.UnitTemplates[tplId];
-      const baseHp = isBoss ? 48000 : 16500;
-      const baseArmor = isBoss ? 310 : 230;
-      const baseAcc = isBoss ? 132 : 118;
-      const baseMob = isBoss ? 118 : 104;
-      const baseWpnTarget = isBoss ? 1720 : 1380;
+      const baseHp = isBoss ? 115000 : 38000;
+      const baseArmor = isBoss ? 355 : 280;
+      const baseAcc = isBoss ? 195 : 170;
+      const baseMob = isBoss ? 165 : 145;
+      const baseWpnTarget = isBoss ? 2150 : 1750;
       const tplMaxWpn = (tpl && tpl.weapons && tpl.weapons.length)
         ? Math.max(...tpl.weapons.map(w => w.power || 1000))
         : 1500;
-      const wMult = Math.max(0.55, Math.round((baseWpnTarget / Math.max(600, tplMaxWpn)) * cfg.atkMult * 100) / 100);
-      const baseAtkPilot = Math.round((isBoss ? 270 : 210) * cfg.atkMult);
-      const baseDefPilot = Math.round((isBoss ? 235 : 185) * cfg.defAccMult);
-      const baseSkillPilot = Math.round((isBoss ? 225 : 175) * cfg.defAccMult);
+      const wMult = Math.max(0.55, Math.round((baseWpnTarget / Math.max(600, tplMaxWpn)) * 100) / 100);
+      const baseAtkPilot = Math.round((isBoss ? 365 : 310) * cfg.atkMult);
+      const baseDefPilot = Math.round((isBoss ? 310 : 255) * cfg.defMult);
+      const baseAccPilot = Math.round((isBoss ? 355 : 320) * cfg.accEvaMult);
+      const baseEvaPilot = Math.round((isBoss ? 310 : 260) * cfg.accEvaMult);
+      const baseSkillPilot = Math.round((isBoss ? 310 : 255) * cfg.accEvaMult);
 
       return {
         isBoss,
         bossTier: isBoss ? "main" : "normal",
         level: cfg.enemyLevel,
         maxHp: Math.round(baseHp * cfg.hpMult),
-        armor: Math.round(baseArmor * cfg.defAccMult),
-        mechAccuracy: Math.round(baseAcc * cfg.defAccMult),
-        mobility: Math.round(baseMob * cfg.defAccMult),
+        armor: Math.round(baseArmor * cfg.defMult),
+        mechAccuracy: Math.round(baseAcc * cfg.accEvaMult),
+        mobility: Math.round(baseMob * cfg.accEvaMult),
         weaponPowerMult: wMult,
         bounty: 0,
         dropPartId: null,
@@ -608,8 +620,8 @@ window.SFTW.Tower = {
           melee: baseAtkPilot,
           shooting: baseAtkPilot,
           defense: baseDefPilot,
-          accuracy: baseDefPilot,
-          evasion: baseDefPilot,
+          accuracy: baseAccPilot,
+          evasion: baseEvaPilot,
           skill: baseSkillPilot
         }
       };
