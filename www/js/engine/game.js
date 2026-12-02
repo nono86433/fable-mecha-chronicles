@@ -68,7 +68,6 @@ window.SFTW.Game = {
    */
   setupMobileFullscreen() {
     const btnHudFs = document.getElementById("btn-fullscreen");
-    const btnFloatFs = document.getElementById("floating-fullscreen-btn");
     const isMobileLike = () =>
       window.matchMedia("(pointer: coarse)").matches ||
       window.innerWidth <= 960 ||
@@ -110,13 +109,8 @@ window.SFTW.Game = {
         if (!supported) {
           btnHudFs.classList.add("hidden");
         } else {
-          btnHudFs.textContent = fs ? "🗗 退出全螢幕" : "⛶ 全螢幕";
+          btnHudFs.textContent = fs ? "🗗 退出" : "⛶ 全螢幕";
         }
-      }
-      if (btnFloatFs) {
-        // 手機模式下只要目前不在全螢幕，就顯示醒目的「⛶ 全螢幕」懸浮鈕
-        const showFloat = supported && isMobileLike() && !fs;
-        btnFloatFs.classList.toggle("hidden", !showFloat);
       }
     };
 
@@ -124,11 +118,6 @@ window.SFTW.Game = {
       btnHudFs.addEventListener("click", () => {
         if (isFullscreen()) exitFs();
         else requestFs();
-      });
-    }
-    if (btnFloatFs) {
-      btnFloatFs.addEventListener("click", () => {
-        requestFs();
       });
     }
 
