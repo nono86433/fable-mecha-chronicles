@@ -311,22 +311,22 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v7.4</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v7.5</strong>（2026-12-02） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
-      <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關＆試煉塔體驗報告（雙分頁）</a>
+      <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
     </p>
   </header>
 
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v7.4</span>
-      <div class="k-sub">2026-12-02 雙模式動態歸檔庫＆試煉塔全 9 場分種子報告</div>
+      <span class="k-num" style="color: var(--gold-light);">v7.5</span>
+      <div class="k-sub">2026-12-02 全部報告整併為單一「檢測報告.html」</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">26 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.4 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">27 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.5 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,36 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (26)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (27)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (8)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (18)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (19)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v7.5 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v7.5</span>
+          <span class="rel-name">6 份實機報告整併為單一「檢測報告.html」，全部歷史分頁內嵌於同一檔，刪除舊檔不再斷連</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-02</span>
+          <span class="tag-code">Tag: v7.5</span>
+          <button class="copy-btn" onclick="copyRollback('v7.5', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        將根目錄原本 6 份 <code>A路線全25話實機通關報告*.html</code>（合計約 7.75 MB）整併為唯一入口 <strong><code>檢測報告.html</code></strong>（約 2.4 MB）：主線第一～四期與試煉塔第一～二期全部改為原地切換，舊檔已刪除，所有分頁不再依賴外部檔案。
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">單檔整併</span><div>主線第一～三期歷史報告（v1／Test1／Test3／v0.4.0／v0.4.2）以內嵌資料保存，點擊歸檔庫按鈕即在頁內以獨立框架還原原始版面（樣式互不干擾、自動撐高），網址錨點支援 <code>#main-v1</code>、<code>#main-v040</code> 等直接開啟。</div></li>
+        <li><span class="cat-badge cat-fix">圖片去重＆防斷連</span><div>3 份早期報告重複內嵌的 7 張實機截圖去重為單一份；移除舊版跨檔導覽，殘留的舊檔連結全數清除；<code>版本更新紀錄.html</code> 與 <code>開發備忘錄與未來規劃.html</code> 的報告連結改指向 <code>檢測報告.html</code>（51 項整併驗證 100% 通過）。</div></li>
+      </ul>
+    </article>
 
     <!-- v7.4 -->
     <article class="release-card" data-type="patch">
