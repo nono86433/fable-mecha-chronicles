@@ -47,6 +47,9 @@ window.SFTW.Game = {
       });
     }
 
+    // v8.1 手機預設自動全螢幕（首次觸控觸發）＋ 離開全螢幕時顯示一鍵全螢幕按鈕
+    this.setupMobileFullscreen();
+
     // 累計遊玩時間追蹤（每 10 秒累計、頁面可見時計時，每 30 秒自動寫入存檔供「60 分鐘成就」使用）
     if (!this._playtimeTimer) {
       let ticks = 0;
@@ -58,6 +61,90 @@ window.SFTW.Game = {
         }
       }, 10000);
     }
+  },
+
+  /**
+   * v8.1 手機預設全螢幕（首次互動自動進入全螢幕＋鎖定橫向）＆離開全螢幕時顯示一鍵全螢幕按鈕
+   */
+  setupMobileFullscreen() {
+    const btnHudFs = document.getElementById("btn-fullscreen");
+    const btnFloatFs = document.getElementById("floating-fullscreen-btn");
+    const isMobileLike = () =>
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.innerWidth <= 960 ||
+      window.innerHeight <= 540;
+    const isFullscreen = () =>
+      !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+    const requestFs = () => {
+      const el = document.documentElement;
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (fn) {
+        try {
+          const p = fn.call(el);
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_) {}
+      }
+      if (screen.orientation && typeof screen.orientation.lock === "function") {
+        try {
+          const lp = screen.orientation.lock("landscape");
+          if (lp && typeof lp.catch === "function") lp.catch(() => {});
+        } catch (_) {}
+      }
+    };
+
+    const exitFs = () => {
+      const fn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (fn) {
+        try {
+          const p = fn.call(document);
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_) {}
+      }
+    };
+
+    const syncFsUI = () => {
+      const fs = isFullscreen();
+      const supported = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+      if (btnHudFs) {
+        if (!supported) {
+          btnHudFs.classList.add("hidden");
+        } else {
+          btnHudFs.textContent = fs ? "🗗 退出全螢幕" : "⛶ 全螢幕";
+        }
+      }
+      if (btnFloatFs) {
+        // 手機模式下只要目前不在全螢幕，就顯示醒目的「⛶ 全螢幕」懸浮鈕
+        const showFloat = supported && isMobileLike() && !fs;
+        btnFloatFs.classList.toggle("hidden", !showFloat);
+      }
+    };
+
+    if (btnHudFs) {
+      btnHudFs.addEventListener("click", () => {
+        if (isFullscreen()) exitFs();
+        else requestFs();
+      });
+    }
+    if (btnFloatFs) {
+      btnFloatFs.addEventListener("click", () => {
+        requestFs();
+      });
+    }
+
+    // 手機玩家首次點擊畫面（例如點「開始遊戲」或任一按鈕）時，自動進入全螢幕隱藏上方網址列！
+    const autoFsOnce = () => {
+      if (isMobileLike() && !isFullscreen()) {
+        requestFs();
+      }
+      document.removeEventListener("pointerdown", autoFsOnce);
+    };
+    document.addEventListener("pointerdown", autoFsOnce);
+
+    document.addEventListener("fullscreenchange", syncFsUI);
+    document.addEventListener("webkitfullscreenchange", syncFsUI);
+    window.addEventListener("resize", syncFsUI);
+    syncFsUI();
   },
 
   bindGlobalButtons() {

@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v8.0</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v8.1</strong>（2026-12-02） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v8.0</span>
-      <div class="k-sub">2026-12-02 手機橫式適配・參賽封面・GitHub Pages 部署</div>
+      <span class="k-num" style="color: var(--gold-light);">v8.1</span>
+      <div class="k-sub">2026-12-02 手機預設全螢幕・精簡橫式操作面板＆防裁切對話框</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">28 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.0 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">29 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.1 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,37 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (28)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (29)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (9)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (19)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (20)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v8.1 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v8.1</span>
+          <span class="rel-name">📱 手機實機調校：預設自動全螢幕＋離開全螢幕一鍵復原鈕、精簡右側操作面板與防裁切對話框</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-02</span>
+          <span class="tag-code">Tag: v8.1</span>
+          <button class="copy-btn" onclick="copyRollback('v8.1', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        依據 Android 手機實機橫式截圖全面修正排版問題：加入<strong>首次觸控自動進入全螢幕</strong>（隱藏瀏覽器網址列）與<strong>退出全螢幕時自動浮現「⛶ 全螢幕」按鈕</strong>；徹底修復右側操作面板遭舊 980px 規則擠出畫面與留黑的 Bug，並改為精簡 2 欄觸控指令面板、隱藏遮擋棋盤的測試浮窗與冗長速報，同時大幅壓縮對話立繪與對話框避免任何文字裁切！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">手機預設全螢幕</span><div>於 <code>www/js/engine/game.js</code> 新增 <code>setupMobileFullscreen()</code>：手機玩家首次點擊即自動請求全螢幕並鎖定橫向；離開全螢幕時右上角立即浮現 <code>#floating-fullscreen-btn</code>（<code>⛶ 全螢幕</code>），頂部 HUD 亦同步提供切換鈕。</div></li>
+        <li><span class="cat-badge cat-fix">精簡操作面板＆除黑修正</span><div>強制手機橫式 <code>#side-panel</code> 直向排列（修正舊 980px 橫排覆蓋問題），隱藏戰況速報與遮擋棋盤的測試浮窗，精簡機體資訊卡並將行動指令改為 <strong>2 欄觸控方塊鈕</strong>，所有操作一指直達。</div></li>
+        <li><span class="cat-badge cat-fix">對話框防裁切</span><div>手機橫式下 AVG 對話框貼齊底部、立繪框縮小為 <code>88×88px</code>、取消過高 <code>min-height</code> 並允許內部捲動，確保矮螢幕下台詞與繼續提示 100% 完整顯示。</div></li>
+      </ul>
+    </article>
 
     <!-- v8.0 -->
     <article class="release-card major" data-type="major">

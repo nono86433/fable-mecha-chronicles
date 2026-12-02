@@ -7495,3 +7495,227 @@ html, body, #app {
     font-size: 11px !important;
   }
 }
+
+
+/* =========================================================
+   v8.1 手機橫式精簡操作面板・防裁切對話框・懸浮一鍵全螢幕鈕
+   ========================================================= */
+.floating-fullscreen-btn {
+  position: fixed;
+  top: calc(var(--safe-top) + 6px);
+  right: calc(var(--safe-right) + 8px);
+  z-index: 9500;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.94), rgba(99, 102, 241, 0.94));
+  color: #ffffff;
+  border: 1.5px solid rgba(250, 204, 21, 0.85);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: inherit;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+
+.hud-btn.fullscreen-btn {
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #bae6fd;
+}
+
+@media (orientation: landscape) and (max-height: 540px),
+       (orientation: landscape) and (max-width: 960px) {
+  /* 隱藏手機上佔據半個棋盤的測試浮窗，保留乾淨戰場 */
+  #script-viewer-float,
+  #rival-hint-float {
+    display: none !important;
+  }
+
+  /* 頂部 HUD 精簡：隱藏可由設定開啟的次要按鈕，確保單行不擁擠 */
+  #btn-hud-howto,
+  #btn-sound,
+  #btn-restart {
+    display: none !important;
+  }
+
+  /* 修正右側操作面板：強制直向堆疊（覆蓋舊 980px 橫排規則），徹底消除留黑與按鈕消失！ */
+  #side-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    width: 214px !important;
+    min-width: 196px !important;
+    max-width: 31vw !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    padding: 5px 6px !important;
+    overflow-y: auto !important;
+    border-left: 1.5px solid rgba(71, 104, 168, 0.7) !important;
+    border-top: none !important;
+  }
+
+  /* 手機精簡版：隱藏冗長戰況速報，把全部空間留給「精簡機體卡＋行動指令按鈕」 */
+  #side-panel .log-card {
+    display: none !important;
+  }
+
+  #side-panel .panel-card {
+    flex: 0 0 auto !important;
+    padding: 6px 8px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+  }
+
+  /* 精簡機體資訊卡 */
+  #selected-summary .summary-placeholder {
+    font-size: 11px !important;
+    padding: 4px 2px !important;
+    line-height: 1.35 !important;
+  }
+
+  #selected-summary .summary-header {
+    gap: 6px !important;
+    margin-bottom: 4px !important;
+  }
+
+  #selected-summary .summary-portrait {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    border-radius: 7px !important;
+  }
+
+  #selected-summary .summary-name {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+  }
+
+  #selected-summary .summary-pilot {
+    font-size: 10.5px !important;
+  }
+
+  #selected-summary .bar-row {
+    margin-top: 3px !important;
+    gap: 4px !important;
+    font-size: 10.5px !important;
+  }
+
+  #selected-summary .bar-track {
+    height: 6px !important;
+  }
+
+  #selected-summary .summary-terrain {
+    font-size: 10.5px !important;
+    margin-top: 4px !important;
+    padding-top: 3px !important;
+  }
+
+  /* 精簡行動指令面板：2 欄大方塊按鈕，一指好點免捲動 */
+  #command-panel {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+  }
+
+  #command-panel .panel-title {
+    font-size: 11.5px !important;
+    margin-bottom: 5px !important;
+    padding-bottom: 3px !important;
+  }
+
+  #command-list.command-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    overflow-y: auto !important;
+  }
+
+  #command-list .command-hint {
+    grid-column: 1 / -1;
+    font-size: 11px !important;
+    padding: 4px 2px !important;
+  }
+
+  #command-list .cmd-btn,
+  #command-list button {
+    padding: 6px 6px !important;
+    font-size: 11.5px !important;
+    min-height: 32px !important;
+    border-radius: 8px !important;
+    white-space: nowrap !important;
+  }
+
+  /* AVG 對話框：貼齊底部、縮小立繪框、取消過高 min-height，100% 不裁切文字！ */
+  #dialogue-overlay {
+    align-items: flex-end !important;
+    padding: 4px 10px calc(var(--safe-bottom) + 6px) !important;
+  }
+
+  .dialogue-stage {
+    width: min(760px, 96vw) !important;
+    max-height: 94dvh !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+  }
+
+  .dialogue-scene-tag {
+    font-size: 10.5px !important;
+    padding: 2px 8px !important;
+    margin-bottom: 3px !important;
+  }
+
+  .dialogue-portraits {
+    height: 88px !important;
+    max-height: 28dvh !important;
+    margin-bottom: -6px !important;
+  }
+
+  .portrait-slot {
+    width: 88px !important;
+    height: 88px !important;
+  }
+
+  .portrait-slot img {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 88px !important;
+    object-fit: cover !important;
+  }
+
+  .dialogue-box {
+    min-height: 0 !important;
+    max-height: 48dvh !important;
+    padding: 8px 12px !important;
+    overflow-y: auto !important;
+    border-radius: 12px !important;
+  }
+
+  .dialogue-header {
+    margin-bottom: 4px !important;
+  }
+
+  .dialogue-speaker {
+    font-size: 12px !important;
+    padding: 2px 10px !important;
+  }
+
+  .dialogue-skip-btn {
+    font-size: 11px !important;
+    padding: 3px 8px !important;
+  }
+
+  .dialogue-text {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+    min-height: 0 !important;
+    margin: 2px 0 4px !important;
+  }
+
+  .dialogue-next {
+    font-size: 10.5px !important;
+    margin-top: 2px !important;
+  }
+}
