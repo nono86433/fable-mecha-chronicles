@@ -39,15 +39,7 @@ window.SFTW.Game = {
     };
     document.addEventListener("pointerdown", unlockOnce);
 
-    // v8.0 手機直向提示遮罩：「仍要以直向繼續」按鈕
-    const btnDismissPortrait = document.getElementById("btn-dismiss-portrait");
-    if (btnDismissPortrait) {
-      btnDismissPortrait.addEventListener("click", () => {
-        document.body.classList.add("dismiss-portrait-tip");
-      });
-    }
-
-    // v8.1 手機預設自動全螢幕（首次觸控觸發）＋ 離開全螢幕時顯示一鍵全螢幕按鈕
+    // v8.3 保留手動全螢幕切換鈕（手機預設採直版原生瀏覽，不再強制鎖定橫向或自動彈出全螢幕）
     this.setupMobileFullscreen();
 
     // 累計遊玩時間追蹤（每 10 秒累計、頁面可見時計時，每 30 秒自動寫入存檔供「60 分鐘成就」使用）
@@ -64,14 +56,10 @@ window.SFTW.Game = {
   },
 
   /**
-   * v8.1 手機預設全螢幕（首次互動自動進入全螢幕＋鎖定橫向）＆離開全螢幕時顯示一鍵全螢幕按鈕
+   * v8.3 全螢幕手動切換鈕（電腦版與手機橫/直版皆可依需求自行點擊切換，不再強制鎖定橫向）
    */
   setupMobileFullscreen() {
     const btnHudFs = document.getElementById("btn-fullscreen");
-    const isMobileLike = () =>
-      window.matchMedia("(pointer: coarse)").matches ||
-      window.innerWidth <= 960 ||
-      window.innerHeight <= 540;
     const isFullscreen = () =>
       !!(document.fullscreenElement || document.webkitFullscreenElement);
 
@@ -82,12 +70,6 @@ window.SFTW.Game = {
         try {
           const p = fn.call(el);
           if (p && typeof p.catch === "function") p.catch(() => {});
-        } catch (_) {}
-      }
-      if (screen.orientation && typeof screen.orientation.lock === "function") {
-        try {
-          const lp = screen.orientation.lock("landscape");
-          if (lp && typeof lp.catch === "function") lp.catch(() => {});
         } catch (_) {}
       }
     };
@@ -120,15 +102,6 @@ window.SFTW.Game = {
         else requestFs();
       });
     }
-
-    // 手機玩家首次點擊畫面（例如點「開始遊戲」或任一按鈕）時，自動進入全螢幕隱藏上方網址列！
-    const autoFsOnce = () => {
-      if (isMobileLike() && !isFullscreen()) {
-        requestFs();
-      }
-      document.removeEventListener("pointerdown", autoFsOnce);
-    };
-    document.addEventListener("pointerdown", autoFsOnce);
 
     document.addEventListener("fullscreenchange", syncFsUI);
     document.addEventListener("webkitfullscreenchange", syncFsUI);

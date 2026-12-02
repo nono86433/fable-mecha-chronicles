@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v8.2</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v8.3</strong>（2026-12-02） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v8.2</span>
-      <div class="k-sub">2026-12-02 手機橫式武器選單修復・精簡指令與全螢幕整合</div>
+      <span class="k-num" style="color: var(--gold-light);">v8.3</span>
+      <div class="k-sub">2026-12-02 手機直版（Portrait）原生單手上下分割戰棋介面</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">30 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.2 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">31 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.3 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,37 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (30)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (31)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (9)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (21)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (22)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v8.3 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v8.3</span>
+          <span class="rel-name">📱 手機直版（Portrait）原生單手戰棋介面：解除強制橫屏，全面改為「上戰場＋下控制檯」雙區佈局</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-02</span>
+          <span class="tag-code">Tag: v8.3</span>
+          <button class="copy-btn" onclick="copyRollback('v8.3', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        回應手機橫式螢幕高度吃緊、列表需反覆向下捲動之體驗痛點，正式推出<strong>手機直版（Portrait）原生單手戰棋介面</strong>！完全不影響電腦版經典機戰橫式排版（亦相容手機／平板橫式），手機直拿打開即可暢玩，徹底免轉螢幕、免強制全螢幕！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">解除強制橫屏＆自動鎖向</span><div>移除 <code>#portrait-rotate-overlay</code> 旋轉橫式遮罩，並調整 <code>setupMobileFullscreen()</code> 不再自動彈出全螢幕或強制 <code>orientation.lock("landscape")</code>，改為玩家自由切換。</div></li>
+        <li><span class="cat-badge cat-feat">NDS 雙螢幕上下分割戰場</span><div>頂部 HUD 整合為雙排緊湊列（上排關卡／回合／資金／PP、下排設定／儲存／回合結束）；主戰場採<strong>上 56% 純淨棋盤 ＋ 下 44% 專屬控制檯</strong>，下半部整合精簡機體卡與寬敞指令區（一般指令 2 欄大方塊、武器／精神力單欄滿寬完整顯示）。</div></li>
+        <li><span class="cat-badge cat-art">全畫面直版適配＆實機驗收</span><div>全面適配直版標題畫面（單屏無捲動）、AVG 對話框（大立繪＋清晰台詞不裁切）、左右對決戰鬥演出、整備室 6 大頁籤、出擊編成 2 欄與所有系統彈窗；經 <code>390×844</code> 實機模擬截圖與 0 Console Error 驗收通過。</div></li>
+      </ul>
+    </article>
 
     <!-- v8.2 -->
     <article class="release-card" data-type="patch">
