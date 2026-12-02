@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>童話機兵戰記 v7.2</title>
+  <title>童話機兵戰記 v7.3</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png" />
@@ -124,25 +124,20 @@
     <div id="title-overlay" class="modal-overlay">
       <div class="title-card">
         <button type="button" class="title-info-btn" id="btn-title-info" title="玩法說明與基本指令" aria-label="玩法說明">i</button>
-        <div class="title-tag">FABLE MECHA CHRONICLES // v7.2</div>
+        <div class="title-tag">FABLE MECHA CHRONICLES // v7.3</div>
         <h1 class="title-main">童話機兵戰記</h1>
         <p class="title-desc">
           童話機工曆 3026 年，反派集體點滿重工業科技樹！<br />
           操控小紅帽的祖傳機甲，用移動、射程攻擊與熱血精神力守住外婆的紅豆湯！
         </p>
         <div class="title-actions">
-          <button type="button" class="big-btn primary" id="btn-start-game">🚀 開始遊戲</button>
-          <button type="button" class="big-btn ngplus-btn hidden" id="btn-start-ngplus">
-            <span class="continue-main">🔄 下一輪（二周目）</span>
-            <span class="continue-sub" id="ngplus-btn-sub">保留工廠 GRADE 與效果，挑選強化零件繼承開局！</span>
+          <button type="button" class="big-btn primary start-title-btn" id="btn-start-game">
+            <span class="continue-main">🚀 開始遊戲</span>
+            <span class="continue-sub" id="start-game-sub">全新戰役・守住外婆的紅豆湯！</span>
           </button>
-          <button type="button" class="big-btn tower-title-btn hidden" id="btn-open-tower">
-            <span class="continue-main">🗼 外婆的試煉塔</span>
-            <span class="continue-sub" id="tower-btn-sub">完全體 8 機無限波肉鴿挑戰（最高紀錄：第 0 波）</span>
-          </button>
-          <button type="button" class="big-btn continue-btn" id="btn-continue-game" disabled>
-            <span class="continue-main">▶ 繼續遊戲</span>
-            <span class="continue-sub" id="continue-game-sub">尚無遊玩紀錄</span>
+          <button type="button" class="big-btn tower-title-btn locked" id="btn-open-tower">
+            <span class="continue-main">🔒 外婆的試煉塔（未解鎖）</span>
+            <span class="continue-sub" id="tower-btn-sub">通關第二周目（第 26 話真結局）後解鎖！</span>
           </button>
           <button type="button" class="big-btn secondary" id="btn-open-flowchart-title">🗺️ 路線分支流程圖</button>
           <button type="button" class="big-btn secondary ach-title-btn" id="btn-open-achievements-title">🏆 成就系統</button>
@@ -663,7 +658,7 @@
         </div>
         <div id="ngplus-summary" class="ngplus-summary"></div>
         <div class="ngplus-parts-head">
-          <span>🧩 請挑選要帶入下一輪開局的強化零件（最多可選 <strong>2</strong> 個）</span>
+          <span id="ngplus-parts-head-text">🧩 請挑選要帶入本輪開局的強化零件（最多可選 <strong>2</strong> 個）</span>
           <span class="sortie-count-pill" id="ngplus-part-count">已選 0 / 2</span>
         </div>
         <div id="ngplus-parts-grid" class="ngplus-parts-grid"></div>
@@ -697,6 +692,18 @@
           <button type="button" class="big-btn secondary" id="btn-newgame-cancel">↩ 取消，返回標題</button>
           <button type="button" class="big-btn danger" id="btn-newgame-proceed">⚠️ 確定重新開始</button>
         </div>
+      </div>
+    </div>
+
+    <!-- 🚀 開始遊戲：主線遊玩方式選擇彈窗（繼續遊戲 ／ 最高周目重選零件 ／ 重新開始） -->
+    <div id="start-entry-modal" class="modal-overlay hidden">
+      <div class="modal-card tower-modal-card">
+        <div class="modal-header">
+          <h2>🚀 開始遊戲 — 選擇主線遊玩方式</h2>
+          <button type="button" class="close-btn" id="btn-close-start-entry">✕</button>
+        </div>
+        <div id="start-entry-body" class="tower-modal-body"></div>
+        <div class="start-entry-actions" id="start-entry-actions"></div>
       </div>
     </div>
 

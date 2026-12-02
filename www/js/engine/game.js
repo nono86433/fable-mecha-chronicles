@@ -56,7 +56,7 @@ window.SFTW.Game = {
     const R = window.SFTW.Renderer;
     const A = window.SFTW.AudioAdapter;
 
-    // 開始遊戲／重新開始：若已有保存紀錄先跳出防呆確認視窗，確認後才從第 1 話全新開始！
+    // 🚀 開始遊戲主入口（精簡標題按鈕！無存檔且無最高周目時直接開局；有紀錄時彈出比照試煉塔的三選一入口彈窗！）
     const startFreshNewGame = () => {
       window.SFTW.Campaign.resetNewGame();
       this.intermissionState.selectedStageId = 1;
@@ -64,32 +64,90 @@ window.SFTW.Game = {
       R.els.titleOverlay.classList.add("hidden");
       this.launchStage(1, false);
     };
-    document.getElementById("btn-start-game").addEventListener("click", () => {
-      A.unlock();
-      A.playClick();
-      if (window.SFTW.Campaign.hasSavedGame && window.SFTW.Campaign.hasSavedGame()) {
-        R.openNewGameConfirmModal(startFreshNewGame);
-        return;
+    const continueExistingGame = () => {
+      if (!window.SFTW.Campaign.hasSavedGame()) return;
+      const info = window.SFTW.Campaign.getContinueSummary();
+      R.els.titleOverlay.classList.add("hidden");
+      this.intermissionState.selectedStageId = info.stageId || 1;
+      if (info.scene === "intermission") {
+        this.openIntermission("mechs", false);
+      } else {
+        const snap = window.SFTW.Campaign.getBattleSnapshot();
+        if (snap) {
+          this.resumeBattleFromSnapshot(snap);
+        } else {
+          const sid = info.stageId || 1;
+          const savedUnits = window.SFTW.Campaign.getLastSortieUnits(sid);
+          this.launchStage(sid, false, savedUnits);
+        }
       }
-      startFreshNewGame();
-    });
+    };
+    const openHighestPlaythroughPicker = (snap = null) => {
+      const targetSnap = snap || (window.SFTW.Campaign.getHighestPlaythroughSnapshot ? window.SFTW.Campaign.getHighestPlaythroughSnapshot() : null);
+      if (!targetSnap) return;
+      R.openNewGamePlusModal((selectedParts) => {
+        const res = window.SFTW.Campaign.startFromHighestPlaythrough
+          ? window.SFTW.Campaign.startFromHighestPlaythrough(selectedParts)
+          : window.SFTW.Campaign.startNewGamePlus(selectedParts);
+        if (!res) return;
+        this.intermissionState.selectedStageId = 1;
+        R.updateContinueButton();
+        R.els.titleOverlay.classList.add("hidden");
+        const carryPct = Math.round((res.carryRate || 0.2) * 100);
+        R.showSaveToast(`🔄 第 ${res.playthroughCount} 周目啟動！已繼承 ${(res.carryGold || 0).toLocaleString()} G ＋ ${res.carryPP.toLocaleString()} PP（${carryPct}%）、保留工廠效果與本次所選零件！`);
+        this.launchStage(1, false);
+      }, targetSnap);
+    };
 
-    // 🔄 下一輪（二周目 NG+）：通關第 25 話後開放，保留工廠 GRADE 選擇與效果並可挑選 2 個強化零件帶入下輪！
+    const btnStartGame = document.getElementById("btn-start-game");
+    if (btnStartGame) {
+      btnStartGame.addEventListener("click", () => {
+        A.unlock();
+        A.playClick();
+        const hasSave = window.SFTW.Campaign.hasSavedGame && window.SFTW.Campaign.hasSavedGame();
+        const highSnap = window.SFTW.Campaign.getHighestPlaythroughSnapshot && window.SFTW.Campaign.getHighestPlaythroughSnapshot();
+        if (!hasSave && !highSnap) {
+          startFreshNewGame();
+          return;
+        }
+        R.openStartEntryModal({
+          onContinue: () => {
+            A.playClick();
+            R.closeStartEntryModal();
+            continueExistingGame();
+          },
+          onHighestPlaythrough: (snap) => {
+            A.playClick();
+            R.closeStartEntryModal();
+            openHighestPlaythroughPicker(snap);
+          },
+          onRestart: () => {
+            A.playClick();
+            R.closeStartEntryModal();
+            if (hasSave) {
+              R.openNewGameConfirmModal(startFreshNewGame);
+            } else {
+              startFreshNewGame();
+            }
+          }
+        });
+      });
+    }
+    const btnCloseStartEntry = document.getElementById("btn-close-start-entry");
+    if (btnCloseStartEntry) {
+      btnCloseStartEntry.addEventListener("click", () => {
+        A.playClick();
+        R.closeStartEntryModal();
+      });
+    }
+
+    // 相容舊版按鈕參考（若 DOM 存在仍可安全觸發）
     const btnNgPlus = document.getElementById("btn-start-ngplus");
     if (btnNgPlus) {
       btnNgPlus.addEventListener("click", () => {
-        if (!window.SFTW.Campaign.canStartNewGamePlus || !window.SFTW.Campaign.canStartNewGamePlus()) return;
         A.unlock();
         A.playClick();
-        R.openNewGamePlusModal((selectedParts) => {
-          const res = window.SFTW.Campaign.startNewGamePlus(selectedParts);
-          this.intermissionState.selectedStageId = 1;
-          R.updateContinueButton();
-          R.els.titleOverlay.classList.add("hidden");
-          const carryPct = Math.round((res.carryRate || 0.2) * 100);
-          R.showSaveToast(`🔄 第 ${res.playthroughCount} 周目啟動！已繼承 ${(res.carryGold || 0).toLocaleString()} G ＋ ${res.carryPP.toLocaleString()} PP（上輪可用 ${carryPct}%）、保留工廠效果與挑選零件！`);
-          this.launchStage(1, false);
-        });
+        openHighestPlaythroughPicker();
       });
     }
 
@@ -153,27 +211,16 @@ window.SFTW.Game = {
       });
     }
 
-    // 繼續遊戲：接續玩家最近一次手動／自動存檔（戰場中途原位還原，或直接回到格納室）
-    document.getElementById("btn-continue-game").addEventListener("click", () => {
-      if (!window.SFTW.Campaign.hasSavedGame()) return;
-      A.unlock();
-      A.playClick();
-      const info = window.SFTW.Campaign.getContinueSummary();
-      R.els.titleOverlay.classList.add("hidden");
-      this.intermissionState.selectedStageId = info.stageId || 1;
-      if (info.scene === "intermission") {
-        this.openIntermission("mechs", false);
-      } else {
-        const snap = window.SFTW.Campaign.getBattleSnapshot();
-        if (snap) {
-          this.resumeBattleFromSnapshot(snap);
-        } else {
-          const sid = info.stageId || 1;
-          const savedUnits = window.SFTW.Campaign.getLastSortieUnits(sid);
-          this.launchStage(sid, false, savedUnits);
-        }
-      }
-    });
+    // 繼續遊戲（舊版相容：已收斂至「🚀 開始遊戲」彈窗）
+    const btnContinueLegacy = document.getElementById("btn-continue-game");
+    if (btnContinueLegacy) {
+      btnContinueLegacy.addEventListener("click", () => {
+        if (!window.SFTW.Campaign.hasSavedGame()) return;
+        A.unlock();
+        A.playClick();
+        continueExistingGame();
+      });
+    }
 
     // 標題畫面＆頂部 HUD：開啟設定與圖鑑視窗
     const openSettings = () => {
@@ -4115,7 +4162,7 @@ window.SFTW.Game = {
     const R = window.SFTW.Renderer;
     if (!T) return;
     if (!bypassUnlock && !T.isUnlocked()) {
-      R.showSaveToast("🔒 通關二周目（第 26 話真結局）後即可解鎖【🗼 外婆的試煉塔】！");
+      R.showSaveToast("🔒 【外婆的試煉塔】須先完成第二周目（通關第 26 話真結局）後才會解鎖！");
       return;
     }
     T.load();

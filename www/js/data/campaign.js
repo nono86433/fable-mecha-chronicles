@@ -520,8 +520,10 @@ window.SFTW.Campaign = {
       everClearedCampaign: false, // 是否曾通關第 25 話（解鎖主畫面「🔄 下一輪」二周目按鈕）
       firstClearRoute: null, // 第一周目通關之路線（"A" | "B"），二周目強制走另一路線觸發真結局！
       trueEndingCleared: false, // 是否已通關第 26 話真結局
+      secondPlaythroughCleared: false, // 是否已完整結束第二周目（解鎖《外婆的試煉塔》的必要旗標，永久保留！）
       grandmaAllyUnlocked: false, // 通關第 26 話後永久解鎖：第 3 周目起第 8 話固定入隊永久可用！
-      lastClearPartsSnapshot: {}, // 通關時保有的全部零件清單快照（供開啟二周目挑選 2 件帶入！）
+      lastClearPartsSnapshot: {}, // 通關時保有的全部零件清單快照（供開啟多周目挑選零件帶入！）
+      highestPlaythroughSnapshot: null, // 永久僅保留「目前最高周目」之開局繼承快照（支援隨時重選攜帶零件重開最高周目！）
       selectedRoute: null, // null | "A" | "B"（第 10 話通關後選擇！）
       currentStageId: 1,
       lastStageId: 1,
@@ -746,6 +748,13 @@ window.SFTW.Campaign = {
           || cleared.some(c => Number(c) === 26 || String(c) === "26")
           || (Array.isArray(saved.everClearedStages) && saved.everClearedStages.some(c => Number(c) === 26 || String(c) === "26"))
         ),
+        secondPlaythroughCleared: Boolean(
+          saved.secondPlaythroughCleared
+          || saved.trueEndingCleared
+          || (typeof saved.playthroughCount === "number" && saved.playthroughCount >= 3)
+          || cleared.some(c => Number(c) === 26 || String(c) === "26")
+          || (Array.isArray(saved.everClearedStages) && saved.everClearedStages.some(c => Number(c) === 26 || String(c) === "26"))
+        ),
         grandmaAllyUnlocked: Boolean(
           saved.grandmaAllyUnlocked
           || saved.trueEndingCleared
@@ -753,6 +762,9 @@ window.SFTW.Campaign = {
           || (Array.isArray(saved.everClearedStages) && saved.everClearedStages.some(c => Number(c) === 26 || String(c) === "26"))
         ),
         lastClearPartsSnapshot: normLastClearParts,
+        highestPlaythroughSnapshot: (saved.highestPlaythroughSnapshot && typeof saved.highestPlaythroughSnapshot === "object" && saved.highestPlaythroughSnapshot.targetPlaythrough >= 2)
+          ? JSON.parse(JSON.stringify(saved.highestPlaythroughSnapshot))
+          : null,
         selectedRoute,
         currentStageId: curStageId,
         lastStageId: lastStageIdVal,
@@ -1091,8 +1103,12 @@ window.SFTW.Campaign = {
     const prevEverClearedCampaign = !!(this.data && (this.data.everClearedCampaign || prevEverCleared.some(c => String(c) === "25")));
     const prevFirstClearRoute = (this.data && (this.data.firstClearRoute === "A" || this.data.firstClearRoute === "B")) ? this.data.firstClearRoute : null;
     const prevTrueEndingCleared = !!(this.data && (this.data.trueEndingCleared || prevEverCleared.some(c => String(c) === "26")));
+    const prevSecondPtCleared = !!(this.data && (this.data.secondPlaythroughCleared || prevTrueEndingCleared || (this.data.playthroughCount || 1) >= 3));
     const prevGrandmaUnlocked = !!(this.data && (this.data.grandmaAllyUnlocked || prevTrueEndingCleared));
     const prevLastClearParts = (this.data && this.data.lastClearPartsSnapshot) ? { ...this.data.lastClearPartsSnapshot } : {};
+    const prevHighestPtSnap = (this.data && this.data.highestPlaythroughSnapshot && typeof this.data.highestPlaythroughSnapshot === "object")
+      ? JSON.parse(JSON.stringify(this.data.highestPlaythroughSnapshot))
+      : null;
     const prevMaxFactory = Math.max(
       (this.data && this.data.achStats && this.data.achStats.maxFactoryGrades) || 0,
       this.getUnlockedFactoryGradeCount ? this.getUnlockedFactoryGradeCount() : 0
@@ -1110,8 +1126,10 @@ window.SFTW.Campaign = {
     fresh.everClearedCampaign = prevEverClearedCampaign;
     fresh.firstClearRoute = prevFirstClearRoute;
     fresh.trueEndingCleared = prevTrueEndingCleared;
+    fresh.secondPlaythroughCleared = prevSecondPtCleared;
     fresh.grandmaAllyUnlocked = prevGrandmaUnlocked;
     fresh.lastClearPartsSnapshot = prevLastClearParts;
+    fresh.highestPlaythroughSnapshot = prevHighestPtSnap;
     fresh.achievements = prevAchievements;
     fresh.achStats = {
       ...prevAchStats,
@@ -1196,35 +1214,131 @@ window.SFTW.Campaign = {
   },
 
   /**
-   * 開始「🔄 下一輪（多周目 NG+）」：
-   * 1. 保留工廠 GRADE 1～4 已解鎖項目（第 2 輪 2/3、第 3 輪起 3/3 共 12/12）
-   * 2. 正統機戰滾雪球繼承上一輪總可用資金與 PP：2 周目 20%、3 周目 50%、4 周目以上 80%（資金保底 50,000 G）
-   * 3. 階梯遞增零件攜帶上限：1→2周目 2 件、2→3周目 4 件、3→4周目 6 件、4→5周目 8 件、5→6周目以上最多 10 件
-   * 4. 共通技能不跨周目保留（重置為 6 格空槽），全員擊破數、圖鑑與成就永久保留！
+   * 建構指定目標周目（targetRound >= 2）的繼承開局快照
    */
-  startNewGamePlus(selectedPartIds = []) {
+  buildPlaythroughSnapshotForTarget(targetRound) {
     if (!this.data) this.load();
+    const tRound = Math.max(2, Math.floor(Number(targetRound) || 2));
+    const prevRound = tRound - 1;
+    const carryRate = window.SFTW.getNewGamePlusCarryRate
+      ? window.SFTW.getNewGamePlusCarryRate(tRound)
+      : (tRound === 2 ? 0.20 : tRound === 3 ? 0.50 : 0.80);
+    const carryPartsLimit = window.SFTW.getNewGamePlusCarryPartsLimit
+      ? window.SFTW.getNewGamePlusCarryPartsLimit(prevRound)
+      : Math.min(10, prevRound * 2);
     const prevFactory = { 1: [], 2: [], 3: [], 4: [] };
     for (const g of [1, 2, 3, 4]) {
       prevFactory[g] = this.getFactoryGradeChoices ? this.getFactoryGradeChoices(g).slice() : [];
     }
-    const prevPlaythrough = Math.max(1, Math.floor(this.data.playthroughCount || 1));
-    const nextPlaythrough = prevPlaythrough + 1;
-    const carryRate = this.getNewGamePlusCarryRateForNext();
     const prevRunGoldAvailable = this.getRunGoldAvailable();
     const prevRunPpAvailable = this.getRunPpAvailable();
-    const totalPpEarned = this.getTotalPpEarned ? this.getTotalPpEarned() : Math.max(0, Math.floor(this.data.pp || 0));
-    const carryGold = this.getNewGamePlusCarryGold();
-    const carryPP = this.getNewGamePlusCarryPP();
+    const carryGold = Math.max(50000, Math.round(prevRunGoldAvailable * carryRate));
+    const carryPP = Math.round(prevRunPpAvailable * carryRate);
+    const ownedPool = this.getNewGamePlusSelectableParts();
+    const pilotKills = {};
+    for (const [id, p] of Object.entries(this.data.pilots || {})) {
+      if (p && typeof p.kills === "number" && p.kills > 0) {
+        pilotKills[id] = p.kills;
+      }
+    }
     const prevSelectedRoute = this.data.selectedRoute || null;
     const prevFirstClearRoute = this.data.firstClearRoute || prevSelectedRoute || "A";
     const prevTrueEndingCleared = !!this.data.trueEndingCleared;
+    const prevSecondPtCleared = !!(this.data.secondPlaythroughCleared || prevTrueEndingCleared || tRound >= 3);
     const prevGrandmaUnlocked = !!(this.data.grandmaAllyUnlocked || prevTrueEndingCleared);
-    const prevPilots = JSON.parse(JSON.stringify(this.data.pilots || {}));
 
-    // 驗證挑選之繼承零件（2/4/6/8/10 件階梯上限，不可超出實際擁有數量）
-    const ownedPool = this.getNewGamePlusSelectableParts();
-    const limit = this.getNewGamePlusCarryPartsLimit();
+    return {
+      targetPlaythrough: tRound,
+      carryRate,
+      carryPartsLimit,
+      carryGold,
+      carryPP,
+      prevRunGoldAvailable,
+      prevRunPpAvailable,
+      factoryChoices: prevFactory,
+      partsPool: { ...ownedPool },
+      pilotKills,
+      firstClearRoute: prevFirstClearRoute,
+      trueEndingCleared: prevTrueEndingCleared,
+      secondPlaythroughCleared: prevSecondPtCleared,
+      grandmaAllyUnlocked: prevGrandmaUnlocked,
+      updatedAt: Date.now()
+    };
+  },
+
+  /**
+   * 僅保留目前最高周目（targetPlaythrough 最大）之繼承開局資料（低周目絕不覆蓋高周目！）
+   */
+  updateHighestPlaythroughSnapshot(targetRound, forceReplace = false) {
+    if (!this.data) this.load();
+    const tRound = Math.max(2, Math.floor(Number(targetRound) || 2));
+    const cur = this.data.highestPlaythroughSnapshot;
+    if (!forceReplace && cur && cur.targetPlaythrough > tRound) {
+      return cur;
+    }
+    const snap = this.buildPlaythroughSnapshotForTarget(tRound);
+    this.data.highestPlaythroughSnapshot = snap;
+    return snap;
+  },
+
+  /**
+   * 取得「周目按鈕」專用之最高周目資料（相容舊存檔自動推導，且只保留最高周目那一份！）
+   */
+  getHighestPlaythroughSnapshot() {
+    if (!this.data) this.load();
+    const curPt = this.getPlaythroughCount();
+    const clearedThisRun25 = (this.data.clearedStages || []).some(c => Number(c) === 25 || String(c) === "25");
+    const clearedThisRun26 = (this.data.clearedStages || []).some(c => Number(c) === 26 || String(c) === "26");
+    const finishedCurrentRun = (curPt === 1 && clearedThisRun25)
+      || (curPt >= 2 && (clearedThisRun26 || (clearedThisRun25 && !this.isTrueEndingEligible())));
+
+    // 若本輪剛破關而尚未升級更高周目快照，立即推算並保留最高周目
+    const curSnap = this.data.highestPlaythroughSnapshot;
+    if (finishedCurrentRun) {
+      const nextTarget = curPt + 1;
+      if (!curSnap || curSnap.targetPlaythrough < nextTarget) {
+        const built = this.updateHighestPlaythroughSnapshot(nextTarget);
+        this.save();
+        return built;
+      }
+    }
+    if (curSnap && curSnap.targetPlaythrough >= 2) {
+      return curSnap;
+    }
+    // 舊存檔相容：若已在第 2 周目以上或曾通關過第 25 話，自動建構對應周目快照
+    if (curPt >= 2) {
+      // 處於第 N 周目進行中：保留本輪開局基準（若有 lastClearPartsSnapshot 則沿用，且直接保留目前資金/PP 作為重開基準）
+      const snap = this.buildPlaythroughSnapshotForTarget(curPt);
+      const savedPool = (this.data.lastClearPartsSnapshot && Object.keys(this.data.lastClearPartsSnapshot).length > 0)
+        ? { ...this.data.lastClearPartsSnapshot }
+        : snap.partsPool;
+      snap.partsPool = savedPool;
+      snap.carryGold = Math.max(50000, this.getGold());
+      snap.carryPP = Math.max(0, this.getPP());
+      snap.prevRunGoldAvailable = Math.round(snap.carryGold / Math.max(0.1, snap.carryRate));
+      snap.prevRunPpAvailable = Math.round(snap.carryPP / Math.max(0.1, snap.carryRate));
+      this.data.highestPlaythroughSnapshot = snap;
+      this.save();
+      return snap;
+    }
+    if (this.canStartNewGamePlus()) {
+      const built = this.updateHighestPlaythroughSnapshot(2);
+      this.save();
+      return built;
+    }
+    return null;
+  },
+
+  /**
+   * 🔄 從「目前最高周目快照」重新開始該周目（讓玩家重新挑選要攜帶的零件，並只保留最高周目資料！）
+   */
+  startFromHighestPlaythrough(selectedPartIds = []) {
+    const snap = this.getHighestPlaythroughSnapshot();
+    if (!snap) return null;
+    const savedSnap = JSON.parse(JSON.stringify(snap));
+
+    const limit = savedSnap.carryPartsLimit || 2;
+    const ownedPool = savedSnap.partsPool || {};
     const carryInv = {};
     let pickedTotal = 0;
     for (const pid of (Array.isArray(selectedPartIds) ? selectedPartIds : [])) {
@@ -1238,7 +1352,98 @@ window.SFTW.Campaign = {
       }
     }
 
-    // 先以標準重開保留圖鑑／成就／跨輪紀錄
+    const prevTrueEnd = !!(this.data.trueEndingCleared || savedSnap.trueEndingCleared);
+    const prevSecondPt = !!(this.data.secondPlaythroughCleared || savedSnap.secondPlaythroughCleared || prevTrueEnd || savedSnap.targetPlaythrough >= 3);
+    const prevGrandma = !!(this.data.grandmaAllyUnlocked || savedSnap.grandmaAllyUnlocked || prevTrueEnd);
+
+    this.resetNewGame();
+
+    this.data.playthroughCount = savedSnap.targetPlaythrough;
+    this.data.everClearedCampaign = true;
+    this.data.firstClearRoute = savedSnap.firstClearRoute || "A";
+    this.data.trueEndingCleared = prevTrueEnd;
+    this.data.secondPlaythroughCleared = prevSecondPt;
+    this.data.grandmaAllyUnlocked = prevGrandma;
+    this.data.lastClearPartsSnapshot = { ...ownedPool };
+    this.data.highestPlaythroughSnapshot = savedSnap;
+    this.data.gold = savedSnap.carryGold;
+    this.data.pp = savedSnap.carryPP;
+    this.data.runGoldAvailable = savedSnap.carryGold;
+    this.data.runPpAvailable = savedSnap.carryPP;
+    this.data.pilotCommonSkills = {};
+    this.data.factoryChoices = {
+      1: (savedSnap.factoryChoices && savedSnap.factoryChoices[1]) ? savedSnap.factoryChoices[1].slice() : [],
+      2: (savedSnap.factoryChoices && savedSnap.factoryChoices[2]) ? savedSnap.factoryChoices[2].slice() : [],
+      3: (savedSnap.factoryChoices && savedSnap.factoryChoices[3]) ? savedSnap.factoryChoices[3].slice() : [],
+      4: (savedSnap.factoryChoices && savedSnap.factoryChoices[4]) ? savedSnap.factoryChoices[4].slice() : []
+    };
+    this.data.partsInventory = carryInv;
+    this.data.equippedParts = {};
+
+    for (const [id, k] of Object.entries(savedSnap.pilotKills || {})) {
+      if (!k || k <= 0) continue;
+      if (!this.data.pilots[id]) this.data.pilots[id] = this.buildDefaultPilotState(id);
+      this.data.pilots[id].kills = k;
+    }
+
+    this.checkAchievements(false);
+    this.save();
+    return {
+      playthroughCount: this.data.playthroughCount,
+      carryRate: savedSnap.carryRate,
+      carryPartsLimit: limit,
+      prevRunGoldAvailable: savedSnap.prevRunGoldAvailable,
+      prevRunPpAvailable: savedSnap.prevRunPpAvailable,
+      carryGold: savedSnap.carryGold,
+      carryPP: savedSnap.carryPP,
+      factoryChoices: this.data.factoryChoices,
+      carryParts: { ...carryInv }
+    };
+  },
+
+  /**
+   * 開始「🔄 下一輪（多周目 NG+）」：
+   * 1. 保留工廠 GRADE 1～4 已解鎖項目（第 2 輪 2/3、第 3 輪起 3/3 共 12/12）
+   * 2. 正統機戰滾雪球繼承上一輪總可用資金與 PP：2 周目 20%、3 周目 50%、4 周目以上 80%（資金保底 50,000 G）
+   * 3. 階梯遞增零件攜帶上限：1→2周目 2 件、2→3周目 4 件、3→4周目 6 件、4→5周目 8 件、5→6周目以上最多 10 件
+   * 4. 共通技能不跨周目保留（重置為 6 格空槽），全員擊破數、圖鑑與成就永久保留！
+   */
+  startNewGamePlus(selectedPartIds = []) {
+    if (!this.data) this.load();
+    const prevPlaythrough = Math.max(1, Math.floor(this.data.playthroughCount || 1));
+    const nextPlaythrough = prevPlaythrough + 1;
+    this.updateHighestPlaythroughSnapshot(nextPlaythrough, false);
+    const snapForRun = this.buildPlaythroughSnapshotForTarget(nextPlaythrough);
+    const prevFactory = snapForRun.factoryChoices;
+    const carryRate = snapForRun.carryRate;
+    const prevRunGoldAvailable = snapForRun.prevRunGoldAvailable;
+    const prevRunPpAvailable = snapForRun.prevRunPpAvailable;
+    const totalPpEarned = this.getTotalPpEarned ? this.getTotalPpEarned() : Math.max(0, Math.floor(this.data.pp || 0));
+    const carryGold = snapForRun.carryGold;
+    const carryPP = snapForRun.carryPP;
+    const prevFirstClearRoute = snapForRun.firstClearRoute;
+    const prevTrueEndingCleared = snapForRun.trueEndingCleared;
+    const prevSecondPtCleared = snapForRun.secondPlaythroughCleared;
+    const prevGrandmaUnlocked = snapForRun.grandmaAllyUnlocked;
+    const prevPilots = JSON.parse(JSON.stringify(this.data.pilots || {}));
+    const ownedPool = snapForRun.partsPool;
+    const limit = snapForRun.carryPartsLimit;
+
+    // 驗證挑選之繼承零件（2/4/6/8/10 件階梯上限，不可超出實際擁有數量）
+    const carryInv = {};
+    let pickedTotal = 0;
+    for (const pid of (Array.isArray(selectedPartIds) ? selectedPartIds : [])) {
+      if (pickedTotal >= limit) break;
+      if (!window.SFTW.PartsCatalog || !window.SFTW.PartsCatalog[pid]) continue;
+      const avail = ownedPool[pid] || 0;
+      const already = carryInv[pid] || 0;
+      if (avail > already) {
+        carryInv[pid] = already + 1;
+        pickedTotal += 1;
+      }
+    }
+
+    // 先以標準重開保留圖鑑／成就／最高周目快照／跨輪紀錄
     this.resetNewGame();
 
     // 套用多周目滾雪球繼承（直接寫入 carryGold/carryPP，並以此作為本輪 runAvailable 起點；共通技能清空不保留！）
@@ -1246,6 +1451,7 @@ window.SFTW.Campaign = {
     this.data.everClearedCampaign = true;
     this.data.firstClearRoute = prevFirstClearRoute;
     this.data.trueEndingCleared = prevTrueEndingCleared;
+    this.data.secondPlaythroughCleared = prevSecondPtCleared;
     this.data.grandmaAllyUnlocked = prevGrandmaUnlocked;
     this.data.lastClearPartsSnapshot = { ...ownedPool };
     this.data.gold = carryGold;
@@ -2167,6 +2373,13 @@ window.SFTW.Campaign = {
         this.data.firstClearRoute = this.data.selectedRoute || "A";
       }
       this.data.lastClearPartsSnapshot = this.getAllOwnedPartsSummary();
+      const curPt = this.getPlaythroughCount();
+      if (curPt === 1 || !this.isTrueEndingEligible()) {
+        if (curPt >= 2) this.data.secondPlaythroughCleared = true;
+        this.updateHighestPlaythroughSnapshot(curPt + 1, false);
+      } else if (curPt >= 3) {
+        this.updateHighestPlaythroughSnapshot(curPt + 1, false);
+      }
       const mainEntries = Object.entries(this.data.runStageTurns || {}).filter(([k]) => String(k) !== "26");
       if (mainEntries.length >= 25) {
         const totalRunTurns = mainEntries.reduce((acc, [, v]) => acc + (Number(v) || 0), 0);
@@ -2178,8 +2391,10 @@ window.SFTW.Campaign = {
     if (clearedOrder === 26) {
       this.data.everClearedCampaign = true;
       this.data.trueEndingCleared = true;
+      this.data.secondPlaythroughCleared = true;
       this.data.grandmaAllyUnlocked = true;
       this.data.lastClearPartsSnapshot = this.getAllOwnedPartsSummary();
+      this.updateHighestPlaythroughSnapshot(this.getPlaythroughCount() + 1, false);
     }
 
     const nextId = window.SFTW.getNextStageId(norm);
@@ -2272,13 +2487,28 @@ window.SFTW.Campaign = {
     if (!this.data) this.load();
     const r = Math.max(1, Math.min(5, Math.floor(Number(roundNum) || 1)));
     this.data.playthroughCount = r;
-    if (r >= 2) {
+    if (r === 1) {
+      this.data.everClearedCampaign = false;
+      this.data.trueEndingCleared = false;
+      this.data.secondPlaythroughCleared = false;
+      this.data.everClearedStages = (this.data.everClearedStages || []).filter(c => String(c) !== "26");
+      this.data.clearedStages = (this.data.clearedStages || []).filter(c => String(c) !== "26");
+      this.data.highestPlaythroughSnapshot = null;
+    } else if (r === 2) {
       this.data.everClearedCampaign = true;
+      this.data.trueEndingCleared = false;
+      this.data.secondPlaythroughCleared = false;
+      this.data.everClearedStages = (this.data.everClearedStages || []).filter(c => String(c) !== "26");
+      this.data.clearedStages = (this.data.clearedStages || []).filter(c => String(c) !== "26");
       if (!this.data.firstClearRoute) this.data.firstClearRoute = "A";
-    }
-    if (r >= 3) {
+      this.updateHighestPlaythroughSnapshot(2, true);
+    } else if (r >= 3) {
+      this.data.everClearedCampaign = true;
       this.data.trueEndingCleared = true;
+      this.data.secondPlaythroughCleared = true;
       this.data.grandmaAllyUnlocked = true;
+      if (!this.data.firstClearRoute) this.data.firstClearRoute = "A";
+      this.updateHighestPlaythroughSnapshot(r, true);
     }
     this.save();
     return r;

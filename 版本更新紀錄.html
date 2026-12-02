@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v7.2</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v7.3</strong>（2026-12-02） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關＆試煉塔體驗報告（雙分頁）</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v7.2</span>
-      <div class="k-sub">2026-12-02 試煉塔Lv.30修復＆戰術平衡校準</div>
+      <span class="k-num" style="color: var(--gold-light);">v7.3</span>
+      <div class="k-sub">2026-12-02 標題入口簡化＆試煉塔二周目結束解鎖驗證</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">24 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.2 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">25 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.3 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,38 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (24)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (25)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (8)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (16)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (17)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v7.3 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v7.3</span>
+          <span class="rel-name">精簡標題畫面整合「🚀 開始遊戲」三選一入口彈窗＆最高周目零件重選機制，試煉塔常駐鎖定顯示並嚴格修正為二周目結束解鎖</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-02</span>
+          <span class="tag-code">Tag: v7.3</span>
+          <button class="copy-btn" onclick="copyRollback('v7.3', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        全面瘦身開始畫面按鈕版面：將原本並列的「重新開始／下一輪／繼續遊戲」整合進主按鈕<strong>「🚀 開始遊戲」</strong>（點擊後比照試煉塔模式彈出三選一入口視窗），新增只保留<strong>目前最高周目</strong>基準資料的快照機制讓玩家隨時重開最高周目並重選攜帶零件；同時將<strong>「🗼 外婆的試煉塔」</strong>改為常駐顯示（未解鎖時呈鎖定態並明確提示二周目結束後解鎖），並徹底修復原先於二周目第 1 話即提前解鎖的判斷漏洞！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">開始遊戲三選一彈窗</span><div>精簡 <code>www/index.html</code> 標題按鈕列為 5 顆主鈕，點擊<strong>「🚀 開始遊戲」</strong>跳出 <code>#start-entry-modal</code>（比照試煉塔彈窗風格），依進度呈現<strong>「▶ 繼續遊戲」</strong>、<strong>「🔄 第 N 周目開局（重選攜帶零件）」</strong>與<strong>「🆕 重新開始（全新第 1 周目）」</strong>；無存檔且無最高周目紀錄時則直接開始全新第 1 周目。</div></li>
+        <li><span class="cat-badge cat-feat">最高周目獨立快照</span><div>於 <code>www/js/data/campaign.js</code> 新增 <code>highestPlaythroughSnapshot</code> 與 <code>startFromHighestPlaythrough()</code>：僅保留歷史最高周目開局基準（繼承資金／PP／工廠／擊破數／零件池與階梯零件上限），低周目通關絕不覆蓋高周目快照，且「重新開始」後仍永久保留讓玩家可隨時回最高周目重挑零件！</div></li>
+        <li><span class="cat-badge cat-fix">試煉塔二周目結束解鎖</span><div>修復 <code>www/js/data/tower.js</code> 中 <code>Tower.isUnlocked()</code> 原先在二周目第 1 話即提前解鎖的 Bug，改為嚴格檢查 <code>trueEndingCleared || secondPlaythroughCleared || everClearedStages 含 26 || playthroughCount >= 3</code>；標題畫面常駐顯示 <code>🔒 外婆的試煉塔（未解鎖）</code> 與條件提示，點擊未解鎖時顯示明確引導，並同步修正測試周目切換工具（<code>setPlaythroughForTest</code>）重鎖驗證。</div></li>
+        <li><span class="cat-badge cat-text">全流程自動化驗證</span><div>撰寫 26 項 <code>v7.3</code> 專屬自動化測試（涵蓋 1 周目開局 → 1 周目通關 → 2 周目開局 → 2 周目第 25 話 → <strong>2 周目第 26 話真結局解鎖</strong> → 3 周目重選零件 → 重新開始防覆蓋與防降級快照），連同 <code>v7.0</code>（88 項）、<code>v6.0</code>、<code>v5.0</code> 全數 <strong>100% 通過</strong>！</div></li>
+      </ul>
+    </article>
 
     <!-- v7.2 -->
     <article class="release-card" data-type="patch">

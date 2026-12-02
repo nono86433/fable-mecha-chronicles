@@ -402,17 +402,21 @@ window.SFTW.Tower = {
   },
 
   /**
-   * 檢查是否已解鎖《外婆的試煉塔》：通關二周目（第 26 話真結局，或二周目以上通關第 25 話）
+   * 檢查是否已解鎖《外婆的試煉塔》：必須「第二周目正式結束」後才解鎖！
+   * 判定條件（嚴格排除剛進二周目第 1～25 話的進行中狀態）：
+   * 1. 已通關二周目真結局第 26 話（trueEndingCleared 或 everClearedStages 包含 26）
+   * 2. 或明確標記 secondPlaythroughCleared === true（曾完整通關第二周目）
+   * 3. 或目前已進入第 3 周目以上（playthroughCount >= 3，代表第二周目已結束）
    */
   isUnlocked() {
     const C = window.SFTW.Campaign;
     if (!C) return false;
     const data = (C._inTowerMode && C._mainBackupData) ? C._mainBackupData : C.data;
     if (!data) return false;
-    if (data.trueEndingCleared) return true;
+    if (data.trueEndingCleared || data.secondPlaythroughCleared) return true;
     const everCleared = Array.isArray(data.everClearedStages) ? data.everClearedStages : [];
     if (everCleared.some(c => Number(c) === 26 || String(c) === "26")) return true;
-    if ((data.playthroughCount || 1) >= 2 && data.everClearedCampaign) return true;
+    if ((data.playthroughCount || 1) >= 3) return true;
     return false;
   },
 

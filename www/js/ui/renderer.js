@@ -33,12 +33,18 @@ window.SFTW.Renderer = {
       titleDebugFloat: document.getElementById("title-debug-float"),
       btnToggleTitleDebug: document.getElementById("btn-toggle-title-debug"),
       btnStartGame: document.getElementById("btn-start-game"),
+      startGameSub: document.getElementById("start-game-sub"),
       btnContinueGame: document.getElementById("btn-continue-game"),
       continueGameSub: document.getElementById("continue-game-sub"),
       btnStartNgplus: document.getElementById("btn-start-ngplus"),
       ngplusBtnSub: document.getElementById("ngplus-btn-sub"),
       btnOpenTower: document.getElementById("btn-open-tower"),
       towerBtnSub: document.getElementById("tower-btn-sub"),
+      startEntryModal: document.getElementById("start-entry-modal"),
+      startEntryBody: document.getElementById("start-entry-body"),
+      startEntryActions: document.getElementById("start-entry-actions"),
+      btnCloseStartEntry: document.getElementById("btn-close-start-entry"),
+      ngplusPartsHeadText: document.getElementById("ngplus-parts-head-text"),
       newgameConfirmModal: document.getElementById("newgame-confirm-modal"),
       newgameConfirmBody: document.getElementById("newgame-confirm-body"),
       btnCloseNewgameConfirm: document.getElementById("btn-close-newgame-confirm"),
@@ -264,6 +270,13 @@ window.SFTW.Renderer = {
       });
     }
 
+    // 開始遊戲入口彈窗背景點擊關閉
+    if (this.els.startEntryModal) {
+      this.els.startEntryModal.addEventListener("click", (e) => {
+        if (e.target === this.els.startEntryModal) this.closeStartEntryModal();
+      });
+    }
+
     // 重新開始防呆確認彈窗背景點擊關閉
     if (this.els.newgameConfirmModal) {
       this.els.newgameConfirmModal.addEventListener("click", (e) => {
@@ -300,65 +313,141 @@ window.SFTW.Renderer = {
   },
 
   updateContinueButton() {
-    const btn = this.els.btnContinueGame;
-    const sub = this.els.continueGameSub;
-    if (!btn || !sub || !window.SFTW.Campaign) return;
+    if (!window.SFTW.Campaign) return;
+    const Campaign = window.SFTW.Campaign;
+    const hasSave = Campaign.hasSavedGame();
+    const highestSnap = Campaign.getHighestPlaythroughSnapshot ? Campaign.getHighestPlaythroughSnapshot() : null;
 
-    if (window.SFTW.Campaign.hasSavedGame()) {
-      const info = window.SFTW.Campaign.getContinueSummary();
-      btn.disabled = false;
-      if (this.els.btnStartGame) {
-        this.els.btnStartGame.textContent = "🆕 重新開始";
-      }
-      if (info.scene === "stage" && info.hasBattleSnapshot) {
-        const tag = info.battleSaveReason === "manual" ? "手動存檔" : "自動存檔";
-        sub.textContent = `接續：${info.stageTitle} 第 ${info.battleTurn} 回合（${tag}｜💰 ${info.gold.toLocaleString()} G）`;
-      } else {
-        const where = info.scene === "intermission" ? "格納室存檔" : "戰場";
-        sub.textContent = `接續：${info.stageTitle}（${where}｜💰 ${info.gold.toLocaleString()} G）`;
-      }
-    } else {
-      btn.disabled = true;
-      sub.textContent = "尚無遊玩紀錄";
-      if (this.els.btnStartGame) {
-        this.els.btnStartGame.textContent = "🚀 開始遊戲";
-      }
-    }
-
-    // 🔄 下一輪（多周目 NG+）按鈕：動態反映滾雪球繼承比例（20%→50%→80%）與零件件數（2→10 件）！
-    if (this.els.btnStartNgplus && window.SFTW.Campaign.canStartNewGamePlus) {
-      const canNg = window.SFTW.Campaign.canStartNewGamePlus();
-      this.els.btnStartNgplus.classList.toggle("hidden", !canNg);
-      if (canNg && this.els.ngplusBtnSub) {
-        const nextRound = ((window.SFTW.Campaign.data && window.SFTW.Campaign.data.playthroughCount) || 1) + 1;
-        const optCnt = window.SFTW.Campaign.getUnlockedFactoryOptionCount ? window.SFTW.Campaign.getUnlockedFactoryOptionCount() : 0;
-        const carryRate = window.SFTW.Campaign.getNewGamePlusCarryRateForNext ? window.SFTW.Campaign.getNewGamePlusCarryRateForNext() : 0.2;
-        const carryPct = Math.round(carryRate * 100);
-        const carryGold = window.SFTW.Campaign.getNewGamePlusCarryGold ? window.SFTW.Campaign.getNewGamePlusCarryGold() : 0;
-        const carryPP = window.SFTW.Campaign.getNewGamePlusCarryPP ? window.SFTW.Campaign.getNewGamePlusCarryPP() : 0;
-        const partLimit = window.SFTW.Campaign.getNewGamePlusCarryPartsLimit ? window.SFTW.Campaign.getNewGamePlusCarryPartsLimit() : 2;
-        const mainSpan = this.els.btnStartNgplus.querySelector(".continue-main");
-        if (mainSpan) mainSpan.textContent = `🔄 下一輪（第 ${nextRound} 周目）`;
-        this.els.ngplusBtnSub.textContent = `保留工廠 ${optCnt}/12 項、繼承 ${carryPct}% 資金(${carryGold.toLocaleString()}G)＆PP(${carryPP.toLocaleString()}PP)與擊破數，自選 ${partLimit} 零件！`;
-      }
-    }
-
-    // 🗼 外婆的試煉塔入口按鈕（通關二周目解鎖，顯示最高波數與進行中波次提示）
-    if (this.els.btnOpenTower && window.SFTW.Tower) {
-      const unlocked = window.SFTW.Tower.isUnlocked();
-      this.els.btnOpenTower.classList.toggle("hidden", !unlocked);
-      if (unlocked && this.els.towerBtnSub) {
-        window.SFTW.Tower.load();
-        const sd = window.SFTW.Tower.saveData || {};
-        const bestW = sd.bestWave || 0;
-        const active = window.SFTW.Tower.getActiveRun();
-        if (active) {
-          this.els.towerBtnSub.textContent = `▶ 進行中：第 ${active.wave} 波（第 ${active.waveTurn || 1} 回）｜歷史最高：第 ${bestW} 波`;
+    // 1. 標題主按鈕「🚀 開始遊戲」：保持乾淨單一主入口，副標即時顯示目前進度或最高周目摘要
+    if (this.els.btnStartGame) {
+      const mainSpan = this.els.btnStartGame.querySelector(".continue-main");
+      if (mainSpan) mainSpan.textContent = "🚀 開始遊戲";
+      if (this.els.startGameSub) {
+        if (hasSave) {
+          const info = Campaign.getContinueSummary();
+          const pt = Campaign.getPlaythroughCount ? Campaign.getPlaythroughCount() : 1;
+          const highNote = highestSnap ? ` ｜ 最高第 ${highestSnap.targetPlaythrough} 周目` : "";
+          this.els.startGameSub.textContent = `目前進度：第 ${pt} 周目・${info.stageTitle}${highNote}（點此選擇模式）`;
+        } else if (highestSnap) {
+          this.els.startGameSub.textContent = `已保留最高第 ${highestSnap.targetPlaythrough} 周目繼承資料（點此選擇開局方式）`;
         } else {
-          this.els.towerBtnSub.textContent = `完全體 8 機無限波肉鴿挑戰｜歷史最高紀錄：第 ${bestW} 波`;
+          this.els.startGameSub.textContent = "全新戰役・守住外婆的紅豆湯！";
         }
       }
     }
+
+    // 2. 🗼 外婆的試煉塔按鈕：永遠顯示於標題畫面！二周目正式結束前呈鎖定狀態並清楚提示解鎖條件
+    if (this.els.btnOpenTower && window.SFTW.Tower) {
+      const unlocked = window.SFTW.Tower.isUnlocked();
+      this.els.btnOpenTower.classList.remove("hidden");
+      this.els.btnOpenTower.classList.toggle("locked", !unlocked);
+      const mainSpan = this.els.btnOpenTower.querySelector(".continue-main");
+      if (unlocked) {
+        if (mainSpan) mainSpan.textContent = "🗼 外婆的試煉塔";
+        if (this.els.towerBtnSub) {
+          window.SFTW.Tower.load();
+          const sd = window.SFTW.Tower.saveData || {};
+          const bestW = sd.bestWave || 0;
+          const active = window.SFTW.Tower.getActiveRun();
+          if (active) {
+            this.els.towerBtnSub.textContent = `▶ 進行中：第 ${active.wave} 波（第 ${active.waveTurn || 1} 回）｜歷史最高：第 ${bestW} 波`;
+          } else {
+            this.els.towerBtnSub.textContent = `完全體 8 機無限波肉鴿挑戰｜歷史最高紀錄：第 ${bestW} 波`;
+          }
+        }
+      } else {
+        if (mainSpan) mainSpan.textContent = "🔒 外婆的試煉塔（未解鎖）";
+        if (this.els.towerBtnSub) {
+          this.els.towerBtnSub.textContent = "通關第二周目（第 26 話真結局）後解鎖！";
+        }
+      }
+    }
+  },
+
+  /**
+   * 🚀 開啟「開始遊戲」主線入口彈窗（比照試煉塔模式：繼續遊戲 ／ 最高周目重選零件 ／ 重新開始）
+   */
+  openStartEntryModal(handlers = {}) {
+    if (!this.els.startEntryModal || !this.els.startEntryBody || !this.els.startEntryActions || !window.SFTW.Campaign) return;
+    const Campaign = window.SFTW.Campaign;
+    const hasSave = Campaign.hasSavedGame();
+    const info = hasSave ? Campaign.getContinueSummary() : null;
+    const curPt = Campaign.getPlaythroughCount ? Campaign.getPlaythroughCount() : 1;
+    const highestSnap = Campaign.getHighestPlaythroughSnapshot ? Campaign.getHighestPlaythroughSnapshot() : null;
+
+    let saveSummaryHtml = "";
+    if (hasSave && info) {
+      const where = (info.scene === "stage" && info.hasBattleSnapshot)
+        ? `第 ${info.battleTurn} 回合戰場存檔（${info.battleSaveReason === "manual" ? "手動" : "自動"}）`
+        : (info.scene === "intermission" ? "格納室存檔" : "戰場待命");
+      saveSummaryHtml = `
+        <div class="tower-entry-summary">
+          <div>💾 目前進行中進度：<strong>第 ${curPt} 周目・${info.stageTitle}</strong>（${where}）</div>
+          <div>💰 持有資金：<strong>${info.gold.toLocaleString()} G</strong> ｜ 🧪 共享 PP：<strong>${(Campaign.getPP ? Campaign.getPP() : 0).toLocaleString()} PP</strong></div>
+        </div>
+      `;
+    } else {
+      saveSummaryHtml = `
+        <div class="tower-entry-summary">
+          <div>💾 目前尚無進行中的主線存檔，請選擇下方的開局方式！</div>
+        </div>
+      `;
+    }
+
+    const highNoteHtml = highestSnap
+      ? `<div class="tower-entry-note">🔄 <strong>最高周目保留機制：</strong>周目按鈕僅保留目前最高紀錄（<strong>第 ${highestSnap.targetPlaythrough} 周目</strong>），點選即可重新挑選要攜帶的 <strong>${highestSnap.carryPartsLimit} 件強化零件</strong>並以繼承資源（${Math.round(highestSnap.carryRate * 100)}%）乾淨開局！</div>`
+      : `<div class="tower-entry-note">💡 通關第 1 周目（第 25 話）後即可解鎖【🔄 周目繼承模式】，後續只保留目前最高周目資料並可隨時重選攜帶零件！</div>`;
+
+    this.els.startEntryBody.innerHTML = saveSummaryHtml + highNoteHtml;
+
+    const continueSub = hasSave && info
+      ? `接續：第 ${curPt} 周目・${info.stageTitle}（💰 ${info.gold.toLocaleString()} G）`
+      : "尚無進行中的存檔紀錄";
+
+    let ptBtnHtml = "";
+    if (highestSnap) {
+      const fChoices = highestSnap.factoryChoices || { 1: [], 2: [], 3: [], 4: [] };
+      const fCnt = [1, 2, 3, 4].reduce((acc, g) => acc + ((fChoices[g] && fChoices[g].length) || 0), 0);
+      const pct = Math.round((highestSnap.carryRate || 0.2) * 100);
+      ptBtnHtml = `
+        <button type="button" class="big-btn ngplus-btn start-entry-btn" id="btn-entry-playthrough">
+          <span class="continue-main">🔄 第 ${highestSnap.targetPlaythrough} 周目開局（重選攜帶零件）</span>
+          <span class="continue-sub">保留工廠 ${fCnt}/12 項・繼承 ${pct}% 資金(${highestSnap.carryGold.toLocaleString()}G)＆PP(${highestSnap.carryPP.toLocaleString()}PP)・自選 ${highestSnap.carryPartsLimit} 零件！</span>
+        </button>
+      `;
+    } else {
+      ptBtnHtml = `
+        <button type="button" class="big-btn start-entry-btn locked-btn" id="btn-entry-playthrough" disabled>
+          <span class="continue-main">🔒 周目繼承模式（尚未解鎖）</span>
+          <span class="continue-sub">通關第 1 周目第 25 話後開放，僅保留目前最高周目資料</span>
+        </button>
+      `;
+    }
+
+    this.els.startEntryActions.innerHTML = `
+      <button type="button" class="big-btn continue-btn start-entry-btn" id="btn-entry-continue" ${hasSave ? "" : "disabled"}>
+        <span class="continue-main">▶ 繼續遊戲</span>
+        <span class="continue-sub">${continueSub}</span>
+      </button>
+      ${ptBtnHtml}
+      <button type="button" class="big-btn secondary start-entry-btn" id="btn-entry-restart">
+        <span class="continue-main">🆕 重新開始（全新第 1 周目）</span>
+        <span class="continue-sub">從第 1 話全新展開（保留圖鑑、成就與最高周目繼承資料）</span>
+      </button>
+    `;
+
+    const btnCont = document.getElementById("btn-entry-continue");
+    const btnPt = document.getElementById("btn-entry-playthrough");
+    const btnRest = document.getElementById("btn-entry-restart");
+    if (btnCont && hasSave && handlers.onContinue) btnCont.onclick = handlers.onContinue;
+    if (btnPt && highestSnap && handlers.onHighestPlaythrough) btnPt.onclick = () => handlers.onHighestPlaythrough(highestSnap);
+    if (btnRest && handlers.onRestart) btnRest.onclick = handlers.onRestart;
+
+    this.els.startEntryModal.classList.remove("hidden");
+  },
+
+  closeStartEntryModal() {
+    if (this.els.startEntryModal) this.els.startEntryModal.classList.add("hidden");
   },
 
   openHowtoModal() {
@@ -3699,23 +3788,28 @@ window.SFTW.Renderer = {
   /**
    * 🔄 開啟多周目（下一輪 NG+）滾雪球繼承確認與「挑選 2/4/6/8/10 個強化零件帶入下輪」彈窗
    */
-  openNewGamePlusModal(onConfirm) {
+  openNewGamePlusModal(onConfirm, explicitSnapshot = null) {
     if (!this.els.ngplusModal || !window.SFTW.Campaign) return;
     const Campaign = window.SFTW.Campaign;
-    const nextRound = ((Campaign.data && Campaign.data.playthroughCount) || 1) + 1;
-    const limit = Campaign.getNewGamePlusCarryPartsLimit ? Campaign.getNewGamePlusCarryPartsLimit() : Math.min(10, Math.max(1, nextRound - 1) * 2);
-    const carryRate = Campaign.getNewGamePlusCarryRateForNext ? Campaign.getNewGamePlusCarryRateForNext() : (nextRound === 2 ? 0.20 : nextRound === 3 ? 0.50 : 0.80);
+    const snap = explicitSnapshot || (Campaign.getHighestPlaythroughSnapshot ? Campaign.getHighestPlaythroughSnapshot() : null);
+    const nextRound = snap ? snap.targetPlaythrough : (((Campaign.data && Campaign.data.playthroughCount) || 1) + 1);
+    const limit = snap ? snap.carryPartsLimit : (Campaign.getNewGamePlusCarryPartsLimit ? Campaign.getNewGamePlusCarryPartsLimit() : Math.min(10, Math.max(1, nextRound - 1) * 2));
+    const carryRate = snap ? snap.carryRate : (Campaign.getNewGamePlusCarryRateForNext ? Campaign.getNewGamePlusCarryRateForNext() : (nextRound === 2 ? 0.20 : nextRound === 3 ? 0.50 : 0.80));
     const carryRatePct = Math.round(carryRate * 100);
-    const estCarryGold = Campaign.getNewGamePlusCarryGold ? Campaign.getNewGamePlusCarryGold() : 50000;
-    const carryPP = Campaign.getNewGamePlusCarryPP ? Campaign.getNewGamePlusCarryPP() : 0;
-    const runGoldAvail = Campaign.getRunGoldAvailable ? Campaign.getRunGoldAvailable() : estCarryGold;
-    const runPpAvail = Campaign.getRunPpAvailable ? Campaign.getRunPpAvailable() : carryPP;
+    const estCarryGold = snap ? snap.carryGold : (Campaign.getNewGamePlusCarryGold ? Campaign.getNewGamePlusCarryGold() : 50000);
+    const carryPP = snap ? snap.carryPP : (Campaign.getNewGamePlusCarryPP ? Campaign.getNewGamePlusCarryPP() : 0);
+    const runGoldAvail = snap ? snap.prevRunGoldAvailable : (Campaign.getRunGoldAvailable ? Campaign.getRunGoldAvailable() : estCarryGold);
+    const runPpAvail = snap ? snap.prevRunPpAvailable : (Campaign.getRunPpAvailable ? Campaign.getRunPpAvailable() : carryPP);
     const nextMaxPerGrade = Math.min(3, nextRound);
+    const fChoicesMap = snap && snap.factoryChoices ? snap.factoryChoices : null;
+    const grandmaUnlocked = snap ? !!snap.grandmaAllyUnlocked : !!(Campaign.data && Campaign.data.grandmaAllyUnlocked);
 
     // 整理保留的工廠 GRADE 清單（支援多周目累加之多項啟用顯示）
     const factoryListHtml = [1, 2, 3, 4].map(g => {
-      const list = Campaign.getFactoryGradeChoices ? Campaign.getFactoryGradeChoices(g) : [];
-      if (list.length === 0) return `<span class="ngplus-grade-pill off">GRADE ${g}：未解鎖（下輪可開至 ${nextMaxPerGrade}/3）</span>`;
+      const list = fChoicesMap
+        ? (Array.isArray(fChoicesMap[g]) ? fChoicesMap[g] : [])
+        : (Campaign.getFactoryGradeChoices ? Campaign.getFactoryGradeChoices(g) : []);
+      if (list.length === 0) return `<span class="ngplus-grade-pill off">GRADE ${g}：未解鎖（本輪可開至 ${nextMaxPerGrade}/3）</span>`;
       const labels = list.map(ch => {
         const meta = window.SFTW.getFactoryOptionMeta ? window.SFTW.getFactoryOptionMeta(g, ch) : null;
         return meta ? `${ch} ${meta.icon}${meta.name}` : ch;
@@ -3724,23 +3818,26 @@ window.SFTW.Renderer = {
     }).join("");
 
     if (this.els.ngplusModalTitle) {
-      this.els.ngplusModalTitle.textContent = `🔄 啟動第 ${nextRound} 周目（繼承 ${carryRatePct}% 資源・可帶 ${limit} 件零件）`;
+      this.els.ngplusModalTitle.textContent = `🔄 第 ${nextRound} 周目開局（重選攜帶零件・繼承 ${carryRatePct}% 資源・可帶 ${limit} 件）`;
+    }
+    if (this.els.ngplusPartsHeadText) {
+      this.els.ngplusPartsHeadText.innerHTML = `🧩 請挑選要帶入第 ${nextRound} 周目開局的強化零件（最多可選 <strong>${limit}</strong> 個）`;
     }
     if (this.els.ngplusSummary) {
       const nextFeatureHtml = nextRound === 2
         ? `<div class="ngplus-info-row" style="color:#fed7aa;"><strong>🕯️ 二周目真結局特權：</strong>開放【15 改上限（75 格神匠全武裝傷害 +500）】、第 10 話強制踏上另一條分支路線、第 25 話通關後外婆 Lv.30 滿改入隊並開啟隱藏第 26 話《賣火柴的小女孩》真結局！</div>`
-        : (Campaign.data && Campaign.data.grandmaAllyUnlocked
+        : (grandmaUnlocked
             ? `<div class="ngplus-info-row" style="color:#fde68a;"><strong>👑 三周目以上特權：</strong>開放【15 改神匠】、自由選擇 A／B 路線，且【外婆・格林老奶奶】自第 8 話起固定常駐加入隊伍（第 25 話改戰寒冬幻火複製體）！</div>`
             : `<div class="ngplus-info-row" style="color:#fed7aa;"><strong>🕯️ 多周目真結局特權：</strong>開放【15 改神匠（75 格全武裝 +500）】，通關第 25 話即可挑戰第 26 話真結局！</div>`);
       this.els.ngplusSummary.innerHTML = `
         <div class="ngplus-info-row"><strong>🏭 外婆工廠 GRADE（完整保留生效，第 ${nextRound} 周目每階開放選至 ${nextMaxPerGrade}/3 項）：</strong><div class="ngplus-grade-list">${factoryListHtml}</div></div>
-        <div class="ngplus-info-row"><strong>💰 滾雪球繼承資金（${carryRatePct}%）：</strong>${estCarryGold.toLocaleString()} G（上輪總可用 ${runGoldAvail.toLocaleString()} × ${carryRatePct}%）｜ <strong>🧪 滾雪球繼承 PP（${carryRatePct}%）：</strong>${carryPP.toLocaleString()} PP（上輪總可用 ${runPpAvail.toLocaleString()} × ${carryRatePct}%）</div>
-        <div class="ngplus-info-row"><strong>🧩 強化零件攜帶上限：</strong>最多 <strong>${limit} 件</strong>（每增一周目 +2 件，最高 10 件）｜ <strong>💀 全員擊破數：</strong>100% 繼承 ｜ <strong>⭐ 共通技能：</strong>新周目重置為 6 格空槽自由重配</div>
+        <div class="ngplus-info-row"><strong>💰 滾雪球繼承資金（${carryRatePct}%）：</strong>${estCarryGold.toLocaleString()} G（前輪總可用 ${runGoldAvail.toLocaleString()} × ${carryRatePct}%）｜ <strong>🧪 滾雪球繼承 PP（${carryRatePct}%）：</strong>${carryPP.toLocaleString()} PP（前輪總可用 ${runPpAvail.toLocaleString()} × ${carryRatePct}%）</div>
+        <div class="ngplus-info-row"><strong>🧩 強化零件攜帶上限：</strong>最多 <strong>${limit} 件</strong>（可於此自由重選攜帶零件！）｜ <strong>💀 全員擊破數：</strong>100% 繼承 ｜ <strong>⭐ 共通技能：</strong>新周目重置為 6 格空槽自由重配</div>
         ${nextFeatureHtml}
       `;
     }
 
-    const ownedMap = Campaign.getNewGamePlusSelectableParts ? Campaign.getNewGamePlusSelectableParts() : {};
+    const ownedMap = (snap && snap.partsPool) ? snap.partsPool : (Campaign.getNewGamePlusSelectableParts ? Campaign.getNewGamePlusSelectableParts() : {});
     const catalog = window.SFTW.PartsCatalog || {};
     const order = window.SFTW.PartsOrder || Object.keys(catalog);
     // 展開成可獨立勾選的實體零件卡片（例如擁有 2 顆保溫瓶則可勾選 2 顆）
@@ -3855,14 +3952,16 @@ window.SFTW.Renderer = {
           <strong>⚠️ 注意：</strong>選擇「確定重新開始」後，將會覆蓋目前存檔並從<strong>第 1 話（全新第 1 周目）</strong>重新開始！本輪的資金、機體改造、駕駛員等級、強化零件與本輪工廠進度皆會重置。
         </div>
         <div class="newgame-keep-box">
-          <strong>✅ 仍會永久保留：</strong>已收集之敵我圖鑑、已達成之成就紀錄與歷代通關流程圖歷史。
+          <strong>✅ 仍會永久保留：</strong>已收集之敵我圖鑑、已達成之成就紀錄、歷代通關流程圖歷史，以及<strong>最高周目繼承資料</strong>（隨時可由「開始遊戲 → 周目按鈕」重選零件開局）。
         </div>
         ${canNgPlus ? (() => {
-          const cRate = Campaign.getNewGamePlusCarryRateForNext ? Math.round(Campaign.getNewGamePlusCarryRateForNext() * 100) : 20;
-          const pLim = Campaign.getNewGamePlusCarryPartsLimit ? Campaign.getNewGamePlusCarryPartsLimit() : 2;
+          const snap = Campaign.getHighestPlaythroughSnapshot ? Campaign.getHighestPlaythroughSnapshot() : null;
+          const cRate = snap ? Math.round(snap.carryRate * 100) : (Campaign.getNewGamePlusCarryRateForNext ? Math.round(Campaign.getNewGamePlusCarryRateForNext() * 100) : 20);
+          const pLim = snap ? snap.carryPartsLimit : (Campaign.getNewGamePlusCarryPartsLimit ? Campaign.getNewGamePlusCarryPartsLimit() : 2);
+          const tRound = snap ? snap.targetPlaythrough : (((Campaign.data && Campaign.data.playthroughCount) || 1) + 1);
           return `
           <div class="newgame-ngplus-tip">
-            <strong>💡 溫馨提醒：</strong>你已通關過第 25 話！若想保留工廠效果、繼承 <strong>${cRate}% 資金與 PP</strong>、擊破數並自選 <strong>${pLim} 個強化零件</strong>，請按「取消」並點選標題畫面的 <strong>「🔄 下一輪」</strong>！
+            <strong>💡 溫馨提醒：</strong>你已解鎖 <strong>第 ${tRound} 周目</strong>！若想保留工廠效果、繼承 <strong>${cRate}% 資金與 PP</strong>、擊破數並重選 <strong>${pLim} 個強化零件</strong>，請按「取消」並從「🚀 開始遊戲」彈窗選擇 <strong>「🔄 第 ${tRound} 周目開局」</strong>！
           </div>
         `;
         })() : ""}
