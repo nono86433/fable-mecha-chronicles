@@ -39,6 +39,14 @@ window.SFTW.Game = {
     };
     document.addEventListener("pointerdown", unlockOnce);
 
+    // v8.0 手機直向提示遮罩：「仍要以直向繼續」按鈕
+    const btnDismissPortrait = document.getElementById("btn-dismiss-portrait");
+    if (btnDismissPortrait) {
+      btnDismissPortrait.addEventListener("click", () => {
+        document.body.classList.add("dismiss-portrait-tip");
+      });
+    }
+
     // 累計遊玩時間追蹤（每 10 秒累計、頁面可見時計時，每 30 秒自動寫入存檔供「60 分鐘成就」使用）
     if (!this._playtimeTimer) {
       let ticks = 0;

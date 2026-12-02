@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v7.5</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v8.0</strong>（2026-12-02） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v7.5</span>
-      <div class="k-sub">2026-12-02 全部報告整併為單一「檢測報告.html」</div>
+      <span class="k-num" style="color: var(--gold-light);">v8.0</span>
+      <div class="k-sub">2026-12-02 手機橫式適配・參賽封面・GitHub Pages 部署</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">27 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.5 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">28 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.0 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,37 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (27)</button>
-      <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (8)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (28)</button>
+      <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (9)</button>
       <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (19)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v8.0 -->
+    <article class="release-card major" data-type="major">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill major">v8.0</span>
+          <span class="rel-name">📱 手機橫式（Landscape）專屬適配大改版・16:9 參賽主視覺封面・GitHub Pages 網頁自動部署</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-02</span>
+          <span class="tag-code">Tag: v8.0</span>
+          <button class="copy-btn" onclick="copyRollback('v8.0', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        正式邁入 <strong><code>v8.0</code> 跨裝置行動版大里程碑</strong>！全面適配手機橫式（Landscape）遊玩體驗——含動態視窗高度 <code>100dvh</code>、瀏海安全區、直向旋轉提示遮罩、單行緊湊 HUD、雙欄橫式標題與可捲動觸控棋盤；同步產出 16:9 參賽展示主視覺封面並配置 <strong>GitHub Pages</strong> 自動化部署工作流！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">手機橫式適配</span><div>於 <code>www/css/style.css</code>、<code>www/index.html</code>、<code>www/js/engine/game.js</code> 實裝手機橫式專屬排版（<code>max-height: 540px</code>／<code>max-width: 960px</code>）：壓縮頂部 HUD 為單行橫向捲動列、縮放戰術棋盤格 <code>--tile-size</code> 與右側資訊欄、標題按鈕改為 2 欄緊湊排列、對話立繪／戰鬥演出／整備室與全彈窗全面防裁切，並加入直向旋轉提示（支援「仍要以直向繼續」）。</div></li>
+        <li><span class="cat-badge cat-art">16:9 參賽封面</span><div>生成《童話機兵戰記》16:9 橫式主視覺封面圖，同步儲存於 <code>遊戲icon/遊戲封面_童話機兵戰記.jpg</code> 與 <code>www/assets/cover_banner.jpg</code>。</div></li>
+        <li><span class="cat-badge cat-feat">GitHub Pages 部署</span><div>新增 <code>.github/workflows/deploy-pages.yml</code>，推送 <code>master</code> 即自動將 <code>www/</code> 部署至 GitHub Pages（<code>https://nono86433.github.io/fable-mecha-chronicles/</code>）。</div></li>
+      </ul>
+    </article>
 
     <!-- v7.5 -->
     <article class="release-card" data-type="patch">
