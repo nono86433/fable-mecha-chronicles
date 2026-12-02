@@ -1034,6 +1034,7 @@ window.SFTW.Game = {
     };
 
     window.SFTW.Renderer.clearLog();
+    window.SFTW.Renderer.renderCommands("行動指令", []);
     window.SFTW.Renderer.renderScriptViewer(stage, async (lines) => {
       if (!this.state || this.state.busy) return;
       this.state.busy = true;
@@ -1403,6 +1404,15 @@ window.SFTW.Game = {
       }
     });
 
+    buttons.push({
+      label: "⏸ 待機",
+      sub: "結束本機行動",
+      onClick: () => {
+        window.SFTW.AudioAdapter.playClick();
+        this.finishUnitTurn(unit);
+      }
+    });
+
     if (unit.hasMoved && this.state.moveBackup) {
       buttons.push({
         label: "↩ 返回原位",
@@ -1415,15 +1425,6 @@ window.SFTW.Game = {
         }
       });
     }
-
-    buttons.push({
-      label: "⏸ 待機",
-      sub: "結束本機行動",
-      onClick: () => {
-        window.SFTW.AudioAdapter.playClick();
-        this.finishUnitTurn(unit);
-      }
-    });
 
     this.refreshUI();
     R.renderCommands(`${unit.pilotName} — 行動指令`, buttons);

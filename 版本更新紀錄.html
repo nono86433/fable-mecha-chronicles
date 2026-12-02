@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v8.3</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v8.4</strong>（2026-12-02） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v8.3</span>
-      <div class="k-sub">2026-12-02 手機直版（Portrait）原生單手上下分割戰棋介面</div>
+      <span class="k-num" style="color: var(--gold-light);">v8.4</span>
+      <div class="k-sub">2026-12-02 手機直版全流程精修：戰場操控＋格納庫極簡雙排等寬適配</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">31 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.3 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">32 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.4 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,38 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (31)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (32)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (9)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (22)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (23)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v8.4 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v8.4</span>
+          <span class="rel-name">📱 手機直版全流程精修：返回原位置底、武器選單防重疊、單屏交戰預測、地圖置中回合框與格納室極簡 3×2 等寬改造</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-02</span>
+          <span class="tag-code">Tag: v8.4</span>
+          <button class="copy-btn" onclick="copyRollback('v8.4', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        依據實機手機直版試玩與第 1 話→整備室→第 2 話全流程模擬深度打磨：修復行動指令空格與武器選單重疊、交戰預測壓縮至免滑動單屏操作、回合交替橫幅對齊上半部地圖中央、縮減 AVG 立繪比例，並將格納室全面升級為「<strong>3×2 等寬頁籤＋全分頁單欄直版＋外婆工廠 3 等寬精簡子分頁</strong>」的俐落原生效能介面！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-fix">戰場指令＆武器防重疊</span><div>將「<code>⏸ 待機</code>」調整至「<code>↩ 返回原位</code>」之前並鎖定取消鈕置底滿寬，2×2 指令格絕不再中空；為武器／精神選單新增 <code>.stacked-mode</code> 單欄 <code>flex-column</code> 佈局，徹底根治籌碼列溢出重疊。</div></li>
+        <li><span class="cat-badge cat-art">單屏預測・地圖回合框・精緻立繪</span><div>交戰預測彈窗全面緊湊化（單屏約 543px，開火鈕免滑動直接點）；回合交替橫幅（<code>.phase-banner</code>）定位於上半段遊戲地圖正中央；AVG 對話立繪縮小至適中比例不擋戰場。</div></li>
+        <li><span class="cat-badge cat-feat">格納室直版單欄＆外婆工廠極簡化</span><div>格納室 6 大頁籤改為 <strong>3 格×2 行等寬網格</strong>；機體改造、強化零件、外婆工廠與圖鑑全面單欄化且消除橫滑選單直排小標；移除外婆工廠 3 個冗長說明橫幅、子分頁副標與重複 PP 顯示，子分頁精簡為一行 3 格等寬按鈕（系統 GRADE／技能研習／能力養成）；強化零件背包簡化為「背包目前尚無閒置零件」。</div></li>
+        <li><span class="cat-badge cat-fix">全流程實測細節修復</span><div>修復跨關開頭背景殘留舊選敵提示（<code>prepareStage()</code> 清空指令欄）；將「外婆保溫瓶」圖示由缺字 <code>🫖</code> 改為全平台通用 <code>🍵</code>；手機直版存檔 Toast 移至底部不遮擋出擊按鈕。</div></li>
+      </ul>
+    </article>
 
     <!-- v8.3 -->
     <article class="release-card" data-type="patch">

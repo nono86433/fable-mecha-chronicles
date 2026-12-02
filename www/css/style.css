@@ -5763,17 +5763,20 @@ html, body {
 }
 
 .factory-subtabs {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  width: 100%;
 }
 
 .factory-subtab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
   min-height: 40px;
-  padding: 7px 14px;
+  padding: 7px 10px;
   border-radius: 10px;
   border: 1.5px solid #354c7c;
   background: #141f3a;
@@ -5781,6 +5784,7 @@ html, body {
   font-size: 13.5px;
   font-weight: 900;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.16s ease;
 }
 
@@ -8052,36 +8056,248 @@ html, body, #app {
     display: none !important;
   }
 
-  /* 武器選單、精神力選單、返回鈕與額外提示：單欄滿寬完整顯示威力／射程／SP */
+  /* 武器選單、精神力選單（.stacked-mode）：切換回最穩健的單欄 flex-column，100% 根治 Grid+<button> 高度坍塌重疊！ */
+  #command-list.command-list.stacked-mode {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    gap: 7px !important;
+  }
+
   #command-list > div,
-  #command-list .cmd-btn.stacked,
-  #command-list .cmd-btn.cancel-btn {
+  #command-list .cmd-btn.stacked {
     grid-column: 1 / -1 !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 58px !important;
     white-space: normal !important;
     text-align: left !important;
-    height: auto !important;
     padding: 8px 10px !important;
+    gap: 5px !important;
+    border-radius: 9px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  /* 返回原位／返回指令／取消移動按鈕：永遠排在最底部且滿寬居中 */
+  #command-list .cmd-btn.cancel-btn {
+    grid-column: 1 / -1 !important;
+    flex: 0 0 auto !important;
+    order: 99 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 36px !important;
+    padding: 7px 10px !important;
     border-radius: 9px !important;
   }
 
   #command-list .cmd-btn.stacked .cmd-btn-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
     font-size: 12.5px !important;
     gap: 6px !important;
+    margin-bottom: 0 !important;
+    line-height: 1.3 !important;
+    flex-shrink: 0 !important;
   }
 
   #command-list .cmd-btn.stacked .cmd-sub {
     display: inline !important;
     font-size: 11px !important;
+    flex-shrink: 0 !important;
   }
 
   #command-list .cmd-btn.stacked .cmd-btn-chips {
+    display: flex !important;
+    flex-wrap: wrap !important;
     gap: 4px !important;
-    margin-top: 4px !important;
+    margin-top: 0 !important;
+    flex-shrink: 0 !important;
   }
 
   #command-list .cmd-btn.stacked .cmd-chip {
     font-size: 10.5px !important;
-    padding: 2px 5px !important;
+    padding: 2px 6px !important;
+    line-height: 1.25 !important;
+  }
+
+  /* 3.5 回合交替提示框（PLAYER PHASE / ENEMY PHASE）：定位於上半段戰場地圖正中央！ */
+  .phase-banner {
+    top: calc(var(--safe-top) + 66px) !important;
+    bottom: 43dvh !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: auto !important;
+  }
+
+  .phase-banner-inner {
+    padding: 12px 0 !important;
+  }
+
+  .phase-banner-sub {
+    font-size: 11.5px !important;
+    letter-spacing: 2px !important;
+  }
+
+  .phase-banner-main {
+    font-size: 24px !important;
+    letter-spacing: 3px !important;
+  }
+
+  /* 3.6 交戰預測彈窗（#forecast-modal）：極致緊湊單屏呈現，敵我預估＋切武器＋確認開火免滑動一屏點！ */
+  #forecast-modal {
+    padding: 6px 8px !important;
+  }
+
+  .forecast-card {
+    width: min(96vw, 420px) !important;
+    max-height: 94dvh !important;
+    padding: 10px 11px !important;
+  }
+
+  .forecast-card .modal-header {
+    margin-bottom: 6px !important;
+    padding-bottom: 5px !important;
+  }
+
+  .forecast-card .modal-header h2 {
+    font-size: 14.5px !important;
+  }
+
+  .forecast-grid {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .forecast-side {
+    padding: 7px 9px !important;
+    gap: 5px !important;
+    border-radius: 10px !important;
+  }
+
+  .forecast-unit-head {
+    gap: 7px !important;
+  }
+
+  .forecast-mini-sprite {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 6px !important;
+  }
+
+  .forecast-mini-sprite svg,
+  .forecast-mini-sprite img {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .forecast-unit-name {
+    font-size: 13px !important;
+  }
+
+  .forecast-mech-sub {
+    font-size: 10.5px !important;
+  }
+
+  .forecast-hp-box {
+    padding: 4px 7px !important;
+    border-radius: 7px !important;
+  }
+
+  .forecast-hp-top {
+    margin-bottom: 3px !important;
+  }
+
+  .forecast-hp-label {
+    font-size: 10px !important;
+  }
+
+  .forecast-hp-nums {
+    font-size: 12.5px !important;
+  }
+
+  .forecast-hp-after {
+    font-size: 11px !important;
+  }
+
+  .forecast-hp-track {
+    height: 9px !important;
+  }
+
+  .forecast-stat-panel {
+    padding: 5px 7px !important;
+    border-radius: 7px !important;
+  }
+
+  .forecast-weapon-name {
+    font-size: 11.5px !important;
+    margin-bottom: 1px !important;
+  }
+
+  .forecast-num {
+    font-size: 16.5px !important;
+    margin: 1px 0 !important;
+  }
+
+  .forecast-stat-panel div {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  .forecast-vs {
+    font-size: 13px !important;
+    line-height: 1 !important;
+    margin: -1px 0 !important;
+  }
+
+  .forecast-section-label {
+    font-size: 10.5px !important;
+    margin: 4px 0 4px !important;
+  }
+
+  .forecast-stance-row,
+  .forecast-weapon-row {
+    gap: 5px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .stance-tab-btn,
+  .weapon-switch-btn {
+    min-width: 0 !important;
+    flex: 1 1 30% !important;
+    min-height: 32px !important;
+    padding: 5px 5px !important;
+    font-size: 11.5px !important;
+    border-radius: 7px !important;
+  }
+
+  .weapon-switch-sub {
+    font-size: 9.5px !important;
+    margin-top: 1px !important;
+  }
+
+  .forecast-actions {
+    margin-top: 5px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .forecast-actions button {
+    min-width: 0 !important;
+    min-height: 38px !important;
+    padding: 7px 8px !important;
+    font-size: 13px !important;
   }
 
   /* 4. 標題畫面：直版單欄一屏完整呈現，不需往下翻 */
@@ -8119,15 +8335,15 @@ html, body, #app {
     display: none !important;
   }
 
-  /* 5. AVG 劇情對話框：直版空間超充裕，立繪與對話上下分明不擋臉 */
+  /* 5. AVG 劇情對話框：直版比例精緻化，立繪清爽適中、不搶占戰場空間 */
   #dialogue-overlay {
     align-items: flex-end !important;
-    padding: 12px 10px calc(var(--safe-bottom) + 12px) !important;
+    padding: 10px 10px calc(var(--safe-bottom) + 10px) !important;
   }
 
   .dialogue-stage {
     width: 100% !important;
-    max-height: 92dvh !important;
+    max-height: 90dvh !important;
     padding: 0 !important;
     display: flex !important;
     flex-direction: column !important;
@@ -8135,15 +8351,15 @@ html, body, #app {
   }
 
   .dialogue-portraits {
-    height: clamp(160px, 32dvh, 250px) !important;
-    max-height: 36dvh !important;
-    margin-bottom: -8px !important;
+    height: clamp(104px, 18.5dvh, 138px) !important;
+    max-height: 20dvh !important;
+    margin-bottom: -6px !important;
     justify-content: space-between !important;
     padding: 0 6px !important;
   }
 
   .portrait-slot {
-    width: clamp(135px, 42vw, 185px) !important;
+    width: clamp(96px, 27vw, 126px) !important;
     height: 100% !important;
   }
 
@@ -8155,17 +8371,17 @@ html, body, #app {
   }
 
   .dialogue-box {
-    min-height: 148px !important;
-    max-height: 42dvh !important;
-    padding: 12px 14px !important;
+    min-height: 132px !important;
+    max-height: 38dvh !important;
+    padding: 11px 13px !important;
     overflow-y: auto !important;
-    border-radius: 14px !important;
+    border-radius: 13px !important;
   }
 
   .dialogue-text {
-    font-size: 14.5px !important;
-    line-height: 1.6 !important;
-    min-height: 60px !important;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    min-height: 52px !important;
   }
 
   /* 6. 戰鬥演出（Cut-in 與左右機體對決）：適配直版寬度不爆版 */
@@ -8232,13 +8448,14 @@ html, body, #app {
     line-height: 1.5 !important;
   }
 
-  /* 7. 整備室（Intermission）：直版超大垂直空間，瀏覽與強化極度流暢 */
+  /* 7. 整備室（Intermission）：全面單欄直版化（六大分頁零橫向溢位・頁籤永不壓扁） */
   .intermission-overlay {
     padding: 0 !important;
   }
 
   .intermission-shell {
     width: 100vw !important;
+    max-width: 100vw !important;
     height: 100dvh !important;
     max-height: 100dvh !important;
     border-radius: 0 !important;
@@ -8246,10 +8463,11 @@ html, body, #app {
   }
 
   .intermission-header {
-    padding: calc(var(--safe-top) + 8px) 10px 8px !important;
+    flex-shrink: 0 !important;
+    padding: calc(var(--safe-top) + 7px) 10px 7px !important;
     flex-direction: column !important;
     align-items: stretch !important;
-    gap: 6px !important;
+    gap: 5px !important;
   }
 
   .intermission-tag {
@@ -8257,7 +8475,7 @@ html, body, #app {
   }
 
   .intermission-title {
-    font-size: 16px !important;
+    font-size: 15.5px !important;
     margin: 0 !important;
   }
 
@@ -8269,16 +8487,23 @@ html, body, #app {
   }
 
   .intermission-gold-box {
-    padding: 3px 7px !important;
+    padding: 3px 6px !important;
     flex: 1 1 auto !important;
+    align-items: center !important;
   }
 
   .intermission-gold-label {
-    font-size: 9.5px !important;
+    font-size: 9px !important;
   }
 
   .intermission-gold-val {
-    font-size: 12px !important;
+    font-size: 11.5px !important;
+  }
+
+  .intermission-header-right .hud-btn {
+    padding: 5px 8px !important;
+    font-size: 11.5px !important;
+    min-height: 30px !important;
   }
 
   .test-gold-btn,
@@ -8288,38 +8513,248 @@ html, body, #app {
 
   .intermission-sortie-btn {
     width: 100% !important;
-    min-height: 38px !important;
-    padding: 8px 12px !important;
-    font-size: 13.5px !important;
+    min-height: 36px !important;
+    padding: 7px 12px !important;
+    font-size: 13px !important;
   }
 
+  /* 整備室六大頁籤列：手機直版 3 格一排共 2 行、6 格等寬等高免橫滑 */
   .intermission-tabs {
+    flex-shrink: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    min-height: auto !important;
     padding: 6px 8px !important;
     gap: 5px !important;
-    overflow-x: auto !important;
-    flex-wrap: nowrap !important;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible !important;
   }
 
   .intermission-tab {
-    padding: 7px 11px !important;
-    font-size: 12.5px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 32px !important;
+    padding: 5px 4px !important;
+    font-size: 11.5px !important;
     white-space: nowrap !important;
-    flex-shrink: 0 !important;
+    border-radius: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
   }
 
   .intermission-content {
-    padding: 10px !important;
+    padding: 10px 9px !important;
     flex: 1 1 auto !important;
     min-height: 0 !important;
+    overflow-x: hidden !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
   }
 
   .intermission-footer {
-    padding: 6px 10px calc(var(--safe-bottom) + 6px) !important;
-    font-size: 11px !important;
+    flex-shrink: 0 !important;
+    padding: 5px 10px calc(var(--safe-bottom) + 5px) !important;
+    font-size: 10.5px !important;
     text-align: center !important;
+  }
+
+  /* 7.1 機體一覽 & 駕駛員一覽：強制單欄＋取消 subgrid 避免怪異間距 */
+  .roster-grid,
+  .roster-grid.mechs-grid,
+  .roster-grid.pilots-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .roster-card,
+  .roster-card.mech-card,
+  .roster-card.pilot-card {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-row: auto !important;
+    min-width: 0 !important;
+    padding: 11px !important;
+    gap: 8px !important;
+  }
+
+  .roster-thumb {
+    width: 62px !important;
+    height: 62px !important;
+  }
+
+  .roster-thumb svg,
+  .roster-thumb img {
+    width: 56px !important;
+    height: 56px !important;
+  }
+
+  /* 7.2 機體改造分頁：改為「上方橫滑選機體條 ＋ 下方單欄全寬改造面板」 */
+  .upgrade-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .upgrade-unit-list {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 7px !important;
+    padding-bottom: 4px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 隱藏橫滑選機體／駕駛員列內的左側區塊小標，避免被壓成 1 字 1 行 */
+  .upgrade-unit-list .inspect-section-title,
+  .factory-pilot-list .inspect-section-title {
+    display: none !important;
+  }
+
+  .upgrade-unit-btn {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 158px !important;
+    padding: 7px 9px !important;
+    gap: 8px !important;
+  }
+
+  .upgrade-unit-btn svg,
+  .upgrade-unit-btn img {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .upgrade-detail-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 11px 10px !important;
+    gap: 10px !important;
+    overflow: hidden !important;
+  }
+
+  .upgrade-row {
+    grid-template-columns: 1fr !important;
+    gap: 7px !important;
+    padding: 9px 10px !important;
+  }
+
+  .upgrade-pip {
+    min-width: 0 !important;
+    height: 11px !important;
+  }
+
+  .upgrade-buy-btn {
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 36px !important;
+    font-size: 13px !important;
+  }
+
+  /* 7.3 強化零件分頁：單欄機體卡與單欄裝備槽，下拉選單清晰好操作 */
+  .parts-units-grid,
+  .part-slots-row {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .part-unit-card {
+    padding: 10px !important;
+    min-width: 0 !important;
+  }
+
+  .part-equip-select {
+    font-size: 12px !important;
+    padding: 7px 8px !important;
+  }
+
+  /* 7.4 外婆工廠（GRADE 商店 ／ PP 共通技能 ／ 駕駛員能力養成）：3 格一行等寬分頁＋全面單欄化 */
+  .factory-subtabs-bar {
+    padding: 6px 7px !important;
+    gap: 0 !important;
+  }
+
+  .factory-subtabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 5px !important;
+  }
+
+  .factory-subtab-btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    min-height: 34px !important;
+    padding: 5px 4px !important;
+    font-size: 11.5px !important;
+    gap: 3px !important;
+    white-space: nowrap !important;
+  }
+
+  .factory-banner {
+    padding: 10px 11px !important;
+    gap: 8px !important;
+  }
+
+  .factory-options-grid,
+  .factory-skill-layout,
+  .ftrain-stat-row,
+  .skill-shop-grid {
+    grid-template-columns: 1fr !important;
+    gap: 9px !important;
+  }
+
+  .factory-pilot-list {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    max-height: none !important;
+    gap: 7px !important;
+    padding-bottom: 4px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .factory-pilot-btn {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 150px !important;
+    padding: 6px 9px !important;
+  }
+
+  /* 7.5 敵我圖鑑 & 成就網格：強制單欄 */
+  .codex-grid,
+  .achievements-grid {
+    grid-template-columns: 1fr !important;
+    gap: 9px !important;
+  }
+
+  /* 7.6 存檔／購買提示 Toast：移至畫面底部且不攔截觸控，絕不擋住「出擊」大鈕與過關徽章 */
+  .save-toast {
+    top: auto !important;
+    bottom: calc(var(--safe-bottom) + 14px) !important;
+    max-width: 90vw !important;
+    font-size: 12px !important;
+    padding: 7px 14px !important;
+    pointer-events: none !important;
+  }
+
+  /* 7.7 過關結算彈窗緊湊化，兩顆行動按鈕盡量單屏完整可見 */
+  .result-card {
+    padding: 14px !important;
+  }
+  .result-card h2 {
+    font-size: 19px !important;
+    margin: 6px 0 !important;
+  }
+  .result-actions .big-btn {
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+    font-size: 13.5px !important;
   }
 
   /* 8. 所有系統彈窗（開始選擇、戰鬥預測、出擊編成、路線分歧、肉鴿 BUFF、圖鑑等） */

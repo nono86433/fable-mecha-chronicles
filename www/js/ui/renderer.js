@@ -1120,6 +1120,8 @@ window.SFTW.Renderer = {
     this.els.commandTitle.textContent = title;
     const container = this.els.commandList;
     container.innerHTML = "";
+    const hasStacked = Array.isArray(buttons) && buttons.some(b => Array.isArray(b.chips) && b.chips.length > 0);
+    container.classList.toggle("stacked-mode", hasStacked);
 
     if (extraHeaderHtml) {
       const info = document.createElement("div");
@@ -2524,7 +2526,7 @@ window.SFTW.Renderer = {
               </div>
             `;
           }).join("")
-        : `<div class="parts-empty-hint">背包目前尚無閒置零件（擊破全 29 關大小 BOSS 與第 6～20 話特定小怪皆可獲得強化零件！）</div>`;
+        : `<div class="parts-empty-hint">背包目前尚無閒置零件</div>`;
 
       // 去重顯示（糖果兄妹共用插槽，仍列出方便查看但標註共享）
       const seenUpgradeKeys = new Set();
@@ -2637,19 +2639,15 @@ window.SFTW.Renderer = {
         <div class="factory-subtabs-bar">
           <div class="factory-subtabs" role="tablist" aria-label="外婆工廠功能分頁">
             <button type="button" class="factory-subtab-btn ${factorySubTab === "grades" ? "active" : ""}" data-fsub="grades" role="tab" aria-selected="${factorySubTab === "grades"}">
-              <span>🏭 系統 GRADE 提升</span>
-              <span class="factory-subtab-meta">GRADE 1～4｜進度 ${everUnlockedOptCnt}/12</span>
+              <span>🏭 系統 GRADE</span>
             </button>
             <button type="button" class="factory-subtab-btn ${factorySubTab === "skills" ? "active" : ""}" data-fsub="skills" role="tab" aria-selected="${factorySubTab === "skills"}">
-              <span>⭐ PP 技能研習</span>
-              <span class="factory-subtab-meta">${commonSkillTotal} 種共通技能｜每人 6 格</span>
+              <span>⭐ 技能研習</span>
             </button>
             <button type="button" class="factory-subtab-btn ${factorySubTab === "training" ? "active" : ""}" data-fsub="training" role="tab" aria-selected="${factorySubTab === "training"}">
-              <span>💪 駕駛員能力養成</span>
-              <span class="factory-subtab-meta">${isTowerPrep ? "🔒 全員 400｜塔內 BUFF 破限" : `${trainCfg.cost} PP → 六維 +${trainCfg.gain}`}</span>
+              <span>💪 能力養成</span>
             </button>
           </div>
-          <div class="factory-pp-pill">🧪 目前共享 PP：<strong>${pp.toLocaleString()} PP</strong></div>
         </div>
       `;
 
@@ -2766,12 +2764,6 @@ window.SFTW.Renderer = {
         container.innerHTML = `
           <div class="factory-shell">
             ${subTabsBarHtml}
-            <div class="factory-banner factory-train-banner">
-              <div>
-                <div class="factory-banner-title">💪 駕駛員能力養成（與系統 GRADE、技能研習共用共享 PP・每次 ${trainCfg.cost} PP → 六維 +${trainCfg.gain}）</div>
-                <div class="factory-banner-sub">消耗全隊共享 PP 自由鍛鍊任一駕駛員的六項屬性（單項上限 <strong>${maxStat}</strong>）：<strong>命中／迴避</strong>每 2 點約 ±1%、<strong>防禦</strong>超過 120 後與機體裝甲連動放大防護！建議優先配齊關鍵共通技能，再以養成補強角色短板或拉拔新隊友。</div>
-              </div>
-            </div>
             <div class="factory-skill-layout">
               <div class="factory-pilot-list">
                 <div class="inspect-section-title" style="margin-top:0;">選擇要養成的駕駛員</div>
@@ -2950,12 +2942,6 @@ window.SFTW.Renderer = {
         container.innerHTML = `
           <div class="factory-shell">
             ${subTabsBarHtml}
-            <div class="factory-banner factory-skill-banner">
-              <div>
-                <div class="factory-banner-title">⭐ PP 共通技能研習（與系統 GRADE 共用共享 PP・每人 6 格・同機不可重複）</div>
-                <div class="factory-banner-sub">比照正統機器人大戰規則：共通技能裝上後<strong>不可拆除、不退還 PP</strong>，但可隨時選取任一已裝格位以新技能<strong>覆蓋取代</strong>；進入下一周目時共通技能將重置為空槽，改由滾雪球階梯繼承總 PP 重新配裝！</div>
-              </div>
-            </div>
             <div class="factory-skill-layout">
               <div class="factory-pilot-list">
                 <div class="inspect-section-title" style="margin-top:0;">選擇要研習技能的駕駛員</div>
@@ -3111,12 +3097,6 @@ window.SFTW.Renderer = {
       container.innerHTML = `
         <div class="factory-shell">
           ${subTabsBarHtml}
-          <div class="factory-banner">
-            <div>
-              <div class="factory-banner-title">🏭 系統 GRADE 提升（第 ${roundNum} 周目・每階可啟用 ${maxPerGrade}/3 項・跨輪成就進度 ${everUnlockedOptCnt}/12 項）</div>
-              <div class="factory-banner-sub">第 1 周目每階 3 選 1；<strong>進入下一輪會完整保留已選項目且生效，並每輪多開放 1 格（第 2 輪 2/3、第 3 輪 3/3 全開達成【秘密工廠完全體】）</strong>，且下輪將依滾雪球階梯（2周目 20% → 3周目 50% → 4周目+ 80%）繼承本輪總可用 PP 的 <strong>${nextCarryPct}%</strong>（目前總可用 ${runPpAvail.toLocaleString()} PP → 下輪預計繼承 ${nextCarryPP.toLocaleString()} PP）！</div>
-            </div>
-          </div>
           ${gradesHtml}
         </div>
       `;

@@ -258,7 +258,7 @@ window.SFTW.PartsCatalog = {
     id: "granny_thermos",
     tier: "basic",
     tierLabel: "🟢 基礎",
-    icon: "🫖",
+    icon: "🍵",
     name: "外婆保溫瓶",
     desc: "最大 HP +600",
     effects: { hp: 600 }
