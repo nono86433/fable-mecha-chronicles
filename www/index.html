@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1020" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>童話機兵戰記 v8.5</title>
+  <title>童話機兵戰記 v8.6</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png" />
@@ -36,6 +36,7 @@
         <button class="hud-btn" id="btn-hud-settings" title="設定與圖鑑">⚙️ 設定</button>
         <button class="hud-btn" id="btn-sound" title="快速切換靜音">🔊 音效</button>
         <button class="hud-btn save-btn" id="btn-save-battle" title="儲存目前戰場進度（回合、站位與血量）">💾 儲存</button>
+        <button class="hud-btn" id="btn-battle-home" title="返回遊戲主畫面">🏠 主畫面</button>
         <button class="hud-btn" id="btn-restart" title="返回格納室重新整備與編成">↻ 重來一次</button>
         <button class="hud-btn fullscreen-btn" id="btn-fullscreen" title="切換全螢幕遊玩">⛶ 全螢幕</button>
         <button class="hud-btn primary" id="btn-end-turn">回合結束 ▶</button>
@@ -126,7 +127,7 @@
     <div id="title-overlay" class="modal-overlay">
       <div class="title-card">
         <button type="button" class="title-info-btn" id="btn-title-info" title="玩法說明與基本指令" aria-label="玩法說明">i</button>
-        <div class="title-tag">FABLE MECHA CHRONICLES // v8.5</div>
+        <div class="title-tag">FABLE MECHA CHRONICLES // v8.6</div>
         <h1 class="title-main">童話機兵戰記</h1>
         <p class="title-desc">
           童話機工曆 3026 年，反派集體點滿重工業科技樹！<br />
@@ -495,7 +496,7 @@
             <button class="test-gold-btn" id="btn-intermission-add-gold" title="測試階段專用：一次增加 50,000 G 方便測試 10 改與全改 BONUS">🧪 +50,000 G（測試）</button>
             <button class="test-gold-btn test-pp-btn" id="btn-intermission-add-pp" title="測試階段專用：一次增加 2,000 PP 方便驗收工廠 GRADE 1～4">🧪 +2,000 PP（測試）</button>
             <button class="hud-btn tower-reset-btn hidden" id="btn-intermission-tower-reset" title="重置試煉塔沙盒整備（30,000 PP、全零件歸庫、技能與全改 BONUS 重配）">🔄 重置整備</button>
-            <button class="hud-btn hidden" id="btn-intermission-tower-exit" title="返回主標題畫面（不影響主線存檔）">🏠 返回標題</button>
+            <button class="hud-btn" id="btn-intermission-tower-exit" title="返回遊戲主畫面">🏠 主畫面</button>
             <button class="hud-btn save-btn" id="btn-intermission-save" title="手動儲存目前格納庫整備進度">💾 儲存進度</button>
             <button class="big-btn primary intermission-sortie-btn" id="btn-intermission-sortie">🚀 整備完畢・選擇出擊！</button>
           </div>

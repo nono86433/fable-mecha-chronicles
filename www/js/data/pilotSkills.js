@@ -65,9 +65,9 @@ window.SFTW.PersonalSkills = {
     id: "ps_brickpig",
     icon: "🧱",
     name: "耐震壁壘",
-    shortDesc: "鋼筋護盾固定吸收 350 傷；HP ≥ 50% 防禦減傷 +5%",
-    desc: "內建國標抗震鋼筋防護罩，每次受到攻擊固定吸收 350 點傷害；HP ≥ 50% 時執行【防禦】額外再減傷 5%。",
-    effects: { flatBarrier: 350, highHpGuardBonusPct: 0.05 }
+    shortDesc: "HP ≥ 50% 時執行【防禦】額外減傷 +10%",
+    desc: "憑藉國標抗震鋼筋工法穩固架勢，當自身 HP ≥ 50% 且主動選擇【防禦】指令時，額外再減免 10% 所受傷害。",
+    effects: { highHpGuardBonusPct: 0.10 }
   },
   scarecrow: {
     id: "ps_scarecrow",

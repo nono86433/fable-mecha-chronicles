@@ -271,7 +271,15 @@ window.SFTW.Game = {
     if (btnTowerPrepExit) {
       btnTowerPrepExit.addEventListener("click", () => {
         A.playClick();
-        this.exitTowerToTitle();
+        this.returnToTitleScreen();
+      });
+    }
+    const btnBattleHome = document.getElementById("btn-battle-home");
+    if (btnBattleHome) {
+      btnBattleHome.addEventListener("click", () => {
+        if (this.state && this.state.busy) return;
+        A.playClick();
+        this.returnToTitleScreen();
       });
     }
 
@@ -3707,6 +3715,39 @@ window.SFTW.Game = {
       currentGold: window.SFTW.Campaign.getGold(),
       currentPP: window.SFTW.Campaign.getPP ? window.SFTW.Campaign.getPP() : 0
     };
+  },
+
+  /**
+   * 由格納室或戰場安全返回遊戲主標題畫面（試煉塔自動走獨立退出流程，主線保留存檔進度）
+   */
+  returnToTitleScreen() {
+    const R = window.SFTW.Renderer;
+    this.intermissionState.detailOpen = false;
+    this.intermissionState.transferPartId = null;
+    if (R.closeIntermissionDetailModal) R.closeIntermissionDetailModal();
+    if (R.closeSortieModal) R.closeSortieModal();
+    if (R.els.resultModal) R.els.resultModal.classList.add("hidden");
+
+    const isTower = !!(
+      (window.SFTW.Campaign && window.SFTW.Campaign.isInTowerMode && window.SFTW.Campaign.isInTowerMode()) ||
+      (this.state && this.state.stage && this.state.stage.isTowerStage)
+    );
+    if (isTower && typeof this.exitTowerToTitle === "function") {
+      if (this.state && this.state.stage && this.state.stage.isTowerStage && !this.state.ended && typeof this.saveTowerProgress === "function") {
+        this.saveTowerProgress("manual_exit");
+      }
+      this.exitTowerToTitle();
+      return;
+    }
+
+    if (R.els.intermissionOverlay) R.els.intermissionOverlay.classList.add("hidden");
+    if (R.els.titleOverlay) R.els.titleOverlay.classList.remove("hidden");
+    if (R.updateContinueButton) R.updateContinueButton();
+    if (R.renderTitleFlowchartPreview) R.renderTitleFlowchartPreview();
+    if (window.SFTW.AudioAdapter && window.SFTW.AudioAdapter.playBgm) {
+      window.SFTW.AudioAdapter.playBgm("title");
+    }
+    if (R.syncAudioUI) R.syncAudioUI();
   },
 
   openIntermission(defaultTab = "mechs", showAutoSaveToast = true) {

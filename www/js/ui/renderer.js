@@ -2462,6 +2462,15 @@ window.SFTW.Renderer = {
     this.els.btnResultIntermission.textContent = isVictory
       ? "🔧 進入整備階段（改造與下一關）"
       : "🔧 帶著保留資金進入整備階段";
+    const btnReplay = document.getElementById("btn-result-replay");
+    if (btnReplay) {
+      if (isVictory) {
+        btnReplay.classList.add("hidden");
+      } else {
+        btnReplay.classList.remove("hidden");
+        btnReplay.textContent = `↻ 重新挑戰第 ${stId} 話`;
+      }
+    }
     this.els.resultModal.classList.remove("hidden");
   },
 
@@ -2614,7 +2623,7 @@ window.SFTW.Renderer = {
       this.els.btnIntermissionTowerReset.classList.toggle("hidden", !isTowerPrep);
     }
     if (this.els.btnIntermissionTowerExit) {
-      this.els.btnIntermissionTowerExit.classList.toggle("hidden", !isTowerPrep);
+      this.els.btnIntermissionTowerExit.classList.remove("hidden");
     }
     const btnAddGoldTest = document.getElementById("btn-intermission-add-gold");
     if (btnAddGoldTest && isTowerPrep) {

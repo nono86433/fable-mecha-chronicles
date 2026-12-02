@@ -272,6 +272,12 @@
   }
   .cat-badge {
     flex-shrink: 0;
+    width: 152px;
+    min-width: 152px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 11.5px;
     font-weight: 800;
     padding: 2px 8px;
@@ -311,7 +317,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v8.5</strong>（2026-12-03） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v8.6</strong>（2026-12-03） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
     </p>
@@ -320,13 +326,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v8.5</span>
-      <div class="k-sub">2026-12-03 格納室經典清單＋分頁零件轉移＋43組全圖鑑搞笑重寫</div>
+      <span class="k-num" style="color: var(--gold-light);">v8.6</span>
+      <div class="k-sub">2026-12-03 格納室與戰場返回主畫面鈕、豬三弟平衡修正與通關結算精簡</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">33 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.5 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">34 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.6 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +349,38 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (33)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (34)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (9)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (24)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (25)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v8.6 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v8.6</span>
+          <span class="rel-name">🏠 格納室與戰場返回主畫面按鈕、豬三弟固有技能平衡修正、過關隱藏重玩鈕與更新紀錄標籤等寬對齊</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-03</span>
+          <span class="tag-code">Tag: v8.6</span>
+          <button class="copy-btn" onclick="copyRollback('v8.6', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        修正實戰體驗與流程細節：補齊格納室與戰場頂部 HUD 的「<strong>🏠 主畫面</strong>」返回按鈕；移除豬三弟固有技能《耐震壁壘》的固定吸收 350 傷避免前中期過硬失去危機感；通關結算隱藏重玩按鈕僅保留進入整備與下一關；並將本頁所有更新項目分類標籤統一等寬對齊！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">戰場＆格納室返回主畫面</span><div>於戰場頂部 HUD 新增 <code>#btn-battle-home</code>（<code>🏠 主畫面</code>）並將格納室 <code>#btn-intermission-tower-exit</code> 升級為全模式通用之 <code>🏠 主畫面</code>，安全退出回標題並自動保留存檔進度與切換標題音樂。</div></li>
+        <li><span class="cat-badge cat-fix">豬三弟固有技能平衡調整</span><div>移除 <code>brickpig</code>《耐震壁壘》的 <code>flatBarrier: 350</code> 固定護盾吸收效果，改為「HP ≥ 50% 時執行【防禦】額外減傷 +10%」，避免第二關開【鐵壁】時敵方砲擊變刮痧而失去戰術危機感。</div></li>
+        <li><span class="cat-badge cat-fix">過關結算隱藏重玩按鈕</span><div>修正 <code>showResultModal()</code>：通關勝利時自動隱藏 <code>#btn-result-replay</code>（僅留進入整備階段與下一關），僅於任務失敗時顯示動態關卡名之「<code>↻ 重新挑戰第 X 話</code>」。</div></li>
+        <li><span class="cat-badge cat-art">更新紀錄標籤統一等寬</span><div>將 <code>版本更新紀錄.html</code> 的 <code>.cat-badge</code> 鎖定固定寬度 <code>152px</code> 置中對齊，所有版本說明文字起點整齊劃一。</div></li>
+      </ul>
+    </article>
 
     <!-- v8.5 -->
     <article class="release-card" data-type="patch">
