@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v7.3</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v7.4</strong>（2026-12-02） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="A路線全25話實機通關報告.html" class="nav-link">📊 實機通關＆試煉塔體驗報告（雙分頁）</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v7.3</span>
-      <div class="k-sub">2026-12-02 標題入口簡化＆試煉塔二周目結束解鎖驗證</div>
+      <span class="k-num" style="color: var(--gold-light);">v7.4</span>
+      <div class="k-sub">2026-12-02 雙模式動態歸檔庫＆試煉塔全 9 場分種子報告</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">25 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.3 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">26 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v7.4 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,37 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (25)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (26)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (8)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (17)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (18)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v7.4 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v7.4</span>
+          <span class="rel-name">重構雙模式實機報告版面：主線／試煉塔切換置頂、歸檔庫依模式獨立切換、完整還原 v7.0 首測數據並拆開全 9 場分種子明細</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-02</span>
+          <span class="tag-code">Tag: v7.4</span>
+          <button class="copy-btn" onclick="copyRollback('v7.4', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        全面升級 <code>A路線全25話實機通關報告.html</code> 資訊架構：將「📖 主線關卡 ／ 🗼 外婆的試煉塔」切換列移至最頂部，下方歸檔庫會隨上方模式即時切換成<strong>主線四期歸檔庫</strong>或<strong>試煉塔專屬兩期歸檔庫</strong>；徹底還原並永久保留 <code>v7.0</code> 首測（第 1 波 Lv.1/2 Bug ＆ 第 11 波後斷崖難度）3 組種子完整數據，同時將 <code>v7.2</code> 雙模式（3 戰術 vs 3 硬衝）全 6 場逐種子拆出獨立分頁明細！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">版面順序對調＆雙歸檔庫</span><div>將 <code>.mode-tab-bar</code> 置於頁首第一位，下方拆分為 <code>#archive-main</code>（主線第一～四期歸檔）與 <code>#archive-tower</code>（試煉塔第一期 v7.0 首測 ／ 第二期 v7.2 雙模式實測），切換主頁籤時同步切換對應歸檔庫與網址錨點（<code>#main</code>／<code>#tower-v70</code>／<code>#tower-v72</code>）。</div></li>
+        <li><span class="cat-badge cat-feat">還原 v7.0 首測完整歷史</span><div>以 <code>v7.0</code> 原版引擎完整重現並永久封存首測 3 組種子（<code>20261202</code>、<code>777777</code>、<code>302607</code>）之 Lv.1/Lv.2 等級異常矩陣、前 8 波 1 回合速清與第 11～14 波 10,600+ 斷崖秒殺逐波紀錄，並於原始 4 大建議標註 <code>✅ v7.2 已落實修復</code> 方便前後對照。</div></li>
+        <li><span class="cat-badge cat-feat">全 9 場獨立單種子頁籤</span><div>於 <code>v7.2</code>（3 場戰術模式 ＋ 3 場硬衝對照組）與 <code>v7.0</code>（3 場首測）皆內建<strong>分種子明細切換器</strong>與總對照表「🔍 查看明細」快速跳轉鈕，逐場獨立展示戰術統計（勾引／死角／地形／提前精神）、8 機陣容配裝、全精神力施放分布、修理／補血拆解、BUFF 3 選 1 歷程與逐波戰報（37 項 HTML 結構與腳本自動化驗證 100% 通過）。</div></li>
+      </ul>
+    </article>
 
     <!-- v7.3 -->
     <article class="release-card" data-type="patch">
