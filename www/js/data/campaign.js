@@ -1287,8 +1287,53 @@ window.SFTW.Campaign = {
     };
   },
 
+  _inTowerMode: false,
+  _mainBackupData: null,
+
+  isInTowerMode() {
+    return !!this._inTowerMode;
+  },
+
+  /**
+   * 🗼 進入《外婆的試煉塔》完全隔離沙盒（完整備份主線資料，所有操作只寫入 sftw_tower_save_v1，絕不污染主線！）
+   */
+  enterTowerSandbox(sandboxData) {
+    if (!this.data) this.load();
+    if (!this._inTowerMode) {
+      this._mainBackupData = JSON.parse(JSON.stringify(this.data));
+      this._inTowerMode = true;
+    }
+    this.data = sandboxData;
+    return this.data;
+  },
+
+  /**
+   * 🗼 離開《外婆的試煉塔》並 100% 還原主線存檔資料
+   */
+  exitTowerSandbox() {
+    if (!this._inTowerMode) return;
+    if (window.SFTW.Tower && window.SFTW.Tower.saveData && this.data && this.data.isTowerSandbox) {
+      window.SFTW.Tower.saveData.prepSandbox = this.data;
+      window.SFTW.Tower.save();
+    }
+    this._inTowerMode = false;
+    if (this._mainBackupData) {
+      this.data = this._mainBackupData;
+      this._mainBackupData = null;
+    } else {
+      this.load();
+    }
+  },
+
   save() {
     if (!this.data) return;
+    if (this._inTowerMode) {
+      if (window.SFTW.Tower && window.SFTW.Tower.saveData && this.data.isTowerSandbox) {
+        window.SFTW.Tower.saveData.prepSandbox = this.data;
+        window.SFTW.Tower.save();
+      }
+      return;
+    }
     window.SFTW.StorageAdapter.save("campaign_v4", this.data);
   },
 
@@ -1382,6 +1427,7 @@ window.SFTW.Campaign = {
   },
 
   getUnitAwayInfo(unitId, stageId) {
+    if (this._inTowerMode) return { away: false, otherRoute: null, label: "" };
     const s = String(stageId || "").trim().toUpperCase();
     const awaySet = this.getAwayRouteUnits(s);
     if (!awaySet.has(unitId)) return { away: false, otherRoute: null, label: "" };
@@ -1397,6 +1443,7 @@ window.SFTW.Campaign = {
    * 嚴格檢查格納庫名單：確保任何尚未通關對應入隊話數的新機體絕不會提前出現在格納庫（含路線分歧把關！）
    */
   sanitizeRoster(targetStageId = null) {
+    if (this._inTowerMode) return;
     if (!this.data) this.load();
     const cleared = Array.isArray(this.data.clearedStages) ? this.data.clearedStages : [];
     const clearedNums = cleared.map(c => window.SFTW.getStageOrderNum(c));
@@ -1639,6 +1686,9 @@ window.SFTW.Campaign = {
 
   trainPilotStat(templateId, statKey) {
     if (!this.data) this.load();
+    if (this._inTowerMode) {
+      return { ok: false, reason: "試煉塔整備室六維統一 400，屬性突破 400 請透過塔內肉鴿 BUFF 達成！" };
+    }
     const meta = (window.SFTW.PilotStatMeta || []).find(m => m.key === statKey);
     if (!meta) return { ok: false, reason: "無效的屬性項目！" };
     const key = String(templateId || "").startsWith("redhood") ? "redhood" : templateId;
@@ -2021,6 +2071,7 @@ window.SFTW.Campaign = {
   },
 
   checkAchievements(notifyUI = false) {
+    if (this._inTowerMode) return [];
     if (!this.data) this.load();
     this.ensureAchStats();
     const newlyUnlocked = [];
@@ -2265,7 +2316,7 @@ window.SFTW.Campaign = {
     if (!this.data) this.load();
     if (!this.data.fullBonuses) this.data.fullBonuses = {};
     const upKey = this.getUpgradeKey(templateId);
-    if (this.data.fullBonuses[upKey]) {
+    if (this.data.fullBonuses[upKey] && !this._inTowerMode) {
       return { ok: false, reason: "全改造獎勵選定後無法更改！" };
     }
     if (!this.isFullUpgraded(templateId)) {

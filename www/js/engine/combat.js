@@ -230,7 +230,10 @@ window.SFTW.Combat = {
     }
     const terrainDefPart = ignoreTerrainDef ? 0 : (defTerrain.defBonus * 2);
 
-    // 破甲（破甲打擊 +12%、稻草人遠程弱點解析 +12%）＆ 防禦方臨時裝甲（皮諾丘修理+15%、底力裝甲）
+    // 破甲（破甲打擊 +12%、稻草人遠程弱點解析 +12%、試煉塔破甲貫穿彈頭 +15%×N）＆ 防禦方臨時裝甲（皮諾丘修理+15%、底力裝甲）
+    const isTowerBattle = !!(stage && stage.isTowerStage);
+    const towerBuffsNow = (isTowerBattle && window.SFTW.Game && window.SFTW.Game.state && window.SFTW.Game.state.towerBuffs) || null;
+    const towerAgg = (isTowerBattle && towerBuffsNow && window.SFTW.Tower) ? window.SFTW.Tower.aggregateBuffs(towerBuffsNow) : null;
     let armorPiercePct = 0;
     if (attSk) {
       if (attSk.armorPiercePct) {
@@ -242,6 +245,10 @@ window.SFTW.Combat = {
         aceTags.push(`🧠 弱點解析：無視${Math.round(attSk.longRangeArmorPiercePct * 100)}%裝甲`);
       }
     }
+    if (towerAgg && attacker.faction === "player" && towerAgg.armorPiercePct > 0) {
+      armorPiercePct += towerAgg.armorPiercePct;
+      aceTags.push(`🗼 破甲彈頭：無視${Math.round(towerAgg.armorPiercePct * 100)}%裝甲`);
+    }
     let effDefArmor = defender.armor;
     if (defPot.armorPct > 0) {
       effDefArmor = Math.round(effDefArmor * (1 + defPot.armorPct));
@@ -251,7 +258,7 @@ window.SFTW.Combat = {
       defAceTags.push(`🔧 誠實木工魂：裝甲+${Math.round(defender.tempArmorBuffPct * 100)}%`);
     }
     if (armorPiercePct > 0) {
-      effDefArmor = Math.round(effDefArmor * Math.max(0.2, 1 - armorPiercePct));
+      effDefArmor = Math.round(effDefArmor * Math.max(0.15, 1 - armorPiercePct));
     }
     // 防禦裝甲連動＋強化減傷（以基準防禦 120 為無變動支點，超過 120 後同步放大有效裝甲與固定減傷，讓每 +5 防禦實質減少約 30～41 傷害）
     const defOverBase = Math.max(0, (defP.defense || 0) - 120);
@@ -362,6 +369,23 @@ window.SFTW.Combat = {
       damage = Math.max(50, Math.round(damage * 0.95));
       defAceTags.push("🏭 工廠 G4-B：受傷-5%");
     }
+    // 🗼 試煉塔 BUFF【童話奇蹟力場】：乘法遞減減傷 ×0.9^N（上限 5 層 ≈ -41%）
+    if (towerAgg && defender.faction === "player" && towerAgg.damageTakenMult < 0.999) {
+      damage = Math.max(50, Math.round(damage * towerAgg.damageTakenMult));
+      const redShow = Math.round((1 - towerAgg.damageTakenMult) * 100);
+      defAceTags.push(`🗼 奇蹟力場：受傷-${redShow}%`);
+    }
+    // 💢 試煉塔動態狂暴：超過本波狂暴回合上限後，敵全體每超時 1 回合攻擊 +15%！
+    if (isTowerBattle && attacker.faction === "enemy" && stage.towerEnrageLimit > 0) {
+      const gSt = window.SFTW.Game && window.SFTW.Game.state;
+      const curWTurn = (gSt && gSt.towerWaveTurn) || 1;
+      if (curWTurn > stage.towerEnrageLimit) {
+        const overTurns = curWTurn - stage.towerEnrageLimit;
+        const enragePct = overTurns * 15;
+        damage = Math.max(50, Math.round(damage * (1 + overTurns * 0.15)));
+        aceTags.push(`💢 超時狂暴：攻擊+${enragePct}%`);
+      }
+    }
     // ⭐ 固定吸傷護盾（豬三弟耐震壁壘 350／漢賽爾焦糖裝甲層 300）
     if (defSk && defSk.flatBarrier > 0) {
       damage = Math.max(50, damage - defSk.flatBarrier);
@@ -407,6 +431,10 @@ window.SFTW.Combat = {
     if (attParts.critMultBonus) {
       critMult = Math.round((critMult + attParts.critMultBonus) * 100) / 100;
       aceTags.push(`🧩 強化零件：爆擊倍率+${attParts.critMultBonus.toFixed(2)}×`);
+    }
+    if (towerAgg && attacker.faction === "player" && towerAgg.critMultBonus > 0) {
+      critMult = Math.round((critMult + towerAgg.critMultBonus) * 100) / 100;
+      aceTags.push(`🗼 星火增幅：爆擊倍率+${towerAgg.critMultBonus.toFixed(2)}×`);
     }
     const critDamage = isPersuadeShielded ? 0 : Math.round(damage * critMult);
 

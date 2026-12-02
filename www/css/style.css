@@ -6867,3 +6867,332 @@ html, body {
   border-color: #475569;
   color: #94a3b8;
 }
+
+/* =========================================================================
+   🗼 v7.0 外婆的試煉塔（完全體無限波肉鴿模式）專屬介面樣式
+   ========================================================================= */
+.tower-title-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: linear-gradient(135deg, #9d174d, #7e22ce 55%, #b45309);
+  border: 1.5px solid #f472b6;
+  color: #fff;
+  box-shadow: 0 0 18px rgba(244, 114, 182, 0.38);
+}
+.tower-title-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.5);
+}
+
+.tower-hud-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  background: linear-gradient(135deg, rgba(131, 24, 67, 0.85), rgba(88, 28, 135, 0.85));
+  border: 1px solid rgba(244, 114, 182, 0.72);
+  color: #fce7f3;
+  white-space: nowrap;
+}
+.tower-hud-badge.warn {
+  background: linear-gradient(135deg, rgba(146, 64, 14, 0.9), rgba(180, 83, 9, 0.9));
+  border-color: #facc15;
+  color: #fef08a;
+}
+.tower-hud-badge.enraged {
+  background: linear-gradient(135deg, rgba(153, 27, 27, 0.95), rgba(190, 18, 60, 0.95));
+  border-color: #fb7185;
+  color: #ffe4e6;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.65);
+}
+
+.tower-buffs-btn {
+  border-color: rgba(250, 204, 21, 0.7) !important;
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.85), rgba(88, 28, 135, 0.85)) !important;
+  color: #fef08a !important;
+  font-weight: 900;
+}
+.tower-buffs-btn:hover {
+  filter: brightness(1.15);
+}
+
+.tower-reset-btn {
+  border-color: rgba(251, 146, 60, 0.65) !important;
+  color: #fed7aa !important;
+}
+
+.tower-prep-lock-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 22px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(244, 114, 182, 0.45);
+  background: linear-gradient(135deg, rgba(80, 7, 36, 0.4), rgba(30, 27, 75, 0.6));
+}
+.tower-prep-lock-icon {
+  font-size: 40px;
+  margin-bottom: 8px;
+}
+.tower-prep-lock-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fbcfe8;
+  margin-bottom: 8px;
+}
+.tower-prep-lock-desc {
+  font-size: 13px;
+  color: #e2e8f0;
+  line-height: 1.7;
+  max-width: 680px;
+}
+
+.tower-modal-card {
+  width: min(760px, 94vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.tower-buff-card-modal {
+  width: min(980px, 95vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid rgba(244, 114, 182, 0.65);
+  box-shadow: 0 0 36px rgba(168, 85, 247, 0.35);
+}
+.tower-modal-body {
+  padding: 14px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tower-entry-summary {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(244, 114, 182, 0.4);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #e2e8f0;
+}
+.tower-entry-pill {
+  margin-top: 6px;
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.6);
+  color: #fde047;
+  font-weight: 800;
+  font-size: 12px;
+}
+.tower-entry-note {
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.6;
+  background: rgba(15, 23, 42, 0.55);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.tower-buff-modal-sub {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 18px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.6);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.tower-buff-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px 18px 20px;
+  overflow-y: auto;
+}
+@media (max-width: 780px) {
+  .tower-buff-choices {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tower-buff-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #3b5280;
+  background: linear-gradient(180deg, #162241, #0d152a);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.tower-buff-card:hover {
+  transform: translateY(-4px);
+  border-color: #fde047;
+  box-shadow: 0 10px 26px rgba(250, 204, 21, 0.28);
+}
+.tower-buff-card.offense { border-color: rgba(248, 113, 113, 0.6); }
+.tower-buff-card.sustain { border-color: rgba(74, 222, 128, 0.6); }
+.tower-buff-card.spirit { border-color: rgba(192, 132, 252, 0.65); }
+.tower-buff-card.tactical { border-color: rgba(56, 189, 248, 0.65); }
+.tower-buff-card.rare {
+  border-color: rgba(244, 114, 182, 0.85);
+  background: linear-gradient(180deg, rgba(131, 24, 67, 0.55), #130f26);
+}
+.tower-buff-card.legendary {
+  border-color: #facc15;
+  background: linear-gradient(180deg, rgba(161, 98, 7, 0.52), rgba(88, 28, 135, 0.45));
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.35);
+}
+
+.tower-buff-cat {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #fde68a;
+  margin-bottom: 8px;
+}
+.tower-buff-icon {
+  font-size: 36px;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.tower-buff-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.tower-buff-short {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #7dd3fc;
+  margin-bottom: 8px;
+}
+.tower-buff-desc {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  flex-grow: 1;
+  margin-bottom: 10px;
+}
+.tower-buff-cap {
+  font-size: 11px;
+  font-weight: 800;
+  color: #e9d5ff;
+  margin-bottom: 10px;
+}
+.tower-buff-pick-cta {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.tower-buff-agg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.tower-buff-agg-bar strong {
+  color: #fde047;
+}
+
+.tower-buff-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.tower-buff-list-item {
+  background: #101930;
+  border: 1px solid #334a78;
+  border-radius: 9px;
+  padding: 9px 11px;
+}
+.tower-buff-list-item.legendary {
+  border-color: #facc15;
+  background: rgba(120, 53, 15, 0.25);
+}
+.tower-buff-list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.tower-buff-stack-pill {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.25);
+  color: #f5d0fe;
+}
+.tower-buff-list-desc {
+  font-size: 11.5px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.tower-result-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .tower-result-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tower-kpi {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid #334a78;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+.tower-kpi.record {
+  border-color: #facc15;
+  background: rgba(120, 53, 15, 0.35);
+}
+.tower-kpi span {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+.tower-kpi strong {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fde047;
+}

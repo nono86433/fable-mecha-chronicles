@@ -21,6 +21,9 @@ window.SFTW.Game = {
   init() {
     window.SFTW.AudioAdapter.loadSettings();
     window.SFTW.Campaign.load();
+    if (window.SFTW.Tower && window.SFTW.Tower.load) {
+      window.SFTW.Tower.load();
+    }
     this.intermissionState.selectedStageId = window.SFTW.Campaign.data.currentStageId || 1;
     window.SFTW.Renderer.init();
     this.bindGlobalButtons();
@@ -83,9 +86,70 @@ window.SFTW.Game = {
           this.intermissionState.selectedStageId = 1;
           R.updateContinueButton();
           R.els.titleOverlay.classList.add("hidden");
-          R.showSaveToast(`🔄 第 ${res.playthroughCount} 周目啟動！已繼承 ${res.carryPP.toLocaleString()} PP（總 PP 20%）、保留工廠效果與挑選零件！`);
+          const carryPct = Math.round((res.carryRate || 0.2) * 100);
+          R.showSaveToast(`🔄 第 ${res.playthroughCount} 周目啟動！已繼承 ${(res.carryGold || 0).toLocaleString()} G ＋ ${res.carryPP.toLocaleString()} PP（上輪可用 ${carryPct}%）、保留工廠效果與挑選零件！`);
           this.launchStage(1, false);
         });
+      });
+    }
+
+    // 🗼 外婆的試煉塔（二周目通關解鎖・完全體無限波肉鴿模式）
+    const btnOpenTower = document.getElementById("btn-open-tower");
+    if (btnOpenTower) {
+      btnOpenTower.addEventListener("click", () => {
+        A.unlock();
+        A.playClick();
+        this.openTowerEntry(false);
+      });
+    }
+    const btnDebugTower = document.getElementById("btn-debug-tower");
+    if (btnDebugTower) {
+      btnDebugTower.addEventListener("click", () => {
+        if (window.SFTW.isTestToolEnabled && !window.SFTW.isTestToolEnabled("titleDebugPanel")) return;
+        A.unlock();
+        A.playClick();
+        this.openTowerEntry(true);
+      });
+    }
+    const btnTowerBuffs = document.getElementById("btn-tower-buffs");
+    if (btnTowerBuffs) {
+      btnTowerBuffs.addEventListener("click", () => {
+        if (!this.state || !this.state.stage || !this.state.stage.isTowerStage) return;
+        A.playClick();
+        R.openTowerBuffListModal(this.state);
+      });
+    }
+    const btnCloseTowerBuffList = document.getElementById("btn-close-tower-buff-list");
+    if (btnCloseTowerBuffList) {
+      btnCloseTowerBuffList.addEventListener("click", () => {
+        A.playClick();
+        R.closeTowerBuffListModal();
+      });
+    }
+    const btnCloseTowerEntry = document.getElementById("btn-close-tower-entry");
+    if (btnCloseTowerEntry) {
+      btnCloseTowerEntry.addEventListener("click", () => {
+        A.playClick();
+        R.closeTowerEntryModal();
+      });
+    }
+    const btnTowerPrepReset = document.getElementById("btn-intermission-tower-reset");
+    if (btnTowerPrepReset) {
+      btnTowerPrepReset.addEventListener("click", () => {
+        if (!window.SFTW.Campaign.isInTowerMode || !window.SFTW.Campaign.isInTowerMode()) return;
+        A.playClick();
+        const fresh = window.SFTW.Tower.resetPrepSandbox();
+        window.SFTW.Campaign.enterTowerSandbox(fresh);
+        this.intermissionState.selectedMechId = "redhood";
+        this.renderIntermissionView();
+        R.showSaveToast("🔄 已重置試煉塔整備室（30,000 PP・24種零件×2・全改 BONUS 歸零重配）！");
+      });
+    }
+    const btnTowerPrepExit = document.getElementById("btn-intermission-tower-exit");
+    if (btnTowerPrepExit) {
+      btnTowerPrepExit.addEventListener("click", () => {
+        A.playClick();
+        this.exitTowerToTitle();
       });
     }
 
@@ -314,6 +378,13 @@ window.SFTW.Game = {
           this.clearSelection();
         }
         A.playClick();
+        if (this.state.stage && this.state.stage.isTowerStage) {
+          this.saveTowerProgress("manual");
+          const msg = `💾 已儲存試煉塔進度：第 ${this.state.towerWave || 1} 波・第 ${this.state.towerWaveTurn || 1} 回合`;
+          R.addLog(`${msg}！（獨立存檔，絕不影響主線進度）`, true);
+          R.showSaveToast(msg);
+          return;
+        }
         const ok = window.SFTW.Campaign.saveBattleSnapshot(this.state, "manual");
         if (ok) {
           R.updateContinueButton();
@@ -331,6 +402,19 @@ window.SFTW.Game = {
       R.closeForecastModal();
       if (R.els.combatOverlay) R.els.combatOverlay.classList.add("hidden");
       if (R.els.dialogueOverlay) R.els.dialogueOverlay.classList.add("hidden");
+      const wasTower = !!(this.state && this.state.stage && this.state.stage.isTowerStage);
+      if (wasTower) {
+        if (this.state && !this.state.ended && this.state.phase === "player" && !this.state.busy) {
+          this.saveTowerProgress("auto_exit_to_prep");
+        }
+        if (this.state) {
+          this.state.ended = true;
+          this.state.busy = false;
+        }
+        this.enterTowerPrep();
+        R.showSaveToast("🗼 已返回試煉塔專屬整備室（目前波次進度已保留，回標題可續戰）");
+        return;
+      }
       const curId = this.state ? this.state.stage.id : (window.SFTW.Campaign.data.currentStageId || 1);
       if (this.state) {
         this.state.ended = true;
@@ -397,6 +481,11 @@ window.SFTW.Game = {
     if (btnIntermissionSave) {
       btnIntermissionSave.addEventListener("click", () => {
         A.playClick();
+        if (window.SFTW.Campaign.isInTowerMode && window.SFTW.Campaign.isInTowerMode()) {
+          window.SFTW.Tower.save();
+          R.showSaveToast("💾 已儲存試煉塔整備配置（獨立存檔，不影響主線進度）");
+          return;
+        }
         window.SFTW.Campaign.clearBattleSnapshot();
         window.SFTW.Campaign.recordLastPlayed(this.intermissionState.selectedStageId || 1, "intermission");
         R.updateContinueButton();
@@ -406,6 +495,10 @@ window.SFTW.Game = {
 
     document.getElementById("btn-intermission-sortie").addEventListener("click", () => {
       A.playClick();
+      if (window.SFTW.Campaign.isInTowerMode && window.SFTW.Campaign.isInTowerMode()) {
+        this.openTowerSortiePicker();
+        return;
+      }
       const targetId = this.intermissionState.selectedStageId || 1;
       this.openSortiePicker(targetId, false);
     });
@@ -425,13 +518,17 @@ window.SFTW.Game = {
     if (btnSortieConfirm) {
       btnSortieConfirm.addEventListener("click", () => {
         if (!this.sortieState) return;
-        const { stageId, skipPrologue, selectedSet } = this.sortieState;
+        const { stageId, skipPrologue, selectedSet, isTower } = this.sortieState;
         if (selectedSet.size === 0) return;
         A.playClick();
         const chosen = Array.from(selectedSet);
         R.closeSortieModal();
         R.els.intermissionOverlay.classList.add("hidden");
         this.sortieState = null;
+        if (isTower) {
+          this.startNewTowerRun(chosen);
+          return;
+        }
         this.launchStage(stageId, skipPrologue, chosen);
       });
     }
@@ -536,7 +633,9 @@ window.SFTW.Game = {
 
   refreshSortieModal() {
     if (!this.sortieState) return;
-    const stage = window.SFTW.getStage(this.sortieState.stageId);
+    const stage = this.sortieState.isTower
+      ? this.sortieState.towerStageMeta
+      : window.SFTW.getStage(this.sortieState.stageId);
     window.SFTW.Renderer.renderSortieModal(
       stage,
       this.sortieState.rosterIds,
@@ -548,7 +647,9 @@ window.SFTW.Game = {
 
   toggleSortieUnit(uid) {
     if (!this.sortieState) return;
-    const stage = window.SFTW.getStage(this.sortieState.stageId);
+    const stage = this.sortieState.isTower
+      ? this.sortieState.towerStageMeta
+      : window.SFTW.getStage(this.sortieState.stageId);
     const forced = new Set(stage.forcedUnits || []);
     const maxDeploy = this.sortieState.effectiveMaxDeploy || Math.min(stage.maxDeploy || 6, this.sortieState.rosterIds.length);
     const sel = this.sortieState.selectedSet;
@@ -568,6 +669,7 @@ window.SFTW.Game = {
 
   getBattleBgmTrack(stageObj = null) {
     const st = stageObj || (this.state && this.state.stage);
+    if (st && st.isTowerStage) return "boss";
     const num = st && window.SFTW.getStageOrderNum ? window.SFTW.getStageOrderNum(st.id) : 1;
     return num >= 21 ? "boss" : "battle";
   },
@@ -1288,6 +1390,19 @@ window.SFTW.Game = {
     unit.commonSkills = Array.isArray(fresh.commonSkills) ? fresh.commonSkills.slice() : (unit.commonSkills || []);
     unit.justSpawned = true;
 
+    // 🗼 試煉塔雙核變形時重新套用目前累積的肉鴿 BUFF（避免變形後遺失破限屬性／射程／移動／最大 SP！）
+    if (this.state && this.state.stage && this.state.stage.isTowerStage && window.SFTW.applyTowerBuffsToUnit) {
+      delete unit._towerBase;
+      const hadPairSp = typeof unit.twinSpMap[nextId] === "number" && unit.twinSpMap[nextId] !== fresh.maxSp;
+      window.SFTW.applyTowerBuffsToUnit(unit, this.state.towerBuffs || {}, false);
+      if (!hadPairSp) {
+        unit.sp = unit.maxSp;
+        unit.twinSpMap[nextId] = unit.sp;
+      } else {
+        unit.sp = Math.min(unit.maxSp, unit.sp);
+      }
+    }
+
     // 🍪🍬 漢賽爾 ⇄ 葛蕾特固有專屬特技：雙核變形切換觸發當回合增益！
     if (nextId === "gretel") {
       unit.tempEvadeBonus = Math.max(unit.tempEvadeBonus || 0, 10);
@@ -1500,32 +1615,36 @@ window.SFTW.Game = {
       }
     }
 
-    // 修理支援經驗值：依【被修理友機等級 − 修理機等級】動態計算，並像戰鬥結算一樣彈出經驗值視窗！
-    const expGained = window.SFTW.Combat.calculateRepairExpGain(healer, target);
-    const expRes = window.SFTW.Campaign.addPilotExp(healer.templateId, expGained);
-    if (expRes) {
-      healer.level = expRes.newLevel;
-      healer.exp = expRes.currentExp;
-      healer.maxSp = expRes.maxSp;
-      healer.pilotStats = { ...expRes.stats };
-      if (window.SFTW.getUnlockedSpiritsForLevel) {
-        const hTpl = window.SFTW.getActiveTemplate ? window.SFTW.getActiveTemplate(healer.templateId) : window.SFTW.UnitTemplates[healer.templateId];
-        if (hTpl) healer.spirits = window.SFTW.getUnlockedSpiritsForLevel(hTpl, healer.level);
-      }
-      R.addLog(`⭐ ${healer.pilotName} 修理 Lv.${target.level || 1} ${target.pilotName} 獲得 ${expGained} EXP！`, expRes.leveledUp);
-      if (expRes.leveledUp) {
-        window.SFTW.AudioAdapter.playLevelUp();
-        const nextHeal = window.SFTW.getRepairAmount ? window.SFTW.getRepairAmount(healer) : rawHeal;
-        R.addLog(`🎉 ${healer.pilotName} 升級！Lv.${expRes.oldLevel} → Lv.${expRes.newLevel}（修理量提升至 +${nextHeal} HP）！`, true);
-        if (expRes.newlyUnlockedSpirits && expRes.newlyUnlockedSpirits.length > 0) {
-          const spNames = expRes.newlyUnlockedSpirits.map(x => `${x.spirit.icon}【${x.spirit.name}】`).join("、");
-          R.addLog(`✨ ${healer.pilotName} 習得新精神力：${spNames}！`, true);
+    // 修理支援經驗值：依【被修理友機等級 − 修理機等級】動態計算，並像戰鬥結算一樣彈出經驗值視窗（試煉塔全員 Lv.30 滿等，略過結算彈窗維持節奏！）
+    const isTowerBattle = !!(this.state.stage && this.state.stage.isTowerStage);
+    let expRes = null;
+    if (!isTowerBattle) {
+      const expGained = window.SFTW.Combat.calculateRepairExpGain(healer, target);
+      expRes = window.SFTW.Campaign.addPilotExp(healer.templateId, expGained);
+      if (expRes) {
+        healer.level = expRes.newLevel;
+        healer.exp = expRes.currentExp;
+        healer.maxSp = expRes.maxSp;
+        healer.pilotStats = { ...expRes.stats };
+        if (window.SFTW.getUnlockedSpiritsForLevel) {
+          const hTpl = window.SFTW.getActiveTemplate ? window.SFTW.getActiveTemplate(healer.templateId) : window.SFTW.UnitTemplates[healer.templateId];
+          if (hTpl) healer.spirits = window.SFTW.getUnlockedSpiritsForLevel(hTpl, healer.level);
+        }
+        R.addLog(`⭐ ${healer.pilotName} 修理 Lv.${target.level || 1} ${target.pilotName} 獲得 ${expGained} EXP！`, expRes.leveledUp);
+        if (expRes.leveledUp) {
+          window.SFTW.AudioAdapter.playLevelUp();
+          const nextHeal = window.SFTW.getRepairAmount ? window.SFTW.getRepairAmount(healer) : rawHeal;
+          R.addLog(`🎉 ${healer.pilotName} 升級！Lv.${expRes.oldLevel} → Lv.${expRes.newLevel}（修理量提升至 +${nextHeal} HP）！`, true);
+          if (expRes.newlyUnlockedSpirits && expRes.newlyUnlockedSpirits.length > 0) {
+            const spNames = expRes.newlyUnlockedSpirits.map(x => `${x.spirit.icon}【${x.spirit.name}】`).join("、");
+            R.addLog(`✨ ${healer.pilotName} 習得新精神力：${spNames}！`, true);
+          }
         }
       }
     }
 
     this.refreshUI();
-    if (expRes) {
+    if (!isTowerBattle && expRes) {
       await R.showCombatRewardModal({
         goldReward: null,
         expResult: expRes,
@@ -2233,21 +2352,24 @@ window.SFTW.Game = {
       }
     }
 
-    // 戰鬥後結算金幣與經驗值（由玩家手動點掉的確認視窗）
+    // 戰鬥後結算金幣與經驗值（試煉塔全員 Lv.30 滿等且無金幣結算，直接跳過結算彈窗維持爽快節奏！）
+    const isTowerBattle = !!(this.state.stage && this.state.stage.isTowerStage);
     let expResult = null;
-    if (goldReward && goldReward.bounty > 0) {
-      window.SFTW.AudioAdapter.playCoin();
-    }
-    if (allyUnit && enemyUnit && allyUnit.hp > 0) {
-      expResult = this.grantCombatExp(allyUnit, enemyUnit, enemyKilled);
-      if (expResult && expResult.leveledUp) {
-        window.SFTW.AudioAdapter.playLevelUp();
+    if (!isTowerBattle) {
+      if (goldReward && goldReward.bounty > 0) {
+        window.SFTW.AudioAdapter.playCoin();
+      }
+      if (allyUnit && enemyUnit && allyUnit.hp > 0) {
+        expResult = this.grantCombatExp(allyUnit, enemyUnit, enemyKilled);
+        if (expResult && expResult.leveledUp) {
+          window.SFTW.AudioAdapter.playLevelUp();
+        }
       }
     }
 
     this.refreshUI();
 
-    if ((goldReward && goldReward.bounty > 0) || expResult) {
+    if (!isTowerBattle && ((goldReward && goldReward.bounty > 0) || expResult)) {
       await R.showCombatRewardModal({
         goldReward,
         expResult,
@@ -2285,6 +2407,27 @@ window.SFTW.Game = {
     if (finished) return;
 
     if (this.state.phase === "player" && attacker.faction === "player") {
+      // 👑 試煉塔傳說神卡【王牌連斬・再動突擊】：主動擊破敵機後立即再行動 1 次（每機每回合限 1 次）！
+      if (
+        isTowerBattle &&
+        attacker.hp > 0 &&
+        enemyKilled &&
+        this.state.towerBuffs &&
+        this.state.towerBuffs.kill_extra_action > 0 &&
+        !attacker.usedExtraActionThisTurn
+      ) {
+        attacker.usedExtraActionThisTurn = true;
+        attacker.hasMoved = false;
+        attacker.movedThisTurn = false;
+        attacker.hasActed = false;
+        attacker.hitAndAwayPending = false;
+        attacker.hitAndAwayMoveCap = 0;
+        this.state.moveBackup = null;
+        window.SFTW.AudioAdapter.playLevelUp();
+        R.addLog(`👑 【王牌連斬・再動突擊】${attacker.pilotName} 擊破敵機！立即獲得再行動 1 次（本回合限 1 次）！`, true);
+        this.selectUnit(attacker);
+        return;
+      }
       if (attacker.hp > 0 && this.tryEnterHitAndAway(attacker, "attack")) return;
       this.finishUnitTurn(attacker);
     }
@@ -2571,6 +2714,7 @@ window.SFTW.Game = {
         u.hasActed = false;
         u.usedSupportDefendThisTurn = false;
         u.usedHitAndAwayThisTurn = false;
+        u.usedExtraActionThisTurn = false;
         u.hitAndAwayPending = false;
         u.hitAndAwayMoveCap = 0;
         u.tempArmorBuffPct = 0;
@@ -2693,6 +2837,44 @@ window.SFTW.Game = {
     }
     if (factoryG2B && g2bCount > 0) {
       R.addLog(`🏭 工廠 GRADE 2-B【自動補焊系統】：我方 ${g2bCount} 台受損機體回復 10% HP！`, false);
+    }
+
+    // 🗼 外婆的試煉塔：波次回合計數、肉鴿每回合 HP／SP 回復 BUFF 與【💢 超時狂暴】警戒！
+    if (this.state.stage && this.state.stage.isTowerStage) {
+      this.state.towerWaveTurn = (this.state.towerWaveTurn || 1) + 1;
+      this.state.towerTotalTurns = (this.state.towerTotalTurns || 1) + 1;
+      const tAgg = window.SFTW.Tower ? window.SFTW.Tower.aggregateBuffs(this.state.towerBuffs || {}) : null;
+      if (tAgg) {
+        let hpHealedCnt = 0;
+        let spHealedCnt = 0;
+        for (const u of this.state.units) {
+          if (u.faction !== "player" || u.hp <= 0) continue;
+          if (tAgg.turnHpRegenPct > 0 && u.hp < u.maxHp) {
+            const prev = u.hp;
+            u.hp = Math.min(u.maxHp, u.hp + Math.max(1, Math.round(u.maxHp * tAgg.turnHpRegenPct)));
+            if (u.hp > prev) hpHealedCnt++;
+          }
+          if (tAgg.turnSpRegen > 0 && u.sp < u.maxSp) {
+            const prev = u.sp;
+            u.sp = Math.min(u.maxSp, u.sp + tAgg.turnSpRegen);
+            if (u.sp > prev) spHealedCnt++;
+          }
+        }
+        if (hpHealedCnt > 0) {
+          R.addLog(`🍲 試煉塔 BUFF【百年紅豆湯溫補】：我方 ${hpHealedCnt} 台受損機體回復 ${Math.round(tAgg.turnHpRegenPct * 100)}% HP！`, false);
+        }
+        if (spHealedCnt > 0) {
+          R.addLog(`✨ 試煉塔 BUFF【星光茶會湧泉】：我方 ${spHealedCnt} 名駕駛員回復 +${tAgg.turnSpRegen} SP！`, false);
+        }
+      }
+      const enrageLimit = this.state.stage.towerEnrageLimit || 8;
+      if (this.state.towerWaveTurn > enrageLimit) {
+        const overTurns = this.state.towerWaveTurn - enrageLimit;
+        window.SFTW.AudioAdapter.playAlarm();
+        R.addLog(`💢 【超時狂暴生效！】第 ${this.state.towerWave || 1} 波已超時 ${overTurns} 回合，敵全體攻擊力 +${overTurns * 15}%！！`, true);
+      } else if (this.state.towerWaveTurn === enrageLimit) {
+        R.addLog(`⚠️ 【狂暴最後警告】本回合為第 ${this.state.towerWave || 1} 波最後安全回合（第 ${enrageLimit} 回），下回合敵軍將進入超時狂暴！`, true);
+      }
     }
 
     this.refreshUI();
@@ -3075,6 +3257,51 @@ window.SFTW.Game = {
 
   handleUnitDestroyed(unit, killer = null) {
     const R = window.SFTW.Renderer;
+    const isTowerBattle = !!(this.state && this.state.stage && this.state.stage.isTowerStage);
+    if (isTowerBattle) {
+      if (unit.faction === "enemy") {
+        this.state.defeatedEnemies++;
+        this.state.towerTotalKills = (this.state.towerTotalKills || 0) + 1;
+        const killerSkillProf = (killer && killer.faction === "player" && window.SFTW.getUnitSkillProfile)
+          ? window.SFTW.getUnitSkillProfile(killer)
+          : null;
+        const killerSk = killerSkillProf && killerSkillProf.eff ? killerSkillProf.eff : null;
+        if (killer && killer.faction === "player" && killerSk) {
+          if (killerSk.postKillShieldPct > 0) {
+            killer.lionRoarShieldPct = killerSk.postKillShieldPct;
+            R.addLog(`🦁 【${killer.pilotName}】發動【覺醒獅吼】！本回合下一次受擊傷害 -${Math.round(killerSk.postKillShieldPct * 100)}%！`, false);
+          }
+          if (killerSk.firstKillSpGain > 0 && !killer.usedFirstKillSpThisStage) {
+            killer.usedFirstKillSpThisStage = true;
+            const prevSp = killer.sp;
+            killer.sp = Math.min(killer.maxSp, killer.sp + killerSk.firstKillSpGain);
+            if (killer.sp > prevSp) {
+              R.addLog(`🦁 【${killer.pilotName}】本波首次擊墜觸發【覺醒獅吼】：回復 +${killer.sp - prevSp} SP！`, true);
+            }
+          }
+        }
+        R.addLog(`💥 【試煉塔擊破】${unit.pilotName}（${unit.mechName}）已被擊墜！（累計擊破 ${this.state.towerTotalKills} 機）`, true);
+        return null;
+      } else {
+        this.state.destroyedAllies.push({
+          mechName: unit.mechName,
+          pilotName: unit.pilotName,
+          repairCost: 0
+        });
+        if (!Array.isArray(this.state.towerDeadAllies)) this.state.towerDeadAllies = [];
+        const baseTid = unit.templateId === "gretel" ? "hansel" : unit.templateId;
+        if (!this.state.towerDeadAllies.some(d => d.templateId === baseTid)) {
+          this.state.towerDeadAllies.push({
+            templateId: baseTid,
+            pilotName: unit.pilotName,
+            mechName: unit.mechName,
+            id: unit.id
+          });
+        }
+        R.addLog(`💀 【試煉塔陣亡】${unit.pilotName}（${unit.mechName}）已陣亡！（波間不自動復活，需抽中稀有復活 BUFF 方可重返戰場）`, true);
+        return null;
+      }
+    }
     if (unit.faction === "enemy") {
       this.state.defeatedEnemies++;
       const baseBounty = unit.bounty || 0;
@@ -3367,21 +3594,32 @@ window.SFTW.Game = {
 
   openIntermission(defaultTab = "mechs", showAutoSaveToast = true) {
     this.intermissionState.tab = defaultTab;
+    const isTowerPrep = !!(window.SFTW.Campaign && window.SFTW.Campaign.isInTowerMode && window.SFTW.Campaign.isInTowerMode());
     const nextStId = this.intermissionState.selectedStageId || 1;
-    // 進入格納室時嚴格把關名單（杜絕任何未入隊機體提早出現！）並清除戰場快照
-    if (window.SFTW.Campaign.sanitizeRoster) {
-      window.SFTW.Campaign.sanitizeRoster(nextStId);
+    if (!isTowerPrep) {
+      // 進入格納室時嚴格把關名單（杜絕任何未入隊機體提早出現！）並清除戰場快照
+      if (window.SFTW.Campaign.sanitizeRoster) {
+        window.SFTW.Campaign.sanitizeRoster(nextStId);
+      }
+      window.SFTW.Campaign.clearBattleSnapshot();
+      window.SFTW.Campaign.recordLastPlayed(nextStId, "intermission");
+      window.SFTW.Renderer.updateContinueButton();
+    } else {
+      if (this.intermissionState.factorySubTab === "training") {
+        this.intermissionState.factorySubTab = "skills";
+      }
     }
-    window.SFTW.Campaign.clearBattleSnapshot();
-    window.SFTW.Campaign.recordLastPlayed(nextStId, "intermission");
-    window.SFTW.Renderer.updateContinueButton();
     window.SFTW.AudioAdapter.playIntermissionOpen();
     window.SFTW.AudioAdapter.playBgm("intermission");
     window.SFTW.Renderer.syncAudioUI();
     window.SFTW.Renderer.els.intermissionOverlay.classList.remove("hidden");
     this.renderIntermissionView();
     if (showAutoSaveToast) {
-      window.SFTW.Renderer.showSaveToast("💾 已自動存檔：格納室整備進度");
+      window.SFTW.Renderer.showSaveToast(
+        isTowerPrep
+          ? "🗼 已進入《外婆的試煉塔》完全體專屬整備室（與主線完全隔離）"
+          : "💾 已自動存檔：格納室整備進度"
+      );
     }
   },
 
@@ -3571,6 +3809,56 @@ window.SFTW.Game = {
 
   async checkWinLoss() {
     const R = window.SFTW.Renderer;
+    const aliveAllies = this.state.units.filter(u => u.faction === "player" && u.hp > 0);
+    const aliveEnemies = this.state.units.filter(u => u.faction === "enemy" && u.hp > 0);
+
+    // 🗼 外婆的試煉塔專屬勝敗判定（嚴格與主線解耦：全滅結算戰績，清波進入 3 選 1 肉鴿 BUFF！）
+    if (this.state.stage && this.state.stage.isTowerStage) {
+      if (aliveAllies.length === 0) {
+        this.state.ended = true;
+        this.state.busy = true;
+        window.SFTW.AudioAdapter.playDefeat();
+        const clearedWaves = Math.max(0, (this.state.towerWave || 1) - 1);
+        const rec = window.SFTW.Tower.recordWaveCleared(
+          clearedWaves,
+          this.state.towerDeployedIds || [],
+          this.state.towerBuffs || {}
+        );
+        window.SFTW.Tower.clearActiveRun();
+        R.addLog(`💀 【外婆的試煉塔挑戰結束】全軍陣亡於第 ${this.state.towerWave || 1} 波（成功突破 ${clearedWaves} 波｜歷史最高第 ${rec.bestWave} 波）！`, true);
+        R.showTowerResultModal({
+          failedWave: this.state.towerWave || 1,
+          clearedWaves,
+          bestWave: rec.bestWave,
+          isNewRecord: rec.isNewRecord,
+          totalTurns: this.state.towerTotalTurns || 1,
+          totalKills: this.state.towerTotalKills || 0,
+          deployedIds: (this.state.towerDeployedIds || []).slice(),
+          buffs: { ...(this.state.towerBuffs || {}) },
+          instantStats: { ...(this.state.towerInstantStats || { heals: 0, revives: 0 }) }
+        }, {
+          onRetryPrep: () => {
+            window.SFTW.AudioAdapter.playClick();
+            R.closeTowerResultModal();
+            this.enterTowerPrep();
+          },
+          onBackTitle: () => {
+            window.SFTW.AudioAdapter.playClick();
+            R.closeTowerResultModal();
+            this.exitTowerToTitle();
+          }
+        });
+        return true;
+      }
+      if (aliveEnemies.length === 0) {
+        this.state.ended = true;
+        this.state.busy = true;
+        await this.advanceTowerAfterWaveClear();
+        return true;
+      }
+      return false;
+    }
+
     const hero = this.state.units.find(u => u.templateId === "redhood");
     const rawProtected = Array.isArray(this.state.stage.protectedUnits)
       ? this.state.stage.protectedUnits
@@ -3583,8 +3871,6 @@ window.SFTW.Game = {
       const u = this.state.units.find(unit => unit.templateId === uid && unit.faction === "player");
       return u && u.hp <= 0;
     });
-    const aliveAllies = this.state.units.filter(u => u.faction === "player" && u.hp > 0);
-    const aliveEnemies = this.state.units.filter(u => u.faction === "enemy" && u.hp > 0);
 
     // 敗北條件判定：
     // - 誤擊墜本關規定「不可擊墜（須說得）」的敵軍目標（如第 6 話敵對狀態豬大哥）
@@ -3818,6 +4104,507 @@ window.SFTW.Game = {
     }
 
     return false;
+  },
+
+  // =========================================================================
+  // 🗼 外婆的試煉塔（v7.0 完全體無限波肉鴿模式）核心流程（與主線完全隔離）
+  // =========================================================================
+
+  openTowerEntry(bypassUnlock = false) {
+    const T = window.SFTW.Tower;
+    const R = window.SFTW.Renderer;
+    if (!T) return;
+    if (!bypassUnlock && !T.isUnlocked()) {
+      R.showSaveToast("🔒 通關二周目（第 26 話真結局）後即可解鎖【🗼 外婆的試煉塔】！");
+      return;
+    }
+    T.load();
+    if (T.hasActiveRun()) {
+      const active = T.getActiveRun();
+      R.openTowerEntryModal(active, T.saveData, {
+        onResume: () => {
+          window.SFTW.AudioAdapter.playClick();
+          R.closeTowerEntryModal();
+          this.resumeTowerRun();
+        },
+        onRestartPrep: () => {
+          window.SFTW.AudioAdapter.playClick();
+          R.closeTowerEntryModal();
+          T.clearActiveRun();
+          this.enterTowerPrep();
+        }
+      });
+      return;
+    }
+    this.enterTowerPrep();
+  },
+
+  enterTowerPrep() {
+    const T = window.SFTW.Tower;
+    const R = window.SFTW.Renderer;
+    T.load();
+    window.SFTW.Campaign.enterTowerSandbox(T.saveData.prepSandbox);
+    R.els.titleOverlay.classList.add("hidden");
+    R.els.resultModal.classList.add("hidden");
+    if (R.closeTowerResultModal) R.closeTowerResultModal();
+    if (R.closeTowerBuffModal) R.closeTowerBuffModal();
+    if (R.closeTowerBuffListModal) R.closeTowerBuffListModal();
+    this.intermissionState.selectedMechId = "redhood";
+    this.intermissionState.factorySubTab = "skills";
+    this.openIntermission("mechs", true);
+  },
+
+  exitTowerToTitle() {
+    const R = window.SFTW.Renderer;
+    if (window.SFTW.Campaign && window.SFTW.Campaign.exitTowerSandbox) {
+      window.SFTW.Campaign.exitTowerSandbox();
+    }
+    R.els.intermissionOverlay.classList.add("hidden");
+    R.els.resultModal.classList.add("hidden");
+    if (R.closeTowerResultModal) R.closeTowerResultModal();
+    if (R.closeTowerBuffModal) R.closeTowerBuffModal();
+    if (R.closeTowerBuffListModal) R.closeTowerBuffListModal();
+    if (R.closeTowerEntryModal) R.closeTowerEntryModal();
+    R.els.titleOverlay.classList.remove("hidden");
+    R.updateContinueButton();
+    R.renderTitleFlowchartPreview();
+    window.SFTW.AudioAdapter.playBgm("title");
+    R.syncAudioUI();
+  },
+
+  openTowerSortiePicker() {
+    const T = window.SFTW.Tower;
+    T.load();
+    const rawRoster = (window.SFTW.Campaign.data.roster || []).filter(uid => {
+      const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[uid];
+      return !(tpl && tpl.hideInSortie);
+    });
+    const maxDeploy = Math.min(window.SFTW.TOWER_MAX_DEPLOY || 8, rawRoster.length);
+    const savedPick = Array.isArray(T.saveData.lastDeployIds) ? T.saveData.lastDeployIds : [];
+    const selectedSet = new Set(savedPick.filter(id => rawRoster.includes(id)).slice(0, maxDeploy));
+    if (selectedSet.size === 0) {
+      rawRoster.slice(0, maxDeploy).forEach(id => selectedSet.add(id));
+    }
+    const towerStageMeta = {
+      id: "tower",
+      isTowerStage: true,
+      title: "🗼 外婆的試煉塔 — 挑選 8 機出擊陣容",
+      shortTitle: "🗼 試煉塔 8 機編成",
+      maxDeploy,
+      forcedUnits: [],
+      stageGuestUnits: []
+    };
+    this.sortieState = {
+      isTower: true,
+      towerStageMeta,
+      stageId: "tower",
+      skipPrologue: true,
+      rosterIds: rawRoster,
+      selectedSet,
+      effectiveMaxDeploy: maxDeploy
+    };
+    this.refreshSortieModal();
+  },
+
+  startNewTowerRun(allyIds) {
+    const T = window.SFTW.Tower;
+    const R = window.SFTW.Renderer;
+    T.load();
+    const cleanIds = (allyIds || []).slice(0, window.SFTW.TOWER_MAX_DEPLOY || 8);
+    T.saveData.lastDeployIds = cleanIds.slice();
+    T.saveData.totalRuns = (T.saveData.totalRuns || 0) + 1;
+    T.saveData.activeRun = null;
+    T.save();
+
+    const wave1Stage = T.buildWaveStage(1, cleanIds);
+    const units = wave1Stage.initialUnits.map(u =>
+      window.SFTW.createUnitInstance(u.id, u.templateId, u.x, u.y, u.customName, { ...(u.overrides || {}), _stageId: "tower" })
+    );
+    for (const u of units) {
+      if (u.faction === "player" && window.SFTW.applyTowerBuffsToUnit) {
+        window.SFTW.applyTowerBuffsToUnit(u, {}, false);
+      }
+    }
+
+    this.state = {
+      stage: wave1Stage,
+      units,
+      turn: 1,
+      phase: "player",
+      mode: "idle",
+      selectedUnitId: null,
+      selectedTile: null,
+      selectedWeapon: null,
+      moveBackup: null,
+      highlights: { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] },
+      triggeredReinforcements: new Set(),
+      triggeredDefeatDialogues: new Set(),
+      triggeredPersuasions: new Set(),
+      triggeredBattleDialogues: new Set(),
+      triggeredScriptedEvents: new Set(),
+      defeatedEnemies: 0,
+      stageGoldEarned: 0,
+      stageDamageDealt: 0,
+      stagePpEarned: 0,
+      stageDroppedParts: [],
+      deployedTemplateIds: new Set(cleanIds),
+      destroyedAllies: [],
+      dynamicObjectiveText: null,
+      // 🗼 試煉塔專屬狀態
+      isTowerRun: true,
+      towerWave: 1,
+      towerWaveTurn: 1,
+      towerTotalTurns: 1,
+      towerTotalKills: 0,
+      towerDeployedIds: cleanIds.slice(),
+      towerBuffs: {},
+      towerInstantStats: { heals: 0, revives: 0 },
+      towerDeadAllies: [],
+      towerPendingBuffChoices: null,
+      busy: false,
+      ended: false
+    };
+
+    R.clearLog();
+    if (R.els.scriptViewerBox) R.els.scriptViewerBox.classList.add("hidden");
+    this.saveTowerProgress("wave_start");
+    this.startTowerWaveBattle(true);
+  },
+
+  async startTowerWaveBattle(isFirstWave = false) {
+    const R = window.SFTW.Renderer;
+    this.state.busy = true;
+    this.state.ended = false;
+    window.SFTW.AudioAdapter.playBgm("boss");
+    R.syncAudioUI();
+    this.refreshUI();
+
+    const w = this.state.towerWave || 1;
+    const lim = this.state.stage.towerEnrageLimit || 8;
+    const bossCnt = this.state.stage.towerBossCount || 1;
+    R.addLog(`🗼 【外婆的試煉塔 — 第 ${w} 波開戰！】敵軍配置：${bossCnt} 名王牌 BOSS＋精銳護衛 ｜ ⏱️ 狂暴倒數 ${lim} 回合！`, true);
+    await R.showPhaseBanner(1, "player");
+
+    // 開波首回合觸發愛麗絲【量子茶會】首回合加速與工廠 GRADE 4-C 提示
+    for (const u of this.state.units) {
+      if (u.faction !== "player" || u.hp <= 0) continue;
+      const ace = window.SFTW.getActiveAceBonus ? window.SFTW.getActiveAceBonus(u) : null;
+      if (ace && ace.effects && ace.effects.startWithAccel) {
+        u.buffs = u.buffs || {};
+        u.buffs.accel = true;
+        R.addLog(`👑 【${u.pilotName}】王牌《${ace.name}》發動！第 ${w} 波首回合自動附加【⚡ 加速】！`, false);
+      }
+    }
+    if (isFirstWave) {
+      R.showSaveToast(`💾 試煉塔第 1 波自動存檔完成！（獨立存檔，不影響主線）`);
+    }
+
+    this.state.busy = false;
+    const hero = this.state.units.find(u => u.faction === "player" && u.hp > 0);
+    if (hero) {
+      this.selectUnit(hero);
+    } else {
+      this.refreshUI();
+    }
+  },
+
+  saveTowerProgress(reason = "manual") {
+    if (!this.state || !this.state.stage || !this.state.stage.isTowerStage) return false;
+    const T = window.SFTW.Tower;
+    T.load();
+    T.saveData.activeRun = {
+      reason,
+      savedAt: Date.now(),
+      wave: this.state.towerWave || 1,
+      waveTurn: this.state.towerWaveTurn || 1,
+      turn: this.state.turn || 1,
+      totalTurns: this.state.towerTotalTurns || 1,
+      totalKills: this.state.towerTotalKills || 0,
+      deployedIds: (this.state.towerDeployedIds || []).slice(),
+      buffs: { ...(this.state.towerBuffs || {}) },
+      instantStats: { ...(this.state.towerInstantStats || { heals: 0, revives: 0 }) },
+      deadAllies: JSON.parse(JSON.stringify(this.state.towerDeadAllies || [])),
+      pendingBuffChoices: Array.isArray(this.state.towerPendingBuffChoices)
+        ? this.state.towerPendingBuffChoices.slice()
+        : null,
+      stageMeta: {
+        towerWave: this.state.stage.towerWave,
+        towerBossCount: this.state.stage.towerBossCount,
+        towerEnrageLimit: this.state.stage.towerEnrageLimit,
+        title: this.state.stage.title,
+        shortTitle: this.state.stage.shortTitle,
+        objectiveText: this.state.stage.objectiveText,
+        allySpawnSlots: JSON.parse(JSON.stringify(this.state.stage.allySpawnSlots || []))
+      },
+      units: JSON.parse(JSON.stringify(this.state.units || []))
+    };
+    T.save();
+    return true;
+  },
+
+  resumeTowerRun() {
+    const T = window.SFTW.Tower;
+    const R = window.SFTW.Renderer;
+    T.load();
+    const active = T.getActiveRun();
+    if (!active) {
+      this.enterTowerPrep();
+      return;
+    }
+    window.SFTW.Campaign.enterTowerSandbox(T.saveData.prepSandbox);
+    R.els.titleOverlay.classList.add("hidden");
+    R.els.intermissionOverlay.classList.add("hidden");
+
+    const st26 = window.SFTW.Stage26;
+    const meta = active.stageMeta || {};
+    const wave = active.wave || 1;
+    const cfg = T.getWaveConfig(wave);
+    const restoredStage = {
+      id: "tower",
+      isTowerStage: true,
+      towerWave: meta.towerWave || wave,
+      towerBossCount: meta.towerBossCount || cfg.bossCount,
+      towerEnrageLimit: meta.towerEnrageLimit || cfg.enrageLimit,
+      maxDeploy: window.SFTW.TOWER_MAX_DEPLOY || 8,
+      forcedUnits: [],
+      protectedUnits: [],
+      allowRedhoodDefeat: true,
+      width: 17,
+      height: 17,
+      map: st26 ? st26.map.map(r => r.slice()) : [],
+      title: meta.title || `🗼 外婆的試煉塔 — 第 ${wave} 波`,
+      shortTitle: meta.shortTitle || `🗼 試煉塔 第 ${wave} 波`,
+      objectiveText: meta.objectiveText || `勝利條件：殲滅第 ${wave} 波全數敵軍`,
+      allySpawnSlots: meta.allySpawnSlots || [
+        { x: 8, y: 13 }, { x: 7, y: 13 }, { x: 9, y: 13 }, { x: 6, y: 13 },
+        { x: 10, y: 13 }, { x: 8, y: 14 }, { x: 7, y: 14 }, { x: 9, y: 14 }
+      ],
+      initialUnits: [],
+      reinforcements: [],
+      scriptedEvents: [],
+      persuasions: [],
+      battleDialogues: [],
+      prologueDialogue: [],
+      victoryDialogue: []
+    };
+
+    const units = JSON.parse(JSON.stringify(active.units || [])).map(u => {
+      u.justSpawned = false;
+      return u;
+    });
+
+    this.state = {
+      stage: restoredStage,
+      units,
+      turn: active.turn || active.waveTurn || 1,
+      phase: "player",
+      mode: "idle",
+      selectedUnitId: null,
+      selectedTile: null,
+      selectedWeapon: null,
+      moveBackup: null,
+      highlights: { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] },
+      triggeredReinforcements: new Set(),
+      triggeredDefeatDialogues: new Set(),
+      triggeredPersuasions: new Set(),
+      triggeredBattleDialogues: new Set(),
+      triggeredScriptedEvents: new Set(),
+      defeatedEnemies: 0,
+      stageGoldEarned: 0,
+      stageDamageDealt: 0,
+      stagePpEarned: 0,
+      stageDroppedParts: [],
+      deployedTemplateIds: new Set(active.deployedIds || []),
+      destroyedAllies: [],
+      dynamicObjectiveText: null,
+      isTowerRun: true,
+      towerWave: wave,
+      towerWaveTurn: active.waveTurn || 1,
+      towerTotalTurns: active.totalTurns || 1,
+      towerTotalKills: active.totalKills || 0,
+      towerDeployedIds: (active.deployedIds || []).slice(),
+      towerBuffs: { ...(active.buffs || {}) },
+      towerInstantStats: { ...(active.instantStats || { heals: 0, revives: 0 }) },
+      towerDeadAllies: JSON.parse(JSON.stringify(active.deadAllies || [])),
+      towerPendingBuffChoices: Array.isArray(active.pendingBuffChoices) ? active.pendingBuffChoices.slice() : null,
+      busy: false,
+      ended: false
+    };
+
+    window.SFTW.AudioAdapter.playBgm("boss");
+    R.syncAudioUI();
+    R.clearLog();
+    if (R.els.scriptViewerBox) R.els.scriptViewerBox.classList.add("hidden");
+    R.addLog(`📂 已還原【外婆的試煉塔】第 ${wave} 波・第 ${this.state.towerWaveTurn} 回合！`, true);
+    R.showSaveToast(`📂 已接續試煉塔第 ${wave} 波・第 ${this.state.towerWaveTurn} 回合！`);
+
+    // 若上次於「過波 3 選 1 BUFF」畫面離線，直接重開原本的 3 張卡讓玩家選取！
+    if (Array.isArray(this.state.towerPendingBuffChoices) && this.state.towerPendingBuffChoices.length > 0) {
+      this.state.ended = true;
+      this.state.busy = true;
+      this.refreshUI();
+      const cards = this.state.towerPendingBuffChoices
+        .map(id => {
+          const c = window.SFTW.TowerBuffCatalog[id];
+          if (!c) return null;
+          return { card: c, curStacks: (this.state.towerBuffs && this.state.towerBuffs[id]) || 0 };
+        })
+        .filter(Boolean);
+      R.openTowerBuffChoiceModal(this.state, cards, (cardId) => {
+        this.applyChosenTowerBuffAndLaunchNextWave(cardId);
+      });
+      return;
+    }
+
+    const readyAlly = this.state.units.find(u => u.faction === "player" && u.hp > 0 && !u.hasActed)
+      || this.state.units.find(u => u.faction === "player" && u.hp > 0);
+    if (readyAlly) {
+      this.selectUnit(readyAlly);
+    } else {
+      this.refreshUI();
+    }
+  },
+
+  async advanceTowerAfterWaveClear() {
+    const T = window.SFTW.Tower;
+    const R = window.SFTW.Renderer;
+    const clearedWave = this.state.towerWave || 1;
+    const rec = T.recordWaveCleared(
+      clearedWave,
+      this.state.towerDeployedIds || [],
+      this.state.towerBuffs || {}
+    );
+    window.SFTW.AudioAdapter.playVictory();
+    const recordTag = rec.isNewRecord ? " 🏆【突破歷史新紀錄！】" : "";
+    R.addLog(`🎉 【第 ${clearedWave} 波殲滅完成！】${recordTag} 請從 3 張肉鴿 BUFF 中擇一強化全隊，準備迎戰第 ${clearedWave + 1} 波！`, true);
+
+    const deadCount = (this.state.towerDeadAllies || []).length;
+    const choices = T.drawThreeBuffCards(this.state.towerBuffs || {}, deadCount);
+    this.state.towerPendingBuffChoices = choices.map(x => x.card.id);
+    this.saveTowerProgress("wave_clear_pending_buff");
+    this.refreshUI();
+
+    R.openTowerBuffChoiceModal(this.state, choices, (cardId) => {
+      this.applyChosenTowerBuffAndLaunchNextWave(cardId);
+    });
+  },
+
+  applyChosenTowerBuffAndLaunchNextWave(cardId) {
+    const T = window.SFTW.Tower;
+    const R = window.SFTW.Renderer;
+    const card = window.SFTW.TowerBuffCatalog[cardId];
+    if (!card || !this.state) return;
+
+    window.SFTW.AudioAdapter.playLevelUp();
+    if (R.closeTowerBuffModal) R.closeTowerBuffModal();
+
+    const buffs = this.state.towerBuffs || {};
+    const survivingAllies = this.state.units.filter(u => u.faction === "player" && u.hp > 0);
+
+    if (card.id === "instant_heal_50") {
+      this.state.towerInstantStats = this.state.towerInstantStats || { heals: 0, revives: 0 };
+      this.state.towerInstantStats.heals++;
+      for (const u of survivingAllies) {
+        u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * 0.5));
+        u.sp = Math.min(u.maxSp, u.sp + Math.round(u.maxSp * 0.5));
+      }
+      R.addLog(`🍲 已選取【${card.name}】！全體存活 ${survivingAllies.length} 架機體立即回復 50% HP 與 50% SP！`, true);
+    } else if (card.id === "revive_ally_50") {
+      this.state.towerInstantStats = this.state.towerInstantStats || { heals: 0, revives: 0 };
+      this.state.towerInstantStats.revives++;
+      const deadList = this.state.towerDeadAllies || [];
+      if (deadList.length > 0) {
+        const pickIdx = Math.floor(Math.random() * deadList.length);
+        const revivedMeta = deadList.splice(pickIdx, 1)[0];
+        const ov = revivedMeta.templateId === "redhood" ? { forceTemplateKey: "redhood_mk2", _stageId: "tower" } : { _stageId: "tower" };
+        const revivedUnit = window.SFTW.createUnitInstance(
+          revivedMeta.id || `tower_ally_${revivedMeta.templateId}`,
+          revivedMeta.templateId,
+          8,
+          14,
+          null,
+          ov
+        );
+        if (window.SFTW.applyTowerBuffsToUnit) {
+          window.SFTW.applyTowerBuffsToUnit(revivedUnit, buffs, false);
+        }
+        revivedUnit.hp = Math.max(1, Math.round(revivedUnit.maxHp * 0.5));
+        revivedUnit.sp = Math.round(revivedUnit.maxSp * 0.5);
+        survivingAllies.push(revivedUnit);
+        R.addLog(`🕊️ 已選取【${card.name}】！【${revivedUnit.pilotName}（${revivedUnit.mechName}）】以 50% HP／50% SP 重返戰場！`, true);
+      }
+    } else {
+      buffs[card.id] = (buffs[card.id] || 0) + 1;
+      this.state.towerBuffs = buffs;
+      const grantSpDelta = card.id === "max_sp_25";
+      for (const u of survivingAllies) {
+        if (window.SFTW.applyTowerBuffsToUnit) {
+          window.SFTW.applyTowerBuffsToUnit(u, buffs, grantSpDelta);
+        }
+      }
+      R.addLog(`🃏 已獲得肉鴿 BUFF【${card.icon} ${card.name}】（目前 ${buffs[card.id]} 層）— ${card.shortDesc}！`, true);
+    }
+
+    // 進入下一波：嚴格保留所有存活機體之精準 HP／SP（波間不自動回血／回 SP！），重置站位至南側安全區並刷新新波次敵軍！
+    const nextWave = (this.state.towerWave || 1) + 1;
+    const nextStage = T.buildWaveStage(nextWave, []);
+    const allySlots = nextStage.allySpawnSlots || [];
+    survivingAllies.forEach((u, idx) => {
+      const pos = allySlots[idx] || { x: 5 + (idx % 8), y: 14 };
+      u.x = pos.x;
+      u.y = pos.y;
+      u.hasMoved = false;
+      u.movedThisTurn = false;
+      u.movedLastTurn = false;
+      u.hasActed = false;
+      u.usedSupportDefendThisTurn = false;
+      u.usedHitAndAwayThisTurn = false;
+      u.usedExtraActionThisTurn = false;
+      u.hitAndAwayPending = false;
+      u.hitAndAwayMoveCap = 0;
+      u.tempArmorBuffPct = 0;
+      u.tempEvadeBonus = 0;
+      u.tempDmgTakenPct = 0;
+      u.lionRoarShieldPct = 0;
+      u.usedFirstKillSpThisStage = false;
+      u.justSpawned = false;
+      u.buffs = {
+        hotblood: false,
+        soul: false,
+        surehit: false,
+        accel: false,
+        ironwall: false,
+        flash: false,
+        focus: false,
+        luck: false,
+        snipe: false
+      };
+    });
+
+    const newEnemies = nextStage.initialUnits.map(e =>
+      window.SFTW.createUnitInstance(e.id, e.templateId, e.x, e.y, e.customName, { ...(e.overrides || {}), _stageId: "tower" })
+    );
+
+    this.state.stage = nextStage;
+    this.state.units = survivingAllies.concat(newEnemies);
+    this.state.turn = 1;
+    this.state.phase = "player";
+    this.state.mode = "idle";
+    this.state.selectedUnitId = null;
+    this.state.selectedTile = null;
+    this.state.selectedWeapon = null;
+    this.state.moveBackup = null;
+    this.state.highlights = { move: [], enemyMove: [], attack: [], targets: [], threat: [], repair: [] };
+    this.state.towerWave = nextWave;
+    this.state.towerWaveTurn = 1;
+    this.state.towerTotalTurns = (this.state.towerTotalTurns || 1) + 1;
+    this.state.towerPendingBuffChoices = null;
+    this.state.ended = false;
+    this.state.busy = false;
+
+    this.saveTowerProgress("wave_start");
+    R.showSaveToast(`💾 第 ${nextWave} 波已自動存檔！存活 ${survivingAllies.length} 機迎戰！`);
+    this.startTowerWaveBattle(false);
   },
 
   sleep(ms) {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>童話機兵戰記 v6.7</title>
+  <title>童話機兵戰記 v7.0</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png" />
@@ -23,6 +23,8 @@
         <span class="phase-badge player" id="hud-phase">我方階段</span>
         <span class="gold-badge" id="hud-gold">💰 0 G</span>
         <span class="pp-badge" id="hud-pp">🧪 0 PP</span>
+        <span class="tower-hud-badge hidden" id="hud-tower-info">🌊 第 1 波 ｜ ⏱️ 狂暴倒數 8 回</span>
+        <button class="hud-btn tower-buffs-btn hidden" id="btn-tower-buffs" title="即時檢視目前累積的所有試煉塔肉鴿 BUFF">🃏 已獲 BUFF (0)</button>
       </div>
       <div class="hud-right">
         <div class="objective-box" id="hud-objective">
@@ -122,7 +124,7 @@
     <div id="title-overlay" class="modal-overlay">
       <div class="title-card">
         <button type="button" class="title-info-btn" id="btn-title-info" title="玩法說明與基本指令" aria-label="玩法說明">i</button>
-        <div class="title-tag">FABLE MECHA CHRONICLES // v6.7</div>
+        <div class="title-tag">FABLE MECHA CHRONICLES // v7.0</div>
         <h1 class="title-main">童話機兵戰記</h1>
         <p class="title-desc">
           童話機工曆 3026 年，反派集體點滿重工業科技樹！<br />
@@ -132,7 +134,11 @@
           <button type="button" class="big-btn primary" id="btn-start-game">🚀 開始遊戲</button>
           <button type="button" class="big-btn ngplus-btn hidden" id="btn-start-ngplus">
             <span class="continue-main">🔄 下一輪（二周目）</span>
-            <span class="continue-sub" id="ngplus-btn-sub">保留工廠 GRADE 與效果，挑選 2 個零件繼承開局！</span>
+            <span class="continue-sub" id="ngplus-btn-sub">保留工廠 GRADE 與效果，挑選強化零件繼承開局！</span>
+          </button>
+          <button type="button" class="big-btn tower-title-btn hidden" id="btn-open-tower">
+            <span class="continue-main">🗼 外婆的試煉塔</span>
+            <span class="continue-sub" id="tower-btn-sub">完全體 8 機無限波肉鴿挑戰（最高紀錄：第 0 波）</span>
           </button>
           <button type="button" class="big-btn continue-btn" id="btn-continue-game" disabled>
             <span class="continue-main">▶ 繼續遊戲</span>
@@ -183,6 +189,7 @@
           <button type="button" class="debug-jump-btn" id="btn-start-stage24">🌑 第 24 話（最終章 IV・終焉黑暗要塞）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage25">🥣 第 25 話（最終話・外婆紅豆湯武神！）</button>
           <button type="button" class="debug-jump-btn" id="btn-start-stage26" style="border-color:rgba(251,146,60,0.65);color:#fed7aa;">🕯️ 第 26 話（二周目真結局・賣火柴的小女孩！）</button>
+          <button type="button" class="debug-jump-btn" id="btn-debug-tower" style="border-color:rgba(244,114,182,0.7);color:#fbcfe8;background:rgba(131,24,67,0.35);">🗼 外婆的試煉塔（免解鎖測試入口）</button>
           <div style="display:flex;gap:4px;margin:4px 0;">
             <button type="button" class="debug-jump-btn" id="btn-debug-pt-1" style="flex:1;text-align:center;padding:5px 4px;font-size:11px;">1周目</button>
             <button type="button" class="debug-jump-btn" id="btn-debug-pt-2" style="flex:1;text-align:center;padding:5px 4px;font-size:11px;border-color:rgba(250,204,21,0.5);color:#fde047;">2周目</button>
@@ -472,15 +479,15 @@
       <div class="intermission-shell">
         <header class="intermission-header">
           <div>
-            <div class="intermission-tag">INTERMISSION // 戰間整備階段</div>
-            <h2 class="intermission-title">格林聯邦格納庫</h2>
+            <div class="intermission-tag" id="intermission-tag">INTERMISSION // 戰間整備階段</div>
+            <h2 class="intermission-title" id="intermission-title">格林聯邦格納庫</h2>
           </div>
           <div class="intermission-header-right">
-            <div class="intermission-gold-box">
-              <span class="intermission-gold-label">累計總回合</span>
+            <div class="intermission-gold-box" id="intermission-turns-box">
+              <span class="intermission-gold-label" id="intermission-turns-label">累計總回合</span>
               <span class="intermission-gold-val" id="intermission-turns" style="color:var(--cyan,#38bdf8);">0 回合</span>
             </div>
-            <div class="intermission-gold-box">
+            <div class="intermission-gold-box" id="intermission-gold-box">
               <span class="intermission-gold-label">持有資金</span>
               <span class="intermission-gold-val" id="intermission-gold">0 G</span>
             </div>
@@ -490,6 +497,8 @@
             </div>
             <button class="test-gold-btn" id="btn-intermission-add-gold" title="測試階段專用：一次增加 50,000 G 方便測試 10 改與全改 BONUS">🧪 +50,000 G（測試）</button>
             <button class="test-gold-btn test-pp-btn" id="btn-intermission-add-pp" title="測試階段專用：一次增加 2,000 PP 方便驗收工廠 GRADE 1～4">🧪 +2,000 PP（測試）</button>
+            <button class="hud-btn tower-reset-btn hidden" id="btn-intermission-tower-reset" title="重置試煉塔沙盒整備（30,000 PP、全零件歸庫、技能與全改 BONUS 重配）">🔄 重置整備</button>
+            <button class="hud-btn hidden" id="btn-intermission-tower-exit" title="返回主標題畫面（不影響主線存檔）">🏠 返回標題</button>
             <button class="hud-btn save-btn" id="btn-intermission-save" title="手動儲存目前格納庫整備進度">💾 儲存進度</button>
             <button class="big-btn primary intermission-sortie-btn" id="btn-intermission-sortie">🚀 整備完畢・選擇出擊！</button>
           </div>
@@ -506,7 +515,7 @@
 
         <section id="intermission-content" class="intermission-content"></section>
 
-        <footer class="intermission-footer">
+        <footer class="intermission-footer" id="intermission-footer">
           <div class="intermission-stage-picker">
             <span>選擇出擊關卡：</span>
             <button type="button" class="stage-pick-btn" id="btn-pick-stage1" data-stage="1">第 1 話</button>
@@ -690,6 +699,50 @@
         </div>
       </div>
     </div>
+
+    <!-- 🗼 外婆的試煉塔：續戰／重開入口彈窗 -->
+    <div id="tower-entry-modal" class="modal-overlay hidden">
+      <div class="modal-card tower-modal-card">
+        <div class="modal-header">
+          <h2>🗼 外婆的試煉塔 — 偵測到進行中紀錄</h2>
+          <button type="button" class="close-btn" id="btn-close-tower-entry">✕</button>
+        </div>
+        <div id="tower-entry-body" class="tower-modal-body"></div>
+        <div class="sortie-actions" id="tower-entry-actions"></div>
+      </div>
+    </div>
+
+    <!-- 🃏 外婆的試煉塔：過波肉鴿 BUFF 3 選 1 彈窗 -->
+    <div id="tower-buff-modal" class="modal-overlay hidden">
+      <div class="modal-card tower-buff-card-modal">
+        <div class="modal-header">
+          <h2 id="tower-buff-modal-title">🃏 波次突破！選擇 1 項肉鴿 BUFF 強化</h2>
+        </div>
+        <div id="tower-buff-modal-sub" class="tower-buff-modal-sub"></div>
+        <div id="tower-buff-choices" class="tower-buff-choices"></div>
+      </div>
+    </div>
+
+    <!-- 📋 外婆的試煉塔：戰中即時已獲 BUFF 檢視彈窗 -->
+    <div id="tower-buff-list-modal" class="modal-overlay hidden">
+      <div class="modal-card tower-modal-card">
+        <div class="modal-header">
+          <h2 id="tower-buff-list-title">🃏 本輪已獲得之肉鴿 BUFF 一覽</h2>
+          <button type="button" class="close-btn" id="btn-close-tower-buff-list">✕</button>
+        </div>
+        <div id="tower-buff-list-body" class="tower-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- 🏆 外婆的試煉塔：挑戰結束／最高波數結算彈窗 -->
+    <div id="tower-result-modal" class="modal-overlay hidden">
+      <div class="modal-card tower-modal-card">
+        <div class="result-badge" id="tower-result-badge">TRIAL TOWER RESULT</div>
+        <h2 id="tower-result-title">🗼 外婆的試煉塔挑戰結束</h2>
+        <div id="tower-result-body" class="tower-modal-body"></div>
+        <div class="sortie-actions" id="tower-result-actions"></div>
+      </div>
+    </div>
   </div>
 
   <!-- 模組化腳本載入（免打包工具即可在瀏覽器直接執行，亦完全相容 Capacitor APK） -->
@@ -698,6 +751,7 @@
   <script src="js/data/spirits.js"></script>
   <script src="js/data/factoryAndParts.js"></script>
   <script src="js/data/pilotSkills.js"></script>
+  <script src="js/data/tower.js"></script>
   <script src="js/data/units.js"></script>
   <script src="js/data/campaign.js"></script>
   <script src="js/data/stage1.js"></script>

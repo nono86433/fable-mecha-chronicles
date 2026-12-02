@@ -16,6 +16,8 @@ window.SFTW.Renderer = {
       hudPhase: document.getElementById("hud-phase"),
       hudGold: document.getElementById("hud-gold"),
       hudPp: document.getElementById("hud-pp"),
+      hudTowerInfo: document.getElementById("hud-tower-info"),
+      btnTowerBuffs: document.getElementById("btn-tower-buffs"),
       hudObjective: document.getElementById("hud-objective"),
       hudObjectiveWin: document.getElementById("hud-objective-win"),
       hudObjectiveLose: document.getElementById("hud-objective-lose"),
@@ -35,6 +37,8 @@ window.SFTW.Renderer = {
       continueGameSub: document.getElementById("continue-game-sub"),
       btnStartNgplus: document.getElementById("btn-start-ngplus"),
       ngplusBtnSub: document.getElementById("ngplus-btn-sub"),
+      btnOpenTower: document.getElementById("btn-open-tower"),
+      towerBtnSub: document.getElementById("tower-btn-sub"),
       newgameConfirmModal: document.getElementById("newgame-confirm-modal"),
       newgameConfirmBody: document.getElementById("newgame-confirm-body"),
       btnCloseNewgameConfirm: document.getElementById("btn-close-newgame-confirm"),
@@ -138,11 +142,34 @@ window.SFTW.Renderer = {
       resultStats: document.getElementById("result-stats"),
       btnResultIntermission: document.getElementById("btn-result-intermission"),
       intermissionOverlay: document.getElementById("intermission-overlay"),
+      intermissionTag: document.getElementById("intermission-tag"),
+      intermissionTitle: document.getElementById("intermission-title"),
+      intermissionTurnsBox: document.getElementById("intermission-turns-box"),
+      intermissionTurnsLabel: document.getElementById("intermission-turns-label"),
+      intermissionGoldBox: document.getElementById("intermission-gold-box"),
+      intermissionFooter: document.getElementById("intermission-footer"),
+      btnIntermissionTowerReset: document.getElementById("btn-intermission-tower-reset"),
+      btnIntermissionTowerExit: document.getElementById("btn-intermission-tower-exit"),
       intermissionGold: document.getElementById("intermission-gold"),
       intermissionPp: document.getElementById("intermission-pp"),
       intermissionTurns: document.getElementById("intermission-turns"),
       intermissionContent: document.getElementById("intermission-content"),
       btnIntermissionSortie: document.getElementById("btn-intermission-sortie"),
+      towerEntryModal: document.getElementById("tower-entry-modal"),
+      towerEntryBody: document.getElementById("tower-entry-body"),
+      towerEntryActions: document.getElementById("tower-entry-actions"),
+      towerBuffModal: document.getElementById("tower-buff-modal"),
+      towerBuffModalTitle: document.getElementById("tower-buff-modal-title"),
+      towerBuffModalSub: document.getElementById("tower-buff-modal-sub"),
+      towerBuffChoices: document.getElementById("tower-buff-choices"),
+      towerBuffListModal: document.getElementById("tower-buff-list-modal"),
+      towerBuffListTitle: document.getElementById("tower-buff-list-title"),
+      towerBuffListBody: document.getElementById("tower-buff-list-body"),
+      towerResultModal: document.getElementById("tower-result-modal"),
+      towerResultBadge: document.getElementById("tower-result-badge"),
+      towerResultTitle: document.getElementById("tower-result-title"),
+      towerResultBody: document.getElementById("tower-result-body"),
+      towerResultActions: document.getElementById("tower-result-actions"),
       ngplusModal: document.getElementById("ngplus-modal"),
       ngplusModalTitle: document.getElementById("ngplus-modal-title"),
       ngplusSummary: document.getElementById("ngplus-summary"),
@@ -298,17 +325,38 @@ window.SFTW.Renderer = {
       }
     }
 
-    // 🔄 下一輪（二周目 NG+）按鈕：只要曾通關第 25 話即顯示！
+    // 🔄 下一輪（多周目 NG+）按鈕：動態反映滾雪球繼承比例（20%→50%→80%）與零件件數（2→10 件）！
     if (this.els.btnStartNgplus && window.SFTW.Campaign.canStartNewGamePlus) {
       const canNg = window.SFTW.Campaign.canStartNewGamePlus();
       this.els.btnStartNgplus.classList.toggle("hidden", !canNg);
       if (canNg && this.els.ngplusBtnSub) {
         const nextRound = ((window.SFTW.Campaign.data && window.SFTW.Campaign.data.playthroughCount) || 1) + 1;
         const optCnt = window.SFTW.Campaign.getUnlockedFactoryOptionCount ? window.SFTW.Campaign.getUnlockedFactoryOptionCount() : 0;
+        const carryRate = window.SFTW.Campaign.getNewGamePlusCarryRateForNext ? window.SFTW.Campaign.getNewGamePlusCarryRateForNext() : 0.2;
+        const carryPct = Math.round(carryRate * 100);
+        const carryGold = window.SFTW.Campaign.getNewGamePlusCarryGold ? window.SFTW.Campaign.getNewGamePlusCarryGold() : 0;
         const carryPP = window.SFTW.Campaign.getNewGamePlusCarryPP ? window.SFTW.Campaign.getNewGamePlusCarryPP() : 0;
+        const partLimit = window.SFTW.Campaign.getNewGamePlusCarryPartsLimit ? window.SFTW.Campaign.getNewGamePlusCarryPartsLimit() : 2;
         const mainSpan = this.els.btnStartNgplus.querySelector(".continue-main");
         if (mainSpan) mainSpan.textContent = `🔄 下一輪（第 ${nextRound} 周目）`;
-        this.els.ngplusBtnSub.textContent = `保留工廠 ${optCnt}/12 項、繼承 20% 總 PP（${carryPP.toLocaleString()} PP）與擊破數，並自選 2 零件！`;
+        this.els.ngplusBtnSub.textContent = `保留工廠 ${optCnt}/12 項、繼承 ${carryPct}% 資金(${carryGold.toLocaleString()}G)＆PP(${carryPP.toLocaleString()}PP)與擊破數，自選 ${partLimit} 零件！`;
+      }
+    }
+
+    // 🗼 外婆的試煉塔入口按鈕（通關二周目解鎖，顯示最高波數與進行中波次提示）
+    if (this.els.btnOpenTower && window.SFTW.Tower) {
+      const unlocked = window.SFTW.Tower.isUnlocked();
+      this.els.btnOpenTower.classList.toggle("hidden", !unlocked);
+      if (unlocked && this.els.towerBtnSub) {
+        window.SFTW.Tower.load();
+        const sd = window.SFTW.Tower.saveData || {};
+        const bestW = sd.bestWave || 0;
+        const active = window.SFTW.Tower.getActiveRun();
+        if (active) {
+          this.els.towerBtnSub.textContent = `▶ 進行中：第 ${active.wave} 波（第 ${active.waveTurn || 1} 回）｜歷史最高：第 ${bestW} 波`;
+        } else {
+          this.els.towerBtnSub.textContent = `完全體 8 機無限波肉鴿挑戰｜歷史最高紀錄：第 ${bestW} 波`;
+        }
       }
     }
   },
@@ -702,11 +750,41 @@ window.SFTW.Renderer = {
     this.els.hudPhase.className = `phase-badge ${state.phase}`;
     this.els.btnEndTurn.disabled = state.phase !== "player" || state.busy;
 
-    const baseGold = window.SFTW.Campaign ? window.SFTW.Campaign.getGold() : 0;
-    this.els.hudGold.textContent = `💰 ${baseGold.toLocaleString()} G`;
-    if (this.els.hudPp) {
-      const basePP = (window.SFTW.Campaign && window.SFTW.Campaign.getPP) ? window.SFTW.Campaign.getPP() : 0;
-      this.els.hudPp.textContent = `🧪 ${basePP.toLocaleString()} PP`;
+    const isTowerStage = !!(state.stage && state.stage.isTowerStage);
+    if (isTowerStage) {
+      if (this.els.hudGold) this.els.hudGold.classList.add("hidden");
+      if (this.els.hudPp) this.els.hudPp.classList.add("hidden");
+      if (this.els.hudTowerInfo) {
+        const wave = state.towerWave || 1;
+        const wTurn = state.towerWaveTurn || 1;
+        const lim = state.stage.towerEnrageLimit || 8;
+        this.els.hudTowerInfo.classList.remove("hidden", "warn", "enraged");
+        if (wTurn <= lim) {
+          const left = lim - wTurn + 1;
+          this.els.hudTowerInfo.textContent = `🌊 第 ${wave} 波 ｜ ⏱️ 狂暴倒數 ${left} 回`;
+          if (left === 1) this.els.hudTowerInfo.classList.add("warn");
+        } else {
+          const over = wTurn - lim;
+          this.els.hudTowerInfo.textContent = `🌊 第 ${wave} 波 ｜ 💢 超時狂暴 敵攻 +${over * 15}%`;
+          this.els.hudTowerInfo.classList.add("enraged");
+        }
+      }
+      if (this.els.btnTowerBuffs) {
+        const agg = window.SFTW.Tower ? window.SFTW.Tower.aggregateBuffs(state.towerBuffs || {}) : { totalBuffStacks: 0 };
+        this.els.btnTowerBuffs.classList.remove("hidden");
+        this.els.btnTowerBuffs.textContent = `🃏 已獲 BUFF (${agg.totalBuffStacks})`;
+      }
+    } else {
+      if (this.els.hudGold) this.els.hudGold.classList.remove("hidden");
+      if (this.els.hudPp) this.els.hudPp.classList.remove("hidden");
+      if (this.els.hudTowerInfo) this.els.hudTowerInfo.classList.add("hidden");
+      if (this.els.btnTowerBuffs) this.els.btnTowerBuffs.classList.add("hidden");
+      const baseGold = window.SFTW.Campaign ? window.SFTW.Campaign.getGold() : 0;
+      this.els.hudGold.textContent = `💰 ${baseGold.toLocaleString()} G`;
+      if (this.els.hudPp) {
+        const basePP = (window.SFTW.Campaign && window.SFTW.Campaign.getPP) ? window.SFTW.Campaign.getPP() : 0;
+        this.els.hudPp.textContent = `🧪 ${basePP.toLocaleString()} PP`;
+      }
     }
   },
 
@@ -2276,26 +2354,63 @@ window.SFTW.Renderer = {
     const roster = Campaign.data.roster;
     const gold = Campaign.getGold();
     const pp = Campaign.getPP ? Campaign.getPP() : 0;
+    const isTowerPrep = !!(Campaign.isInTowerMode && Campaign.isInTowerMode());
+
+    if (this.els.intermissionTag) {
+      this.els.intermissionTag.textContent = isTowerPrep
+        ? "GRANDMA'S TRIAL TOWER // 試煉塔完全體專屬整備室（獨立沙盒・不影響主線）"
+        : "INTERMISSION // 戰間整備階段";
+    }
+    if (this.els.intermissionTitle) {
+      this.els.intermissionTitle.textContent = isTowerPrep
+        ? "🗼 外婆的試煉塔 — 完全體沙盒格納庫"
+        : "格林聯邦格納庫";
+    }
+    if (this.els.intermissionGoldBox) {
+      this.els.intermissionGoldBox.classList.toggle("hidden", isTowerPrep);
+    }
+    if (this.els.intermissionFooter) {
+      this.els.intermissionFooter.classList.toggle("hidden", isTowerPrep);
+    }
+    if (this.els.btnIntermissionTowerReset) {
+      this.els.btnIntermissionTowerReset.classList.toggle("hidden", !isTowerPrep);
+    }
+    if (this.els.btnIntermissionTowerExit) {
+      this.els.btnIntermissionTowerExit.classList.toggle("hidden", !isTowerPrep);
+    }
+    const btnAddGoldTest = document.getElementById("btn-intermission-add-gold");
+    if (btnAddGoldTest && isTowerPrep) {
+      btnAddGoldTest.classList.add("hidden");
+    }
 
     this.els.intermissionGold.textContent = `${gold.toLocaleString()} G`;
     if (this.els.intermissionPp) {
       this.els.intermissionPp.textContent = `${pp.toLocaleString()} PP`;
     }
     if (this.els.intermissionTurns) {
-      const runMap = (Campaign.data && Campaign.data.runStageTurns && typeof Campaign.data.runStageTurns === "object") ? Campaign.data.runStageTurns : {};
-      // 與「閃電戰指揮官」成就一致：僅計算 1～25 話主線回合數（排除第 26 話真結局）
-      const totalRunTurns = Object.entries(runMap)
-        .filter(([k]) => String(k) !== "26")
-        .reduce((acc, [, v]) => acc + (Number(v) || 0), 0);
-      this.els.intermissionTurns.textContent = `${totalRunTurns} 回合`;
+      if (isTowerPrep && window.SFTW.Tower) {
+        const bestW = (window.SFTW.Tower.saveData && window.SFTW.Tower.saveData.bestWave) || 0;
+        if (this.els.intermissionTurnsLabel) this.els.intermissionTurnsLabel.textContent = "歷史最高紀錄";
+        this.els.intermissionTurns.textContent = `第 ${bestW} 波`;
+      } else {
+        if (this.els.intermissionTurnsLabel) this.els.intermissionTurnsLabel.textContent = "累計總回合";
+        const runMap = (Campaign.data && Campaign.data.runStageTurns && typeof Campaign.data.runStageTurns === "object") ? Campaign.data.runStageTurns : {};
+        // 與「閃電戰指揮官」成就一致：僅計算 1～25 話主線回合數（排除第 26 話真結局）
+        const totalRunTurns = Object.entries(runMap)
+          .filter(([k]) => String(k) !== "26")
+          .reduce((acc, [, v]) => acc + (Number(v) || 0), 0);
+        this.els.intermissionTurns.textContent = `${totalRunTurns} 回合`;
+      }
     }
     document.querySelectorAll(".intermission-tab").forEach(tab => {
       tab.classList.toggle("active", tab.dataset.tab === activeTab);
     });
 
-    // 更新關卡選擇器與出擊按鈕文字（相容 A／B 分支鍵值如 11A、14B）
+    // 更新關卡選擇器與出擊按鈕文字（相容 A／B 分支鍵值如 11A、14B；試煉塔改顯示 8 機出擊按鈕）
     const targetStage = window.SFTW.getStage ? window.SFTW.getStage(selectedStageId) : (window.SFTW.Stages[selectedStageId] || window.SFTW.Stage1);
-    this.els.btnIntermissionSortie.textContent = `🚀 出擊：第 ${targetStage.id} 話`;
+    this.els.btnIntermissionSortie.textContent = isTowerPrep
+      ? "🗼 挑選 8 機・挑戰外婆的試煉塔！"
+      : `🚀 出擊：第 ${targetStage.id} 話`;
     document.querySelectorAll(".stage-pick-btn").forEach(btn => {
       btn.classList.toggle("active", String(btn.dataset.stage) === String(targetStage.id));
     });
@@ -2387,10 +2502,14 @@ window.SFTW.Renderer = {
         `;
       }).join("");
 
+      const partLimitHint = Campaign.getNewGamePlusCarryPartsLimit ? Campaign.getNewGamePlusCarryPartsLimit() : 2;
+      const partsRuleNote = isTowerPrep
+        ? "🗼 試煉塔專屬沙盒：全 24 種強化零件各 2 件自由裝卸・絕不影響主線背包！"
+        : `每台機體 2 格插槽・同機不可重複裝同名零件・下周目可挑選 ${partLimitHint} 件繼承！`;
       container.innerHTML = `
         <div class="parts-shell">
           <div class="parts-bag-panel">
-            <div class="parts-panel-title">🎒 強化零件背包（閒置庫存：${totalBagCount} 件）<span class="parts-rule-hint">每台機體 2 格插槽・同機不可重複裝同名零件・二周目可挑選 2 件繼承！</span></div>
+            <div class="parts-panel-title">🎒 強化零件背包（閒置庫存：${totalBagCount} 件）<span class="parts-rule-hint">${partsRuleNote}</span></div>
             <div class="parts-bag-grid">${bagHtml}</div>
           </div>
           <div class="parts-units-grid">${unitCardsHtml}</div>
@@ -2438,7 +2557,7 @@ window.SFTW.Renderer = {
             </button>
             <button type="button" class="factory-subtab-btn ${factorySubTab === "training" ? "active" : ""}" data-fsub="training" role="tab" aria-selected="${factorySubTab === "training"}">
               <span>💪 駕駛員能力養成</span>
-              <span class="factory-subtab-meta">${trainCfg.cost} PP → 六維 +${trainCfg.gain}</span>
+              <span class="factory-subtab-meta">${isTowerPrep ? "🔒 全員 400｜塔內 BUFF 破限" : `${trainCfg.cost} PP → 六維 +${trainCfg.gain}`}</span>
             </button>
           </div>
           <div class="factory-pp-pill">🧪 目前共享 PP：<strong>${pp.toLocaleString()} PP</strong></div>
@@ -2455,8 +2574,30 @@ window.SFTW.Renderer = {
         });
       };
 
-      // 子分頁 3：💪 駕駛員能力養成（消耗 150 PP → 指定六維屬性 +5，上限 400）
+      // 子分頁 3：💪 駕駛員能力養成（消耗 150 PP → 指定六維屬性 +5，上限 400；試煉塔整備室已統一 400 封頂，破 400 靠塔內 BUFF！）
       if (factorySubTab === "training") {
+        if (isTowerPrep) {
+          container.innerHTML = `
+            <div class="factory-shell">
+              ${subTabsBarHtml}
+              <div class="tower-prep-lock-card">
+                <div class="tower-prep-lock-icon">🗼</div>
+                <div class="tower-prep-lock-title">試煉塔整備室全員六維已達 400 完全體上限！</div>
+                <div class="tower-prep-lock-desc">
+                  在《外婆的試煉塔》整備室中，全部 16 位駕駛員皆已自動設定為 <strong>Lv.30 滿等・六維全 400・50 殺 ACE・15 改神匠（75/75）</strong>。<br />
+                  為了保留肉鴿構築的破限爽感，整備室贈送的 <strong>30,000 PP</strong> 專供配置 <strong>6 格共通技能</strong>；<strong>突破 400 屬性上限</strong>統一於塔內透過過波 <strong>3 選 1 肉鴿 BUFF 卡</strong>實現！
+                </div>
+                <button type="button" class="big-btn primary" id="btn-tower-goto-skills" style="margin-top:12px;">⭐ 前往 PP 技能研習（配置 6 格共通技能）</button>
+              </div>
+            </div>
+          `;
+          bindSubTabClicks();
+          const goSkills = document.getElementById("btn-tower-goto-skills");
+          if (goSkills && handlers && handlers.onSelectFactorySubTab) {
+            goSkills.addEventListener("click", () => handlers.onSelectFactorySubTab("skills"));
+          }
+          return;
+        }
         const activePilotId = (factoryState && factoryState.selectedPilotId && roster.includes(factoryState.selectedPilotId))
           ? factoryState.selectedPilotId
           : (roster[0] || "redhood");
@@ -3315,11 +3456,12 @@ window.SFTW.Renderer = {
     let fullBonusBannerHtml = "";
     if (activeFullBonusInfo) {
       fullBonusBannerHtml = `
-        <div class="full-bonus-banner locked">
+        <div class="full-bonus-banner ${isTowerPrep ? "ready" : "locked"}">
           <div>
-            <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 全項目 10 改（50 格）BONUS（已永久鎖定）</div>
+            <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 全項目 10 改（50 格）BONUS${isTowerPrep ? "（試煉塔整備室可隨時自由更換！）" : "（已永久鎖定）"}</div>
             <div style="font-size:12px;color:#fef9c3;margin-top:2px;">${activeFullBonusInfo.icon} <strong>${activeFullBonusInfo.label}</strong> — ${activeFullBonusInfo.desc}</div>
           </div>
+          ${isTowerPrep ? `<button type="button" class="big-btn secondary" id="btn-claim-full-bonus" style="min-height:36px;font-size:12px;padding:6px 12px;">🔄 自由更換 BONUS</button>` : ""}
         </div>
       `;
     } else if (isFull50Reached) {
@@ -3715,11 +3857,15 @@ window.SFTW.Renderer = {
         <div class="newgame-keep-box">
           <strong>✅ 仍會永久保留：</strong>已收集之敵我圖鑑、已達成之成就紀錄與歷代通關流程圖歷史。
         </div>
-        ${canNgPlus ? `
+        ${canNgPlus ? (() => {
+          const cRate = Campaign.getNewGamePlusCarryRateForNext ? Math.round(Campaign.getNewGamePlusCarryRateForNext() * 100) : 20;
+          const pLim = Campaign.getNewGamePlusCarryPartsLimit ? Campaign.getNewGamePlusCarryPartsLimit() : 2;
+          return `
           <div class="newgame-ngplus-tip">
-            <strong>💡 溫馨提醒：</strong>你已通關過第 25 話！若想保留工廠效果、繼承 <strong>20% 總 PP</strong>、擊破數並自選 2 個強化零件，請按「取消」並點選標題畫面的 <strong>「🔄 下一輪」</strong>！
+            <strong>💡 溫馨提醒：</strong>你已通關過第 25 話！若想保留工廠效果、繼承 <strong>${cRate}% 資金與 PP</strong>、擊破數並自選 <strong>${pLim} 個強化零件</strong>，請按「取消」並點選標題畫面的 <strong>「🔄 下一輪」</strong>！
           </div>
-        ` : ""}
+        `;
+        })() : ""}
       `;
     }
 
@@ -4350,5 +4496,196 @@ window.SFTW.Renderer = {
   closeAchievementsModal() {
     const modal = document.getElementById("achievements-modal");
     if (modal) modal.classList.add("hidden");
+  },
+
+  // =========================================================================
+  // 🗼 外婆的試煉塔（v7.0）專屬彈窗渲染：續戰入口／3選1肉鴿BUFF／BUFF檢視／戰績結算
+  // =========================================================================
+
+  openTowerEntryModal(activeRun, saveData, handlers = {}) {
+    if (!this.els.towerEntryModal || !this.els.towerEntryBody || !this.els.towerEntryActions) return;
+    const aliveCnt = (activeRun.units || []).filter(u => u.faction === "player" && u.hp > 0).length;
+    const deadCnt = (activeRun.deadAllies || []).length;
+    const buffAgg = window.SFTW.Tower ? window.SFTW.Tower.aggregateBuffs(activeRun.buffs || {}) : { totalBuffStacks: 0 };
+    const bestW = (saveData && saveData.bestWave) || 0;
+    const pendingTag = (Array.isArray(activeRun.pendingBuffChoices) && activeRun.pendingBuffChoices.length > 0)
+      ? `<div class="tower-entry-pill">🃏 正停留在第 ${activeRun.wave} 波過關後的 3 選 1 BUFF 挑選畫面！</div>`
+      : "";
+
+    this.els.towerEntryBody.innerHTML = `
+      <div class="tower-entry-summary">
+        <div>🌊 目前進行中進度：<strong>第 ${activeRun.wave} 波・第 ${activeRun.waveTurn || 1} 回合</strong></div>
+        <div>🛡️ 隊伍狀態：存活 <strong>${aliveCnt}</strong> 機${deadCnt > 0 ? ` ｜ 陣亡 <strong style="color:#fda4af;">${deadCnt}</strong> 機` : "（全員健在）"} ｜ 🃏 已獲 BUFF：<strong>${buffAgg.totalBuffStacks}</strong> 層</div>
+        <div>🏆 歷史最高紀錄：<strong>第 ${bestW} 波</strong> ｜ 本輪累計擊破：<strong>${activeRun.totalKills || 0}</strong> 機</div>
+        ${pendingTag}
+      </div>
+      <div class="tower-entry-note">
+        💡 試煉塔存檔（<code>sftw_tower_save_v1</code>）與主線存檔完全隔離；選擇「重新進入整備室」僅清除本輪進行中波次，不會影響歷史最高紀錄與主線進度。
+      </div>
+    `;
+
+    this.els.towerEntryActions.innerHTML = `
+      <button type="button" class="big-btn primary" id="btn-tower-resume-now">▶ 繼續第 ${activeRun.wave} 波挑戰</button>
+      <button type="button" class="big-btn secondary" id="btn-tower-restart-prep">🛠️ 放棄本輪・進入試煉塔整備室</button>
+    `;
+    const btnRes = document.getElementById("btn-tower-resume-now");
+    const btnPrep = document.getElementById("btn-tower-restart-prep");
+    if (btnRes && handlers.onResume) btnRes.onclick = handlers.onResume;
+    if (btnPrep && handlers.onRestartPrep) btnPrep.onclick = handlers.onRestartPrep;
+    this.els.towerEntryModal.classList.remove("hidden");
+  },
+
+  closeTowerEntryModal() {
+    if (this.els.towerEntryModal) this.els.towerEntryModal.classList.add("hidden");
+  },
+
+  openTowerBuffChoiceModal(state, choices, onChoose) {
+    if (!this.els.towerBuffModal || !this.els.towerBuffChoices) return;
+    const clearedWave = state.towerWave || 1;
+    const nextWave = clearedWave + 1;
+    const nextCfg = window.SFTW.Tower ? window.SFTW.Tower.getWaveConfig(nextWave) : { bossCount: 1, enrageLimit: 8, gruntCount: 3 };
+    const aliveCnt = (state.units || []).filter(u => u.faction === "player" && u.hp > 0).length;
+    const deadCnt = (state.towerDeadAllies || []).length;
+
+    if (this.els.towerBuffModalTitle) {
+      this.els.towerBuffModalTitle.textContent = `🎉 第 ${clearedWave} 波突破！挑選 1 張肉鴿 BUFF 迎戰第 ${nextWave} 波`;
+    }
+    if (this.els.towerBuffModalSub) {
+      this.els.towerBuffModalSub.innerHTML = `
+        <span>🛡️ 存活我方：<strong>${aliveCnt} 機</strong>${deadCnt > 0 ? `（💀 陣亡 ${deadCnt} 機・波間不自動回血與復活）` : "（波間不自動回血／回 SP）"}</span>
+        <span>⚔️ 下波預告：第 <strong>${nextWave}</strong> 波（<strong>${nextCfg.bossCount} 王＋${nextCfg.gruntCount} 精銳</strong>｜⏱️ 狂暴倒數 <strong>${nextCfg.enrageLimit} 回合</strong>）</span>
+      `;
+    }
+
+    this.els.towerBuffChoices.innerHTML = (choices || []).map(item => {
+      const c = item.card;
+      const cur = item.curStacks || 0;
+      const capText = c.instant
+        ? "一次性即時效果"
+        : (c.maxStacks && c.maxStacks < 900 ? `疊加進度：${cur} → ${cur + 1} / ${c.maxStacks}` : `目前已疊：${cur} → ${cur + 1} 層（無上限）`);
+      const tierCls = c.tier === "legendary" ? "legendary" : (c.tier === "rare" ? "rare" : c.category);
+      return `
+        <button type="button" class="tower-buff-card ${tierCls}" data-buff-id="${c.id}">
+          <div class="tower-buff-cat">${c.categoryLabel}</div>
+          <div class="tower-buff-icon">${c.icon}</div>
+          <div class="tower-buff-name">${c.name}</div>
+          <div class="tower-buff-short">${c.shortDesc}</div>
+          <div class="tower-buff-desc">${c.desc}</div>
+          <div class="tower-buff-cap">${capText}</div>
+          <div class="tower-buff-pick-cta">選擇此強化 ▶</div>
+        </button>
+      `;
+    }).join("");
+
+    this.els.towerBuffChoices.querySelectorAll(".tower-buff-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.buffId;
+        if (typeof onChoose === "function") onChoose(id);
+      });
+    });
+
+    this.els.towerBuffModal.classList.remove("hidden");
+  },
+
+  closeTowerBuffModal() {
+    if (this.els.towerBuffModal) this.els.towerBuffModal.classList.add("hidden");
+  },
+
+  openTowerBuffListModal(state) {
+    if (!this.els.towerBuffListModal || !this.els.towerBuffListBody || !state) return;
+    const buffs = state.towerBuffs || {};
+    const agg = window.SFTW.Tower ? window.SFTW.Tower.aggregateBuffs(buffs) : { totalBuffStacks: 0 };
+    const inst = state.towerInstantStats || { heals: 0, revives: 0 };
+    const catalog = window.SFTW.TowerBuffCatalog || {};
+    const entries = Object.entries(buffs)
+      .filter(([, cnt]) => (Number(cnt) || 0) > 0)
+      .map(([id, cnt]) => ({ card: catalog[id], cnt: Number(cnt) || 0 }))
+      .filter(x => !!x.card);
+
+    if (this.els.towerBuffListTitle) {
+      this.els.towerBuffListTitle.textContent = `🃏 第 ${state.towerWave || 1} 波 — 已獲肉鴿 BUFF（共 ${agg.totalBuffStacks} 層）`;
+    }
+
+    const summaryBar = `
+      <div class="tower-buff-agg-bar">
+        <span>⚔️ 格/射 <strong>+${agg.atkStatBonus || 0}</strong></span>
+        <span>🎯 命/迴 <strong>+${agg.hitEvaBonus || 0}</strong></span>
+        <span>🧱 防禦 <strong>+${agg.defStatBonus || 0}</strong></span>
+        <span>💥 武裝 <strong>+${agg.weaponPowerBonus || 0}</strong></span>
+        <span>🗡️ 破甲 <strong>${Math.round((agg.armorPiercePct || 0) * 100)}%</strong></span>
+        <span>🛡️ 受傷 <strong>×${(agg.damageTakenMult || 1).toFixed(2)}</strong></span>
+        <span>🚀 移動 <strong>+${agg.moveBonus || 0}</strong></span>
+        <span>🔭 射程 <strong>+${agg.rangeBonus || 0}</strong></span>
+        <span>🔮 最大SP <strong>+${agg.maxSpBonus || 0}</strong></span>
+        <span>💠 精神省耗 <strong>-${Math.round((agg.spiritCostReductionPct || 0) * 100)}%</strong></span>
+        ${agg.killExtraAction ? `<span style="color:#fde047;">👑 擊破再動 ON</span>` : ""}
+      </div>
+    `;
+
+    const listHtml = entries.length > 0
+      ? `<div class="tower-buff-list-grid">${entries.map(({ card, cnt }) => `
+          <div class="tower-buff-list-item ${card.tier || card.category}">
+            <div class="tower-buff-list-head">
+              <span>${card.icon} <strong>${card.name}</strong></span>
+              <span class="tower-buff-stack-pill">×${cnt}${card.maxStacks && card.maxStacks < 900 ? ` / ${card.maxStacks}` : ""}</span>
+            </div>
+            <div class="tower-buff-list-desc">${card.shortDesc}</div>
+          </div>
+        `).join("")}</div>`
+      : `<div class="parts-empty-hint">目前尚無累積常駐 BUFF（突破第 1 波後即可從 3 張肉鴿卡中挑選強化！）</div>`;
+
+    const instNote = (inst.heals > 0 || inst.revives > 0)
+      ? `<div class="tower-entry-note" style="margin-top:10px;">🍲 本輪已使用即時補給：大鍋救急 <strong>${inst.heals}</strong> 次 ｜ 奇蹟復活湯 <strong>${inst.revives}</strong> 次</div>`
+      : "";
+
+    this.els.towerBuffListBody.innerHTML = summaryBar + listHtml + instNote;
+    this.els.towerBuffListModal.classList.remove("hidden");
+  },
+
+  closeTowerBuffListModal() {
+    if (this.els.towerBuffListModal) this.els.towerBuffListModal.classList.add("hidden");
+  },
+
+  showTowerResultModal(summary, handlers = {}) {
+    if (!this.els.towerResultModal || !this.els.towerResultBody || !this.els.towerResultActions) return;
+    const agg = window.SFTW.Tower ? window.SFTW.Tower.aggregateBuffs(summary.buffs || {}) : { totalBuffStacks: 0 };
+    const squadNames = (summary.deployedIds || []).map(id => {
+      const tpl = window.SFTW.UnitTemplates && window.SFTW.UnitTemplates[id];
+      return tpl ? tpl.pilotName.split("・")[0] : id;
+    }).join("、");
+
+    if (this.els.towerResultBadge) {
+      this.els.towerResultBadge.textContent = summary.isNewRecord ? "🏆 NEW RECORD !!" : "TRIAL TOWER CLEAR LOG";
+    }
+    if (this.els.towerResultTitle) {
+      this.els.towerResultTitle.textContent = `🗼 試煉止步於第 ${summary.failedWave} 波（突破 ${summary.clearedWaves} 波）`;
+    }
+
+    this.els.towerResultBody.innerHTML = `
+      <div class="tower-result-kpis">
+        <div class="tower-kpi"><span>成功突破波數</span><strong>第 ${summary.clearedWaves} 波</strong></div>
+        <div class="tower-kpi ${summary.isNewRecord ? "record" : ""}"><span>歷史最高紀錄</span><strong>第 ${summary.bestWave} 波${summary.isNewRecord ? " 🏆" : ""}</strong></div>
+        <div class="tower-kpi"><span>累計擊破敵機</span><strong>${summary.totalKills} 機</strong></div>
+        <div class="tower-kpi"><span>累積肉鴿 BUFF</span><strong>${agg.totalBuffStacks} 層</strong></div>
+      </div>
+      <div class="tower-entry-summary" style="margin-top:10px;">
+        <div>👥 本輪 8 機出擊陣容：<strong>${squadNames || "—"}</strong></div>
+        <div>⏱️ 本輪總作戰回合：<strong>${summary.totalTurns} 回合</strong> ｜ 🍲 即時補給：救急 ${summary.instantStats?.heals || 0} 次・復活 ${summary.instantStats?.revives || 0} 次</div>
+      </div>
+    `;
+
+    this.els.towerResultActions.innerHTML = `
+      <button type="button" class="big-btn primary" id="btn-tower-result-prep">🛠️ 返回試煉塔整備室再戰！</button>
+      <button type="button" class="big-btn secondary" id="btn-tower-result-title">🏠 返回主標題畫面</button>
+    `;
+    const btnPrep = document.getElementById("btn-tower-result-prep");
+    const btnTitle = document.getElementById("btn-tower-result-title");
+    if (btnPrep && handlers.onRetryPrep) btnPrep.onclick = handlers.onRetryPrep;
+    if (btnTitle && handlers.onBackTitle) btnTitle.onclick = handlers.onBackTitle;
+    this.els.towerResultModal.classList.remove("hidden");
+  },
+
+  closeTowerResultModal() {
+    if (this.els.towerResultModal) this.els.towerResultModal.classList.add("hidden");
   }
 };

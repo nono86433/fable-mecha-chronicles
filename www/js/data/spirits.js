@@ -83,6 +83,14 @@ window.SFTW.getSpiritCost = function getSpiritCost(spiritOrId, unitOrId = null) 
       cost = Math.max(1, Math.round(cost * (1 + spProf.eff.allSpiritCostPct)));
     }
   }
+  // 🗼 試煉塔 BUFF【超頻精神迴路】：全精神力 SP 消耗 -15% × 層數（最多 3 層＝-45%，最低保底 5 SP）
+  const gState = window.SFTW.Game && window.SFTW.Game.state;
+  if (gState && gState.stage && gState.stage.isTowerStage && gState.towerBuffs && window.SFTW.Tower) {
+    const agg = window.SFTW.Tower.aggregateBuffs(gState.towerBuffs);
+    if (agg.spiritCostReductionPct > 0) {
+      cost = Math.max(5, Math.round(cost * (1 - agg.spiritCostReductionPct)));
+    }
+  }
   return cost;
 };
 

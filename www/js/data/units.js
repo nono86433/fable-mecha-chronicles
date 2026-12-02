@@ -1973,11 +1973,18 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
   const enemyStatMult = (finalFaction === "enemy" && typeof overrides.pilotStatMult === "number") ? overrides.pilotStatMult : 1;
   const scaledPilotStats = { ...eff.pilotStats };
   if (finalFaction === "enemy") {
-    for (const k of Object.keys(scaledPilotStats)) {
-      const baseVal = enemyStatMult !== 1
-        ? Math.round(scaledPilotStats[k] * enemyStatMult)
-        : Math.round(scaledPilotStats[k] + extraEnemyLevels * (finalIsBoss ? 1.0 : 1.5));
-      scaledPilotStats[k] = Math.min(finalIsBoss ? 320 : 250, baseVal);
+    if (overrides.towerPilotStats && typeof overrides.towerPilotStats === "object") {
+      // 🗼 外婆的試煉塔專屬破限敵軍六維（不受主線 320/250 上限限制！）
+      for (const k of Object.keys(overrides.towerPilotStats)) {
+        scaledPilotStats[k] = Math.max(1, Math.round(overrides.towerPilotStats[k]));
+      }
+    } else {
+      for (const k of Object.keys(scaledPilotStats)) {
+        const baseVal = enemyStatMult !== 1
+          ? Math.round(scaledPilotStats[k] * enemyStatMult)
+          : Math.round(scaledPilotStats[k] + extraEnemyLevels * (finalIsBoss ? 1.0 : 1.5));
+        scaledPilotStats[k] = Math.min(finalIsBoss ? 320 : 250, baseVal);
+      }
     }
   }
 
@@ -2058,6 +2065,7 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     hitAndAwayPending: false,
     hitAndAwayMoveCap: 0,
     usedFirstKillSpThisStage: false,
+    usedExtraActionThisTurn: false,
     movedLastTurn: false,
     dropPartId: finalFaction === "enemy"
       ? (overrides.dropPartId || (window.SFTW.getPartDropForUnit ? window.SFTW.getPartDropForUnit(activeStageId, instanceId) : null))
@@ -2112,8 +2120,8 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
     }
   }
 
-  // 後期關卡（第 15～25 話）敵軍命中／火力／爆擊技量／閃避／血量與裝甲平衡校準（第 26 話真結局為 15 改專屬特化關卡，保留關卡原設數值不壓縮！）
-  if (finalFaction === "enemy" && activeStageId && activeStageId >= 15 && activeStageId <= 25) {
+  // 後期關卡（第 15～25 話）敵軍命中／火力／爆擊技量／閃避／血量與裝甲平衡校準（第 26 話真結局與試煉塔保留原設數值不壓縮！）
+  if (finalFaction === "enemy" && !overrides.towerPilotStats && activeStageId && activeStageId >= 15 && activeStageId <= 25) {
     const st = Math.min(25, activeStageId);
     const hasBuff = !!inst.statBuff;
     const isFinalP2 = st === 25 && finalIsBoss && hasBuff;
@@ -2202,4 +2210,41 @@ window.SFTW.createUnitInstance = function createUnitInstance(instanceId, templat
   }
 
   return inst;
+};
+
+/**
+ * 🗼 將試煉塔累積之肉鴿 BUFF 精確套用至單一我方單位（以 _towerBase 基準重算，絕不重複疊加或漂移！）
+ */
+window.SFTW.applyTowerBuffsToUnit = function applyTowerBuffsToUnit(unit, buffsMap, grantSpDelta = false) {
+  if (!unit || unit.faction !== "player" || !window.SFTW.Tower) return;
+  if (!unit._towerBase) {
+    unit._towerBase = {
+      move: unit.move,
+      maxSp: unit.maxSp,
+      pilotStats: { ...unit.pilotStats },
+      weapons: (unit.weapons || []).map(w => ({ power: w.power, maxRange: w.maxRange }))
+    };
+  }
+  const prevMaxSp = unit.maxSp;
+  const agg = window.SFTW.Tower.aggregateBuffs(buffsMap || {});
+  const base = unit._towerBase;
+  unit.move = base.move + agg.moveBonus;
+  unit.maxSp = base.maxSp + agg.maxSpBonus;
+  if (grantSpDelta && unit.maxSp > prevMaxSp && unit.hp > 0) {
+    unit.sp = Math.min(unit.maxSp, unit.sp + (unit.maxSp - prevMaxSp));
+  }
+  unit.pilotStats = {
+    melee: base.pilotStats.melee + agg.atkStatBonus,
+    shooting: base.pilotStats.shooting + agg.atkStatBonus,
+    accuracy: base.pilotStats.accuracy + agg.hitEvaBonus,
+    evasion: base.pilotStats.evasion + agg.hitEvaBonus,
+    defense: base.pilotStats.defense + agg.defStatBonus,
+    skill: base.pilotStats.skill
+  };
+  if (Array.isArray(unit.weapons) && Array.isArray(base.weapons)) {
+    for (let i = 0; i < unit.weapons.length && i < base.weapons.length; i++) {
+      unit.weapons[i].power = base.weapons[i].power + agg.weaponPowerBonus;
+      unit.weapons[i].maxRange = base.weapons[i].maxRange + agg.rangeBonus;
+    }
+  }
 };

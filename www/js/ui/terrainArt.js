@@ -26,8 +26,9 @@ window.SFTW = window.SFTW || {};
     "20": "dark", "23": "dark", "24": "dark",
     // 🥣 最終話・外婆紅豆湯聖殿
     "25": "grandma",
-    // 🕯️ 第 26 話真結局・極寒雪夜幻火
-    "26": "matchnight"
+    // 🕯️ 第 26 話真結局・極寒雪夜幻火 ＆ 🗼 外婆的試煉塔
+    "26": "matchnight",
+    "TOWER": "matchnight"
   };
 
   window.SFTW.BIOME_META = {
@@ -41,6 +42,7 @@ window.SFTW = window.SFTW || {};
   };
 
   window.SFTW.getStageBiome = function getStageBiome(stageId) {
+    if (String(stageId || "").toLowerCase() === "tower") return "matchnight";
     const norm = String(window.SFTW.normalizeStageId ? window.SFTW.normalizeStageId(stageId) : (stageId || 1)).toUpperCase();
     return STAGE_BIOME_MAP[norm] || "forest";
   };
