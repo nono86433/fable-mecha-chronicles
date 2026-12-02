@@ -15,7 +15,14 @@ window.SFTW.Game = {
     selectedSkillSlotIdx: null,
     skillCategoryFilter: "all",
     selectedMechId: "redhood",
-    selectedStageId: 1
+    selectedStageId: 1,
+    detailOpen: false,
+    detailId: null,
+    sortKey: "default",
+    sortDir: "desc",
+    partSlotIdx: 0,
+    partPage: 0,
+    transferPartId: null
   },
 
   init() {
@@ -550,6 +557,9 @@ window.SFTW.Game = {
       tab.addEventListener("click", () => {
         A.playClick();
         this.intermissionState.tab = tab.dataset.tab;
+        this.intermissionState.detailOpen = false;
+        this.intermissionState.sortKey = "default";
+        this.intermissionState.sortDir = "desc";
         this.renderIntermissionView();
       });
     });
@@ -599,6 +609,8 @@ window.SFTW.Game = {
 
     document.getElementById("btn-intermission-sortie").addEventListener("click", () => {
       A.playClick();
+      this.intermissionState.detailOpen = false;
+      R.closeIntermissionDetailModal();
       if (window.SFTW.Campaign.isInTowerMode && window.SFTW.Campaign.isInTowerMode()) {
         this.openTowerSortiePicker();
         return;
@@ -3699,6 +3711,9 @@ window.SFTW.Game = {
 
   openIntermission(defaultTab = "mechs", showAutoSaveToast = true) {
     this.intermissionState.tab = defaultTab;
+    this.intermissionState.detailOpen = false;
+    this.intermissionState.sortKey = "default";
+    this.intermissionState.sortDir = "desc";
     const isTowerPrep = !!(window.SFTW.Campaign && window.SFTW.Campaign.isInTowerMode && window.SFTW.Campaign.isInTowerMode());
     const nextStId = this.intermissionState.selectedStageId || 1;
     if (!isTowerPrep) {
@@ -3746,6 +3761,98 @@ window.SFTW.Game = {
       this.intermissionState.selectedMechId,
       this.intermissionState.selectedStageId,
       {
+        onOpenDetail: (uid) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.detailOpen = true;
+          this.intermissionState.detailId = uid;
+          this.intermissionState.transferPartId = null;
+          if (this.intermissionState.tab === "upgrade") {
+            this.intermissionState.selectedMechId = uid;
+          } else if (this.intermissionState.tab === "factory") {
+            this.intermissionState.selectedSkillPilotId = uid;
+            this.intermissionState.selectedSkillSlotIdx = null;
+          } else if (this.intermissionState.tab === "parts") {
+            const eq = window.SFTW.Campaign.getEquippedParts ? window.SFTW.Campaign.getEquippedParts(uid) : [null, null];
+            this.intermissionState.partSlotIdx = !eq[0] ? 0 : (!eq[1] ? 1 : 0);
+          }
+          this.renderIntermissionView();
+        },
+        onSwitchDetail: (uid) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.detailOpen = true;
+          this.intermissionState.detailId = uid;
+          this.intermissionState.transferPartId = null;
+          if (this.intermissionState.tab === "upgrade") {
+            this.intermissionState.selectedMechId = uid;
+          } else if (this.intermissionState.tab === "factory") {
+            this.intermissionState.selectedSkillPilotId = uid;
+            this.intermissionState.selectedSkillSlotIdx = null;
+          } else if (this.intermissionState.tab === "parts") {
+            const eq = window.SFTW.Campaign.getEquippedParts ? window.SFTW.Campaign.getEquippedParts(uid) : [null, null];
+            this.intermissionState.partSlotIdx = !eq[0] ? 0 : (!eq[1] ? 1 : 0);
+          }
+          this.renderIntermissionView();
+        },
+        onSelectPartSlot: (slotIdx) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.partSlotIdx = Number(slotIdx) === 1 ? 1 : 0;
+          this.intermissionState.transferPartId = null;
+          this.renderIntermissionView();
+        },
+        onChangePartPage: (pageIdx) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.partPage = Math.max(0, Number(pageIdx) || 0);
+          this.intermissionState.transferPartId = null;
+          this.renderIntermissionView();
+        },
+        onOpenPartTransfer: (partId) => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.transferPartId = partId || null;
+          this.renderIntermissionView();
+        },
+        onCancelPartTransfer: () => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.transferPartId = null;
+          this.renderIntermissionView();
+        },
+        onTransferPart: (fromUid, fromSlotIdx, toUid, toSlotIdx, partId) => {
+          const unRes = window.SFTW.Campaign.unequipPart(fromUid, fromSlotIdx);
+          if (!unRes || !unRes.ok) {
+            window.SFTW.Renderer.showSaveToast("⚠️ 無法拆下原機體零件");
+            return;
+          }
+          const eqRes = window.SFTW.Campaign.equipPart(toUid, toSlotIdx, partId);
+          if (eqRes && eqRes.ok) {
+            window.SFTW.AudioAdapter.playUpgrade();
+            const fromTpl = window.SFTW.getActiveTemplate ? window.SFTW.getActiveTemplate(fromUid) : null;
+            const info = window.SFTW.getPartInfo ? window.SFTW.getPartInfo(partId) : null;
+            window.SFTW.Renderer.showSaveToast(`🔄 已從【${fromTpl ? fromTpl.mechName : fromUid}】拆下並裝備【${info ? info.name : partId}】！`);
+            this.intermissionState.transferPartId = null;
+            const eqAfter = window.SFTW.Campaign.getEquippedParts ? window.SFTW.Campaign.getEquippedParts(toUid) : [null, null];
+            if (toSlotIdx === 0 && !eqAfter[1]) this.intermissionState.partSlotIdx = 1;
+            this.renderIntermissionView();
+          } else {
+            // 若裝備失敗則還原回原機體避免遺失
+            window.SFTW.Campaign.equipPart(fromUid, fromSlotIdx, partId);
+            if (eqRes && eqRes.reason) window.SFTW.Renderer.showSaveToast(`⚠️ ${eqRes.reason}`);
+          }
+        },
+        onCloseDetail: () => {
+          window.SFTW.AudioAdapter.playClick();
+          this.intermissionState.detailOpen = false;
+          window.SFTW.Renderer.closeIntermissionDetailModal();
+          this.renderIntermissionView();
+        },
+        onSortList: (key) => {
+          window.SFTW.AudioAdapter.playClick();
+          if (this.intermissionState.sortKey === key) {
+            this.intermissionState.sortDir = this.intermissionState.sortDir === "desc" ? "asc" : "desc";
+          } else {
+            this.intermissionState.sortKey = key;
+            this.intermissionState.sortDir = key === "default" ? "asc" : "desc";
+          }
+          this.renderIntermissionView();
+        },
         onSelectMech: (uid) => {
           window.SFTW.AudioAdapter.playClick();
           this.intermissionState.selectedMechId = uid;
@@ -3804,7 +3911,11 @@ window.SFTW.Game = {
           window.SFTW.AudioAdapter.playClick();
           this.intermissionState.tab = "factory";
           this.intermissionState.factorySubTab = "skills";
-          if (uid) this.intermissionState.selectedSkillPilotId = uid;
+          if (uid) {
+            this.intermissionState.selectedSkillPilotId = uid;
+            this.intermissionState.detailId = uid;
+            this.intermissionState.detailOpen = true;
+          }
           this.intermissionState.selectedSkillSlotIdx = (slotIdx !== null && slotIdx !== undefined && !Number.isNaN(Number(slotIdx)))
             ? Number(slotIdx)
             : null;
@@ -3817,7 +3928,11 @@ window.SFTW.Game = {
           window.SFTW.AudioAdapter.playClick();
           this.intermissionState.tab = "factory";
           this.intermissionState.factorySubTab = "training";
-          if (uid) this.intermissionState.selectedSkillPilotId = uid;
+          if (uid) {
+            this.intermissionState.selectedSkillPilotId = uid;
+            this.intermissionState.detailId = uid;
+            this.intermissionState.detailOpen = true;
+          }
           this.renderIntermissionView();
           if (window.SFTW.Renderer.els.intermissionContent) {
             window.SFTW.Renderer.els.intermissionContent.scrollTop = 0;
@@ -3826,6 +3941,9 @@ window.SFTW.Game = {
         onSelectFactorySubTab: (sub) => {
           window.SFTW.AudioAdapter.playClick();
           this.intermissionState.factorySubTab = (sub === "skills" || sub === "training") ? sub : "grades";
+          this.intermissionState.detailOpen = false;
+          this.intermissionState.sortKey = "default";
+          this.intermissionState.sortDir = "desc";
           this.renderIntermissionView();
         },
         onSelectSkillPilot: (uid) => {
@@ -3889,6 +4007,9 @@ window.SFTW.Game = {
             window.SFTW.AudioAdapter.playUpgrade();
             const info = window.SFTW.getPartInfo(partId);
             window.SFTW.Renderer.showSaveToast(`🧩 已裝備【${info ? info.name : partId}】！`);
+            // 若剛裝完插槽 1 且插槽 2 為空，自動切換至插槽 2 方便連續裝備！
+            const eqAfter = window.SFTW.Campaign.getEquippedParts ? window.SFTW.Campaign.getEquippedParts(uid) : [null, null];
+            if (slotIdx === 0 && !eqAfter[1]) this.intermissionState.partSlotIdx = 1;
             this.renderIntermissionView();
           } else if (res && res.reason) {
             window.SFTW.Renderer.showSaveToast(`⚠️ ${res.reason}`);
@@ -3907,7 +4028,14 @@ window.SFTW.Game = {
         subTab: this.intermissionState.factorySubTab || "grades",
         selectedPilotId: this.intermissionState.selectedSkillPilotId || "redhood",
         selectedSlotIdx: this.intermissionState.selectedSkillSlotIdx,
-        categoryFilter: this.intermissionState.skillCategoryFilter || "all"
+        categoryFilter: this.intermissionState.skillCategoryFilter || "all",
+        detailOpen: !!this.intermissionState.detailOpen,
+        detailId: this.intermissionState.detailId,
+        sortKey: this.intermissionState.sortKey || "default",
+        sortDir: this.intermissionState.sortDir || "desc",
+        partSlotIdx: this.intermissionState.partSlotIdx || 0,
+        partPage: this.intermissionState.partPage || 0,
+        transferPartId: this.intermissionState.transferPartId || null
       }
     );
   },
@@ -4673,15 +4801,17 @@ window.SFTW.Game = {
       u.lionRoarShieldPct = 0;
       u.usedFirstKillSpThisStage = false;
       u.justSpawned = false;
+      // 試煉塔跨波：保留尚未觸發消耗的一次性精神（熱血／魂／必閃／幸運），僅清除單回合制精神（必中／加速／鐵壁／集中／狙擊）
+      const prevBuffs = u.buffs || {};
       u.buffs = {
-        hotblood: false,
-        soul: false,
+        hotblood: !!prevBuffs.hotblood,
+        soul: !!prevBuffs.soul,
         surehit: false,
         accel: false,
         ironwall: false,
-        flash: false,
+        flash: !!prevBuffs.flash,
         focus: false,
-        luck: false,
+        luck: !!prevBuffs.luck,
         snipe: false
       };
     });

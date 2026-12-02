@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1020" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>童話機兵戰記 v8.4</title>
+  <title>童話機兵戰記 v8.5</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png" />
@@ -126,7 +126,7 @@
     <div id="title-overlay" class="modal-overlay">
       <div class="title-card">
         <button type="button" class="title-info-btn" id="btn-title-info" title="玩法說明與基本指令" aria-label="玩法說明">i</button>
-        <div class="title-tag">FABLE MECHA CHRONICLES // v8.4</div>
+        <div class="title-tag">FABLE MECHA CHRONICLES // v8.5</div>
         <h1 class="title-main">童話機兵戰記</h1>
         <p class="title-desc">
           童話機工曆 3026 年，反派集體點滿重工業科技樹！<br />
@@ -551,6 +551,25 @@
       </div>
     </div>
 
+    <!-- 📋 格納室精簡清單點擊彈出之專屬詳情／操作視窗（含 ◀ 上一台 / 下一台 ▶ 快速切換） -->
+    <div id="intermission-detail-modal" class="modal-overlay hidden">
+      <div class="modal-card intermission-detail-card">
+        <div class="modal-header intermission-detail-header">
+          <div class="intermission-detail-nav">
+            <button type="button" class="id-nav-btn" id="btn-intermission-detail-prev" title="切換上一個項目">◀ 上一台</button>
+            <span class="id-nav-counter" id="intermission-detail-counter">1 / 1</span>
+            <button type="button" class="id-nav-btn" id="btn-intermission-detail-next" title="切換下一個項目">下一台 ▶</button>
+          </div>
+          <button type="button" class="close-btn" id="btn-close-intermission-detail">✕</button>
+        </div>
+        <div class="intermission-detail-titlebar">
+          <h3 id="intermission-detail-title">詳細資料</h3>
+          <span class="id-res-pill hidden" id="intermission-detail-res"></span>
+        </div>
+        <div id="intermission-detail-body" class="intermission-detail-body"></div>
+      </div>
+    </div>
+
     <!-- 出擊機體編成選單（從整備室選擇出擊時彈出，支援強制出擊鎖定＋自由選機！） -->
     <div id="sortie-modal" class="modal-overlay hidden">
       <div class="modal-card sortie-card">
@@ -762,6 +781,7 @@
   <script src="js/data/pilotSkills.js"></script>
   <script src="js/data/tower.js"></script>
   <script src="js/data/units.js"></script>
+  <script src="js/data/codexLore.js"></script>
   <script src="js/data/campaign.js"></script>
   <script src="js/data/stage1.js"></script>
   <script src="js/data/stage2.js"></script>

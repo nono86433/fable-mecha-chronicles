@@ -161,6 +161,14 @@ window.SFTW.Renderer = {
       intermissionTurns: document.getElementById("intermission-turns"),
       intermissionContent: document.getElementById("intermission-content"),
       btnIntermissionSortie: document.getElementById("btn-intermission-sortie"),
+      intermissionDetailModal: document.getElementById("intermission-detail-modal"),
+      intermissionDetailTitle: document.getElementById("intermission-detail-title"),
+      intermissionDetailRes: document.getElementById("intermission-detail-res"),
+      intermissionDetailCounter: document.getElementById("intermission-detail-counter"),
+      intermissionDetailBody: document.getElementById("intermission-detail-body"),
+      btnIntermissionDetailPrev: document.getElementById("btn-intermission-detail-prev"),
+      btnIntermissionDetailNext: document.getElementById("btn-intermission-detail-next"),
+      btnCloseIntermissionDetail: document.getElementById("btn-close-intermission-detail"),
       towerEntryModal: document.getElementById("tower-entry-modal"),
       towerEntryBody: document.getElementById("tower-entry-body"),
       towerEntryActions: document.getElementById("tower-entry-actions"),
@@ -267,6 +275,32 @@ window.SFTW.Renderer = {
     if (this.els.howtoModal) {
       this.els.howtoModal.addEventListener("click", (e) => {
         if (e.target === this.els.howtoModal) this.closeHowtoModal();
+      });
+    }
+
+    // 格納室共用詳情／操作彈窗關閉與上下台切換事件
+    if (this.els.intermissionDetailModal) {
+      this.els.intermissionDetailModal.addEventListener("click", (e) => {
+        if (e.target === this.els.intermissionDetailModal) {
+          if (this._intermissionDetailOnClose) this._intermissionDetailOnClose();
+          else this.closeIntermissionDetailModal();
+        }
+      });
+    }
+    if (this.els.btnCloseIntermissionDetail) {
+      this.els.btnCloseIntermissionDetail.addEventListener("click", () => {
+        if (this._intermissionDetailOnClose) this._intermissionDetailOnClose();
+        else this.closeIntermissionDetailModal();
+      });
+    }
+    if (this.els.btnIntermissionDetailPrev) {
+      this.els.btnIntermissionDetailPrev.addEventListener("click", () => {
+        if (this._intermissionDetailOnPrev) this._intermissionDetailOnPrev();
+      });
+    }
+    if (this.els.btnIntermissionDetailNext) {
+      this.els.btnIntermissionDetailNext.addEventListener("click", () => {
+        if (this._intermissionDetailOnNext) this._intermissionDetailOnNext();
       });
     }
 
@@ -2432,7 +2466,120 @@ window.SFTW.Renderer = {
   },
 
   /**
-   * 渲染整備階段（Intermission）：機體一覽 / 駕駛員一覽 / 機體＋武器改造 / 📖 敵我圖鑑（含收集達成率）
+   * 格納室精簡清單點擊展開之共用詳情／操作彈窗（支援 ◀ 上一台 / 下一台 ▶ 快速切換＋同 ID 重刷保留捲動位置）
+   */
+  openIntermissionDetailModal({
+    title = "詳細資料",
+    resourceHtml = "",
+    bodyHtml = "",
+    itemIds = [],
+    activeId = null,
+    prevLabel = "◀ 上一台",
+    nextLabel = "下一台 ▶",
+    onSwitch = null,
+    onClose = null,
+    bindBody = null
+  } = {}) {
+    const modal = this.els.intermissionDetailModal;
+    const body = this.els.intermissionDetailBody;
+    if (!modal || !body) return;
+
+    const wasOpen = !modal.classList.contains("hidden");
+    const sameItem = wasOpen && this._intermissionDetailLastId === activeId;
+    const prevScroll = sameItem ? body.scrollTop : 0;
+
+    this._intermissionDetailLastId = activeId;
+    this._intermissionDetailOnClose = onClose || (() => this.closeIntermissionDetailModal());
+
+    const list = Array.isArray(itemIds) ? itemIds : [];
+    const curIdx = Math.max(0, list.indexOf(activeId));
+    const total = list.length;
+
+    if (this.els.intermissionDetailTitle) {
+      this.els.intermissionDetailTitle.textContent = title;
+    }
+    if (this.els.intermissionDetailRes) {
+      if (resourceHtml) {
+        this.els.intermissionDetailRes.innerHTML = resourceHtml;
+        this.els.intermissionDetailRes.classList.remove("hidden");
+      } else {
+        this.els.intermissionDetailRes.innerHTML = "";
+        this.els.intermissionDetailRes.classList.add("hidden");
+      }
+    }
+    if (this.els.intermissionDetailCounter) {
+      this.els.intermissionDetailCounter.textContent = total > 0 ? `${curIdx + 1} / ${total}` : "—";
+    }
+    if (this.els.btnIntermissionDetailPrev) {
+      this.els.btnIntermissionDetailPrev.textContent = prevLabel;
+      this.els.btnIntermissionDetailPrev.disabled = total <= 1;
+    }
+    if (this.els.btnIntermissionDetailNext) {
+      this.els.btnIntermissionDetailNext.textContent = nextLabel;
+      this.els.btnIntermissionDetailNext.disabled = total <= 1;
+    }
+
+    this._intermissionDetailOnPrev = () => {
+      if (total <= 1 || !onSwitch) return;
+      const nextIdx = (curIdx - 1 + total) % total;
+      onSwitch(list[nextIdx]);
+    };
+    this._intermissionDetailOnNext = () => {
+      if (total <= 1 || !onSwitch) return;
+      const nextIdx = (curIdx + 1) % total;
+      onSwitch(list[nextIdx]);
+    };
+
+    body.innerHTML = bodyHtml;
+    modal.classList.remove("hidden");
+    body.scrollTop = sameItem ? prevScroll : 0;
+
+    if (typeof bindBody === "function") {
+      bindBody(body);
+    }
+  },
+
+  closeIntermissionDetailModal() {
+    if (this.els.intermissionDetailModal) {
+      this.els.intermissionDetailModal.classList.add("hidden");
+    }
+    this._intermissionDetailLastId = null;
+  },
+
+  /**
+   * 經典戰棋格納庫精簡清單列產生器（支援表頭點擊排序、選中金線高亮、點擊整列彈出操作視窗）
+   */
+  buildSrwRosterTable({ columns = [], rows = [], sortKey = "default", sortDir = "desc", activeId = null, tableClass = "" } = {}) {
+    const headCells = columns.map(col => {
+      const isSorted = col.sortKey && sortKey === col.sortKey;
+      const arrow = isSorted ? (sortDir === "asc" ? " ▲" : " ▼") : (col.sortKey ? " ⇅" : "");
+      const cls = `srw-th ${col.cls || ""} ${col.sortKey ? "sortable" : ""} ${isSorted ? "sorted" : ""}`;
+      if (col.sortKey) {
+        return `<button type="button" class="${cls}" data-sort-key="${col.sortKey}">${col.label}<span class="srw-sort-arrow">${arrow}</span></button>`;
+      }
+      return `<div class="${cls}">${col.label}</div>`;
+    }).join("");
+
+    const rowsHtml = rows.map(r => {
+      const isSelected = activeId && r.id === activeId;
+      const rowCls = `srw-row ${isSelected ? "active" : ""} ${r.disabled ? "disabled" : ""} ${r.rowCls || ""}`;
+      const cellsHtml = r.cells.map((cell, i) => {
+        const colCls = (columns[i] && columns[i].cls) || "";
+        return `<div class="srw-td ${colCls}">${cell}</div>`;
+      }).join("");
+      return `<button type="button" class="${rowCls}" data-row-id="${r.id}" ${r.disabled ? "disabled" : ""}>${cellsHtml}</button>`;
+    }).join("");
+
+    return `
+      <div class="srw-table ${tableClass}">
+        <div class="srw-thead">${headCells}</div>
+        <div class="srw-tbody">${rowsHtml}</div>
+      </div>
+    `;
+  },
+
+  /**
+   * 渲染整備階段（Intermission）：機體一覽 / 駕駛員一覽 / 機體＋武器改造 / 強化零件 / 外婆工廠 / 📖 敵我圖鑑
    */
   renderIntermission(activeTab, selectedMechId, selectedStageId, handlers, codexSubTab = "mechs", factoryState = null) {
     if (window.SFTW.applyTestToolsVisibility) {
@@ -2507,8 +2654,42 @@ window.SFTW.Renderer = {
     });
 
     const container = this.els.intermissionContent;
+    const detailOpen = !!(factoryState && factoryState.detailOpen);
+    const detailId = (factoryState && factoryState.detailId) || null;
+    const sortKey = (factoryState && factoryState.sortKey) || "default";
+    const sortDir = (factoryState && factoryState.sortDir) || "desc";
 
-    // 分頁：🧩 強化零件（每台機體 2 個插槽，可自由裝卸；同機不可裝兩顆同名零件）
+    const sortListBy = (ids, getters) => {
+      const copy = [...ids];
+      if (!sortKey || sortKey === "default" || !getters[sortKey]) return copy;
+      const fn = getters[sortKey];
+      copy.sort((a, b) => {
+        const va = fn(a);
+        const vb = fn(b);
+        if (typeof va === "string" || typeof vb === "string") {
+          const cmp = String(va).localeCompare(String(vb), "zh-Hant");
+          return sortDir === "asc" ? cmp : -cmp;
+        }
+        const diff = (Number(va) || 0) - (Number(vb) || 0);
+        return sortDir === "asc" ? diff : -diff;
+      });
+      return copy;
+    };
+
+    const bindTableEvents = (root) => {
+      root.querySelectorAll("[data-sort-key]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (handlers && handlers.onSortList) handlers.onSortList(btn.dataset.sortKey);
+        });
+      });
+      root.querySelectorAll(".srw-row:not(:disabled)").forEach(row => {
+        row.addEventListener("click", () => {
+          if (handlers && handlers.onOpenDetail) handlers.onOpenDetail(row.dataset.rowId);
+        });
+      });
+    };
+
+    // 分頁：🧩 強化零件（經典清單列 ＋ 點擊彈出零件裝卸視窗）
     if (activeTab === "parts") {
       const catalog = window.SFTW.PartsCatalog || {};
       const order = window.SFTW.PartsOrder || Object.keys(catalog);
@@ -2528,100 +2709,355 @@ window.SFTW.Renderer = {
           }).join("")
         : `<div class="parts-empty-hint">背包目前尚無閒置零件</div>`;
 
-      // 去重顯示（糖果兄妹共用插槽，仍列出方便查看但標註共享）
+      // 去重（糖果兄妹共用插槽）
       const seenUpgradeKeys = new Set();
-      const unitCardsHtml = roster.map(id => {
+      const dedupIds = [];
+      for (const id of roster) {
         const upKey = Campaign.getUpgradeKey(id);
         const tpl = window.SFTW.getActiveTemplate(id);
-        if (!tpl) return "";
-        if (tpl.transformPair && seenUpgradeKeys.has(upKey)) return "";
+        if (!tpl) continue;
+        if (tpl.transformPair && seenUpgradeKeys.has(upKey)) continue;
         seenUpgradeKeys.add(upKey);
+        dedupIds.push(id);
+      }
 
+      const sortedIds = sortListBy(dedupIds, {
+        mech: (id) => (window.SFTW.getActiveTemplate(id) || {}).mechName || id,
+        equipped: (id) => (Campaign.getEquippedParts ? Campaign.getEquippedParts(id) : []).filter(Boolean).length,
+        pilot: (id) => (window.SFTW.getActiveTemplate(id) || {}).pilotName || id
+      });
+
+      const rows = sortedIds.map(id => {
+        const tpl = window.SFTW.getActiveTemplate(id);
         const eq = Campaign.getEquippedParts ? Campaign.getEquippedParts(id) : [null, null];
-        const pairNote = tpl.transformPair ? `<span class="part-shared-badge">🔄 兄妹雙形態共享插槽</span>` : "";
+        const eqCount = eq.filter(Boolean).length;
+        const slotPills = eq.map(pid => {
+          const info = pid ? catalog[pid] : null;
+          return info
+            ? `<span class="srw-part-pill tier-${info.tier}">${info.icon} ${info.name}</span>`
+            : `<span class="srw-part-pill empty">— 空槽</span>`;
+        }).join("");
+        const twinTag = tpl.transformPair ? ` <span class="srw-mini-tag">🔄共享</span>` : "";
+        return {
+          id,
+          cells: [
+            `<div class="srw-unit-cell"><div class="srw-mini-icon">${window.SFTW.getSpriteSvg(tpl.spriteId)}</div><div class="srw-unit-texts"><div class="srw-main-name">${tpl.mechName}${twinTag}</div><div class="srw-sub-name">${tpl.pilotName}</div></div></div>`,
+            `<div class="srw-parts-col">${slotPills}</div>`,
+            `<span class="srw-count-pill ${eqCount === 2 ? "full" : (eqCount > 0 ? "some" : "")}">${eqCount}/2</span>`
+          ]
+        };
+      });
 
-        const slotsHtml = [0, 1].map(slotIdx => {
-          const curPid = eq[slotIdx];
-          const curInfo = curPid ? catalog[curPid] : null;
-          const otherPid = eq[slotIdx === 0 ? 1 : 0];
+      const tableHtml = this.buildSrwRosterTable({
+        columns: [
+          { label: "機體", sortKey: "mech", cls: "col-main" },
+          { label: "已裝強化零件", cls: "col-parts" },
+          { label: "格數", sortKey: "equipped", cls: "col-num" }
+        ],
+        rows,
+        sortKey,
+        sortDir,
+        activeId: detailOpen ? detailId : null,
+        tableClass: "srw-table-parts"
+      });
 
-          const optionsHtml = [
-            `<option value="">— 選擇要裝備的零件 —</option>`,
-            ...invItems
-              .filter(pid => pid !== otherPid)
-              .map(pid => {
-                const p = catalog[pid];
-                return `<option value="${pid}">${p.icon} ${p.name}（×${inv[pid]}）— ${p.desc}</option>`;
-              })
-          ].join("");
+      // 計算全 24 種零件的固定總數（背包閒置 + 全隊已裝備）、閒置餘數與目前持有者明細
+      const equippedCountMap = {};
+      const equippedHoldersMap = {};
+      for (const id of dedupIds) {
+        const eq = Campaign.getEquippedParts ? Campaign.getEquippedParts(id) : [null, null];
+        const t = window.SFTW.getActiveTemplate(id);
+        eq.forEach((pid, sIdx) => {
+          if (!pid) return;
+          equippedCountMap[pid] = (equippedCountMap[pid] || 0) + 1;
+          if (!equippedHoldersMap[pid]) equippedHoldersMap[pid] = [];
+          equippedHoldersMap[pid].push({
+            uid: id,
+            slotIdx: sIdx,
+            mechName: t ? t.mechName : id,
+            pilotName: t ? t.pilotName : "",
+            spriteId: t ? t.spriteId : id
+          });
+        });
+      }
+      const unlockedTypeCount = order.filter(pid => ((inv[pid] || 0) + (equippedCountMap[pid] || 0)) > 0).length;
 
-          if (curInfo) {
-            return `
-              <div class="part-slot-box filled tier-${curInfo.tier}">
-                <div class="part-slot-top">
-                  <span class="part-slot-label">插槽 ${slotIdx + 1}</span>
-                  <button type="button" class="part-unequip-btn" data-uid="${id}" data-slot="${slotIdx}">卸下 ✕</button>
-                </div>
-                <div class="part-slot-name">${curInfo.icon} ${curInfo.name} <span class="part-tier-mini">${curInfo.tierLabel}</span></div>
-                <div class="part-slot-desc">${curInfo.desc}</div>
-              </div>
-            `;
-          }
-          return `
-            <div class="part-slot-box empty">
-              <div class="part-slot-top">
-                <span class="part-slot-label">插槽 ${slotIdx + 1}（空）</span>
-              </div>
-              <select class="part-equip-select" data-uid="${id}" data-slot="${slotIdx}" ${invItems.filter(pid => pid !== otherPid).length === 0 ? "disabled" : ""}>
-                ${optionsHtml}
-              </select>
+      container.innerHTML = `
+        <div class="parts-shell">
+          <div class="parts-bag-panel parts-bag-compact">
+            <div class="parts-panel-title" style="margin-bottom:0;">
+              <span>🎒 強化零件庫存（已獲得 ${unlockedTypeCount}/${order.length} 種 ｜ 閒置 ${totalBagCount} 件）</span>
             </div>
+            ${totalBagCount === 0 ? `<div class="parts-empty-hint" style="margin-top:4px;padding:0;">背包目前尚無閒置零件</div>` : ""}
+          </div>
+          ${tableHtml}
+        </div>
+      `;
+      bindTableEvents(container);
+
+      // 若已點選機體 → 彈出該機專屬「經典 SRW 分頁式（5 個一頁・固定位置・未知顯示 ？？？）強化零件選單」
+      if (detailOpen && sortedIds.length > 0) {
+        const curId = sortedIds.includes(detailId) ? detailId : sortedIds[0];
+        const tpl = window.SFTW.getActiveTemplate(curId);
+        const eq = Campaign.getEquippedParts ? Campaign.getEquippedParts(curId) : [null, null];
+        const pairNote = tpl.transformPair ? `<span class="part-shared-badge">🔄 雙形態共享</span>` : "";
+        const activeSlotIdx = (factoryState && Number(factoryState.partSlotIdx) === 1) ? 1 : 0;
+        const otherSlotIdx = activeSlotIdx === 0 ? 1 : 0;
+        const curSlotPid = eq[activeSlotIdx] || null;
+        const otherSlotPid = eq[otherSlotIdx] || null;
+
+        const PAGE_SIZE = 5;
+        const totalPages = Math.max(1, Math.ceil(order.length / PAGE_SIZE));
+        const curPage = Math.max(0, Math.min(totalPages - 1, Number(factoryState && factoryState.partPage) || 0));
+        const pageSlice = order.slice(curPage * PAGE_SIZE, (curPage + 1) * PAGE_SIZE);
+
+        const slotTabsHtml = [0, 1].map(sIdx => {
+          const pid = eq[sIdx];
+          const info = pid ? catalog[pid] : null;
+          const isSel = sIdx === activeSlotIdx;
+          return `
+            <button type="button" class="srw-slot-tab ${isSel ? "active" : ""} ${info ? `filled tier-${info.tier}` : "empty"}" data-part-slot="${sIdx}">
+              <div class="srw-slot-tab-top">
+                <span>插槽 ${sIdx + 1}${isSel ? " ★編輯中" : ""}</span>
+              </div>
+              <div class="srw-slot-tab-name">${info ? `${info.icon} ${info.name}` : "— 空插槽 —"}</div>
+              <div class="srw-slot-tab-desc">${info ? info.desc : "點擊選取並由下方清單裝備"}</div>
+            </button>
           `;
         }).join("");
 
-        return `
-          <div class="part-unit-card">
+        const transferPid = (factoryState && factoryState.transferPartId && catalog[factoryState.transferPartId])
+          ? factoryState.transferPartId
+          : null;
+
+        // 固定每頁永遠渲染滿 5 格（不足 5 格補上同高度空佔位格，確保翻頁時框體與按鈕位置完全不動！）
+        const paddedSlice = Array.from({ length: PAGE_SIZE }, (_, i) => pageSlice[i] || null);
+        const pageRowsHtml = paddedSlice.map(pid => {
+          if (!pid) {
+            return `<div class="srw-part-row filler" aria-hidden="true"></div>`;
+          }
+          const p = catalog[pid];
+          const remain = inv[pid] || 0;
+          const total = remain + (equippedCountMap[pid] || 0);
+
+          if (total <= 0) {
+            return `
+              <button type="button" class="srw-part-row unknown" disabled>
+                <div class="srw-part-main">
+                  <div class="srw-part-title">❓ ？？？？？？</div>
+                  <div class="srw-part-desc">尚未獲得此強化零件</div>
+                </div>
+                <div class="srw-part-counts">
+                  <span class="srw-pc-rem zero">0</span>
+                  <span class="srw-pc-tot">0</span>
+                </div>
+              </button>
+            `;
+          }
+
+          const isCurrent = curSlotPid === pid;
+          const isOtherDup = otherSlotPid === pid;
+          const canDirectEquip = remain > 0 && !isCurrent && !isOtherDup;
+          const canTransfer = remain <= 0 && total > 0 && !isCurrent && !isOtherDup;
+          const tagHtml = isCurrent
+            ? `<span class="srw-part-state equipped">裝備中</span>`
+            : (isOtherDup
+              ? `<span class="srw-part-state dup">他槽已裝</span>`
+              : (canTransfer ? `<span class="srw-part-state transfer">🔄 轉移</span>` : ""));
+
+          const rowCls = canDirectEquip
+            ? "selectable"
+            : (canTransfer ? "selectable transferable" : "unavailable");
+          const dataAttr = canDirectEquip
+            ? `data-equip-pid="${pid}"`
+            : (canTransfer ? `data-transfer-pid="${pid}"` : "");
+
+          return `
+            <button type="button" class="srw-part-row tier-${p.tier} ${rowCls} ${isCurrent ? "is-current" : ""}" ${dataAttr} ${(canDirectEquip || canTransfer) ? "" : "disabled"}>
+              <div class="srw-part-main">
+                <div class="srw-part-title">${p.icon} ${p.name} ${tagHtml}</div>
+                <div class="srw-part-desc">${p.desc}</div>
+              </div>
+              <div class="srw-part-counts">
+                <span class="srw-pc-rem ${remain > 0 ? "has" : "zero"}">${remain}</span>
+                <span class="srw-pc-tot">${total}</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        // 若正在強制轉移餘數為 0 之零件 → 顯示「目前使用中機體清單」，一點即拆下並裝備給目前機體
+        let transferPanelHtml = "";
+        if (transferPid) {
+          const tp = catalog[transferPid];
+          const holders = (equippedHoldersMap[transferPid] || []).filter(h => h.uid !== curId);
+          const holderBtnsHtml = holders.map(h => `
+            <button type="button" class="srw-transfer-item" data-from-uid="${h.uid}" data-from-slot="${h.slotIdx}" data-part-id="${transferPid}">
+              <div class="srw-mini-icon">${window.SFTW.getSpriteSvg(h.spriteId)}</div>
+              <div class="srw-unit-texts">
+                <div class="srw-main-name">${h.mechName}</div>
+                <div class="srw-sub-name">${h.pilotName} ｜ 目前位於插槽 ${h.slotIdx + 1}</div>
+              </div>
+              <span class="srw-transfer-cta">拆下並裝備 ▶</span>
+            </button>
+          `).join("");
+          transferPanelHtml = `
+            <div class="srw-transfer-panel">
+              <div class="srw-transfer-head">
+                <div>
+                  <div class="srw-transfer-title">🔄 強制轉移【${tp.icon} ${tp.name}】</div>
+                  <div class="srw-transfer-sub">選擇要從哪台機體拆下，並直接裝備至【${tpl.mechName}】插槽 ${activeSlotIdx + 1}：</div>
+                </div>
+                <button type="button" class="id-nav-btn" id="btn-cancel-part-transfer">↩ 返回</button>
+              </div>
+              <div class="srw-transfer-list">${holderBtnsHtml || `<div class="parts-empty-hint">目前無其他機體裝備此零件</div>`}</div>
+            </div>
+          `;
+        }
+
+        const dotsHtml = Array.from({ length: totalPages }, (_, i) =>
+          `<button type="button" class="srw-page-dot ${i === curPage ? "active" : ""}" data-part-page="${i}" aria-label="第 ${i + 1} 頁"></button>`
+        ).join("");
+
+        const modalBodyHtml = `
+          <div class="part-unit-card" style="border:none;padding:0;background:transparent;gap:8px;">
             <div class="part-unit-head">
-              <div class="part-unit-thumb">${window.SFTW.getSpriteSvg(tpl.spriteId)}</div>
+              <div class="part-unit-thumb zoomable-thumb" data-zoom-title="${tpl.mechName}" data-zoom-src="${window.SFTW.getMechImagePath(tpl.spriteId)}" title="點擊放大機體立繪">${window.SFTW.getSpriteSvg(tpl.spriteId)}</div>
               <div class="part-unit-meta">
                 <div class="part-unit-name">${tpl.mechName}</div>
                 <div class="part-unit-pilot">${tpl.pilotName} ${pairNote}</div>
               </div>
             </div>
-            <div class="part-slots-row">${slotsHtml}</div>
+            <div class="srw-slot-tabs">${slotTabsHtml}</div>
+            ${transferPid ? transferPanelHtml : `
+              <div class="srw-parts-menu" id="srw-parts-menu">
+                <div class="srw-parts-pager">
+                  <div class="srw-pager-controls">
+                    <button type="button" class="srw-page-btn" id="btn-part-page-prev" ${totalPages <= 1 ? "disabled" : ""}>◀</button>
+                    <span class="srw-page-num">${curPage + 1} / ${totalPages}</span>
+                    <button type="button" class="srw-page-btn" id="btn-part-page-next" ${totalPages <= 1 ? "disabled" : ""}>▶</button>
+                    <div class="srw-page-dots">${dotsHtml}</div>
+                  </div>
+                  <div class="srw-parts-colhead">
+                    <span>餘</span>
+                    <span>總</span>
+                  </div>
+                </div>
+                <button type="button" class="srw-part-unequip-row" id="btn-part-unequip-cur" ${curSlotPid ? "" : "disabled"}>
+                  <span>✕ 卸除插槽 ${activeSlotIdx + 1} 零件</span>
+                  <span class="srw-unequip-sub">${curSlotPid && catalog[curSlotPid] ? catalog[curSlotPid].name : "目前為空"}</span>
+                </button>
+                <div class="srw-parts-list">${pageRowsHtml}</div>
+              </div>
+            `}
           </div>
         `;
-      }).join("");
 
-      const partLimitHint = Campaign.getNewGamePlusCarryPartsLimit ? Campaign.getNewGamePlusCarryPartsLimit() : 2;
-      const partsRuleNote = isTowerPrep
-        ? "🗼 試煉塔專屬沙盒：全 24 種強化零件各 2 件自由裝卸・絕不影響主線背包！"
-        : `每台機體 2 格插槽・同機不可重複裝同名零件・下周目可挑選 ${partLimitHint} 件繼承！`;
-      container.innerHTML = `
-        <div class="parts-shell">
-          <div class="parts-bag-panel">
-            <div class="parts-panel-title">🎒 強化零件背包（閒置庫存：${totalBagCount} 件）<span class="parts-rule-hint">${partsRuleNote}</span></div>
-            <div class="parts-bag-grid">${bagHtml}</div>
-          </div>
-          <div class="parts-units-grid">${unitCardsHtml}</div>
-        </div>
-      `;
+        this.openIntermissionDetailModal({
+          title: `🧩 強化零件 — ${tpl.mechName}`,
+          resourceHtml: `🎒 閒置 <strong>${totalBagCount}</strong> 件`,
+          bodyHtml: modalBodyHtml,
+          itemIds: sortedIds,
+          activeId: curId,
+          prevLabel: "◀ 上一台",
+          nextLabel: "下一台 ▶",
+          onSwitch: (nid) => handlers && handlers.onSwitchDetail && handlers.onSwitchDetail(nid),
+          onClose: () => handlers && handlers.onCloseDetail && handlers.onCloseDetail(),
+          bindBody: (bodyEl) => {
+            bodyEl.querySelectorAll("[data-part-slot]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                if (handlers && handlers.onSelectPartSlot) {
+                  handlers.onSelectPartSlot(Number(btn.dataset.partSlot));
+                }
+              });
+            });
+            const goPage = (p) => {
+              const wrapped = (p + totalPages) % totalPages;
+              if (handlers && handlers.onChangePartPage) handlers.onChangePartPage(wrapped);
+            };
+            const btnPrev = bodyEl.querySelector("#btn-part-page-prev");
+            const btnNext = bodyEl.querySelector("#btn-part-page-next");
+            if (btnPrev) btnPrev.addEventListener("click", () => goPage(curPage - 1));
+            if (btnNext) btnNext.addEventListener("click", () => goPage(curPage + 1));
+            bodyEl.querySelectorAll("[data-part-page]").forEach(dot => {
+              dot.addEventListener("click", () => goPage(Number(dot.dataset.partPage)));
+            });
 
-      container.querySelectorAll(".part-equip-select").forEach(sel => {
-        sel.addEventListener("change", () => {
-          const pid = sel.value;
-          if (pid && handlers.onEquipPart) {
-            handlers.onEquipPart(sel.dataset.uid, Number(sel.dataset.slot), pid);
+            // 支援手機左右滑動（Swipe）快速切換零件頁籤
+            const menuEl = bodyEl.querySelector("#srw-parts-menu");
+            if (menuEl && totalPages > 1) {
+              let startX = 0;
+              let startY = 0;
+              menuEl.addEventListener("touchstart", (e) => {
+                if (e.touches && e.touches.length === 1) {
+                  startX = e.touches[0].clientX;
+                  startY = e.touches[0].clientY;
+                }
+              }, { passive: true });
+              menuEl.addEventListener("touchend", (e) => {
+                if (!e.changedTouches || e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - startX;
+                const dy = e.changedTouches[0].clientY - startY;
+                if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                  goPage(dx < 0 ? curPage + 1 : curPage - 1);
+                }
+              }, { passive: true });
+            }
+
+            const btnUnequip = bodyEl.querySelector("#btn-part-unequip-cur");
+            if (btnUnequip) {
+              btnUnequip.addEventListener("click", () => {
+                if (curSlotPid && handlers && handlers.onUnequipPart) {
+                  handlers.onUnequipPart(curId, activeSlotIdx);
+                }
+              });
+            }
+            bodyEl.querySelectorAll("[data-equip-pid]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                if (btn.disabled) return;
+                if (handlers && handlers.onEquipPart) {
+                  handlers.onEquipPart(curId, activeSlotIdx, btn.dataset.equipPid);
+                }
+              });
+            });
+            bodyEl.querySelectorAll("[data-transfer-pid]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                if (btn.disabled) return;
+                if (handlers && handlers.onOpenPartTransfer) {
+                  handlers.onOpenPartTransfer(btn.dataset.transferPid);
+                }
+              });
+            });
+            const btnCancelTransfer = bodyEl.querySelector("#btn-cancel-part-transfer");
+            if (btnCancelTransfer) {
+              btnCancelTransfer.addEventListener("click", () => {
+                if (handlers && handlers.onCancelPartTransfer) handlers.onCancelPartTransfer();
+              });
+            }
+            bodyEl.querySelectorAll(".srw-transfer-item").forEach(btn => {
+              btn.addEventListener("click", () => {
+                if (handlers && handlers.onTransferPart) {
+                  handlers.onTransferPart(
+                    btn.dataset.fromUid,
+                    Number(btn.dataset.fromSlot),
+                    curId,
+                    activeSlotIdx,
+                    btn.dataset.partId
+                  );
+                }
+              });
+            });
+            bodyEl.querySelectorAll(".zoomable-thumb").forEach(el => {
+              el.addEventListener("click", () => {
+                window.SFTW.AudioAdapter.playClick();
+                this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+              });
+            });
           }
         });
-      });
-      container.querySelectorAll(".part-unequip-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (handlers.onUnequipPart) {
-            handlers.onUnequipPart(btn.dataset.uid, Number(btn.dataset.slot));
-          }
-        });
-      });
+      } else {
+        this.closeIntermissionDetailModal();
+      }
       return;
     }
 
@@ -2661,9 +3097,10 @@ window.SFTW.Renderer = {
         });
       };
 
-      // 子分頁 3：💪 駕駛員能力養成（消耗 150 PP → 指定六維屬性 +5，上限 400；試煉塔整備室已統一 400 封頂，破 400 靠塔內 BUFF！）
+      // 子分頁 3：💪 駕駛員能力養成（經典清單列 ＋ 點擊彈出能力養成視窗）
       if (factorySubTab === "training") {
         if (isTowerPrep) {
+          this.closeIntermissionDetailModal();
           container.innerHTML = `
             <div class="factory-shell">
               ${subTabsBarHtml}
@@ -2685,339 +3122,389 @@ window.SFTW.Renderer = {
           }
           return;
         }
-        const activePilotId = (factoryState && factoryState.selectedPilotId && roster.includes(factoryState.selectedPilotId))
-          ? factoryState.selectedPilotId
-          : (roster[0] || "redhood");
-        const activeTpl = window.SFTW.getActiveTemplate(activePilotId);
-        const activeEff = Campaign.getEffectiveStats(activePilotId);
         const statMetaList = window.SFTW.PilotStatMeta || [];
-        const activeStats = activeEff.pilotStats || {};
-        const activeTrained = activeEff.trainedStats || (Campaign.getPilotTrainedStats ? Campaign.getPilotTrainedStats(activePilotId) : {});
-        const totalTrainedPts = Object.values(activeTrained).reduce((s, v) => s + (Number(v) || 0), 0);
-        const totalStatSum = statMetaList.reduce((s, m) => s + (Number(activeStats[m.key]) || 0), 0);
         const maxStat = trainCfg.maxStat || window.SFTW.MAX_PILOT_STAT || 400;
 
-        // 左欄：選擇駕駛員清單
-        const pilotListHtml = roster.map(id => {
+        const sortedIds = sortListBy(roster, {
+          pilot: (id) => (window.SFTW.getActiveTemplate(id) || {}).pilotName || id,
+          lv: (id) => (Campaign.getEffectiveStats(id) || {}).level || 1,
+          totalStat: (id) => {
+            const st = (Campaign.getEffectiveStats(id) || {}).pilotStats || {};
+            return statMetaList.reduce((s, m) => s + (Number(st[m.key]) || 0), 0);
+          },
+          trained: (id) => {
+            const tr = (Campaign.getEffectiveStats(id) || {}).trainedStats || {};
+            return Object.values(tr).reduce((s, v) => s + (Number(v) || 0), 0);
+          }
+        });
+
+        const rows = sortedIds.map(id => {
           const t = window.SFTW.getActiveTemplate(id);
-          if (!t) return "";
           const e = Campaign.getEffectiveStats(id);
+          const st = e.pilotStats || {};
           const tr = e.trainedStats || {};
           const trSum = Object.values(tr).reduce((s, v) => s + (Number(v) || 0), 0);
+          const stSum = statMetaList.reduce((s, m) => s + (Number(st[m.key]) || 0), 0);
           const aceTag = e.isAce ? ` <span class="fskill-ace-tag">👑</span>` : "";
-          return `
-            <button type="button" class="factory-pilot-btn ${id === activePilotId ? "active" : ""}" data-skill-pilot="${id}">
-              <div class="factory-pilot-thumb">${window.SFTW.getPilotSvg(t.spriteId)}</div>
-              <div class="factory-pilot-meta">
-                <div class="factory-pilot-name">${t.pilotName}${aceTag}</div>
-                <div class="factory-pilot-sub">Lv.${e.level}｜${t.mechName}</div>
-              </div>
-              <span class="factory-pilot-count ${trSum > 0 ? "some" : ""}">${trSum > 0 ? `+${trSum}` : "+0"}</span>
-            </button>
-          `;
-        }).join("");
+          return {
+            id,
+            cells: [
+              `<div class="srw-unit-cell"><div class="srw-mini-icon pilot">${window.SFTW.getPilotSvg(t.spriteId)}</div><div class="srw-unit-texts"><div class="srw-main-name">${t.pilotName}${aceTag}</div><div class="srw-sub-name">${t.mechName}</div></div></div>`,
+              `<span class="srw-lv-val">Lv.${e.level}</span>`,
+              `<span class="srw-stat-val">${stSum}</span>`,
+              `<span class="srw-count-pill ${trSum > 0 ? "some" : ""}">+${trSum}</span>`
+            ]
+          };
+        });
 
-        // 右欄：6 條六維屬性養成列
-        const statRowsHtml = statMetaList.map(m => {
-          const curVal = Math.floor(activeStats[m.key] || 100);
-          const trainedVal = Math.floor(activeTrained[m.key] || 0);
-          const baseVal = Math.max(0, curVal - trainedVal);
-          const isMax = curVal >= maxStat;
-          const gainAmt = Math.min(trainCfg.gain, Math.max(0, maxStat - curVal));
-          const nextVal = curVal + gainAmt;
-          const canTrain = !isMax && pp >= trainCfg.cost;
-          const basePct = Math.min(100, (baseVal / maxStat) * 100);
-          const trainedPct = Math.min(100 - basePct, (trainedVal / maxStat) * 100);
-          const btnText = isMax
-            ? `★ 已達上限 ${maxStat}`
-            : (!canTrain
-              ? `🧪 PP 不足（${trainCfg.cost} PP）`
-              : `💪 提升 +${gainAmt}（${trainCfg.cost} PP）`);
-
-          return `
-            <div class="ftrain-stat-row ${isMax ? "is-max" : ""}">
-              <div class="ftrain-stat-head">
-                <div class="ftrain-stat-name">${m.icon || "💪"} ${m.label}</div>
-                <div class="ftrain-stat-desc">${m.desc}</div>
-              </div>
-              <div class="ftrain-stat-mid">
-                <div class="ftrain-stat-nums">
-                  <span class="ftrain-cur-val">${curVal}${isMax ? ` <span class="ftrain-max-tag">MAX</span>` : ` <span class="ftrain-next-arrow">→ ${nextVal}</span>`}</span>
-                  <span class="ftrain-sub-meta">上限 ${maxStat}${trainedVal > 0 ? ` ｜ <strong class="ftrain-bonus-tag">PP 養成 +${trainedVal}</strong>` : ""}</span>
-                </div>
-                <div class="ftrain-bar-track" aria-label="${m.label} ${curVal}/${maxStat}">
-                  <div class="ftrain-bar-base" style="width:${basePct.toFixed(1)}%"></div>
-                  <div class="ftrain-bar-trained" style="left:${basePct.toFixed(1)}%;width:${trainedPct.toFixed(1)}%"></div>
-                </div>
-              </div>
-              <button type="button" class="ftrain-buy-btn" data-train-stat="${m.key}" ${canTrain ? "" : "disabled"}>
-                ${btnText}
-              </button>
-            </div>
-          `;
-        }).join("");
-
-        const twinStatNote = (activeTpl && activeTpl.transformPair)
-          ? `<div class="fskill-twin-banner">🔄 糖果屋兄妹（漢賽爾／葛蕾特）保有各自獨立的六維數值，可分別針對哥哥（防禦／格鬥）與妹妹（迴避／射擊）精準強化！</div>`
-          : "";
+        const tableHtml = this.buildSrwRosterTable({
+          columns: [
+            { label: "駕駛員", sortKey: "pilot", cls: "col-main" },
+            { label: "Lv", sortKey: "lv", cls: "col-lv" },
+            { label: "六維總和", sortKey: "totalStat", cls: "col-num" },
+            { label: "已養成", sortKey: "trained", cls: "col-num" }
+          ],
+          rows,
+          sortKey,
+          sortDir,
+          activeId: detailOpen ? detailId : null,
+          tableClass: "srw-table-4col"
+        });
 
         container.innerHTML = `
           <div class="factory-shell">
             ${subTabsBarHtml}
-            <div class="factory-skill-layout">
-              <div class="factory-pilot-list">
-                <div class="inspect-section-title" style="margin-top:0;">選擇要養成的駕駛員</div>
-                ${pilotListHtml}
-              </div>
-              <div class="factory-skill-detail">
-                <div class="fskill-pilot-header">
-                  <div class="inspect-avatar pilot zoomable-thumb" data-zoom-title="${activeTpl ? activeTpl.pilotName : activePilotId}" data-zoom-src="${activeTpl ? window.SFTW.getPilotImagePath(activeTpl.spriteId) : ""}" title="點擊放大駕駛員立繪">
-                    ${activeTpl ? window.SFTW.getPilotSvg(activeTpl.spriteId) : ""}
-                    <span class="zoom-badge-corner">🔍</span>
-                  </div>
-                  <div class="fskill-pilot-header-info">
-                    <div class="fskill-pilot-header-name">
-                      ${activeTpl ? activeTpl.pilotName : activePilotId}
-                      <span class="fskill-pilot-lv">Lv.${activeEff.level}</span>
-                      ${activeEff.isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}
-                      <span class="ftrain-summary-pill">PP 養成累計 +${totalTrainedPts}</span>
-                    </div>
-                    <div class="fskill-pilot-header-sub">搭乘機體：${activeTpl ? activeTpl.mechName : ""} ｜ 六維總和 <strong>${totalStatSum}</strong> / ${maxStat * 6} ｜ 單次強化：<strong>${trainCfg.cost} PP → +${trainCfg.gain}</strong></div>
-                    <div class="ftrain-legend-row">
-                      <span><i class="ftrain-dot base"></i> 基礎＋升級屬性</span>
-                      <span><i class="ftrain-dot trained"></i> PP 能力養成加成</span>
-                    </div>
-                  </div>
-                </div>
-                ${twinStatNote}
-                <div class="inspect-section-title" style="margin:4px 0 4px;">📊 六維能力強化面板（單項上限 ${maxStat}）</div>
-                <div class="ftrain-stats-list">${statRowsHtml}</div>
-              </div>
-            </div>
+            ${tableHtml}
           </div>
         `;
-
         bindSubTabClicks();
-        container.querySelectorAll("[data-skill-pilot]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            if (handlers && handlers.onSelectSkillPilot) {
-              handlers.onSelectSkillPilot(btn.dataset.skillPilot);
+        bindTableEvents(container);
+
+        if (detailOpen && sortedIds.length > 0) {
+          const activePilotId = sortedIds.includes(detailId) ? detailId : sortedIds[0];
+          const activeTpl = window.SFTW.getActiveTemplate(activePilotId);
+          const activeEff = Campaign.getEffectiveStats(activePilotId);
+          const activeStats = activeEff.pilotStats || {};
+          const activeTrained = activeEff.trainedStats || (Campaign.getPilotTrainedStats ? Campaign.getPilotTrainedStats(activePilotId) : {});
+          const totalTrainedPts = Object.values(activeTrained).reduce((s, v) => s + (Number(v) || 0), 0);
+          const totalStatSum = statMetaList.reduce((s, m) => s + (Number(activeStats[m.key]) || 0), 0);
+
+          const statRowsHtml = statMetaList.map(m => {
+            const curVal = Math.floor(activeStats[m.key] || 100);
+            const trainedVal = Math.floor(activeTrained[m.key] || 0);
+            const baseVal = Math.max(0, curVal - trainedVal);
+            const isMax = curVal >= maxStat;
+            const gainAmt = Math.min(trainCfg.gain, Math.max(0, maxStat - curVal));
+            const nextVal = curVal + gainAmt;
+            const canTrain = !isMax && pp >= trainCfg.cost;
+            const basePct = Math.min(100, (baseVal / maxStat) * 100);
+            const trainedPct = Math.min(100 - basePct, (trainedVal / maxStat) * 100);
+            const btnText = isMax
+              ? `★ 已達上限 ${maxStat}`
+              : (!canTrain
+                ? `🧪 PP 不足（${trainCfg.cost} PP）`
+                : `💪 提升 +${gainAmt}（${trainCfg.cost} PP）`);
+
+            return `
+              <div class="ftrain-stat-row ${isMax ? "is-max" : ""}">
+                <div class="ftrain-stat-head">
+                  <div class="ftrain-stat-name">${m.icon || "💪"} ${m.label}</div>
+                  <div class="ftrain-stat-desc">${m.desc}</div>
+                </div>
+                <div class="ftrain-stat-mid">
+                  <div class="ftrain-stat-nums">
+                    <span class="ftrain-cur-val">${curVal}${isMax ? ` <span class="ftrain-max-tag">MAX</span>` : ` <span class="ftrain-next-arrow">→ ${nextVal}</span>`}</span>
+                    <span class="ftrain-sub-meta">上限 ${maxStat}${trainedVal > 0 ? ` ｜ <strong class="ftrain-bonus-tag">PP 養成 +${trainedVal}</strong>` : ""}</span>
+                  </div>
+                  <div class="ftrain-bar-track" aria-label="${m.label} ${curVal}/${maxStat}">
+                    <div class="ftrain-bar-base" style="width:${basePct.toFixed(1)}%"></div>
+                    <div class="ftrain-bar-trained" style="left:${basePct.toFixed(1)}%;width:${trainedPct.toFixed(1)}%"></div>
+                  </div>
+                </div>
+                <button type="button" class="ftrain-buy-btn" data-train-stat="${m.key}" ${canTrain ? "" : "disabled"}>
+                  ${btnText}
+                </button>
+              </div>
+            `;
+          }).join("");
+
+          const twinStatNote = (activeTpl && activeTpl.transformPair)
+            ? `<div class="fskill-twin-banner">🔄 糖果屋兄妹（漢賽爾／葛蕾特）保有各自獨立的六維數值，可分別強化！</div>`
+            : "";
+
+          const modalBodyHtml = `
+            <div class="factory-skill-detail" style="border:none;padding:0;background:transparent;">
+              <div class="fskill-pilot-header">
+                <div class="inspect-avatar pilot zoomable-thumb" data-zoom-title="${activeTpl ? activeTpl.pilotName : activePilotId}" data-zoom-src="${activeTpl ? window.SFTW.getPilotImagePath(activeTpl.spriteId) : ""}" title="點擊放大駕駛員立繪">
+                  ${activeTpl ? window.SFTW.getPilotSvg(activeTpl.spriteId) : ""}
+                  <span class="zoom-badge-corner">🔍</span>
+                </div>
+                <div class="fskill-pilot-header-info">
+                  <div class="fskill-pilot-header-name">
+                    ${activeTpl ? activeTpl.pilotName : activePilotId}
+                    <span class="fskill-pilot-lv">Lv.${activeEff.level}</span>
+                    ${activeEff.isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}
+                    <span class="ftrain-summary-pill">PP 養成 +${totalTrainedPts}</span>
+                  </div>
+                  <div class="fskill-pilot-header-sub">搭乘：${activeTpl ? activeTpl.mechName : ""} ｜ 六維總和 <strong>${totalStatSum}</strong> / ${maxStat * 6}</div>
+                </div>
+              </div>
+              ${twinStatNote}
+              <div class="ftrain-stats-list">${statRowsHtml}</div>
+            </div>
+          `;
+
+          this.openIntermissionDetailModal({
+            title: `💪 能力養成 — ${activeTpl ? activeTpl.pilotName : activePilotId}`,
+            resourceHtml: `🧪 <strong>${pp.toLocaleString()} PP</strong>`,
+            bodyHtml: modalBodyHtml,
+            itemIds: sortedIds,
+            activeId: activePilotId,
+            prevLabel: "◀ 上一位",
+            nextLabel: "下一位 ▶",
+            onSwitch: (nid) => handlers && handlers.onSwitchDetail && handlers.onSwitchDetail(nid),
+            onClose: () => handlers && handlers.onCloseDetail && handlers.onCloseDetail(),
+            bindBody: (bodyEl) => {
+              bodyEl.querySelectorAll("[data-train-stat]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                  if (btn.disabled) return;
+                  if (handlers && handlers.onTrainPilotStat) {
+                    handlers.onTrainPilotStat(activePilotId, btn.dataset.trainStat);
+                  }
+                });
+              });
+              bodyEl.querySelectorAll(".zoomable-thumb").forEach(el => {
+                el.addEventListener("click", () => {
+                  window.SFTW.AudioAdapter.playClick();
+                  this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+                });
+              });
             }
           });
-        });
-        container.querySelectorAll("[data-train-stat]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            if (btn.disabled) return;
-            if (handlers && handlers.onTrainPilotStat) {
-              handlers.onTrainPilotStat(activePilotId, btn.dataset.trainStat);
-            }
-          });
-        });
-        container.querySelectorAll(".zoomable-thumb").forEach(el => {
-          el.addEventListener("click", () => {
-            window.SFTW.AudioAdapter.playClick();
-            this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
-          });
-        });
+        } else {
+          this.closeIntermissionDetailModal();
+        }
         return;
       }
 
-      // 子分頁 2：⭐ PP 技能研習（與系統 GRADE 共用共享 PP，內嵌左右兩欄直接購買／覆蓋取代）
+      // 子分頁 2：⭐ PP 技能研習（經典清單列 ＋ 點擊彈出技能研習視窗）
       if (factorySubTab === "skills") {
-        const activePilotId = (factoryState && factoryState.selectedPilotId && roster.includes(factoryState.selectedPilotId))
-          ? factoryState.selectedPilotId
-          : (roster[0] || "redhood");
-        const activeTpl = window.SFTW.getActiveTemplate(activePilotId);
-        const activeEff = Campaign.getEffectiveStats(activePilotId);
-        const activeSlots = Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(activePilotId) : [null, null, null, null, null, null];
-        const firstEmpty = activeSlots.findIndex(s => !s);
-        const rawSlotIdx = factoryState ? factoryState.selectedSlotIdx : null;
-        const selectedSlotIdx = (rawSlotIdx !== null && rawSlotIdx !== undefined && !Number.isNaN(Number(rawSlotIdx)) && Number(rawSlotIdx) >= 0 && Number(rawSlotIdx) < 6)
-          ? Number(rawSlotIdx)
-          : (firstEmpty >= 0 ? firstEmpty : 0);
-        const catFilter = (factoryState && factoryState.categoryFilter) || "all";
+        const sortedIds = sortListBy(roster, {
+          pilot: (id) => (window.SFTW.getActiveTemplate(id) || {}).pilotName || id,
+          slots: (id) => (Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(id) : []).filter(Boolean).length,
+          lv: (id) => (Campaign.getEffectiveStats(id) || {}).level || 1
+        });
 
-        // 左欄：駕駛員清單
-        const pilotListHtml = roster.map(id => {
+        const rows = sortedIds.map(id => {
           const t = window.SFTW.getActiveTemplate(id);
-          if (!t) return "";
           const e = Campaign.getEffectiveStats(id);
           const pSlots = Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(id) : [];
           const eqCnt = pSlots.filter(Boolean).length;
-          const twinTag = t.transformPair ? ` <span class="fskill-twin-tag">🔄共用</span>` : "";
+          const dotsHtml = Array.from({ length: 6 }, (_, i) =>
+            `<span class="srw-slot-dot ${pSlots[i] ? "filled" : ""}"></span>`
+          ).join("");
+          const twinTag = t.transformPair ? ` <span class="srw-mini-tag">🔄共用</span>` : "";
           const aceTag = e.isAce ? ` <span class="fskill-ace-tag">👑</span>` : "";
-          return `
-            <button type="button" class="factory-pilot-btn ${id === activePilotId ? "active" : ""}" data-skill-pilot="${id}">
-              <div class="factory-pilot-thumb">${window.SFTW.getPilotSvg(t.spriteId)}</div>
-              <div class="factory-pilot-meta">
-                <div class="factory-pilot-name">${t.pilotName}${aceTag}${twinTag}</div>
-                <div class="factory-pilot-sub">Lv.${e.level}｜${t.mechName}</div>
-              </div>
-              <span class="factory-pilot-count ${eqCnt >= 6 ? "full" : (eqCnt > 0 ? "some" : "")}">${eqCnt}/6</span>
-            </button>
-          `;
-        }).join("");
+          return {
+            id,
+            cells: [
+              `<div class="srw-unit-cell"><div class="srw-mini-icon pilot">${window.SFTW.getPilotSvg(t.spriteId)}</div><div class="srw-unit-texts"><div class="srw-main-name">${t.pilotName}${aceTag}${twinTag}</div><div class="srw-sub-name">${t.mechName}</div></div></div>`,
+              `<div class="srw-dots-wrap"><div class="srw-slot-dots">${dotsHtml}</div><span class="srw-count-pill ${eqCnt >= 6 ? "full" : (eqCnt > 0 ? "some" : "")}">${eqCnt}/6</span></div>`,
+              `<span class="srw-lv-val">Lv.${e.level}</span>`
+            ]
+          };
+        });
 
-        // 右欄頂部：駕駛員資訊＋固有專屬特技
-        const personalSkill = activeEff.personalSkill || (window.SFTW.getPersonalSkill ? window.SFTW.getPersonalSkill(activePilotId) : null);
-        const pairPersonal = (activeTpl && activeTpl.transformPair && window.SFTW.getPersonalSkill)
-          ? window.SFTW.getPersonalSkill(activeTpl.transformPair)
-          : null;
-        const personalHtml = personalSkill ? `
-          <div class="pilot-personal-skill-box" style="margin-bottom:0;">
-            <div class="pilot-personal-skill-title">🌟 固有專屬特技（天生 1 格）：<strong>${personalSkill.icon} ${personalSkill.name}</strong></div>
-            <div class="pilot-personal-skill-desc">${personalSkill.desc}</div>
-            ${pairPersonal ? `<div class="pilot-personal-skill-pair">🔄 搭檔形態固有特技：<strong>${pairPersonal.icon} ${pairPersonal.name}</strong>（${pairPersonal.shortDesc}）</div>` : ""}
-          </div>
-        ` : "";
-
-        // 6 格共通技能槽選擇列
-        const slotBarHtml = activeSlots.map((sid, idx) => {
-          const sk = sid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(sid) : null;
-          const isTarget = idx === selectedSlotIdx;
-          return `
-            <button type="button" class="cs-modal-slot-btn ${sk ? "filled" : "empty"} ${isTarget ? "selected" : ""}" data-pick-slot="${idx}">
-              <div class="fskill-slot-top">第 ${idx + 1} 格${isTarget ? " ★" : ""}</div>
-              <div class="fskill-slot-title">${sk ? `${sk.icon} ${sk.name}` : "＋ 空槽位"}</div>
-              <div class="fskill-slot-sub">${sk ? sk.shortDesc : "點擊指定此格"}</div>
-            </button>
-          `;
-        }).join("");
-
-        const targetCurrentSid = activeSlots[selectedSlotIdx] || null;
-        const targetCurrentSk = targetCurrentSid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(targetCurrentSid) : null;
-        const actionHintHtml = targetCurrentSk
-          ? `<div class="cs-modal-warn">⚠️ 第 ${selectedSlotIdx + 1} 格目前已裝備【${targetCurrentSk.icon} ${targetCurrentSk.name}】：點擊下方新技能將消耗共享 PP <strong>直接覆蓋取代</strong>（原技能不可拆除、不退還 PP）。</div>`
-          : `<div class="cs-modal-hint">✅ 目前指定裝備至 <strong>第 ${selectedSlotIdx + 1} 格空槽</strong>（點上方任一格位可切換欲裝備或覆蓋的格位）。</div>`;
-
-        // 技能分類篩選
-        const order = window.SFTW.CommonSkillsOrder || Object.keys(window.SFTW.CommonSkills || {});
-        const catDefs = [
-          { key: "all", label: `全部 (${order.length})` },
-          { key: "eco", label: "💰 經濟／成長" },
-          { key: "offense", label: "⚔️ 進攻／機動" },
-          { key: "defense", label: "🛡️ 防禦／反擊" },
-          { key: "spirit", label: "✨ 精神／續航" }
-        ];
-        const catFilterHtml = catDefs.map(c => `
-          <button type="button" class="fskill-cat-btn ${catFilter === c.key ? "active" : ""}" data-skill-cat="${c.key}">${c.label}</button>
-        `).join("");
-
-        // 12 項共通技能購買卡片
-        const equippedSet = new Set(activeSlots.filter(Boolean));
-        const filteredOrder = catFilter === "all"
-          ? order
-          : order.filter(sid => window.SFTW.CommonSkills[sid] && window.SFTW.CommonSkills[sid].category === catFilter);
-
-        const skillCardsHtml = filteredOrder.map(sid => {
-          const sk = window.SFTW.CommonSkills[sid];
-          if (!sk) return "";
-          const already = equippedSet.has(sid);
-          const canAfford = pp >= sk.cost;
-          const disabled = already || !canAfford;
-          const btnLabel = already
-            ? "✅ 已裝備"
-            : (!canAfford
-              ? `🧪 PP 不足 (${sk.cost} PP)`
-              : (targetCurrentSk
-                ? `⚠️ 覆蓋第 ${selectedSlotIdx + 1} 格 (${sk.cost} PP)`
-                : `🛒 習得裝備 (${sk.cost} PP)`));
-          return `
-            <div class="skill-shop-card cat-${sk.category} ${already ? "owned" : ""}">
-              <div class="skill-shop-top">
-                <span class="skill-cat-pill">${sk.categoryLabel}</span>
-                <span class="skill-cost-pill">🧪 ${sk.cost} PP</span>
-              </div>
-              <div class="skill-shop-name">${sk.icon} ${sk.name}</div>
-              <div class="skill-shop-desc">${sk.desc}</div>
-              <button type="button" class="skill-buy-btn ${targetCurrentSk && !already ? "replace" : ""}" data-buy-skill="${sid}" ${disabled ? "disabled" : ""}>${btnLabel}</button>
-            </div>
-          `;
-        }).join("");
-
-        const twinShareBanner = (activeTpl && activeTpl.transformPair)
-          ? `<div class="fskill-twin-banner">🔄 糖果屋兄妹（漢賽爾／葛蕾特）共用同一組 6 格 PP 共通技能槽，任一方習得即雙形態同步生效！</div>`
-          : "";
+        const tableHtml = this.buildSrwRosterTable({
+          columns: [
+            { label: "駕駛員", sortKey: "pilot", cls: "col-main" },
+            { label: "已裝共通技能", sortKey: "slots", cls: "col-mid" },
+            { label: "Lv", sortKey: "lv", cls: "col-lv" }
+          ],
+          rows,
+          sortKey,
+          sortDir,
+          activeId: detailOpen ? detailId : null,
+          tableClass: "srw-table-3col"
+        });
 
         container.innerHTML = `
           <div class="factory-shell">
             ${subTabsBarHtml}
-            <div class="factory-skill-layout">
-              <div class="factory-pilot-list">
-                <div class="inspect-section-title" style="margin-top:0;">選擇要研習技能的駕駛員</div>
-                ${pilotListHtml}
-              </div>
-              <div class="factory-skill-detail">
-                <div class="fskill-pilot-header">
-                  <div class="inspect-avatar pilot zoomable-thumb" data-zoom-title="${activeTpl ? activeTpl.pilotName : activePilotId}" data-zoom-src="${activeTpl ? window.SFTW.getPilotImagePath(activeTpl.spriteId) : ""}" title="點擊放大駕駛員立繪">
-                    ${activeTpl ? window.SFTW.getPilotSvg(activeTpl.spriteId) : ""}
-                    <span class="zoom-badge-corner">🔍</span>
-                  </div>
-                  <div class="fskill-pilot-header-info">
-                    <div class="fskill-pilot-header-name">
-                      ${activeTpl ? activeTpl.pilotName : activePilotId}
-                      <span class="fskill-pilot-lv">Lv.${activeEff.level}</span>
-                      ${activeEff.isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}
-                      <span class="fskill-slot-badge">已裝 ${activeSlots.filter(Boolean).length} / 6 格</span>
-                    </div>
-                    <div class="fskill-pilot-header-sub">搭乘機體：${activeTpl ? activeTpl.mechName : ""} ｜ 💀 擊破 ${activeEff.kills || 0} / ${activeEff.aceThreshold || 50} 台 ｜ 最大 SP ${activeEff.maxSp}</div>
-                    ${personalHtml}
-                  </div>
-                </div>
-                ${twinShareBanner}
-                <div class="inspect-section-title" style="margin:6px 0 6px;">📌 選擇欲裝備／覆蓋取代的共通技能槽（6 格）</div>
-                <div class="cs-modal-slots-row">${slotBarHtml}</div>
-                ${actionHintHtml}
-                <div class="fskill-shop-head">
-                  <div class="inspect-section-title" style="margin:0;">🛒 可研習共通技能清單</div>
-                  <div class="fskill-cat-bar">${catFilterHtml}</div>
-                </div>
-                <div class="skill-shop-grid">${skillCardsHtml}</div>
-              </div>
-            </div>
+            ${tableHtml}
           </div>
         `;
-
         bindSubTabClicks();
-        container.querySelectorAll("[data-skill-pilot]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            if (handlers && handlers.onSelectSkillPilot) {
-              handlers.onSelectSkillPilot(btn.dataset.skillPilot);
+        bindTableEvents(container);
+
+        if (detailOpen && sortedIds.length > 0) {
+          const activePilotId = sortedIds.includes(detailId) ? detailId : sortedIds[0];
+          const activeTpl = window.SFTW.getActiveTemplate(activePilotId);
+          const activeEff = Campaign.getEffectiveStats(activePilotId);
+          const activeSlots = Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(activePilotId) : [null, null, null, null, null, null];
+          const firstEmpty = activeSlots.findIndex(s => !s);
+          const rawSlotIdx = factoryState ? factoryState.selectedSlotIdx : null;
+          const selectedSlotIdx = (rawSlotIdx !== null && rawSlotIdx !== undefined && !Number.isNaN(Number(rawSlotIdx)) && Number(rawSlotIdx) >= 0 && Number(rawSlotIdx) < 6)
+            ? Number(rawSlotIdx)
+            : (firstEmpty >= 0 ? firstEmpty : 0);
+          const catFilter = (factoryState && factoryState.categoryFilter) || "all";
+
+          const personalSkill = activeEff.personalSkill || (window.SFTW.getPersonalSkill ? window.SFTW.getPersonalSkill(activePilotId) : null);
+          const pairPersonal = (activeTpl && activeTpl.transformPair && window.SFTW.getPersonalSkill)
+            ? window.SFTW.getPersonalSkill(activeTpl.transformPair)
+            : null;
+          const personalHtml = personalSkill ? `
+            <div class="pilot-personal-skill-box" style="margin-bottom:0;">
+              <div class="pilot-personal-skill-title">🌟 固有特技：<strong>${personalSkill.icon} ${personalSkill.name}</strong></div>
+              <div class="pilot-personal-skill-desc">${personalSkill.desc}</div>
+              ${pairPersonal ? `<div class="pilot-personal-skill-pair">🔄 搭檔形態：<strong>${pairPersonal.icon} ${pairPersonal.name}</strong>（${pairPersonal.shortDesc}）</div>` : ""}
+            </div>
+          ` : "";
+
+          const slotBarHtml = activeSlots.map((sid, idx) => {
+            const sk = sid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(sid) : null;
+            const isTarget = idx === selectedSlotIdx;
+            return `
+              <button type="button" class="cs-modal-slot-btn ${sk ? "filled" : "empty"} ${isTarget ? "selected" : ""}" data-pick-slot="${idx}">
+                <div class="fskill-slot-top">第 ${idx + 1} 格${isTarget ? " ★" : ""}</div>
+                <div class="fskill-slot-title">${sk ? `${sk.icon} ${sk.name}` : "＋ 空槽位"}</div>
+                <div class="fskill-slot-sub">${sk ? sk.shortDesc : "點選指定"}</div>
+              </button>
+            `;
+          }).join("");
+
+          const targetCurrentSid = activeSlots[selectedSlotIdx] || null;
+          const targetCurrentSk = targetCurrentSid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(targetCurrentSid) : null;
+          const actionHintHtml = targetCurrentSk
+            ? `<div class="cs-modal-warn">⚠️ 第 ${selectedSlotIdx + 1} 格已裝備【${targetCurrentSk.icon} ${targetCurrentSk.name}】：點下方新技能將直接<strong>覆蓋取代</strong>。</div>`
+            : `<div class="cs-modal-hint">✅ 目前指定裝備至 <strong>第 ${selectedSlotIdx + 1} 格空槽</strong></div>`;
+
+          const order = window.SFTW.CommonSkillsOrder || Object.keys(window.SFTW.CommonSkills || {});
+          const catDefs = [
+            { key: "all", label: `全部 (${order.length})` },
+            { key: "eco", label: "💰 經濟" },
+            { key: "offense", label: "⚔️ 進攻" },
+            { key: "defense", label: "🛡️ 防禦" },
+            { key: "spirit", label: "✨ 精神" }
+          ];
+          const catFilterHtml = catDefs.map(c => `
+            <button type="button" class="fskill-cat-btn ${catFilter === c.key ? "active" : ""}" data-skill-cat="${c.key}">${c.label}</button>
+          `).join("");
+
+          const equippedSet = new Set(activeSlots.filter(Boolean));
+          const filteredOrder = catFilter === "all"
+            ? order
+            : order.filter(sid => window.SFTW.CommonSkills[sid] && window.SFTW.CommonSkills[sid].category === catFilter);
+
+          const skillCardsHtml = filteredOrder.map(sid => {
+            const sk = window.SFTW.CommonSkills[sid];
+            if (!sk) return "";
+            const already = equippedSet.has(sid);
+            const canAfford = pp >= sk.cost;
+            const disabled = already || !canAfford;
+            const btnLabel = already
+              ? "✅ 已裝備"
+              : (!canAfford
+                ? `🧪 PP 不足 (${sk.cost} PP)`
+                : (targetCurrentSk
+                  ? `⚠️ 覆蓋第 ${selectedSlotIdx + 1} 格 (${sk.cost} PP)`
+                  : `🛒 習得裝備 (${sk.cost} PP)`));
+            return `
+              <div class="skill-shop-card cat-${sk.category} ${already ? "owned" : ""}">
+                <div class="skill-shop-top">
+                  <span class="skill-cat-pill">${sk.categoryLabel}</span>
+                  <span class="skill-cost-pill">🧪 ${sk.cost} PP</span>
+                </div>
+                <div class="skill-shop-name">${sk.icon} ${sk.name}</div>
+                <div class="skill-shop-desc">${sk.desc}</div>
+                <button type="button" class="skill-buy-btn ${targetCurrentSk && !already ? "replace" : ""}" data-buy-skill="${sid}" ${disabled ? "disabled" : ""}>${btnLabel}</button>
+              </div>
+            `;
+          }).join("");
+
+          const twinShareBanner = (activeTpl && activeTpl.transformPair)
+            ? `<div class="fskill-twin-banner">🔄 糖果屋兄妹共用同一組 6 格共通技能槽，任一方習得即雙形態同步生效！</div>`
+            : "";
+
+          const modalBodyHtml = `
+            <div class="factory-skill-detail" style="border:none;padding:0;background:transparent;">
+              <div class="fskill-pilot-header">
+                <div class="inspect-avatar pilot zoomable-thumb" data-zoom-title="${activeTpl ? activeTpl.pilotName : activePilotId}" data-zoom-src="${activeTpl ? window.SFTW.getPilotImagePath(activeTpl.spriteId) : ""}" title="點擊放大駕駛員立繪">
+                  ${activeTpl ? window.SFTW.getPilotSvg(activeTpl.spriteId) : ""}
+                  <span class="zoom-badge-corner">🔍</span>
+                </div>
+                <div class="fskill-pilot-header-info">
+                  <div class="fskill-pilot-header-name">
+                    ${activeTpl ? activeTpl.pilotName : activePilotId}
+                    <span class="fskill-pilot-lv">Lv.${activeEff.level}</span>
+                    ${activeEff.isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}
+                    <span class="fskill-slot-badge">已裝 ${activeSlots.filter(Boolean).length} / 6</span>
+                  </div>
+                  <div class="fskill-pilot-header-sub">搭乘：${activeTpl ? activeTpl.mechName : ""} ｜ 💀 擊破 ${activeEff.kills || 0} 台</div>
+                  ${personalHtml}
+                </div>
+              </div>
+              ${twinShareBanner}
+              <div class="inspect-section-title" style="margin:6px 0 6px;">📌 選擇欲裝備／覆蓋的共通技能槽（6 格）</div>
+              <div class="cs-modal-slots-row">${slotBarHtml}</div>
+              ${actionHintHtml}
+              <div class="fskill-shop-head">
+                <div class="inspect-section-title" style="margin:0;">🛒 可研習共通技能</div>
+                <div class="fskill-cat-bar">${catFilterHtml}</div>
+              </div>
+              <div class="skill-shop-grid">${skillCardsHtml}</div>
+            </div>
+          `;
+
+          this.openIntermissionDetailModal({
+            title: `⭐ 技能研習 — ${activeTpl ? activeTpl.pilotName : activePilotId}`,
+            resourceHtml: `🧪 <strong>${pp.toLocaleString()} PP</strong>`,
+            bodyHtml: modalBodyHtml,
+            itemIds: sortedIds,
+            activeId: activePilotId,
+            prevLabel: "◀ 上一位",
+            nextLabel: "下一位 ▶",
+            onSwitch: (nid) => handlers && handlers.onSwitchDetail && handlers.onSwitchDetail(nid),
+            onClose: () => handlers && handlers.onCloseDetail && handlers.onCloseDetail(),
+            bindBody: (bodyEl) => {
+              bodyEl.querySelectorAll("[data-pick-slot]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                  if (handlers && handlers.onSelectSkillSlot) {
+                    handlers.onSelectSkillSlot(Number(btn.dataset.pickSlot));
+                  }
+                });
+              });
+              bodyEl.querySelectorAll("[data-skill-cat]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                  if (handlers && handlers.onSelectSkillCategory) {
+                    handlers.onSelectSkillCategory(btn.dataset.skillCat);
+                  }
+                });
+              });
+              bodyEl.querySelectorAll("[data-buy-skill]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                  if (btn.disabled) return;
+                  if (handlers && handlers.onBuyCommonSkill) {
+                    handlers.onBuyCommonSkill(activePilotId, btn.dataset.buySkill, selectedSlotIdx);
+                  }
+                });
+              });
+              bodyEl.querySelectorAll(".zoomable-thumb").forEach(el => {
+                el.addEventListener("click", () => {
+                  window.SFTW.AudioAdapter.playClick();
+                  this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+                });
+              });
             }
           });
-        });
-        container.querySelectorAll("[data-pick-slot]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            if (handlers && handlers.onSelectSkillSlot) {
-              handlers.onSelectSkillSlot(Number(btn.dataset.pickSlot));
-            }
-          });
-        });
-        container.querySelectorAll("[data-skill-cat]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            if (handlers && handlers.onSelectSkillCategory) {
-              handlers.onSelectSkillCategory(btn.dataset.skillCat);
-            }
-          });
-        });
-        container.querySelectorAll("[data-buy-skill]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            if (btn.disabled) return;
-            if (handlers && handlers.onBuyCommonSkill) {
-              handlers.onBuyCommonSkill(activePilotId, btn.dataset.buySkill, selectedSlotIdx);
-            }
-          });
-        });
-        container.querySelectorAll(".zoomable-thumb").forEach(el => {
-          el.addEventListener("click", () => {
-            window.SFTW.AudioAdapter.playClick();
-            this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
-          });
-        });
+        } else {
+          this.closeIntermissionDetailModal();
+        }
         return;
       }
 
-      // 子分頁 1：🏭 系統 GRADE 提升（GRADE 1～4，第 1 輪每階 1/3 → 第 2 輪 2/3 → 第 3 輪 3/3 共 12/12 完全體！）
+      // 子分頁 1：🏭 系統 GRADE 提升（不開詳情彈窗）
+      this.closeIntermissionDetailModal();
       const grades = window.SFTW.FactoryGrades || [];
       const roundNum = (Campaign.data && Campaign.data.playthroughCount) || 1;
       const maxPerGrade = Campaign.getMaxFactoryChoicesPerGrade ? Campaign.getMaxFactoryChoicesPerGrade() : Math.min(3, roundNum);
@@ -3113,24 +3600,70 @@ window.SFTW.Renderer = {
       return;
     }
 
-    // 分頁 1：機體一覽（使用 getActiveTemplate 支援換乘二號機顯示＋負傷大破／分兵出勤狀態提示）
+    // 分頁 1：🤖 機體一覽（經典清單列 ＋ 點擊彈出完整機體詳細資料）
     if (activeTab === "mechs") {
-      const cardsHtml = roster.map(id => {
+      const curMaxLv = Campaign.getMaxUpgradeLevel ? Campaign.getMaxUpgradeLevel() : (UpCfg.maxLevel || 10);
+      const curMaxSlots = Campaign.getMaxTotalUpgradeSlots ? Campaign.getMaxTotalUpgradeSlots() : (curMaxLv * 5);
+
+      const sortedIds = sortListBy(roster, {
+        mech: (id) => (window.SFTW.getActiveTemplate(id) || {}).mechName || id,
+        upgrade: (id) => Campaign.getTotalUpgradeCount ? Campaign.getTotalUpgradeCount(id) : 0,
+        pilot: (id) => (window.SFTW.getActiveTemplate(id) || {}).pilotName || id,
+        hp: (id) => (Campaign.getEffectiveStats(id) || {}).maxHp || 0
+      });
+
+      const rows = sortedIds.map(id => {
         const tpl = window.SFTW.getActiveTemplate(id);
         const eff = Campaign.getEffectiveStats(id);
+        const totalUp = Campaign.getTotalUpgradeCount ? Campaign.getTotalUpgradeCount(id) : 0;
+        const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(id, targetStage.id) : { away: false, otherRoute: null };
+        const statusTag = awayInfo.away
+          ? ` <span class="srw-mini-tag away">🛫${awayInfo.otherRoute}線</span>`
+          : (id === "redhood" && Campaign.isRedhoodInjured()
+              ? ` <span class="srw-mini-tag warn">✈️指揮艇</span>`
+              : (eff.isMasterSmith ? ` <span class="srw-mini-tag gold">🔥神匠</span>` : (eff.fullBonusId ? ` <span class="srw-mini-tag gold">★全改</span>` : "")));
+        return {
+          id,
+          rowCls: awayInfo.away ? "away-route" : "",
+          cells: [
+            `<div class="srw-unit-cell"><div class="srw-mini-icon">${window.SFTW.getSpriteSvg(tpl.spriteId)}</div><div class="srw-unit-texts"><div class="srw-main-name">${tpl.mechName}${statusTag}</div><div class="srw-sub-name">${tpl.pilotName}（Lv.${eff.level}）</div></div></div>`,
+            `<span class="srw-count-pill ${totalUp >= curMaxSlots ? "full" : (totalUp > 0 ? "some" : "")}">${totalUp}/${curMaxSlots}</span>`,
+            `<span class="srw-hp-val">${eff.maxHp.toLocaleString()}</span>`
+          ]
+        };
+      });
+
+      const tableHtml = this.buildSrwRosterTable({
+        columns: [
+          { label: "機體", sortKey: "mech", cls: "col-main" },
+          { label: "改造", sortKey: "upgrade", cls: "col-num" },
+          { label: "HP", sortKey: "hp", cls: "col-num" }
+        ],
+        rows,
+        sortKey,
+        sortDir,
+        activeId: detailOpen ? detailId : null,
+        tableClass: "srw-table-3col"
+      });
+
+      container.innerHTML = tableHtml;
+      bindTableEvents(container);
+
+      if (detailOpen && sortedIds.length > 0) {
+        const curId = sortedIds.includes(detailId) ? detailId : sortedIds[0];
+        const tpl = window.SFTW.getActiveTemplate(curId);
+        const eff = Campaign.getEffectiveStats(curId);
         const up = eff.upgrades;
         const wBonus = eff.weaponBonus || 0;
-        const isInjuredRed = id === "redhood" && Campaign.isRedhoodInjured();
-        const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(id, targetStage.id) : { away: false, label: "" };
-        const awayBadge = awayInfo.away
-          ? `<div class="away-route-badge">${awayInfo.label}</div>`
-          : "";
+        const isInjuredRed = curId === "redhood" && Campaign.isRedhoodInjured();
+        const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(curId, targetStage.id) : { away: false, label: "" };
+        const awayBadge = awayInfo.away ? `<div class="away-route-badge">${awayInfo.label}</div>` : "";
         const statusBadge = awayBadge + (isInjuredRed
           ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#38bdf8;">✈️ 暫時改搭緊急指揮艇 RED-CMD</div>`
-          : (id === "redhood" && Campaign.isRedhoodMk2()
+          : (curId === "redhood" && Campaign.isRedhoodMk2()
               ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#4ade80;">🔥 後繼機 RED-02 換乘完成</div>`
               : (tpl.transformPair
-                  ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#f59e0b;">🔄 雙核變形機（戰場可切換形態・兄妹改造 100% 同步・出擊由哥哥代表）</div>`
+                  ? `<div style="margin-top:4px;font-size:11px;font-weight:900;color:#f59e0b;">🔄 雙核變形機（戰場可切換形態・兄妹改造 100% 同步）</div>`
                   : "")));
         const fullBonusObj = eff.fullBonusId ? window.SFTW.getFullBonusInfo(eff.fullBonusId) : null;
         const fullBonusBadge = (fullBonusObj
@@ -3160,10 +3693,9 @@ window.SFTW.Renderer = {
           `;
         }).join("");
 
-        const maxLv = Campaign.getMaxUpgradeLevel ? Campaign.getMaxUpgradeLevel() : (UpCfg.maxLevel || 10);
         const roleTag = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(tpl.roleType) : "";
-        return `
-          <div class="roster-card mech-card ${awayInfo.away ? "away-route" : ""}" style="${isInjuredRed ? "border-color:#e11d48;opacity:0.86;" : ""}">
+        const modalBodyHtml = `
+          <div class="roster-card mech-card" style="border:none;padding:0;background:transparent;">
             <div class="roster-card-head mech-card-head">
               <div class="roster-thumb zoomable-thumb" data-zoom-title="${tpl.mechName}" data-zoom-src="${window.SFTW.getMechImagePath(tpl.spriteId)}" title="點擊放大機體立繪">
                 ${window.SFTW.getSpriteSvg(tpl.spriteId)}
@@ -3176,11 +3708,11 @@ window.SFTW.Renderer = {
                 ${statusBadge}
                 ${fullBonusBadge}
                 <div class="inspect-upgrade-tags">
-                  <span class="upgrade-mini-tag">HP ${up.hp}/${maxLv}</span>
-                  <span class="upgrade-mini-tag">裝甲 ${up.armor}/${maxLv}</span>
-                  <span class="upgrade-mini-tag">命中 ${up.accuracy}/${maxLv}</span>
-                  <span class="upgrade-mini-tag">運動性 ${up.mobility}/${maxLv}</span>
-                  <span class="upgrade-mini-tag" style="border-color:#fb7185;color:#fecdd3;">武器 ${up.weapon || 0}/${maxLv}</span>
+                  <span class="upgrade-mini-tag">HP ${up.hp}/${curMaxLv}</span>
+                  <span class="upgrade-mini-tag">裝甲 ${up.armor}/${curMaxLv}</span>
+                  <span class="upgrade-mini-tag">命中 ${up.accuracy}/${curMaxLv}</span>
+                  <span class="upgrade-mini-tag">運動性 ${up.mobility}/${curMaxLv}</span>
+                  <span class="upgrade-mini-tag" style="border-color:#fb7185;color:#fecdd3;">武器 ${up.weapon || 0}/${curMaxLv}</span>
                 </div>
               </div>
             </div>
@@ -3193,24 +3725,38 @@ window.SFTW.Renderer = {
               <div class="stat-box"><div class="stat-box-label">修理費</div><div class="stat-box-val" style="font-size:13px;color:#fda4af;">${tpl.repairCost.toLocaleString()} G</div></div>
             </div>
             <div class="mech-weapons-section">
-              <div class="inspect-section-title" style="margin:2px 0 6px;">搭載武裝（🗡️近戰 / 🔫遠程・依威力由低至高）</div>
+              <div class="inspect-section-title" style="margin:2px 0 6px;">搭載武裝（🗡️近戰 / 🔫遠程）</div>
               <div class="mech-weapons-list">${weaponsHtml}</div>
             </div>
           </div>
         `;
-      }).join("");
 
-      container.innerHTML = `<div class="roster-grid mechs-grid">${cardsHtml}</div>`;
-      container.querySelectorAll(".zoomable-thumb").forEach(el => {
-        el.addEventListener("click", () => {
-          window.SFTW.AudioAdapter.playClick();
-          this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+        this.openIntermissionDetailModal({
+          title: `🤖 ${tpl.mechName}`,
+          resourceHtml: `改造 <strong>${Campaign.getTotalUpgradeCount ? Campaign.getTotalUpgradeCount(curId) : 0}/${curMaxSlots}</strong>`,
+          bodyHtml: modalBodyHtml,
+          itemIds: sortedIds,
+          activeId: curId,
+          prevLabel: "◀ 上一台",
+          nextLabel: "下一台 ▶",
+          onSwitch: (nid) => handlers && handlers.onSwitchDetail && handlers.onSwitchDetail(nid),
+          onClose: () => handlers && handlers.onCloseDetail && handlers.onCloseDetail(),
+          bindBody: (bodyEl) => {
+            bodyEl.querySelectorAll(".zoomable-thumb").forEach(el => {
+              el.addEventListener("click", () => {
+                window.SFTW.AudioAdapter.playClick();
+                this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+              });
+            });
+          }
         });
-      });
+      } else {
+        this.closeIntermissionDetailModal();
+      }
       return;
     }
 
-    // 分頁 2：駕駛員一覽（六維屬性＋擊破數與 50 擊破 ACE 能力＋6格精神力預留欄位＋測試擊破數調整工具）
+    // 分頁 2：🧑‍✈️ 駕駛員一覽（經典清單列 ＋ 點擊彈出駕駛員完整詳情）
     if (activeTab === "pilots") {
       const expPerLv = window.SFTW.EXP_PER_LEVEL || 500;
       const maxPilotLv = window.SFTW.MAX_PILOT_LEVEL || 30;
@@ -3219,34 +3765,89 @@ window.SFTW.Renderer = {
       const aceTestToolbarHtml = showKillTools
         ? `
           <div class="ace-test-toolbar">
-            <div class="ace-test-toolbar-label">🧪 擊破數與 ACE 王牌驗收工具（測試用）</div>
+            <div class="ace-test-toolbar-label">🧪 擊破數與 ACE 驗收（測試）</div>
             <div class="ace-test-toolbar-btns">
-              <button type="button" class="ace-test-btn gold" id="btn-test-all-ace">👑 全員設為 ${aceReq} 殺（ACE）</button>
-              <button type="button" class="ace-test-btn" id="btn-test-all-zero">🔄 全員擊破數歸零</button>
+              <button type="button" class="ace-test-btn gold" id="btn-test-all-ace">👑 全員 ${aceReq} 殺</button>
+              <button type="button" class="ace-test-btn" id="btn-test-all-zero">🔄 全部歸零</button>
             </div>
           </div>
         `
         : "";
-      const cardsHtml = roster.map(id => {
+
+      const sortedIds = sortListBy(roster, {
+        pilot: (id) => (window.SFTW.getActiveTemplate(id) || {}).pilotName || id,
+        lv: (id) => (Campaign.getEffectiveStats(id) || {}).level || 1,
+        kills: (id) => (Campaign.getEffectiveStats(id) || {}).kills || 0,
+        skills: (id) => (Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(id) : []).filter(Boolean).length
+      });
+
+      const rows = sortedIds.map(id => {
         const tpl = window.SFTW.getActiveTemplate(id);
         const eff = Campaign.getEffectiveStats(id);
+        const kills = eff.kills || 0;
+        const pSlots = Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(id) : [];
+        const eqCnt = pSlots.filter(Boolean).length;
+        const aceTag = eff.isAce ? ` <span class="fskill-ace-tag">👑</span>` : "";
+        const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(id, targetStage.id) : { away: false, otherRoute: null };
+        const awayTag = awayInfo.away ? ` <span class="srw-mini-tag away">🛫${awayInfo.otherRoute}線</span>` : "";
+        return {
+          id,
+          rowCls: awayInfo.away ? "away-route" : "",
+          cells: [
+            `<div class="srw-unit-cell"><div class="srw-mini-icon pilot">${window.SFTW.getPilotSvg(tpl.spriteId)}</div><div class="srw-unit-texts"><div class="srw-main-name">${tpl.pilotName}${aceTag}${awayTag}</div><div class="srw-sub-name">${tpl.mechName}</div></div></div>`,
+            `<span class="srw-lv-val">Lv.${eff.level}</span>`,
+            `<span class="srw-stat-val">${kills}</span>`,
+            `<span class="srw-count-pill ${eqCnt >= 6 ? "full" : (eqCnt > 0 ? "some" : "")}">${eqCnt}/6</span>`
+          ]
+        };
+      });
+
+      const tableHtml = this.buildSrwRosterTable({
+        columns: [
+          { label: "駕駛員", sortKey: "pilot", cls: "col-main" },
+          { label: "Lv", sortKey: "lv", cls: "col-lv" },
+          { label: "擊破", sortKey: "kills", cls: "col-num" },
+          { label: "技能", sortKey: "skills", cls: "col-num" }
+        ],
+        rows,
+        sortKey,
+        sortDir,
+        activeId: detailOpen ? detailId : null,
+        tableClass: "srw-table-4col"
+      });
+
+      container.innerHTML = `${aceTestToolbarHtml}${tableHtml}`;
+      bindTableEvents(container);
+
+      const btnAllAce = container.querySelector("#btn-test-all-ace");
+      if (btnAllAce && handlers && handlers.onSetAllPilotKills) {
+        btnAllAce.addEventListener("click", () => handlers.onSetAllPilotKills(aceReq));
+      }
+      const btnAllZero = container.querySelector("#btn-test-all-zero");
+      if (btnAllZero && handlers && handlers.onSetAllPilotKills) {
+        btnAllZero.addEventListener("click", () => handlers.onSetAllPilotKills(0));
+      }
+
+      if (detailOpen && sortedIds.length > 0) {
+        const curId = sortedIds.includes(detailId) ? detailId : sortedIds[0];
+        const tpl = window.SFTW.getActiveTemplate(curId);
+        const eff = Campaign.getEffectiveStats(curId);
         const isMaxLv = eff.level >= maxPilotLv;
         const expPct = isMaxLv ? 100 : Math.min(100, Math.round((eff.exp / expPerLv) * 100));
         const kills = eff.kills || 0;
         const pilotAceReq = eff.aceThreshold || aceReq;
         const isAce = !!eff.isAce;
-        const aceInfo = eff.aceBonus || Campaign.getPilotAceBonus(id);
+        const aceInfo = eff.aceBonus || Campaign.getPilotAceBonus(curId);
         const killPct = Math.min(100, Math.round((kills / pilotAceReq) * 100));
-        const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(id, targetStage.id) : { away: false, label: "" };
-        const injuredTag = (id === "redhood" && Campaign.isRedhoodInjured())
+        const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(curId, targetStage.id) : { away: false, label: "" };
+        const injuredTag = (curId === "redhood" && Campaign.isRedhoodInjured())
           ? `<span style="font-size:11px;color:#fb7185;font-weight:800;margin-left:6px;">🩹 負傷休養中</span>`
           : (awayInfo.away ? `<span class="away-route-pill">🛫 ${awayInfo.otherRoute}線出勤中</span>` : "");
         const twinShareNote = tpl.transformPair
           ? `<div style="font-size:11px;color:#38bdf8;margin-top:3px;">🔄 糖果屋兄妹共用擊破數與 6 格共通技能槽：合計達 ${pilotAceReq} 殺即雙人同時覺醒 ACE！</div>`
           : "";
 
-        // 🌟 固有專屬特殊技能（天生 1 格；兄妹雙核額外附註搭檔固有特技）
-        const personalSkill = eff.personalSkill || (window.SFTW.getPersonalSkill ? window.SFTW.getPersonalSkill(id) : null);
+        const personalSkill = eff.personalSkill || (window.SFTW.getPersonalSkill ? window.SFTW.getPersonalSkill(curId) : null);
         const pairPersonal = (tpl.transformPair && window.SFTW.getPersonalSkill) ? window.SFTW.getPersonalSkill(tpl.transformPair) : null;
         const personalHtml = personalSkill ? `
           <div class="pilot-personal-skill-box">
@@ -3256,14 +3857,13 @@ window.SFTW.Renderer = {
           </div>
         ` : "";
 
-        // ⭐ 6 格 PP 共通技能槽（不可拆除・可覆蓋取代・跨周目重置）
-        const commonSlots = Array.isArray(eff.commonSkillSlots) ? eff.commonSkillSlots : (Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(id) : [null, null, null, null, null, null]);
+        const commonSlots = Array.isArray(eff.commonSkillSlots) ? eff.commonSkillSlots : (Campaign.getPilotCommonSkillSlots ? Campaign.getPilotCommonSkillSlots(curId) : [null, null, null, null, null, null]);
         const equippedCommonCount = commonSlots.filter(Boolean).length;
         const commonSlotsHtml = commonSlots.map((sid, idx) => {
           const sk = sid && window.SFTW.getCommonSkill ? window.SFTW.getCommonSkill(sid) : null;
           if (sk) {
             return `
-              <button type="button" class="common-skill-slot filled" data-skill-uid="${id}" data-skill-slot="${idx}" title="${sk.desc}（點擊可花費 PP 以新技能覆蓋取代）">
+              <button type="button" class="common-skill-slot filled" data-skill-uid="${curId}" data-skill-slot="${idx}" title="${sk.desc}">
                 <span class="cs-slot-num">#${idx + 1}</span>
                 <span class="cs-slot-name">${sk.icon} ${sk.name}</span>
                 <span class="cs-slot-sub">${sk.shortDesc}</span>
@@ -3271,7 +3871,7 @@ window.SFTW.Renderer = {
             `;
           }
           return `
-            <button type="button" class="common-skill-slot empty" data-skill-uid="${id}" data-skill-slot="${idx}" title="點擊開啟 PP 共通技能研習">
+            <button type="button" class="common-skill-slot empty" data-skill-uid="${curId}" data-skill-slot="${idx}" title="點擊開啟 PP 共通技能研習">
               <span class="cs-slot-num">#${idx + 1}</span>
               <span class="cs-slot-name">＋ 空技能槽</span>
               <span class="cs-slot-sub">點擊消耗 PP 習得</span>
@@ -3279,8 +3879,8 @@ window.SFTW.Renderer = {
           `;
         }).join("");
 
-        return `
-          <div class="roster-card pilot-card ${awayInfo.away ? "away-route" : ""}">
+        const modalBodyHtml = `
+          <div class="roster-card pilot-card" style="border:none;padding:0;background:transparent;">
             <div class="roster-card-head pilot-card-head">
               <div class="roster-thumb pilot zoomable-thumb" data-zoom-title="${tpl.pilotName}" data-zoom-src="${window.SFTW.getPilotImagePath(tpl.spriteId)}" title="點擊放大駕駛員立繪">
                 ${window.SFTW.getPilotSvg(tpl.spriteId)}
@@ -3288,21 +3888,21 @@ window.SFTW.Renderer = {
               </div>
               <div class="pilot-head-info">
                 <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.pilotName} <span style="font-size:14px;color:#38bdf8;">Lv.${eff.level}${isMaxLv ? " MAX" : ""}</span> ${isAce ? `<span class="ace-pill">👑 ACE</span>` : ""}${injuredTag}</div>
-                <div style="font-size:12px;color:#93c5fd;">搭乘機體：${tpl.mechName}｜最大 SP ${eff.maxSp}｜💀 擊破 ${kills} 台</div>
+                <div style="font-size:12px;color:#93c5fd;">搭乘：${tpl.mechName}｜最大 SP ${eff.maxSp}｜💀 擊破 ${kills} 台</div>
                 <div class="pilot-bio-text">${tpl.pilotBio}</div>
               </div>
             </div>
             <div class="exp-box pilot-exp-box">
               <div class="exp-head">
                 <span class="exp-lv">⭐ 經驗值</span>
-                <span class="exp-nums">${isMaxLv ? "MAX（已達最高等級 Lv.30）" : `EXP ${eff.exp} / ${expPerLv}（升級剩餘 ${expPerLv - eff.exp}）`}</span>
+                <span class="exp-nums">${isMaxLv ? "MAX（Lv.30）" : `EXP ${eff.exp} / ${expPerLv}`}</span>
               </div>
               <div class="exp-track"><div class="exp-fill" style="width:${expPct}%"></div></div>
             </div>
             <div class="ace-kill-box pilot-ace-box ${isAce ? "ace-active" : ""}">
               <div class="ace-kill-head">
-                <span>💀 擊破數統計：<strong>${kills} / ${pilotAceReq}</strong>${pilotAceReq < aceReq ? ` <span style="color:#4ade80;">(👑王牌速成)</span>` : ""}</span>
-                <span>${isAce ? "👑 王牌能力已覺醒！" : `還差 ${Math.max(0, pilotAceReq - kills)} 台解鎖王牌`}</span>
+                <span>💀 擊破數：<strong>${kills} / ${pilotAceReq}</strong></span>
+                <span>${isAce ? "👑 王牌能力已覺醒！" : `還差 ${Math.max(0, pilotAceReq - kills)} 台`}</span>
               </div>
               <div class="ace-kill-track"><div class="ace-kill-fill" style="width:${killPct}%"></div></div>
               <div class="ace-ability-row"><strong>${isAce ? "✨ ACE 能力：" : `🔒 ${pilotAceReq} 擊破能力：`}</strong>${aceInfo.name}（${aceInfo.desc}）</div>
@@ -3310,102 +3910,102 @@ window.SFTW.Renderer = {
               ${showKillTools ? `
               <div class="pilot-kill-test-row">
                 <span class="pilot-kill-test-tag">🧪 調整擊破：</span>
-                <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="${Math.max(0, kills - 10)}">-10</button>
-                <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="${Math.min(999, kills + 10)}">+10</button>
-                <button type="button" class="ace-test-btn mini gold" data-kill-uid="${id}" data-kill-val="${pilotAceReq}">👑 設為${pilotAceReq}</button>
-                <button type="button" class="ace-test-btn mini" data-kill-uid="${id}" data-kill-val="0">歸零</button>
-                <input type="number" class="pilot-kill-input" min="0" max="999" value="${kills}" data-kill-input="${id}" />
-                <button type="button" class="ace-test-btn mini" data-kill-apply="${id}">套用</button>
+                <button type="button" class="ace-test-btn mini" data-kill-uid="${curId}" data-kill-val="${Math.max(0, kills - 10)}">-10</button>
+                <button type="button" class="ace-test-btn mini" data-kill-uid="${curId}" data-kill-val="${Math.min(999, kills + 10)}">+10</button>
+                <button type="button" class="ace-test-btn mini gold" data-kill-uid="${curId}" data-kill-val="${pilotAceReq}">👑 ${pilotAceReq}</button>
+                <button type="button" class="ace-test-btn mini" data-kill-uid="${curId}" data-kill-val="0">歸零</button>
+                <input type="number" class="pilot-kill-input" min="0" max="999" value="${kills}" data-kill-input="${curId}" />
+                <button type="button" class="ace-test-btn mini" data-kill-apply="${curId}">套用</button>
               </div>` : ""}
             </div>
             <div class="pilot-skills-section">
               <div class="pilot-skills-head">
-                <div class="inspect-section-title" style="margin:0;">⭐ 特殊技能欄位（固有 1 格 ＋ PP 共通 ${equippedCommonCount}/6 格）</div>
-                <button type="button" class="btn-open-skill-shop" data-skill-uid="${id}" title="前往外婆工廠【PP 技能研習】分頁為此駕駛員購買或覆蓋共通技能">🏭 前往工廠研習技能</button>
+                <div class="inspect-section-title" style="margin:0;">⭐ 特殊技能（固有 1 ＋ 共通 ${equippedCommonCount}/6）</div>
+                <button type="button" class="btn-open-skill-shop" data-skill-uid="${curId}">⭐ 前往研習</button>
               </div>
               ${personalHtml}
               <div class="pilot-common-skills-grid">${commonSlotsHtml}</div>
-              <div class="pilot-common-skills-note">※ 共通技能裝上後不可拆除；點擊任一技能格或上方按鈕可直達【🏭 外婆工廠 → PP 技能研習】進行習得或覆蓋取代（跨周目重置）。</div>
             </div>
             <div class="pilot-stats-section">
               <div class="pilot-skills-head" style="margin-bottom:6px;">
-                <div class="inspect-section-title" style="margin:0;">駕駛員六維屬性（上限 400）</div>
-                <button type="button" class="btn-open-skill-shop btn-open-train-shop" data-train-uid="${id}" title="前往外婆工廠【駕駛員能力養成】分頁消耗 PP 提升六維">💪 前往工廠養成六維</button>
+                <div class="inspect-section-title" style="margin:0;">駕駛員六維屬性</div>
+                <button type="button" class="btn-open-skill-shop btn-open-train-shop" data-train-uid="${curId}">💪 前往養成</button>
               </div>
               ${this.buildPilotSixStatsHtml(eff.pilotStats)}
             </div>
             <div class="pilot-spirits-section">
-              <div class="inspect-section-title" style="margin:0 0 6px;">精神力（6 格預留欄位）</div>
-              ${this.buildSpiritSlotsHtml(tpl.spirits, false, id, eff.level)}
+              <div class="inspect-section-title" style="margin:0 0 6px;">精神力（6 格）</div>
+              ${this.buildSpiritSlotsHtml(tpl.spirits, false, curId, eff.level)}
             </div>
           </div>
         `;
-      }).join("");
 
-      container.innerHTML = `${aceTestToolbarHtml}<div class="roster-grid pilots-grid">${cardsHtml}</div>`;
-      container.querySelectorAll(".zoomable-thumb").forEach(el => {
-        el.addEventListener("click", () => {
-          window.SFTW.AudioAdapter.playClick();
-          this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+        this.openIntermissionDetailModal({
+          title: `🧑‍✈️ ${tpl.pilotName}`,
+          resourceHtml: `Lv.<strong>${eff.level}</strong> ｜ 💀 <strong>${kills}</strong>`,
+          bodyHtml: modalBodyHtml,
+          itemIds: sortedIds,
+          activeId: curId,
+          prevLabel: "◀ 上一位",
+          nextLabel: "下一位 ▶",
+          onSwitch: (nid) => handlers && handlers.onSwitchDetail && handlers.onSwitchDetail(nid),
+          onClose: () => handlers && handlers.onCloseDetail && handlers.onCloseDetail(),
+          bindBody: (bodyEl) => {
+            bodyEl.querySelectorAll(".zoomable-thumb").forEach(el => {
+              el.addEventListener("click", () => {
+                window.SFTW.AudioAdapter.playClick();
+                this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+              });
+            });
+            bodyEl.querySelectorAll("[data-kill-uid]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                if (handlers && handlers.onSetPilotKills) {
+                  handlers.onSetPilotKills(btn.dataset.killUid, Number(btn.dataset.killVal));
+                }
+              });
+            });
+            bodyEl.querySelectorAll("[data-kill-apply]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                const uid = btn.dataset.killApply;
+                const inp = bodyEl.querySelector(`[data-kill-input="${uid}"]`);
+                if (inp && handlers && handlers.onSetPilotKills) {
+                  handlers.onSetPilotKills(uid, Number(inp.value));
+                }
+              });
+            });
+            bodyEl.querySelectorAll("[data-skill-uid]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                if (handlers && handlers.onOpenCommonSkillShop) {
+                  const slotRaw = btn.dataset.skillSlot;
+                  const slotIdx = (slotRaw !== undefined && slotRaw !== "") ? Number(slotRaw) : null;
+                  handlers.onOpenCommonSkillShop(btn.dataset.skillUid, slotIdx);
+                }
+              });
+            });
+            bodyEl.querySelectorAll("[data-train-uid]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                if (handlers && handlers.onOpenPilotTraining) {
+                  handlers.onOpenPilotTraining(btn.dataset.trainUid);
+                }
+              });
+            });
+          }
         });
-      });
-      const btnAllAce = container.querySelector("#btn-test-all-ace");
-      if (btnAllAce && handlers && handlers.onSetAllPilotKills) {
-        btnAllAce.addEventListener("click", () => handlers.onSetAllPilotKills(aceReq));
+      } else {
+        this.closeIntermissionDetailModal();
       }
-      const btnAllZero = container.querySelector("#btn-test-all-zero");
-      if (btnAllZero && handlers && handlers.onSetAllPilotKills) {
-        btnAllZero.addEventListener("click", () => handlers.onSetAllPilotKills(0));
-      }
-      container.querySelectorAll("[data-kill-uid]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (handlers && handlers.onSetPilotKills) {
-            handlers.onSetPilotKills(btn.dataset.killUid, Number(btn.dataset.killVal));
-          }
-        });
-      });
-      container.querySelectorAll("[data-kill-apply]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const uid = btn.dataset.killApply;
-          const inp = container.querySelector(`[data-kill-input="${uid}"]`);
-          if (inp && handlers && handlers.onSetPilotKills) {
-            handlers.onSetPilotKills(uid, Number(inp.value));
-          }
-        });
-      });
-      container.querySelectorAll("[data-skill-uid]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (handlers && handlers.onOpenCommonSkillShop) {
-            const slotRaw = btn.dataset.skillSlot;
-            const slotIdx = (slotRaw !== undefined && slotRaw !== "") ? Number(slotRaw) : null;
-            handlers.onOpenCommonSkillShop(btn.dataset.skillUid, slotIdx);
-          }
-        });
-      });
-      container.querySelectorAll("[data-train-uid]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (handlers && handlers.onOpenPilotTraining) {
-            handlers.onOpenPilotTraining(btn.dataset.trainUid);
-          }
-        });
-      });
       return;
     }
 
     // 分頁 4：📖 敵我圖鑑（與設定視窗共用圖鑑渲染函式）
     if (activeTab === "codex") {
+      this.closeIntermissionDetailModal();
       this.renderCodexInto(container, codexSubTab, (nextSub) => handlers.onSelectCodexSubTab(nextSub));
       return;
     }
 
-    // 分頁 3：機體改造＋武器改造（一周目 10 改／50 格，二周目以上開放 15 改／75 格神匠 BONUS 全武裝 +500！）
+    // 分頁 3：🔧 機體改造＋武器改造（經典清單列 ＋ 點擊彈出該機專屬改造視窗）
     const awaySet = Campaign.getAwayRouteUnits ? Campaign.getAwayRouteUnits(targetStage.id) : new Set();
-    const activeRoster = roster.filter(id => !awaySet.has(id));
-    const activeId = activeRoster.includes(selectedMechId) ? selectedMechId : (activeRoster[0] || roster[0]);
-    const tpl = window.SFTW.getActiveTemplate(activeId);
-    const eff = Campaign.getEffectiveStats(activeId);
-    const up = eff.upgrades;
-
     const curMaxLv = Campaign.getMaxUpgradeLevel ? Campaign.getMaxUpgradeLevel() : (UpCfg.maxLevel || 10);
     const curMaxSlots = Campaign.getMaxTotalUpgradeSlots ? Campaign.getMaxTotalUpgradeSlots() : (curMaxLv * 5);
     const full50Req = UpCfg.totalMaxSlots || 50;
@@ -3413,172 +4013,217 @@ window.SFTW.Renderer = {
     const isNgPlusCap = curMaxLv > 10;
     const masterSmithBonusAmt = (UpCfg && UpCfg.masterSmithWeaponBonus) || 500;
 
-    const unitListHtml = roster.map(id => {
+    const sortedIds = sortListBy(roster, {
+      mech: (id) => (window.SFTW.getActiveTemplate(id) || {}).mechName || id,
+      progress: (id) => Campaign.getTotalUpgradeCount ? Campaign.getTotalUpgradeCount(id) : 0,
+      bonus: (id) => {
+        const b = Campaign.getFullUpgradeBonus ? Campaign.getFullUpgradeBonus(id) : null;
+        if (b) return 2;
+        return (Campaign.isFullUpgraded && Campaign.isFullUpgraded(id)) ? 1 : 0;
+      }
+    });
+    const selectableIds = sortedIds.filter(id => !awaySet.has(id));
+
+    const rows = sortedIds.map(id => {
       const t = window.SFTW.getActiveTemplate(id);
-      const uUp = Campaign.getUnitUpgrades(id);
-      const totalLv = uUp.hp + uUp.armor + uUp.accuracy + uUp.mobility + (uUp.weapon || 0);
-      const inj = (id === "redhood" && Campaign.isRedhoodInjured()) ? "（指揮艇狀態）" : "";
+      const totalLv = Campaign.getTotalUpgradeCount ? Campaign.getTotalUpgradeCount(id) : 0;
       const awayInfo = Campaign.getUnitAwayInfo ? Campaign.getUnitAwayInfo(id, targetStage.id) : { away: false, otherRoute: null };
-      const rBadge = window.SFTW.getRoleBadge ? window.SFTW.getRoleBadge(t.roleType) : "";
-      const smithTag = (isNgPlusCap && totalLv >= master75Req) ? " 🔥神匠" : "";
-      return `
-        <button type="button" class="upgrade-unit-btn ${id === activeId ? "active" : ""} ${awayInfo.away ? "away-route" : ""}" data-uid="${id}" ${awayInfo.away ? "disabled" : ""}>
-          <div class="upgrade-unit-thumb">${window.SFTW.getSpriteSvg(t.spriteId)}</div>
-          <div>
-            <div style="font-weight:900;font-size:13px;">${t.mechName}${smithTag}</div>
-            <div style="font-size:11px;color:${awayInfo.away ? "#94a3b8" : "#93c5fd"};">${awayInfo.away ? `🛫 ${awayInfo.otherRoute}線出勤中（第14話歸隊）` : `${t.pilotName}${inj}｜${rBadge}｜${totalLv}/${curMaxSlots}`}</div>
+      const bonusId = Campaign.getFullUpgradeBonus ? Campaign.getFullUpgradeBonus(id) : null;
+      const isFull = Campaign.isFullUpgraded ? Campaign.isFullUpgraded(id) : (totalLv >= full50Req);
+      const isSmith = isNgPlusCap && totalLv >= master75Req;
+      const bonusCell = awayInfo.away
+        ? `<span class="srw-mini-tag away">🛫出勤中</span>`
+        : ((isFull && !bonusId)
+            ? `<span class="srw-bonus-pill ready">🎁待選</span>`
+            : (isSmith
+                ? `<span class="srw-bonus-pill smith">🔥神匠</span>`
+                : (bonusId
+                    ? `<span class="srw-bonus-pill done">★已選</span>`
+                    : `<span class="srw-bonus-pill none">—</span>`)));
+      const inj = (id === "redhood" && Campaign.isRedhoodInjured()) ? " (指揮艇)" : "";
+      return {
+        id,
+        disabled: !!awayInfo.away,
+        rowCls: awayInfo.away ? "away-route" : "",
+        cells: [
+          `<div class="srw-unit-cell"><div class="srw-mini-icon">${window.SFTW.getSpriteSvg(t.spriteId)}</div><div class="srw-unit-texts"><div class="srw-main-name">${t.mechName}</div><div class="srw-sub-name">${t.pilotName}${inj}</div></div></div>`,
+          `<span class="srw-count-pill ${totalLv >= curMaxSlots ? "full" : (totalLv > 0 ? "some" : "")}">${totalLv}/${curMaxSlots}</span>`,
+          bonusCell
+        ]
+      };
+    });
+
+    const tableHtml = this.buildSrwRosterTable({
+      columns: [
+        { label: "機體", sortKey: "mech", cls: "col-main" },
+        { label: "改造度", sortKey: "progress", cls: "col-num" },
+        { label: "BONUS", sortKey: "bonus", cls: "col-num" }
+      ],
+      rows,
+      sortKey,
+      sortDir,
+      activeId: detailOpen ? detailId : null,
+      tableClass: "srw-table-3col"
+    });
+
+    const pendingBonusCount = selectableIds.filter(id => {
+      const b = Campaign.getFullUpgradeBonus ? Campaign.getFullUpgradeBonus(id) : null;
+      const tot = Campaign.getTotalUpgradeCount ? Campaign.getTotalUpgradeCount(id) : 0;
+      const full = Campaign.isFullUpgraded ? Campaign.isFullUpgraded(id) : (tot >= full50Req);
+      return full && !b;
+    }).length;
+    const pendingBonusAlertHtml = pendingBonusCount > 0
+      ? `<div class="srw-bonus-alert">🎁 尚有 <strong>${pendingBonusCount} 台</strong>全改機體未挑選「6 選 1 專屬 BONUS」，點擊標示【🎁待選】的機體即可選擇！</div>`
+      : "";
+
+    container.innerHTML = `${pendingBonusAlertHtml}${tableHtml}`;
+    bindTableEvents(container);
+
+    if (detailOpen && selectableIds.length > 0) {
+      const activeId = selectableIds.includes(detailId) ? detailId : (selectableIds.includes(selectedMechId) ? selectedMechId : selectableIds[0]);
+      const tpl = window.SFTW.getActiveTemplate(activeId);
+      const eff = Campaign.getEffectiveStats(activeId);
+      const up = eff.upgrades;
+
+      const statRowsHtml = UpCfg.stats.map(st => {
+        const lv = up[st.key] || 0;
+        const isMax = lv >= curMaxLv;
+        const cost = Campaign.getNextUpgradeCost(lv, false);
+        const canAfford = !isMax && gold >= cost;
+        const curVal = st.key === "hp"
+          ? eff.maxHp
+          : st.key === "accuracy"
+            ? eff.mechAccuracy
+            : eff[st.key];
+        const nextVal = curVal + st.step;
+
+        const pipsHtml = Array.from({ length: curMaxLv }, (_, i) =>
+          `<div class="upgrade-pip ${i >= 10 ? "overlimit" : ""} ${i < lv ? "filled" : ""}"></div>`
+        ).join("");
+
+        const btnLabel = isMax
+          ? `★ 已達 ${curMaxLv} 改上限`
+          : `🔧 改造（${cost.toLocaleString()} G）`;
+
+        return `
+          <div class="upgrade-row">
+            <div>
+              <div class="upgrade-stat-name">${st.label}</div>
+              <div class="upgrade-stat-val">
+                ${curVal}${st.unit}${isMax ? "（MAX）" : ` → ${nextVal}${st.unit}`}
+              </div>
+            </div>
+            <div>
+              <div class="upgrade-pips">${pipsHtml}</div>
+              <div class="upgrade-lv-text">改造階段：${lv} / ${curMaxLv} 改（${st.desc}）</div>
+            </div>
+            <button type="button" class="upgrade-buy-btn" data-stat="${st.key}" ${canAfford ? "" : "disabled"}>
+              ${btnLabel}
+            </button>
           </div>
-        </button>
-      `;
-    }).join("");
+        `;
+      }).join("");
 
-    const statRowsHtml = UpCfg.stats.map(st => {
-      const lv = up[st.key] || 0;
-      const isMax = lv >= curMaxLv;
-      const cost = Campaign.getNextUpgradeCost(lv, false);
-      const canAfford = !isMax && gold >= cost;
-      const curVal = st.key === "hp"
-        ? eff.maxHp
-        : st.key === "accuracy"
-          ? eff.mechAccuracy
-          : eff[st.key];
-      const nextVal = curVal + st.step;
-
-      const pipsHtml = Array.from({ length: curMaxLv }, (_, i) =>
-        `<div class="upgrade-pip ${i >= 10 ? "overlimit" : ""} ${i < lv ? "filled" : ""}"></div>`
+      const wLv = up.weapon || 0;
+      const wMax = wLv >= curMaxLv;
+      const wCost = Campaign.getNextUpgradeCost(wLv, true);
+      const wCanAfford = !wMax && gold >= wCost;
+      const curWBonus = wLv * UpCfg.weaponStep;
+      const smithExtra = eff.masterSmithWeaponBonus || 0;
+      const nextWBonus = curWBonus + UpCfg.weaponStep;
+      const wPipsHtml = Array.from({ length: curMaxLv }, (_, i) =>
+        `<div class="upgrade-pip ${i >= 10 ? "overlimit" : ""} ${i < wLv ? "filled" : ""}"></div>`
       ).join("");
+      const wBtnLabel = wMax
+        ? `★ 武器 ${curMaxLv} 改上限`
+        : `⚔️ 強化武器（${wCost.toLocaleString()} G）`;
 
-      const btnLabel = isMax
-        ? `★ 已達 ${curMaxLv} 改上限`
-        : `🔧 改造（${cost.toLocaleString()} G）`;
+      const previewWeapons = window.SFTW.getUnlockedWeaponsForTemplate
+        ? window.SFTW.getUnlockedWeaponsForTemplate(tpl)
+        : (window.SFTW.sortWeaponsByPower ? window.SFTW.sortWeaponsByPower(tpl.weapons) : tpl.weapons);
+      const weaponPreviewChips = previewWeapons.map(w => {
+        const icon = window.SFTW.getWeaponIcon(w);
+        const curP = w.power + curWBonus + smithExtra;
+        const nextP = curP + UpCfg.weaponStep;
+        return `<span class="cmd-chip gold">${icon} ${w.name}：${curP}${wMax ? " (MAX)" : ` → ${nextP}`}</span>`;
+      }).join("");
 
-      return `
-        <div class="upgrade-row">
+      const weaponRowHtml = `
+        <div class="upgrade-row weapon-upgrade-row">
           <div>
-            <div class="upgrade-stat-name">${st.label}</div>
+            <div class="upgrade-stat-name" style="color:#fda4af;">⚔️ 武器改造</div>
             <div class="upgrade-stat-val">
-              ${curVal}${st.unit}${isMax ? "（MAX）" : ` → ${nextVal}${st.unit}`}
+              全武裝 +${curWBonus + smithExtra}${smithExtra > 0 ? "（含神匠+500）" : ""}${wMax ? "（MAX）" : ` → +${nextWBonus + smithExtra}`}
             </div>
           </div>
           <div>
-            <div class="upgrade-pips">${pipsHtml}</div>
-            <div class="upgrade-lv-text">改造階段：${lv} / ${curMaxLv} 改（${st.desc}）</div>
+            <div class="upgrade-pips">${wPipsHtml}</div>
+            <div class="upgrade-lv-text">武器改造：${wLv} / ${curMaxLv} 改（每改全武裝威力 +${UpCfg.weaponStep}）</div>
+            <div class="weapon-upgrade-preview">${weaponPreviewChips}</div>
           </div>
-          <button type="button" class="upgrade-buy-btn" data-stat="${st.key}" ${canAfford ? "" : "disabled"}>
-            ${btnLabel}
+          <button type="button" class="upgrade-buy-btn" data-stat="weapon" ${wCanAfford ? "" : "disabled"}>
+            ${wBtnLabel}
           </button>
         </div>
       `;
-    }).join("");
 
-    // 武器改造列（一周目 10 改，二周目起開放至 15 改！）
-    const wLv = up.weapon || 0;
-    const wMax = wLv >= curMaxLv;
-    const wCost = Campaign.getNextUpgradeCost(wLv, true);
-    const wCanAfford = !wMax && gold >= wCost;
-    const curWBonus = wLv * UpCfg.weaponStep;
-    const smithExtra = eff.masterSmithWeaponBonus || 0;
-    const nextWBonus = curWBonus + UpCfg.weaponStep;
-    const wPipsHtml = Array.from({ length: curMaxLv }, (_, i) =>
-      `<div class="upgrade-pip ${i >= 10 ? "overlimit" : ""} ${i < wLv ? "filled" : ""}"></div>`
-    ).join("");
-    const wBtnLabel = wMax
-      ? `★ 武器 ${curMaxLv} 改上限`
-      : `⚔️ 強化武器（${wCost.toLocaleString()} G）`;
+      const totalActiveUp = Campaign.getTotalUpgradeCount(activeId);
+      const isFull50Reached = Campaign.isFullUpgraded ? Campaign.isFullUpgraded(activeId) : (totalActiveUp >= full50Req);
+      const isMaster75Reached = Campaign.isMasterSmithUpgraded ? Campaign.isMasterSmithUpgraded(activeId) : (totalActiveUp >= master75Req);
+      const statsAt10Count = Campaign.getStatsAtMinLevelCount ? Campaign.getStatsAtMinLevelCount(activeId, 10) : 0;
+      const activeFullBonusId = Campaign.getFullUpgradeBonus(activeId);
+      const activeFullBonusInfo = activeFullBonusId ? window.SFTW.getFullBonusInfo(activeFullBonusId) : null;
 
-    const previewWeapons = window.SFTW.getUnlockedWeaponsForTemplate
-      ? window.SFTW.getUnlockedWeaponsForTemplate(tpl)
-      : (window.SFTW.sortWeaponsByPower ? window.SFTW.sortWeaponsByPower(tpl.weapons) : tpl.weapons);
-    const weaponPreviewChips = previewWeapons.map(w => {
-      const icon = window.SFTW.getWeaponIcon(w);
-      const curP = w.power + curWBonus + smithExtra;
-      const nextP = curP + UpCfg.weaponStep;
-      return `<span class="cmd-chip gold">${icon} ${w.name}：${curP}${wMax ? " (MAX)" : ` → ${nextP}`}</span>`;
-    }).join("");
-
-    const weaponRowHtml = `
-      <div class="upgrade-row weapon-upgrade-row">
-        <div>
-          <div class="upgrade-stat-name" style="color:#fda4af;">⚔️ 武器改造</div>
-          <div class="upgrade-stat-val">
-            全武裝 +${curWBonus + smithExtra}${smithExtra > 0 ? "（含神匠+500）" : ""}${wMax ? "（MAX）" : ` → +${nextWBonus + smithExtra}`}
-          </div>
-        </div>
-        <div>
-          <div class="upgrade-pips">${wPipsHtml}</div>
-          <div class="upgrade-lv-text">武器改造：${wLv} / ${curMaxLv} 改（每改全武裝威力 +${UpCfg.weaponStep}）</div>
-          <div class="weapon-upgrade-preview">${weaponPreviewChips}</div>
-        </div>
-        <button type="button" class="upgrade-buy-btn" data-stat="weapon" ${wCanAfford ? "" : "disabled"}>
-          ${wBtnLabel}
-        </button>
-      </div>
-    `;
-
-    const totalActiveUp = Campaign.getTotalUpgradeCount(activeId);
-    const isFull50Reached = Campaign.isFullUpgraded ? Campaign.isFullUpgraded(activeId) : (totalActiveUp >= full50Req);
-    const isMaster75Reached = Campaign.isMasterSmithUpgraded ? Campaign.isMasterSmithUpgraded(activeId) : (totalActiveUp >= master75Req);
-    const statsAt10Count = Campaign.getStatsAtMinLevelCount ? Campaign.getStatsAtMinLevelCount(activeId, 10) : 0;
-    const activeFullBonusId = Campaign.getFullUpgradeBonus(activeId);
-    const activeFullBonusInfo = activeFullBonusId ? window.SFTW.getFullBonusInfo(activeFullBonusId) : null;
-
-    let fullBonusBannerHtml = "";
-    if (activeFullBonusInfo) {
-      fullBonusBannerHtml = `
-        <div class="full-bonus-banner ${isTowerPrep ? "ready" : "locked"}">
-          <div>
-            <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 全項目 10 改（50 格）BONUS${isTowerPrep ? "（試煉塔整備室可隨時自由更換！）" : "（已永久鎖定）"}</div>
-            <div style="font-size:12px;color:#fef9c3;margin-top:2px;">${activeFullBonusInfo.icon} <strong>${activeFullBonusInfo.label}</strong> — ${activeFullBonusInfo.desc}</div>
-          </div>
-          ${isTowerPrep ? `<button type="button" class="big-btn secondary" id="btn-claim-full-bonus" style="min-height:36px;font-size:12px;padding:6px 12px;">🔄 自由更換 BONUS</button>` : ""}
-        </div>
-      `;
-    } else if (isFull50Reached) {
-      fullBonusBannerHtml = `
-        <div class="full-bonus-banner ready">
-          <div>
-            <div style="font-size:14px;font-weight:900;color:#fde047;">🌟 四屬性＋武器皆達 10 改！尚未選擇 6 選 1 專屬 BONUS！</div>
-            <div style="font-size:11px;color:#dbeafe;margin-top:2px;">從 6 項強力永久獎勵中任選 1 項（選定後不可更改）</div>
-          </div>
-          <button type="button" class="big-btn primary" id="btn-claim-full-bonus" style="min-height:38px;font-size:13px;padding:6px 14px;">🎁 立即選擇 BONUS</button>
-        </div>
-      `;
-    } else {
-      fullBonusBannerHtml = `
-        <div class="full-bonus-banner progress">
-          <span>🌟 50 格全改 BONUS 進度：<strong>${statsAt10Count} / 5 項已達 10/${curMaxLv} 改</strong>（四屬性＋武器全部完成 10 改即解鎖 6 選 1 永久獎勵！）</span>
-        </div>
-      `;
-    }
-
-    // 二周目以上：追加顯示「75 格神匠 BONUS（全武裝傷害 +500）」進度／覺醒橫幅！
-    let masterSmithBannerHtml = "";
-    if (isNgPlusCap) {
-      if (isMaster75Reached) {
-        masterSmithBannerHtml = `
-          <div class="full-bonus-banner master-smith">
+      let fullBonusBannerHtml = "";
+      if (activeFullBonusInfo) {
+        fullBonusBannerHtml = `
+          <div class="full-bonus-banner ${isTowerPrep ? "ready" : "locked"}">
             <div>
-              <div style="font-size:13px;font-weight:900;color:#fed7aa;">🔥 ${master75Req}/${master75Req} 格神匠 BONUS【已覺醒生效】</div>
-              <div style="font-size:12px;color:#ffedd5;margin-top:2px;">⚔️ <strong>神匠鍛造極致強化</strong> — 本機所有武裝基礎威力永久 <strong>+${masterSmithBonusAmt}</strong>！</div>
+              <div style="font-size:13px;font-weight:900;color:#fde047;">🏆 50 格全改 BONUS${isTowerPrep ? "（試煉塔可自由更換）" : ""}</div>
+              <div style="font-size:12px;color:#fef9c3;margin-top:2px;">${activeFullBonusInfo.icon} <strong>${activeFullBonusInfo.label}</strong> — ${activeFullBonusInfo.desc}</div>
             </div>
+            ${isTowerPrep ? `<button type="button" class="big-btn secondary" id="btn-claim-full-bonus" style="min-height:36px;font-size:12px;padding:6px 12px;">🔄 更換 BONUS</button>` : ""}
+          </div>
+        `;
+      } else if (isFull50Reached) {
+        fullBonusBannerHtml = `
+          <div class="full-bonus-banner ready">
+            <div>
+              <div style="font-size:13.5px;font-weight:900;color:#fde047;">🌟 達成 50 格全改！尚未選擇 6 選 1 BONUS！</div>
+            </div>
+            <button type="button" class="big-btn primary" id="btn-claim-full-bonus" style="min-height:36px;font-size:12.5px;padding:6px 12px;">🎁 立即選擇</button>
           </div>
         `;
       } else {
-        masterSmithBannerHtml = `
-          <div class="full-bonus-banner progress" style="border-color:rgba(192,132,252,0.5);">
-            <span>🔥 二周目超限【15 改神匠 BONUS】進度：<strong>${totalActiveUp} / ${master75Req} 格</strong>（四屬性＋武器皆達 15/15 改自動覺醒【全武裝傷害 +${masterSmithBonusAmt}】！）</span>
+        fullBonusBannerHtml = `
+          <div class="full-bonus-banner progress">
+            <span>🌟 50 格全改 BONUS：<strong>${statsAt10Count} / 5 項達 10 改</strong>（目前 ${totalActiveUp}/${curMaxSlots} 格）</span>
           </div>
         `;
       }
-    }
 
-    container.innerHTML = `
-      <div class="upgrade-layout">
-        <div class="upgrade-unit-list">
-          <div class="inspect-section-title" style="margin-top:0;">選擇要改造的機體</div>
-          ${unitListHtml}
-        </div>
-        <div class="upgrade-detail-panel">
+      let masterSmithBannerHtml = "";
+      if (isNgPlusCap) {
+        if (isMaster75Reached) {
+          masterSmithBannerHtml = `
+            <div class="full-bonus-banner master-smith">
+              <div>
+                <div style="font-size:13px;font-weight:900;color:#fed7aa;">🔥 ${master75Req}/${master75Req} 格神匠 BONUS【已覺醒】</div>
+                <div style="font-size:12px;color:#ffedd5;margin-top:2px;">⚔️ 本機所有武裝基礎威力永久 <strong>+${masterSmithBonusAmt}</strong>！</div>
+              </div>
+            </div>
+          `;
+        } else {
+          masterSmithBannerHtml = `
+            <div class="full-bonus-banner progress" style="border-color:rgba(192,132,252,0.5);">
+              <span>🔥 15 改神匠 BONUS 進度：<strong>${totalActiveUp} / ${master75Req} 格</strong></span>
+            </div>
+          `;
+        }
+      }
+
+      const modalBodyHtml = `
+        <div class="upgrade-detail-panel" style="border:none;padding:0;background:transparent;">
           <div class="inspect-top" style="margin-bottom:4px;">
             <div class="inspect-dual-visual">
               <div class="inspect-avatar-box">
@@ -3597,9 +4242,9 @@ window.SFTW.Renderer = {
               </div>
             </div>
             <div>
-              <div style="font-size:18px;font-weight:900;color:#fde047;">${tpl.mechName}</div>
-              <div style="font-size:12px;color:#9db0d6;margin-top:3px;">${tpl.role}</div>
-              <div style="font-size:12px;color:#93c5fd;margin-top:4px;">機體四項屬性與<strong>武器威力</strong>目前最高可改 <strong>${curMaxLv} 階段</strong>（50 格解鎖 6 選 1 BONUS${isNgPlusCap ? `；<strong>75 格覺醒神匠全武裝 +${masterSmithBonusAmt}</strong>` : ""}）！</div>
+              <div style="font-size:17px;font-weight:900;color:#fde047;">${tpl.mechName}</div>
+              <div style="font-size:12px;color:#93c5fd;margin-top:2px;">駕駛員：${tpl.pilotName}</div>
+              <div style="font-size:11.5px;color:#9db0d6;margin-top:2px;">${tpl.role}</div>
             </div>
           </div>
           ${fullBonusBannerHtml}
@@ -3607,26 +4252,37 @@ window.SFTW.Renderer = {
           ${statRowsHtml}
           ${weaponRowHtml}
         </div>
-      </div>
-    `;
+      `;
 
-    const claimBtn = document.getElementById("btn-claim-full-bonus");
-    if (claimBtn && handlers.onOpenFullBonus) {
-      claimBtn.addEventListener("click", () => handlers.onOpenFullBonus(activeId));
-    }
-
-    container.querySelectorAll(".upgrade-unit-btn").forEach(btn => {
-      btn.addEventListener("click", () => handlers.onSelectMech(btn.dataset.uid));
-    });
-    container.querySelectorAll(".upgrade-buy-btn").forEach(btn => {
-      btn.addEventListener("click", () => handlers.onBuyUpgrade(activeId, btn.dataset.stat));
-    });
-    container.querySelectorAll(".zoomable-thumb").forEach(el => {
-      el.addEventListener("click", () => {
-        window.SFTW.AudioAdapter.playClick();
-        this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+      this.openIntermissionDetailModal({
+        title: `🔧 機體改造 — ${tpl.mechName}`,
+        resourceHtml: isTowerPrep ? `🗼 <strong>滿改完全體</strong>` : `💰 <strong>${gold.toLocaleString()} G</strong>`,
+        bodyHtml: modalBodyHtml,
+        itemIds: selectableIds,
+        activeId,
+        prevLabel: "◀ 上一台",
+        nextLabel: "下一台 ▶",
+        onSwitch: (nid) => handlers && handlers.onSwitchDetail && handlers.onSwitchDetail(nid),
+        onClose: () => handlers && handlers.onCloseDetail && handlers.onCloseDetail(),
+        bindBody: (bodyEl) => {
+          const claimBtn = bodyEl.querySelector("#btn-claim-full-bonus");
+          if (claimBtn && handlers.onOpenFullBonus) {
+            claimBtn.addEventListener("click", () => handlers.onOpenFullBonus(activeId));
+          }
+          bodyEl.querySelectorAll(".upgrade-buy-btn").forEach(btn => {
+            btn.addEventListener("click", () => handlers.onBuyUpgrade(activeId, btn.dataset.stat));
+          });
+          bodyEl.querySelectorAll(".zoomable-thumb").forEach(el => {
+            el.addEventListener("click", () => {
+              window.SFTW.AudioAdapter.playClick();
+              this.openArtZoom(el.dataset.zoomTitle, el.dataset.zoomSrc);
+            });
+          });
+        }
       });
-    });
+    } else {
+      this.closeIntermissionDetailModal();
+    }
   },
 
   /**
@@ -4079,17 +4735,8 @@ window.SFTW.Renderer = {
       }
 
       const isEnemy = tpl.faction === "enemy";
-      const bossBadge = tpl.bossTier === "main"
-        ? `<span class="codex-faction-pill boss-main">👑 大 BOSS</span>`
-        : tpl.bossTier === "sub"
-          ? `<span class="codex-faction-pill boss-sub">⚡ 小 BOSS</span>`
-          : "";
 
       if (isMechSub) {
-        const sortedCodexWeapons = window.SFTW.sortWeaponsByPower
-          ? window.SFTW.sortWeaponsByPower(tpl.weapons)
-          : tpl.weapons;
-        const weaponSummary = sortedCodexWeapons.map(w => `${window.SFTW.getWeaponIcon(w)}${w.name}`).join(" ／ ");
         return `
           <div class="codex-card ${isEnemy ? "enemy-entry" : ""}">
             <div class="roster-card-head">
@@ -4102,20 +4749,14 @@ window.SFTW.Renderer = {
                 <div style="font-size:16px;font-weight:900;color:#f8fafc;">${tpl.mechName}</div>
                 <div class="codex-badges">
                   <span class="codex-faction-pill ${isEnemy ? "enemy" : ""}">${tpl.factionLabel || (isEnemy ? "敵方勢力" : "我方勢力")}</span>
-                  ${bossBadge}
                 </div>
               </div>
             </div>
             <div class="codex-lore">${tpl.mechLore || tpl.role}</div>
-            <div style="font-size:11px;color:#93c5fd;">
-              基礎 HP ${tpl.maxHp} ｜ 裝甲 ${tpl.armor} ｜ 運動性 ${tpl.mobility} ｜ 移動 ${tpl.move}<br/>
-              武裝：${weaponSummary}
-            </div>
           </div>
         `;
       }
 
-      const ps = tpl.pilotStats || {};
       return `
         <div class="codex-card ${isEnemy ? "enemy-entry" : ""}">
           <div class="roster-card-head">
@@ -4128,14 +4769,10 @@ window.SFTW.Renderer = {
               <div style="font-size:17px;font-weight:900;color:#fde047;">${tpl.pilotName}</div>
               <div class="codex-badges">
                 <span class="codex-faction-pill ${isEnemy ? "enemy" : ""}">${tpl.factionLabel || (isEnemy ? "敵方勢力" : "我方勢力")}</span>
-                ${bossBadge}
               </div>
             </div>
           </div>
           <div class="codex-lore">${tpl.pilotLore || tpl.pilotBio}</div>
-          <div style="font-size:11px;color:#cbd5e1;">
-            初始六維：格鬥 ${ps.melee} ／ 射擊 ${ps.shooting} ／ 迴避 ${ps.evasion} ／ 命中 ${ps.accuracy} ／ 防禦 ${ps.defense} ／ 技量 ${ps.skill}
-          </div>
         </div>
       `;
     };

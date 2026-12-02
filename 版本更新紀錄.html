@@ -311,7 +311,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v8.4</strong>（2026-12-02） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v8.5</strong>（2026-12-03） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
     </p>
@@ -320,13 +320,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v8.4</span>
-      <div class="k-sub">2026-12-02 手機直版全流程精修：戰場操控＋格納庫極簡雙排等寬適配</div>
+      <span class="k-num" style="color: var(--gold-light);">v8.5</span>
+      <div class="k-sub">2026-12-03 格納室經典清單＋分頁零件轉移＋43組全圖鑑搞笑重寫</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">32 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.4 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">33 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.5 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -343,14 +343,38 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (32)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (33)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (9)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (23)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (24)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v8.5 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v8.5</span>
+          <span class="rel-name">📋 格納室全面進化經典清單＋5格分頁零件一鍵轉移＋全 43 組敵我圖鑑搞笑重寫＋試煉塔跨波保留一次性精神</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-03</span>
+          <span class="tag-code">Tag: v8.5</span>
+          <button class="copy-btn" onclick="copyRollback('v8.5', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        將格納室六大整備介面全面革新為經典戰棋「<strong>精簡清單列（表頭排序）＋點選彈出專屬操作視窗（含 ◀ 上一台／下一台 ▶ 快速切換）</strong>」，徹底根治中後期長頁捲動與原生下拉爆框問題；同步推出 <strong>5 件一頁固定高度強化零件選單（支援左右滑動＆餘數 0 強制轉移）</strong>、全 43 組機體建造設定 ⇄ 駕駛員搞笑呼應圖鑑大全，並修復試煉塔跨波時未消耗一次性精神被清空的問題！
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-feat">格納室經典清單＆上下台切換</span><div>機體一覽、駕駛員一覽、機體改造、強化零件、外婆工廠技能研習與能力養成全數改為 <code>.srw-table</code> 精簡清單列（支援表頭點擊排序），點擊彈出共用 <code>#intermission-detail-modal</code>（固定頂部 <code>◀ 上一台 / 下一台 ▶</code> 與即時資金／PP 餘額）；機體改造清單優先標示未選 6 選 1 BONUS 之 <code>🎁待選</code> 醒目提示與頂部提醒橫條。</div></li>
+        <li><span class="cat-badge cat-feat">5 格分頁零件選單＆強制轉移</span><div>淘汰原生下拉選單，改為固定 24 格位置、每頁固定 5 格高度（第 5 頁補空佔位格絕不跳位）之分頁清單，支援按鈕與手機左右滑動切頁、未獲得顯示 <code>❓ ？？？？？？</code>、顯示「餘／總」數量；當零件餘數為 0 時點擊可列出使用中機體並<strong>一鍵強制拆下並轉移裝備</strong>。</div></li>
+        <li><span class="cat-badge cat-text">全 43 組圖鑑重寫＆命名統一</span><div>新增 <code>www/js/data/codexLore.js</code> 重寫全部 43 組機體圖鑑（硬派建造背景與定位，無遊戲系統術語）與駕駛員圖鑑（爆笑生活背景並與機體彩蛋呼應）；圖鑑移除冗餘數值／武裝／初始六維與敵方大小 BOSS 標籤；統一命名為 <code>火柴少女・瑪奇</code>，並移除 <code>膽小獅・里昂</code>、薑餅機、糖霜機、百年大鍋皇等後方冗餘括弧文字。</div></li>
+        <li><span class="cat-badge cat-fix">試煉塔跨波精神力保留</span><div>修正試煉塔進入下一波時，保留尚未消耗的一次性觸發精神（<strong>熱血／魂／必閃／幸運</strong>），僅清除單回合制精神（必中／加速／鐵壁／集中／狙擊）；主線跨關則維持完全重置。</div></li>
+      </ul>
+    </article>
 
     <!-- v8.4 -->
     <article class="release-card" data-type="patch">
