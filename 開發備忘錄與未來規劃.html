@@ -1274,6 +1274,43 @@
     </div>
   </div>
 
+  <!-- 九、跨裝置存檔引繼碼系統規劃草案（2026-12-03） -->
+  <h2 class="section-title">九、🔑 跨裝置存檔引繼碼系統規劃草案（2026-12-03 — ⬜ 待開發）</h2>
+  <div class="todo-box" style="padding: 18px 20px;">
+    <div style="background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; color: #e2e8f0; line-height: 1.78;">
+      <strong style="color:#7dd3fc; font-size:14px;">🎯 開發目標與現況評估：</strong><br>
+      讓玩家在更換手機、切換瀏覽器或跨平台（網頁版 ↔ 手機瀏覽器 ↔ 未來 APK）時，能無痛延續既有的主線進度、圖鑑、成就與外婆的試煉塔紀錄，不必重新開始。<br>
+      目前所有存檔已統一封裝於 <code>www/js/config.js</code>，並以 <code>sftw_*</code> 前綴儲存於 <code>localStorage</code>（純 JSON 格式），底層結構乾淨，實作引繼功能複雜度極低。
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 14px;">
+      <div style="background: rgba(16, 185, 129, 0.10); border: 1px solid rgba(16, 185, 129, 0.38); border-radius: 10px; padding: 14px 16px;">
+        <div style="font-weight: 800; color: #34d399; margin-bottom: 6px;">⭐ 方案 A（推薦優先）：離線文字引繼碼 ＋ 存檔檔匯出／匯入</div>
+        <div style="font-size: 12.5px; line-height: 1.75; color: #d1fae5;">
+          • <strong>運作原理：</strong>打包所有 <code>sftw_*</code> 資料 → 壓縮（瀏覽器內建 <code>CompressionStream</code> 或輕量壓縮）→ 轉為帶前綴與校驗碼的編碼字串（如 <code>SFTW1-...</code>），同時提供 <code>.sftw</code> 存檔檔案下載／匯入。<br>
+          • <strong>優點：</strong><strong>完全免費、零後端、零維護成本</strong>，離線可用，網頁／手機／APK 100% 通吃，不怕伺服器到期或資料遺失。<br>
+          • <strong>取捨：</strong>引繼碼為數百字英數字串，適合一鍵複製貼上（如貼到 LINE Keep／備忘錄），不適合手打。
+        </div>
+      </div>
+
+      <div style="background: rgba(148, 163, 184, 0.10); border: 1px solid rgba(148, 163, 184, 0.30); border-radius: 10px; padding: 14px 16px;">
+        <div style="font-weight: 800; color: #cbd5e1; margin-bottom: 6px;">☁️ 方案 B（備選）：8 碼短碼雲端引繼</div>
+        <div style="font-size: 12.5px; line-height: 1.75; color: #cbd5e1;">
+          • <strong>運作原理：</strong>發行引繼碼時將存檔 JSON 上傳至輕量雲端儲存（如 Cloudflare Workers + KV／Firebase／Supabase），回傳 8 碼短碼（如 <code>FABL-8392</code>），新裝置輸入短碼拉回還原。<br>
+          • <strong>優點：</strong>短碼好記，可直接跨裝置手動輸入。<br>
+          • <strong>取捨：</strong>需額外維護雲端服務、防濫用規則與效期清理（例如 7～30 天過期），離線時無法使用。
+        </div>
+      </div>
+    </div>
+
+    <div style="background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 10px; padding: 12px 15px; font-size: 12.5px; color: #fde68a; line-height: 1.75;">
+      <strong>🛡️ 預計防呆與體驗細節（實作方案 A 時一併納入）：</strong><br>
+      ① <strong>完整打包範圍</strong>：涵蓋主線存檔、多周目繼承紀錄、圖鑑／成就／宿敵紀錄、以及外婆的試煉塔獨立存檔（<code>sftw_tower_save_v1</code>）。<br>
+      ② <strong>匯入前預覽確認</strong>：解析引繼碼後先顯示摘要（目前關卡／周目數／資金／總擊破數／匯出時間與版本），經玩家二次確認後再覆蓋本地存檔。<br>
+      ③ <strong>校驗與容錯</strong>：內建格式與校驗檢查，貼錯或截斷時友善提示，絕不破壞現有本地紀錄。
+    </div>
+  </div>
+
   <!-- 頁尾 -->
   <footer class="footer">
     《童話機兵戰記》專案開發團隊 ｜ 本儀表板自動與專案存檔、資料庫及實戰數據保持同步
