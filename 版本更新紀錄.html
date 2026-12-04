@@ -317,7 +317,7 @@
     <h1>《童話機兵戰記》版本更新紀錄</h1>
     <p class="header-sub">
       完整記錄每次大版本與小版本的功能進化、視覺翻新、文本平衡校正與 Git 標籤還原點，方便隨時追蹤歷程與安心回退。
-      <br>目前最新正式開發版：<strong>v8.7</strong>（2026-12-03） ｜ 關聯文件：
+      <br>目前最新正式開發版：<strong>v8.8</strong>（2026-12-04） ｜ 關聯文件：
       <a href="開發備忘錄與未來規劃.html" class="nav-link">📋 開發備忘錄與未來規劃</a> ｜
       <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
     </p>
@@ -326,13 +326,13 @@
   <div class="kpi-row">
     <div class="kpi-card" style="border-left: 4px solid var(--gold);">
       <span class="k-label">當前最新開發版本</span>
-      <span class="k-num" style="color: var(--gold-light);">v8.7</span>
-      <div class="k-sub">2026-12-03 出擊編成單欄選單、戰場即時擊破數與戰鬥演出雙行完整名稱</div>
+      <span class="k-num" style="color: var(--gold-light);">v8.8</span>
+      <div class="k-sub">2026-12-04 正式關閉全部 6 項測試工具（ENABLE_ALL = false）並完成合版收尾</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--cyan);">
       <span class="k-label">已標記可還原版本</span>
-      <span class="k-num" style="color: var(--cyan-light);">35 個版本</span>
-      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.7 全數附 Git Tag</div>
+      <span class="k-num" style="color: var(--cyan-light);">36 個版本</span>
+      <div class="k-sub">v0.1 ～ v0.4.2 ＆ v5.0 ～ v8.8 全數附 Git Tag</div>
     </div>
     <div class="kpi-card" style="border-left: 4px solid var(--green);">
       <span class="k-label">內容完整規模</span>
@@ -349,14 +349,36 @@
   <div class="toolbar">
     <div class="filter-group">
       <span class="filter-label">🔍 篩選版本類型：</span>
-      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (35)</button>
+      <button class="filter-btn active" onclick="filterReleases('all', this)">全部版本 (36)</button>
       <button class="filter-btn" onclick="filterReleases('major', this)">🚀 大版本里程碑 (9)</button>
-      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (26)</button>
+      <button class="filter-btn" onclick="filterReleases('patch', this)">✨ 小版本微調 (27)</button>
     </div>
     <input type="text" id="search-box" class="search-input" placeholder="搜尋關鍵字（如：試煉塔、肉鴿、狂暴、真結局、賣火柴、15改、外婆、神匠、共通技能）..." oninput="applyFilters()" />
   </div>
 
   <div class="timeline" id="release-timeline">
+
+    <!-- v8.8 -->
+    <article class="release-card" data-type="patch">
+      <div class="rel-head">
+        <div class="rel-title-wrap">
+          <span class="ver-pill patch">v8.8</span>
+          <span class="rel-name">🔒 正式關閉全部 6 項測試工具（ENABLE_ALL = false）完成合版清潔</span>
+        </div>
+        <div class="rel-meta">
+          <span>📅 2026-12-04</span>
+          <span class="tag-code">Tag: v8.8</span>
+          <button class="copy-btn" onclick="copyRollback('v8.8', this)">📋 複製還原指令</button>
+        </div>
+      </div>
+      <div class="rel-summary">
+        正式進入對外發表與提交狀態！將集中測試開關 <code>TestToolsConfig.ENABLE_ALL</code> 切換為 <code>false</code>，一次隱藏並停用專案中全部 6 項開發測試輔助工具，同時將獨立提交打包產物納入 <code>.gitignore</code> 排除，確保主分支與 GitHub Pages 為純淨正式玩家版本。
+      </div>
+      <ul class="change-list">
+        <li><span class="cat-badge cat-fix">測試工具總開關關閉</span><div>將 <code>www/js/data/testTools.js</code> 中 <code>ENABLE_ALL</code> 由 <code>true</code> 改為 <code>false</code>，統一隱藏：開始畫面測試跳關面板、戰場左側劇本檢視、戰場右側宿敵提示、整備室 <code>+50,000 G / +2,000 PP</code> 測試鈕、駕駛員擊破數／ACE 調整工具，以及圖鑑測試全開。</div></li>
+        <li><span class="cat-badge cat-feat">排除提交打包產物</span><div>於 <code>.gitignore</code> 新增 <code>*.zip</code> 與 <code>submit_package/</code>，避免競賽提交用壓縮包與獨立封面素材污染 Git 倉庫。</div></li>
+      </ul>
+    </article>
 
     <!-- v8.7 -->
     <article class="release-card" data-type="patch">

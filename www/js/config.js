@@ -4,7 +4,7 @@
 window.SFTW = window.SFTW || {};
 
 window.SFTW.Config = {
-  VERSION: "8.7",
+  VERSION: "8.8",
   TITLE: "童話機兵戰記",
   // 偵測是否運行在未來的 Capacitor Android 容器中
   isNativeApp() {

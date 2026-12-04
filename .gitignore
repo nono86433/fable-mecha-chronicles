@@ -8,6 +8,8 @@ android/local.properties
 *.aab
 *.keystore
 *.jks
+*.zip
+submit_package/
 
 # OS & Editor temporary files
 .DS_Store

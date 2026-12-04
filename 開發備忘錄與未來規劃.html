@@ -362,7 +362,7 @@
     <h1>《童話機兵戰記》開發備忘錄與未來規劃</h1>
     <p class="header-sub">
       全面掌握核心機器人大戰系統落實現況、離線長線留存機制規劃、後續版本開發排程與歷次設計草案（原始討論與拍板草案皆完整保留供對照）。
-      <br>最後校準更新：<strong>2026-12-03（v8.7）</strong> ｜ 關聯文件：<a href="版本更新紀錄.html" class="nav-link">📜 版本更新紀錄</a> ｜ <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
+      <br>最後校準更新：<strong>2026-12-04（v8.8）</strong> ｜ 關聯文件：<a href="版本更新紀錄.html" class="nav-link">📜 版本更新紀錄</a> ｜ <a href="檢測報告.html" class="nav-link">📊 檢測報告（主線＋試煉塔全期歸檔）</a>
     </p>
   </header>
 
@@ -667,6 +667,13 @@
     <div style="font-size: 13.5px; font-weight: 800; color: #34d399; margin-bottom: 6px;">✅ 近期已完工里程碑</div>
 
     <div class="todo-item">
+      <span class="todo-badge status-done">✅ 12/04 v8.8 完工</span>
+      <div class="todo-txt">
+        <strong>🔒 正式合版清潔（一鍵隱藏全部 6 項測試工具）：</strong>已將 <code>www/js/data/testTools.js</code> 之 <code>TestToolsConfig.ENABLE_ALL</code> 設為 <code>false</code>，全面隱藏跳關面板、劇本檢視、宿敵提示、整備室資源測試鈕、ACE 調整工具與圖鑑測試全開，並於 <code>.gitignore</code> 排除競賽提交壓縮包。
+      </div>
+    </div>
+
+    <div class="todo-item">
       <span class="todo-badge status-done">✅ 12/03 v8.7 完工</span>
       <div class="todo-txt">
         <strong>🚀 出擊編成單欄選單・戰場即時擊破數・戰鬥演出雙行名稱：</strong>出擊編成全面改為經典單欄精簡清單杜絕手機直版超框斷行；戰場機體簡報直接顯示 <code>💀/👑 X 殺</code> 即時擊破數；戰鬥動畫改為駕駛員／機體雙行完整呈現不再截斷。
@@ -851,9 +858,9 @@
     </div>
 
     <div class="todo-item">
-      <span class="todo-badge status-todo">⬜ 正式合版前</span>
+      <span class="todo-badge status-done">✅ 12/04 v8.8 已完成</span>
       <div class="todo-txt">
-        <strong>正式合版收尾清潔（一鍵隱藏全部測試工具）：</strong>開啟 <code>www/js/data/testTools.js</code> 將 <code>TestToolsConfig.ENABLE_ALL</code> 設為 <code>false</code>，即可一次統一隱藏並停用全部 6 項測試工具（開始畫面跳關面板、戰場劇本檢視、戰場宿敵提示、整備室 <code>+50,000 G (測試)</code> 與 <code>+2,000 PP (測試)</code>、整備室擊破數／ACE 調整工具、圖鑑測試全開）。
+        <strong>正式合版收尾清潔（一鍵隱藏全部測試工具）：</strong>已於 <code>v8.8</code> 將 <code>www/js/data/testTools.js</code> 的 <code>TestToolsConfig.ENABLE_ALL</code> 設為 <code>false</code>，統一隱藏並停用全部 6 項測試工具（後續開發如需重啟，僅需改回 <code>true</code>）。
       </div>
     </div>
 

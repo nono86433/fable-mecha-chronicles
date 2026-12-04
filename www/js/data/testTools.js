@@ -9,7 +9,7 @@ window.SFTW = window.SFTW || {};
 
 window.SFTW.TestToolsConfig = {
   // ★ 總開關：正式合版時改為 false，一次隱藏以下全部測試工具！
-  ENABLE_ALL: true,
+  ENABLE_ALL: false,
 
   // 1. 開始畫面右側「🧪 測試跳關面板（測試）」
   titleDebugPanel: true,
